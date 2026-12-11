@@ -14,6 +14,33 @@ from game_loading_catalog import build_catalog, write_catalog
 
 
 class CatalogTest(unittest.TestCase):
+    def test_creature_atlases_do_not_pull_legacy_sheets_into_boot_packs(self):
+        boot = 'assets/ui/boot-icon.png'
+        original = 'assets/sprites-combat-v2/monster/idle-south.png'
+        atlas = 'assets/sprites-combat-v2/packed/monster-abcd.webp'
+        originals = {boot: b'boot-icon', original: b'cold-legacy-creature-pixels',
+                     atlas: b'active-packed-creature-pixels'}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, data in originals.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            for external_roots in ((), ('assets/sprites-combat-v2/',)):
+                with self.subTest(compact=bool(external_roots)):
+                    catalog = build_catalog(root, external_roots=external_roots)
+                    boot_unit = catalog['units'][catalog['files'][boot][0]]
+                    boot_bytes = (root / boot_unit[0]).read_bytes()
+                    self.assertNotIn(originals[original], boot_bytes,
+                                     'Loading the boot icon also transferred a retired creature sheet')
+                    self.assertNotIn(originals[atlas], boot_bytes,
+                                     'The boot icon must not pull a creature into the startup transfer')
+                    for name in (original, atlas):
+                        index, offset, size, _ = catalog['files'][name]
+                        self.assertEqual((offset, size), (0, len(originals[name])))
+                        self.assertEqual(catalog['units'][index],
+                                         [name, len(originals[name]), hashlib.sha256(originals[name]).hexdigest()])
+
     def test_world_living_assets_stay_cacheable_without_joining_boot_packs(self):
         # A boot icon must not download optional animation bytes through its pack.
         boot = 'assets/ui/boot-icon.png'

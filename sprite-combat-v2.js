@@ -3,6 +3,10 @@
 ((root)=>{
  const reactions=new WeakMap(),images=new Map(),failures=new Map(),lastDraw=new Map(),HURT_SECONDS=.18;
  const MAX_IMAGE_ATTEMPTS=3,IMAGE_RETRY_DELAY=1000;
+ const MAX_TEXTURE_BYTES=64*1024*1024,MAX_TEXTURES=128,ACTIVE_TEXTURE_MS=2000,MAX_CELL_BYTES=16*1024*1024;
+ const layouts=new WeakMap(),imageMeta=new WeakMap(),decoded=new WeakMap(),dimensions=new WeakMap(),cells=new Map();let textureBytes=0,cellBytes=0;
+ const packedSupported=typeof root.createImageBitmap==='function'&&(typeof root.OffscreenCanvas==='function'||typeof document!=='undefined'&&typeof document.createElement==='function');
+ const validImagePath=path=>typeof path==='string'&&/^assets\/sprites-combat-v2\/[a-z0-9-]+\/[a-zA-Z0-9_.-]+\.(?:png|webp)$/.test(path);
  const directions={front:'south',back:'north',left:'west',right:'east'};
  const fruits={akuma_tori_albatroz:'tori',akuma_tori_phoenix:'phoenix',akuma_uma_uma:'uma',akuma_inu_dachshund:'inu',akuma_neko_leopard:'neko',akuma_ushi_giraffe:'ushi',akuma_inu_wolf:'wolf',akuma_ryu_ryu:'ryu',akuma_ushi_bison:'bison'};
  const data=()=>root.MareSpriteCombatV2Data||{};
@@ -10,7 +14,13 @@
  const hasMonster=key=>entryFor(key)?.monster===true;
  const errors=new Map(),assetBase=typeof document!=='undefined'&&document.currentScript?.src?new URL('.',document.currentScript.src):null;
  const assetVersion=typeof document!=='undefined'&&document.currentScript?.src?new URL(document.currentScript.src).searchParams.get('v')||'current-player-v2-20261030':'current-player-v2-20261030';
- function resourceURL(file){if(!assetBase)return file;const target=new URL(file,assetBase);target.searchParams.set('revision',assetVersion);return target.href;}
+ function resourceURL(file){
+  if(!assetBase)return file;
+  const target=new URL(file,assetBase);
+  // Packed texture names include their content hash; unrelated actor edits must not bust this cache.
+  if(!/^assets\/sprites-combat-v2\/packed\/[a-z0-9-]+-[a-f0-9]{24}\.webp$/.test(file))target.searchParams.set('revision',assetVersion);
+  return target.href;
+ }
  function reportMissing(component,asset,action=null,direction=null,code='missing-current-resource'){
   const key=[asset,action,direction,code].join(':');if(errors.has(key))return;
   const detail={component,asset,resolved:typeof asset==='string'&&asset.startsWith('assets/')?resourceURL(asset):asset,action,direction,code,status:'failed'};errors.set(key,detail);while(errors.size>24)errors.delete(errors.keys().next().value);console.error('[current-player-sprite]',detail);
@@ -46,35 +56,150 @@
   failures.set(url,{image:im,attempts,retryAt:Date.now()+IMAGE_RETRY_DELAY*2**(attempts-1)});
   reportMissing(context.consumer||'sprite-combat-v2',url,context.action,context.direction,code);
  }
- function image(url,context={}){
-  if(!/^assets\/sprites-combat-v2\/[a-z0-9-]+\/[a-zA-Z0-9_.-]+\.png$/.test(url)){reportMissing(context.consumer||'sprite-combat-v2',String(url),context.action,context.direction,'invalid-current-path');return null;}
+ function layout(clip,context={}){
+  const registry=root.MareSpriteAtlasData,packed=registry&&Object.hasOwn(registry,clip.image)?registry[clip.image]:undefined;
+  const previous=layouts.get(clip);if(previous&&previous.packed===packed&&previous.size===clip.size&&previous.frames===clip.frames)return previous.value;
+  let value={image:clip.image,width:clip.size*clip.frames,height:clip.size,rects:null};
+  if(packed!==undefined){
+   const positive=n=>Number.isInteger(n)&&n>0;
+   const valid=packed&&validImagePath(packed.image)&&packed.image.endsWith('.webp')&&positive(packed.width)&&packed.width<=4096&&positive(packed.height)&&packed.height<=4096&&
+    positive(clip.size)&&positive(clip.frames)&&Array.isArray(packed.rects)&&packed.rects.length===clip.frames&&packed.rects.every(r=>
+     Array.isArray(r)&&r.length===6&&r.every(n=>Number.isInteger(n)&&n>=0)&&r[2]>0&&r[3]>0&&
+     r[0]+r[2]<=packed.width&&r[1]+r[3]<=packed.height&&r[4]+r[2]<=clip.size&&r[5]+r[3]<=clip.size);
+   // Browsers without exact bitmap decoding retain the approved PNG route.
+   if(valid){if(packedSupported)value=packed;}
+   else{value=null;reportMissing(context.consumer||'sprite-combat-v2',clip.image,context.action,context.direction,'invalid-atlas-metadata');}
+  }
+  layouts.set(clip,{packed,size:clip.size,frames:clip.frames,value});return value;
+ }
+ function releaseCell(cell){
+  if(!cells.delete(cell))return;
+  imageMeta.get(cell.image)?.cells?.delete(cell.key);cellBytes-=cell.bytes;
+  cell.canvas.width=cell.canvas.height=0;
+ }
+ function releaseImage(url,im){
+  if(images.get(url)!==im)return;
+  images.delete(url);
+  const meta=imageMeta.get(im);
+  textureBytes-=(meta?.bytes||0)+(meta?.bitmapBytes||0);
+  meta?.bitmap?.close?.();
+  for(const cell of meta?.cells?.values()||[])releaseCell(cell);
+  // Release decoded pixels without turning eviction into another network retry.
+  const failed=failures.get(url);if(failed)failed.image=null;
+ }
+ function trimImages(at,keep){
+  if(textureBytes<=MAX_TEXTURE_BYTES&&images.size<=MAX_TEXTURES)return;
+  for(const [url,im]of images){
+   const meta=imageMeta.get(im);
+   // Rendering and preparation hold the image. No per-actor timer or global cache flush.
+   if(url===keep||meta?.pins||!im.complete||at-(meta?.lastUsed||0)<ACTIVE_TEXTURE_MS)continue;
+   releaseImage(url,im);
+   if(textureBytes<=MAX_TEXTURE_BYTES&&images.size<=MAX_TEXTURES)break;
+  }
+ }
+ function recordDimensions(im){
+  let size=dimensions.get(im);
+  if(!size&&im.complete){
+   size=[im.naturalWidth,im.naturalHeight];dimensions.set(im,size);
+   const meta=imageMeta.get(im);if(meta){const bytes=(size[0]||0)*(size[1]||0)*4;textureBytes+=bytes-meta.bytes;meta.bytes=bytes;}
+  }
+  return size;
+ }
+ function image(url,context={},size=null){
+  if(!validImagePath(url)){reportMissing(context.consumer||'sprite-combat-v2',String(url),context.action,context.direction,'invalid-current-path');return null;}
   const failed=failures.get(url);
-  if(failed&&failed.attempts<MAX_IMAGE_ATTEMPTS&&Date.now()>=failed.retryAt&&images.get(url)===failed.image)images.delete(url);
+  if(failed&&failed.attempts<MAX_IMAGE_ATTEMPTS&&Date.now()>=failed.retryAt&&images.get(url)===failed.image){
+   releaseImage(url,failed.image);
+  }
+  if(!images.has(url)&&failed&&(failed.attempts>=MAX_IMAGE_ATTEMPTS||Date.now()<failed.retryAt))return null;
   if(!images.has(url)){
-   const im=new Image(),notify=()=>{if(typeof window!=='undefined')window.dispatchEvent(new Event('mare-zoan-sprite-ready'));};
+   const im=new Image(),notify=()=>{
+    if(images.get(url)!==im)return;
+    recordDimensions(im);
+    if(size?.rects){if(im.naturalWidth>0)decodeImage(im,size,context).catch(()=>{});}
+    else if(typeof window!=='undefined')window.dispatchEvent(new Event('mare-zoan-sprite-ready'));
+    trimImages(Date.now(),url);
+   };
+   const bytes=size?size.width*size.height*4:0;imageMeta.set(im,{bytes,bitmapBytes:0,lastUsed:Date.now(),pins:0,cells:new Map()});textureBytes+=bytes;
    im.addEventListener?.('load',notify);
    im.addEventListener?.('error',()=>{failImage(url,im,context,'image-load');notify();});
    images.set(url,im);im.src=resourceURL(url);
-  }return images.get(url);
+  }
+  const im=images.get(url);imageMeta.get(im).lastUsed=Date.now();images.delete(url);images.set(url,im);
+  trimImages(Date.now(),url);return im;
  }
  function clipStatus(clip,im,context){
   if(!im)return 'failed';
+  const packed=layout(clip,context);if(!packed)return 'failed';
+  if(failures.get(packed.image)?.image===im)return 'failed';
   if(!im.complete)return 'loading';
-  if(im.naturalWidth!==clip.size*clip.frames||im.naturalHeight!==clip.size){failImage(clip.image,im,context,'image-dimensions');return 'failed';}
-  failures.delete(clip.image);return 'ready';
+  const size=recordDimensions(im);
+  if(size[0]!==packed.width||size[1]!==packed.height){failImage(packed.image,im,context,'image-dimensions');return 'failed';}
+  if(packed.rects&&!imageMeta.get(im).bitmap){decodeImage(im,packed,context).catch(()=>{});return 'loading';}
+  return 'ready';
+ }
+ function clipImage(clip,context){const packed=layout(clip,context);return packed?image(packed.image,context,packed):null;}
+ function decodeImage(im,packed,context){
+  if(!decoded.has(im)){
+   const meta=imageMeta.get(im);meta.pins++;
+   const promise=Promise.resolve().then(()=>im.decode())
+    .then(async()=>{
+     if(packed.rects){
+      const bitmap=await root.createImageBitmap(im,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+      if(images.get(packed.image)!==im){bitmap.close?.();throw Error('Texture released during decode');}
+      meta.bitmap=bitmap;meta.bitmapBytes=bitmap.width*bitmap.height*4;textureBytes+=meta.bitmapBytes;
+     }
+     if(images.get(packed.image)===im){
+      failures.delete(packed.image);
+      if(packed.rects&&typeof window!=='undefined')window.dispatchEvent(new Event('mare-zoan-sprite-ready'));
+     }
+    })
+    .catch(error=>{failImage(packed.image,im,context,'image-decode');throw error;})
+    .finally(()=>{meta.pins--;trimImages(Date.now(),packed.image);});
+   decoded.set(im,promise);
+  }
+  return decoded.get(im);
+ }
+ function frameCanvas(im,clip,packed,frame,context){
+  const rect=packed.rects[frame],meta=imageMeta.get(im),key=clip.size+':'+rect.join(',');
+  let cell=meta.cells.get(key);
+  if(cell){cells.delete(cell);cells.set(cell,true);return cell.canvas;}
+  const bytes=clip.size*clip.size*4;
+  if(bytes>MAX_CELL_BYTES){reportMissing(context.consumer,clip.image,context.action,context.direction,'native-cell-too-large');return null;}
+  const canvas=typeof root.OffscreenCanvas==='function'?new root.OffscreenCanvas(clip.size,clip.size):document.createElement('canvas');
+  canvas.width=canvas.height=clip.size;
+  // Reconstruct each cached cell in software to keep alpha rounding identical to the original PNG.
+  const c=canvas.getContext('2d',{willReadFrequently:true});
+  if(!c){reportMissing(context.consumer,clip.image,context.action,context.direction,'native-cell-context');return null;}
+  const [sx,sy,w,h,ox,oy]=rect;
+  c.imageSmoothingEnabled=false;c.drawImage(meta.bitmap,sx,sy,w,h,ox,oy,w,h);
+  cell={canvas,bytes,image:im,key};meta.cells.set(key,cell);cells.set(cell,true);cellBytes+=bytes;
+  while(cellBytes>MAX_CELL_BYTES)releaseCell(cells.keys().next().value);
+  return canvas;
  }
  // A new connection may recover resources that exhausted their retry budget.
  root.addEventListener?.('online',()=>{
-  for(const [url,failure] of failures){if(images.get(url)===failure.image)images.delete(url);}
+  for(const [url,failure] of failures)releaseImage(url,failure.image);
   failures.clear();
  });
  function hybridFor(key){const cp9=root.MareCp9Monsters,hybrid=cp9?.catalog[cp9.idFor(key)]?.hybridSprite;return hybrid?(key.startsWith('dungeon-')?'dungeon-'+hybrid:hybrid):null;}
- function preload(key){const entry=entryFor(key);if(entry)for(const [action,ds]of Object.entries(entry.clips))for(const [direction,c]of Object.entries(ds))image(c.image,{consumer:'current-sprite-preload:'+key,action,direction});const hybrid=hybridFor(key);if(hybrid)preload(hybrid);}
+ function preload(key,{action=null,direction='front'}={},visited=new Set()){
+  if(visited.has(key))return;visited.add(key);
+  for(const name of action?[action]:['idle','walk','attack','hurt']){
+   const r=resolve(key,name,direction);if(r?.clip)clipImage(r.clip,{consumer:'current-sprite-preload:'+key,action:r.action,direction:r.facing});
+  }
+  const hybrid=hybridFor(key);if(hybrid)preload(hybrid,{action,direction},visited);
+ }
  async function prepare(key){
   const entry=entryFor(key);if(!entry)return false;
-  try{await Promise.all(Object.entries(entry.clips).flatMap(([action,ds])=>Object.entries(ds).map(async([direction,clip])=>{const context={consumer:'dungeon-preload:'+key,action,direction},im=image(clip.image,context);if(!im)throw Error('Recurso inválido');await im.decode();if(clipStatus(clip,im,context)!=='ready')throw Error('Frame inválido');})));const hybrid=hybridFor(key);return hybrid?await prepare(hybrid):true;}catch{return false;}
+  try{await Promise.all(Object.entries(entry.clips).flatMap(([action,ds])=>Object.entries(ds).map(async([direction,clip])=>{
+   const context={consumer:'dungeon-preload:'+key,action,direction},im=clipImage(clip,context);
+   if(!im||clipStatus(clip,im,context)==='failed')throw Error('Recurso inválido');
+   await decodeImage(im,layout(clip,context),context);
+   if(clipStatus(clip,im,context)!=='ready')throw Error('Frame inválido');
+  })));const hybrid=hybridFor(key);return hybrid?await prepare(hybrid):true;}catch{return false;}
  }
- function status(key,action,direction){const r=resolve(key,action,direction);if(!r?.clip){reportMissing('current-sprite:'+key,key,action,direction);return 'missing';}const context={consumer:'current-sprite:'+key,action:r.action,direction:r.facing};return clipStatus(r.clip,image(r.clip.image,context),context);}
+ function status(key,action,direction){const r=resolve(key,action,direction);if(!r?.clip){reportMissing('current-sprite:'+key,key,action,direction);return 'missing';}const context={consumer:'current-sprite:'+key,action:r.action,direction:r.facing};return clipStatus(r.clip,clipImage(r.clip,context),context);}
  const clamp=n=>Math.max(0,Math.min(1,n));
  // Retiming is exclusively visual: map the unchanged logical hit ratio to the inspected contact pose.
  function frameAt(clip,{time=0,progress=null,hitRatio=null}={}){
@@ -92,7 +217,7 @@
  function draw(c,key,x,y,{action='idle',direction='front',time=0,scale=1,height=null,progress=null,hitRatio=null,flash=false,fit=null}={}){
   lastDraw.set(key,{action,direction});
   const r=resolve(key,action,direction);if(!r?.clip){reportMissing('current-sprite:'+key,key,action,direction);return false;}
-  const clip=r.clip,context={consumer:'current-sprite:'+key,action:r.action,direction:r.facing},im=image(clip.image,context);
+  const clip=r.clip,context={consumer:'current-sprite:'+key,action:r.action,direction:r.facing},im=clipImage(clip,context);
   if(clipStatus(clip,im,context)!=='ready')return false;
   const frame=frameAt(clip,{time,progress,hitRatio}),base=r.entry.clips.idle[r.facing]||r.entry.clips.idle.south;
   const b=base.bounds[0],extent=Math.max(b[2]-b[0],b[3]-b[1]);
@@ -102,8 +227,15 @@
   let factor=(height??r.entry.legacyHeight*scale)/reference*(r.entry.direction_scale?.[r.facing]??1);
   if(Number.isFinite(fit)&&fit>0)factor=Math.min(factor,fit/extent);
   const size=Math.round(clip.size*factor),foot=clip.anchor[1];
+  const packed=layout(clip,context),drawable=packed.rects?frameCanvas(im,clip,packed,frame,context):im;
+  if(!drawable)return false;
   c.save();c.imageSmoothingEnabled=false;if(flash)c.filter='brightness(1.5)';
-  c.drawImage(im,frame*clip.size,0,clip.size,clip.size,Math.round(x-size/2),Math.round(y-foot*factor),size,size);c.restore();return true;
+  const left=Math.round(x-size/2),top=Math.round(y-foot*factor);
+  // Restore the original transparent cell before scaling: fractional crop edges
+  // otherwise introduce Chromium coverage pixels even with nearest-neighbour sampling.
+  c.drawImage(drawable,packed.rects?0:frame*clip.size,0,clip.size,clip.size,left,top,size,size);
+  failures.delete(packed.image);
+  c.restore();return true;
  }
  const monsterScales=Object.freeze({marinheiro:.70,helmeppo:1.30,cocox:.80,merry:.80,doublefinger:.70,mr1:.70});
  const monsterScale=type=>monsterScales[type]??1;

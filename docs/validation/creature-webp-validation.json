@@ -1,0 +1,2524 @@
+{
+  "schema": "creature-webp-validation-v1",
+  "date": "2026-12-11",
+  "pullRequest": 527,
+  "validatedRuntimeCommit": "356a9aab8f1aed38d25d388640d8053c2d91da47",
+  "sourceBaseCommit": "0603c31254dbf5bace9635706a8b0269584abe3a",
+  "focused": {
+    "nodeRuntimeAndConsumers": {
+      "passed": 50,
+      "failed": 0
+    },
+    "pythonDeliveryCatalogPublication": {
+      "passed": 21,
+      "failed": 0
+    },
+    "nodeLoadingConsumers": {
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "chromium": {
+    "sourceSheets": 1401,
+    "authoredFrames": 11878,
+    "rasterComparisons": 47512,
+    "differingSamples": 0,
+    "differentRGBABytes": 0,
+    "originalPNGRequestsByPackedRenderer": 0,
+    "viewports": [
+      [
+        1280,
+        900
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "includesMirroring": true,
+    "includesFractionalAnchors": true
+  },
+  "sourceIntegrity": {
+    "sourceSHA256Verified": 1401,
+    "atlasSHA256Verified": 82,
+    "mismatches": 0
+  },
+  "generalSuite": {
+    "command": "npm test",
+    "scope": "Diagnostic during implementation in a partially materialized checkout; not a passing release gate or a verified baseline comparison.",
+    "foundation": {
+      "tests": 583,
+      "pass": 583,
+      "fail": 0
+    },
+    "legacyFilesPassed": 348,
+    "legacyFilesTotal": 630,
+    "legacyFilesFailed": 282,
+    "failedFiles": [
+      "alabasta-living-package.test.cjs",
+      "alubarna-living.test.cjs",
+      "ame-no-habakiri-slot-animation.test.cjs",
+      "approved-item-art.test.cjs",
+      "arlong-park-layout.test.cjs",
+      "arlong-park-living.test.cjs",
+      "baratie-layout.test.cjs",
+      "baratie-living.test.cjs",
+      "bento_directions.test.cjs",
+      "boss-arena-living-preview.test.cjs",
+      "boss-dungeons.test.cjs",
+      "captain-hd.test.cjs",
+      "character-appearance.test.cjs",
+      "character-quick-menu.test.cjs",
+      "character-status-avatar.test.cjs",
+      "class-balance-benchmark.test.cjs",
+      "class-weapons-batch-1.test.cjs",
+      "class-weapons-batch-2.test.cjs",
+      "class-weapons-remaining.test.cjs",
+      "coby-assets.test.cjs",
+      "coby-visual-completo.test.cjs",
+      "compendium-hd.test.cjs",
+      "conchas-fort-collision.test.cjs",
+      "conchas-marine-layout.test.cjs",
+      "conchas-pixellab.test.cjs",
+      "conchas-world.test.cjs",
+      "contracts-art.test.cjs",
+      "creation-selection.test.cjs",
+      "crew-vessel.test.cjs",
+      "dachshund-proportions.test.cjs",
+      "dawn-village-layout.test.cjs",
+      "dawn-world.test.cjs",
+      "east-blue-modular-pages.test.cjs",
+      "east-blue-modular-render.test.cjs",
+      "ember-world.test.cjs",
+      "enies-living.test.cjs",
+      "epic-weapon-fragments.test.cjs",
+      "equipment-56.test.cjs",
+      "female-native-headgear.test.cjs",
+      "female-shared-appearance.test.cjs",
+      "female-shared-base.test.cjs",
+      "four-sword-weapons.test.cjs",
+      "gatuno-weapons.test.cjs",
+      "good-valley-render.test.cjs",
+      "haki-system.test.cjs",
+      "hd-position-native-walk-boots.test.cjs",
+      "hd-position-registered-leg-art.test.cjs",
+      "hd-position-shared-rig.test.cjs",
+      "hd-position.test.cjs",
+      "headgear-adjustments.test.cjs",
+      "headgear-visibility.test.cjs",
+      "hoya-system.test.cjs",
+      "icon-identity.test.cjs",
+      "impel-down-map.test.cjs",
+      "impel-down-renderer.test.cjs",
+      "impel-living.test.cjs",
+      "inventory-components.test.cjs",
+      "inventory-rarity-slots.test.cjs",
+      "item-art.test.cjs",
+      "katana-maelstrom-slot-animation.test.cjs",
+      "late-archipelago.test.cjs",
+      "late-dungeon-bosses.test.cjs",
+      "lobby-map.test.cjs",
+      "loguetown-layout.test.cjs",
+      "loguetown-living-objects.test.cjs",
+      "luffy-visual-completo.test.cjs",
+      "male-eye-material.test.cjs",
+      "map-physics-audit.test.cjs",
+      "marineford-living.test.cjs",
+      "marineford-preview.test.cjs",
+      "movement-samples.test.cjs",
+      "native-loading-requests.test.cjs",
+      "native-persistent-frames.test.cjs",
+      "new-islands.test.cjs",
+      "nodachi-de-fogo-slot-animation.test.cjs",
+      "notification-system.test.cjs",
+      "oceanic-sleeves.test.cjs",
+      "online-female-native-material.test.cjs",
+      "online-weaponless-boots.test.cjs",
+      "orange-art.test.cjs",
+      "orange-terrain.test.cjs",
+      "orange-town-layout.test.cjs",
+      "pants22-candidate.test.cjs",
+      "paper-doll-96-appearance.test.cjs",
+      "paper-doll-96-assembly.test.cjs",
+      "paper-doll-96-attacks.test.cjs",
+      "paper-doll-96-fit-template.test.cjs",
+      "paper-doll-96-other-weapons.test.cjs",
+      "paper-doll-96-torso.test.cjs",
+      "paper-doll-96-weapons.test.cjs",
+      "paper-doll-catalog-loading.test.cjs",
+      "paper-doll-combat-fixture.test.cjs",
+      "paper-doll-complete.test.cjs",
+      "paper-doll-coverage.test.cjs",
+      "paper-doll-directions.test.cjs",
+      "paper-doll-east-fit.test.cjs",
+      "paper-doll-equipment-layers.test.cjs",
+      "paper-doll-equipment.test.cjs",
+      "paper-doll-exact-retouch.test.cjs",
+      "paper-doll-gunner.test.cjs",
+      "paper-doll-look-catalog.test.cjs",
+      "paper-doll-look.test.cjs",
+      "paper-doll-motion-repair.test.cjs",
+      "paper-doll-motion-study.test.cjs",
+      "paper-doll-motion.test.cjs",
+      "paper-doll-player.test.cjs",
+      "paper-doll-review.test.cjs",
+      "paper-doll-rogue.test.cjs",
+      "paper-doll-trousers-review.test.cjs",
+      "paper-doll-unarmed.test.cjs",
+      "paper-doll-wardrobe-review.test.cjs",
+      "performance-map-loading.test.cjs",
+      "phoenix-hurt.test.cjs",
+      "pixellab-world-maps.test.cjs",
+      "player-hub.test.cjs",
+      "player-rework-runtime.test.cjs",
+      "player-rework-test.test.cjs",
+      "potions-monster-dismantle.test.cjs",
+      "pvp-result-assets.test.cjs",
+      "rank-c-art.test.cjs",
+      "rare-island-layout.test.cjs",
+      "rare-world.test.cjs",
+      "regional-boss-walk-dachshund.test.cjs",
+      "rework-accessory-hook.test.cjs",
+      "rework-accessory-import.test.cjs",
+      "rework-accessory-pilot.test.cjs",
+      "rework-approved-cannon15.test.cjs",
+      "rework-approved-coat151-idle.test.cjs",
+      "rework-approved-cyborg119.test.cjs",
+      "rework-approved-female-coat.test.cjs",
+      "rework-approved-gauntlet111.test.cjs",
+      "rework-approved-lateral-attacks.test.cjs",
+      "rework-approved-male-coat.test.cjs",
+      "rework-approved-mosquete5.test.cjs",
+      "rework-approved-nodachi69.test.cjs",
+      "rework-approved-north-daggers.test.cjs",
+      "rework-approved-orb17-carry.test.cjs",
+      "rework-approved-outfit-idle.test.cjs",
+      "rework-approved-rifles.test.cjs",
+      "rework-approved-south-mosquete.test.cjs",
+      "rework-approved-staff128.test.cjs",
+      "rework-approved-sword0.test.cjs",
+      "rework-approved-swords-south.test.cjs",
+      "rework-approved-torso130-walk.test.cjs",
+      "rework-attack-boot-masks.test.cjs",
+      "rework-attack-glove-fit.test.cjs",
+      "rework-authored-ordered-attacks.test.cjs",
+      "rework-c172-armed-shared-rig.test.cjs",
+      "rework-cannon15-carry-boundary.test.cjs",
+      "rework-catalog.test.cjs",
+      "rework-cyborg118-sleeves.test.cjs",
+      "rework-cyborg119120-preservation.test.cjs",
+      "rework-cyborg119120-sleeves.test.cjs",
+      "rework-cyborg119120-south-coats.test.cjs",
+      "rework-direction-retention.test.cjs",
+      "rework-eighth-clock.test.cjs",
+      "rework-eighth-focus-staves.test.cjs",
+      "rework-eighth-world-bundle.test.cjs",
+      "rework-eleventh-clock.test.cjs",
+      "rework-eleventh-contracts.test.cjs",
+      "rework-eleventh-preservation.test.cjs",
+      "rework-eleventh-production.test.cjs",
+      "rework-eleventh-raster.test.cjs",
+      "rework-eleventh-sn-variants.test.cjs",
+      "rework-eleventh-world.test.cjs",
+      "rework-exact-boots-gloves.test.cjs",
+      "rework-eye-materials.test.cjs",
+      "rework-f182-sn.test.cjs",
+      "rework-f182-world.test.cjs",
+      "rework-female-authored-adjustments.test.cjs",
+      "rework-female-direction-holds.test.cjs",
+      "rework-female-direction-neck.test.cjs",
+      "rework-female-focus-uncovered-head.test.cjs",
+      "rework-female-north-layered.test.cjs",
+      "rework-female-p21-side-approved-cloth.test.cjs",
+      "rework-female-profile-rig.test.cjs",
+      "rework-female-south-carry-world.test.cjs",
+      "rework-female-south-carry.test.cjs",
+      "rework-female-south-neck-guards.test.cjs",
+      "rework-female-south-neck-world.test.cjs",
+      "rework-female-staff-head.test.cjs",
+      "rework-female-w119-lateral.test.cjs",
+      "rework-female-walk-directions-world.test.cjs",
+      "rework-focus-glove-coverage.test.cjs",
+      "rework-idle-weapon-foreground.test.cjs",
+      "rework-independent-female-pants-fifth.test.cjs",
+      "rework-independent-female-pants-fourth.test.cjs",
+      "rework-independent-female-pants.test.cjs",
+      "rework-independent-lateral-appearance.test.cjs",
+      "rework-independent-world-composition.test.cjs",
+      "rework-integration.test.cjs",
+      "rework-lateral-boot-backing.test.cjs",
+      "rework-lateral-boot-fit.test.cjs",
+      "rework-lateral-punch-glove-fit.test.cjs",
+      "rework-lateral-punch-sleeves.test.cjs",
+      "rework-ninth-clock.test.cjs",
+      "rework-ninth-swords.test.cjs",
+      "rework-ninth-world-bundle.test.cjs",
+      "rework-north-boot148-fit.test.cjs",
+      "rework-north-focus-elbow-fit.test.cjs",
+      "rework-north-original-sleeves.test.cjs",
+      "rework-north-sleeve-contracts.test.cjs",
+      "rework-north-sleeve-track.test.cjs",
+      "rework-north-staff-original-sleeves.test.cjs",
+      "rework-ordered-world-bundle.test.cjs",
+      "rework-original-crown-occlusion.test.cjs",
+      "rework-pistol114-sleeve-fit.test.cjs",
+      "rework-pistol114-south-core.test.cjs",
+      "rework-punch-coat172-elbow.test.cjs",
+      "rework-punch-coat172-north.test.cjs",
+      "rework-punch-coat172-sleeves.test.cjs",
+      "rework-separable-109117.test.cjs",
+      "rework-separable-111112.test.cjs",
+      "rework-separable-attack.test.cjs",
+      "rework-separable-cuff118.test.cjs",
+      "rework-separable-focus32.test.cjs",
+      "rework-seventh-world-bundle.test.cjs",
+      "rework-six-daggers-ordered.test.cjs",
+      "rework-sixth-gauntlet-coats.test.cjs",
+      "rework-sixth-world-bundle.test.cjs",
+      "rework-skin-walk.test.cjs",
+      "rework-slot151-contract.test.cjs",
+      "rework-slot151-expanded-raster.test.cjs",
+      "rework-slot151-expanded-world.test.cjs",
+      "rework-slot151-expanded.test.cjs",
+      "rework-slot151-raster.test.cjs",
+      "rework-slot151-world.test.cjs",
+      "rework-sn4-approved-preview.test.cjs",
+      "rework-sn4-coat-bridge.test.cjs",
+      "rework-sn4-coat-frozen.test.cjs",
+      "rework-sn4-coat-ownership.test.cjs",
+      "rework-sn4-slot-contract.test.cjs",
+      "rework-sn4-world.test.cjs",
+      "rework-sn7-coat130.test.cjs",
+      "rework-sn7-extension.test.cjs",
+      "rework-sn7-neck.test.cjs",
+      "rework-sn7-world.test.cjs",
+      "rework-south-punch-glove-fit.test.cjs",
+      "rework-south-punch-sleeves.test.cjs",
+      "rework-starter-coat.test.cjs",
+      "rework-tech-action-alias.test.cjs",
+      "rework-technology-south-gloves.test.cjs",
+      "rework-tenth-clock.test.cjs",
+      "rework-tenth-fallback.test.cjs",
+      "rework-tenth-orb-contract.test.cjs",
+      "rework-tenth-raster.test.cjs",
+      "rework-tenth-selector.test.cjs",
+      "rework-tenth-world-bundle.test.cjs",
+      "rework-tricorne-crown.test.cjs",
+      "rework-v5-binding.test.cjs",
+      "rework-visual-readiness.test.cjs",
+      "rework-walk-coat158-registration.test.cjs",
+      "rework-walk-trousers-registration.test.cjs",
+      "rework-wardrobe-map-action.test.cjs",
+      "rework-west-carry-sleeves.test.cjs",
+      "rework-world-submitted-head-fits.test.cjs",
+      "rework10917.test.cjs",
+      "sabaody-living.test.cjs",
+      "seven-blades-world.test.cjs",
+      "skypiea-expansion.test.cjs",
+      "skypiea-living.test.cjs",
+      "sprite-south-hurt.test.cjs",
+      "syrup-modular.test.cjs",
+      "syrup-village-layout.test.cjs",
+      "talent-canvas.test.cjs",
+      "talent-hd.test.cjs",
+      "talent-system.test.cjs",
+      "thriller-living-integration.test.cjs",
+      "thriller-living-objects.test.cjs",
+      "ui-mobile-preview.test.cjs",
+      "ui-system.test.cjs",
+      "visual-completo-luffy-assets.test.cjs",
+      "visual-completo-luffy-game.test.cjs",
+      "visual-completo.test.cjs",
+      "voyage-ui.test.cjs",
+      "weekly-journal-close-harness.test.cjs",
+      "wolf-system.test.cjs",
+      "world-depth.test.cjs",
+      "world-environment.test.cjs",
+      "world-polish-integration.test.cjs",
+      "world-surface-detail.test.cjs",
+      "world-wildlife.test.cjs"
+    ],
+    "missingPathsObserved": [
+      "assets/alubarna-city/modular-hd/atlas.json",
+      "assets/arlong-park/living-park/atlas.json",
+      "assets/arlong-park/shark-palace/scene-hd.png",
+      "assets/baratie/floating-restaurant/scene-hd.png",
+      "assets/baratie/living-restaurant/atlas.json",
+      "assets/enies-lobby/living-justice/atlas.json",
+      "assets/good-valley/atlas.json",
+      "assets/impel-down/infinite-prison/scene-hd.png",
+      "assets/lobby-map-provenance.json",
+      "assets/loguetown/harbor-city/scene-hd.png",
+      "assets/map-depth/provenance.json",
+      "assets/marineford/living-headquarters/atlas.json",
+      "assets/new-islands/arlong-map.png",
+      "assets/new-islands/baratie-map.png",
+      "assets/new-islands/pixel-lab-manifest.json",
+      "assets/new-islands/syrup-map.png",
+      "assets/rare-animals/gaimon-island/scene-hd.png",
+      "assets/rare-animals/grass.png",
+      "assets/ruinas-brasas/manifest.json",
+      "assets/sabaody/living-groves/atlas.json",
+      "assets/seven-blades-hd/atlas.json",
+      "assets/skins/visual-completo/coby/atlases/idle_gunner_rifle/south.png",
+      "assets/skins/visual-completo/luffy/atlases/idle_sword_sabre/north.png",
+      "assets/skins/visual-completo/zoro/sources/combo_de_espadachim_verde_em_pixel_art.png",
+      "assets/skypiea/celestial-island/scene-4k.webp",
+      "assets/syrup-village/coastal-village/scene-hd.png",
+      "assets/syrup-village/modular-hd/atlas.json",
+      "assets/thriller-bark/living-island/atlas.json",
+      "assets/ui/boss-dungeons/portraits/rob-lucci-hd.webp",
+      "assets/ui/inventory-slots/manifest.json",
+      "assets/ui/items-approved/item-7.png",
+      "assets/ui/items-pixellab/0.png",
+      "assets/ui/items-pixellab/2.png",
+      "assets/ui/pvp-results/defeat.png",
+      "assets/ui/pvp-results/victory.gif",
+      "assets/ui/voyage-hd/banners/cesar.webp",
+      "assets/ui/voyage-hd/enies-lobby-hd.webp",
+      "assets/world-maps/loguetown.png",
+      "assets/world-maps/orange.png",
+      "pixellab-pip-generations/bento-combat-production-20261018/visual-review.json",
+      "pixellab-pip-generations/paper-doll-bento-directions-20261021/review-pack.json",
+      "pixellab-pip-generations/paper-doll-bento-motion-20261021/review-pack.json",
+      "pixellab-pip-generations/paper-doll-bento-repair-20261022/review-pack.json",
+      "pixellab-pip-generations/paper-doll-east-fit-20261022/review-pack.json",
+      "pixellab-pip-generations/paper-doll-exact-retouch-20261022/review-pack.json",
+      "pixellab-pip-generations/paper-doll-trousers-20261028/review-pack.json",
+      "prototypes/maps/marineford/demo.js",
+      "tools/paper-doll-96-v3/gallery-items.json",
+      "tools/rework-accessories/manifest.json",
+      "tools/rework-outfits/catalog.json",
+      "tools/rework-weapons/catalog.json"
+    ],
+    "note": "Some missing sources were subsequently restored. Do not label every failure as pre-existing or treat focused results as a passing general suite."
+  },
+  "githubActions": {
+    "testedCommit": "0d521c4b1021d8786001ac3d775cf836897d14ed",
+    "workflowRuns": {
+      "count": 41,
+      "conclusions": {
+        "failure": 41
+      }
+    },
+    "checks": {
+      "count": 64,
+      "conclusions": {
+        "success": 1,
+        "skipped": 1,
+        "failure": 62
+      }
+    },
+    "sampledWorkflows": [
+      {
+        "url": "https://github.com/Eximaq/mare-partida/actions/runs/48711279365",
+        "jobs": [
+          {
+            "id": 149734917200,
+            "name": "testes",
+            "conclusion": "failure",
+            "started_at": "2026-12-11T04:10:52Z",
+            "completed_at": "2026-12-11T04:10:58Z",
+            "steps": [],
+            "runner_id": 0,
+            "runner_name": "",
+            "labels": [
+              "ubuntu-latest"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://github.com/Eximaq/mare-partida/actions/runs/48711279194",
+        "jobs": [
+          {
+            "id": 149734916385,
+            "name": "foundation",
+            "conclusion": "failure",
+            "started_at": "2026-12-11T04:10:52Z",
+            "completed_at": "2026-12-11T04:10:58Z",
+            "steps": [],
+            "runner_id": 0,
+            "runner_name": "",
+            "labels": [
+              "ubuntu-latest"
+            ]
+          },
+          {
+            "id": 149734916783,
+            "name": "shared-lobby-browser",
+            "conclusion": "failure",
+            "started_at": "2026-12-11T04:10:52Z",
+            "completed_at": "2026-12-11T04:10:55Z",
+            "steps": [],
+            "runner_id": 0,
+            "runner_name": "",
+            "labels": [
+              "ubuntu-24.04"
+            ]
+          },
+          {
+            "id": 149734916889,
+            "name": "docker-smoke",
+            "conclusion": "failure",
+            "started_at": "2026-12-11T04:10:52Z",
+            "completed_at": "2026-12-11T04:10:58Z",
+            "steps": [],
+            "runner_id": 0,
+            "runner_name": "",
+            "labels": [
+              "ubuntu-latest"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://github.com/Eximaq/mare-partida/actions/runs/48711279248",
+        "jobs": [
+          {
+            "id": 149734916639,
+            "name": "Demonstração local do Pages",
+            "conclusion": "failure",
+            "started_at": "2026-12-11T04:10:52Z",
+            "completed_at": "2026-12-11T04:10:55Z",
+            "steps": [],
+            "runner_id": 0,
+            "runner_name": "",
+            "labels": [
+              "ubuntu-24.04"
+            ]
+          },
+          {
+            "id": 149734941015,
+            "name": "deploy",
+            "conclusion": "skipped",
+            "started_at": "2026-12-11T04:10:55Z",
+            "completed_at": "2026-12-11T04:10:55Z",
+            "steps": [],
+            "runner_id": null,
+            "runner_name": null,
+            "labels": [
+              "ubuntu-latest"
+            ]
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "annotations": "Failure check outputs have annotations_count=1 but no output title, summary or text. GitHub connector returns INVALID_ARGUMENT/HTTP400: annotations endpoint not allowed. Exact cause inaccessible here.",
+      "logs": "Job149734917200 fetch_workflow_job_logs returns HTTP404 BlobNotFound.",
+      "inference": "Sampled failing jobs have no recorded steps and no assigned runner, finishing in3–6seconds. No application test results are present. Billing, quota, GitHub outage or other startup failure not established."
+    },
+    "cloudflarePreview": {
+      "conclusion": "success",
+      "scope": "Portal preview only, no proof of complete game client/VPS publication",
+      "preview": "https://b4aff396.kaizoku-idle-portal.pages.dev"
+    },
+    "knownFailureCheckRunId": 149734917200,
+    "readOnlyNextDiagnostic": "gh api repos/Eximaq/mare-partida/check-runs/149734917200/annotations --jq '.[].message'",
+    "scope": "Sampled workflows have no recorded steps and no assigned runner. The cause has not been established. A successful portal preview is not evidence of a complete game client or VPS deployment."
+  },
+  "publication": {
+    "merged": false,
+    "deployed": false,
+    "pullRequestDraft": true
+  },
+  "pets": {
+    "pullRequest": 518,
+    "commit": "d828a88bb7bb810884f98222b0faf7e985516058",
+    "focusedPassed": 30,
+    "nativeFrameComparisons": 4468,
+    "scaledComparisons": 360,
+    "gameplayRulesChanged": false
+  },
+  "parallelCompatibility": {
+    "baseCommit": "0603c31254dbf5bace9635706a8b0269584abe3a",
+    "playerV6": {
+      "pullRequest": 529,
+      "head": "f36842ab769d4b3de99cf777af63cb18c1b481f2",
+      "overlappingFiles": [
+        "tools/build_pages.py",
+        "tools/game_loading_catalog.py",
+        "tests/loading_catalog_test.py"
+      ],
+      "threeWayMergeClean": true,
+      "mergedCatalogTestsPassed": 15
+    },
+    "skillRemake": {
+      "pullRequest": 528,
+      "head": "7c0e0d199ef4e863bcd13bd75d85ea667bb9dd4e",
+      "overlappingFiles": [],
+      "draftPublicationNote": "At the audited head, skill-remake-manifest.js and skill-remake-runtime.js are referenced by index.html but are not included in build_pages.py web_files. This belongs to the skill-remake draft, not this PR."
+    }
+  },
+  "measurements": {
+    "sourceImageBytes": 96739438,
+    "atlasImageBytes": 64118382,
+    "atlasMappingBytes": 504845,
+    "atlasAndMappingBytes": 64623227,
+    "sourceSingleRGBABytes": 1117418496,
+    "atlasSingleRGBABytes": 385932664,
+    "scope": "Texture pixel storage estimate, not measured browser RSS, GPU memory or FPS."
+  },
+  "fullClientBuild": {
+    "command": "python tools/build_pages.py --optimize --lossless-images",
+    "equivalentPackageScript": "npm run build:client",
+    "sourceBaseCommit": "0603c31254dbf5bace9635706a8b0269584abe3a",
+    "status": "completed_in_partially_recovered_checkout",
+    "exitCode": 0,
+    "rendererFixture": false,
+    "logSHA256": "1ba830af9441d72678e05ccdda707b34345e5cb9d2e9f31b6d580d96455c593a",
+    "logBytes": 5139,
+    "creatureBuildSummary": {
+      "sourceImages": 1401,
+      "actorDirectories": 81,
+      "frames": 11878,
+      "atlases": 82,
+      "sourceBytes": 96739438,
+      "atlasBytes": 64118382,
+      "sourceDecodedBytes": 1117418496,
+      "atlasDecodedBytes": 385932664,
+      "packedUniqueFrames": 10738,
+      "maxTextureEdge": 2048,
+      "visiblePixelsVerified": true,
+      "timingChanged": false
+    },
+    "losslessDeliveryVariants": 3192,
+    "releaseResourceCompletenessVerified": false,
+    "sourceRecovery": {
+      "files": 165,
+      "bytes": 112364464,
+      "gitBlobMismatches": 0,
+      "originalSourcesAlreadyTrackedRemotely": true,
+      "sources": [
+        {
+          "path": "tools/rework-weapon-layers-hd/index.json",
+          "size": 13916660,
+          "sha": "ec36d058f16d778dab82d3800b8b6a8f0a3c04bf"
+        },
+        {
+          "path": "art-approved/weapons/clothing-batch-20261112/121_EW_M/Cetro121_Masculino_EAST_WEST_4Trajes_Editavel.zip.part001",
+          "size": 7864320,
+          "sha": "2a0aff381656f272b61b0f82b0fc4c205191952e"
+        },
+        {
+          "path": "art-approved/weapons/clothing-batch-20261112/121_EW_M/Cetro121_Masculino_EAST_WEST_4Trajes_Editavel.zip.part002",
+          "size": 3181234,
+          "sha": "c6c1cd308f79989f7af481c1a02081d75bb472fd"
+        },
+        {
+          "path": "art-approved/weapons/clothing-batch-20261112/124_EW_M/Cajado124_Masculino_EW_QuatroTrajes_Editavel.zip",
+          "size": 6812556,
+          "sha": "978437d7dea85051d9e7a9bc616f8e8533fb880c"
+        },
+        {
+          "path": "art-approved/weapons/clothing-batch-20261112/128_EW_M/Cajado128_Masculino_EW_QuatroTrajes_Editavel.zip",
+          "size": 6713334,
+          "sha": "8af33f79eef085fbd79b7d04f8591eb7bdb58a87"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/MANIFEST.json",
+          "size": 11146,
+          "sha": "fe61cf279e825d946b3b53717e35d629185a5c6f"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part000",
+          "size": 750000,
+          "sha": "172c9a95ef9cf9f181a6bc9c9f969f85ea966648"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part001",
+          "size": 750000,
+          "sha": "121ce8f1f45e5a43db900610cefa1de32e7b630c"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part002",
+          "size": 750000,
+          "sha": "efd0c422ced8d99ac038d616d8702ffcdbea73e5"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part003",
+          "size": 750000,
+          "sha": "ff6b6e4e94a7044a0b5358288d34d6df0bd60499"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part004",
+          "size": 750000,
+          "sha": "6f2c728b84026840b3b6bfc3758393297e1242c0"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part005",
+          "size": 750000,
+          "sha": "72d6f7c61a80d528bdb7f89bdcb70a0bbec548ab"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part006",
+          "size": 750000,
+          "sha": "b8bee747191efd0e5a1a931a382902f771a39045"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part007",
+          "size": 750000,
+          "sha": "e1143cb736f650cf02eb69c61d629f7fbecb7c20"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part008",
+          "size": 750000,
+          "sha": "6a318c6edeb85670e64af93ed9b7ec0d9e2ac6a3"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part009",
+          "size": 750000,
+          "sha": "14c05f1b6d17ec34422240d1b45987021d55724e"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part010",
+          "size": 750000,
+          "sha": "e7a298c99a8e19f30bf2758921d6c0a97f500e8a"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part011",
+          "size": 750000,
+          "sha": "710f5f5a5d944eeaee71e835b66a0126a39d6438"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part012",
+          "size": 750000,
+          "sha": "32957c7b270eebfb445d4be67f6d49ac11b74414"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part013",
+          "size": 750000,
+          "sha": "e6c830061aaa214e1cc3c3a30452dece36393fc8"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part014",
+          "size": 750000,
+          "sha": "cab472c69f66bb1078a855f8838309e6c035b1f9"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part015",
+          "size": 750000,
+          "sha": "981946584c6ba3f0f23c549f1a2bf3d350fc55b2"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part016",
+          "size": 750000,
+          "sha": "3a65aa72b2eec8307989235435de6fcd6ce7eb86"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part017",
+          "size": 750000,
+          "sha": "616102ce7e38cd491ba15e8d568f7d9c0093da20"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part018",
+          "size": 750000,
+          "sha": "ad2afe4245f356ae093d1160874e70d07de53081"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part019",
+          "size": 750000,
+          "sha": "2300df1a4636abd344efc4c39dd8644452a970fc"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part020",
+          "size": 750000,
+          "sha": "c845cfe05bd70a80b2cc887a205cd5fa86647559"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part021",
+          "size": 750000,
+          "sha": "e12f5bfa40c588ef14f79b7ffed805a0e8ff06f9"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part022",
+          "size": 750000,
+          "sha": "a8c12fef570e21c3b565bfc74b15920665a3a91a"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part023",
+          "size": 750000,
+          "sha": "046143cf410738bda613f92e78671a51d4c6a507"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part024",
+          "size": 750000,
+          "sha": "9f0190be4a2b1a4dd09704897f8e70f6a6f8d25c"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part025",
+          "size": 750000,
+          "sha": "edb5ebaf405b5fe3d833a0ecf73375134ae53781"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part026",
+          "size": 750000,
+          "sha": "a58c8397ec130869551dfed4933c0865edfef3a0"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part027",
+          "size": 750000,
+          "sha": "65972ca9a347597679f3debb588c898e1d1397f4"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part028",
+          "size": 750000,
+          "sha": "4409bac2504410ae39f49a6a7371aad3c50b33d3"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part029",
+          "size": 750000,
+          "sha": "65dd2f63b676aed33e2d60a7d4df84384c1e1002"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part030",
+          "size": 750000,
+          "sha": "d44208dae1576857fa8b4e0991811b5ffbd377ca"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part031",
+          "size": 750000,
+          "sha": "3c4f7a09fd9ad063f901ae67f2459de0884690d1"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part032",
+          "size": 750000,
+          "sha": "bad7699df8e6ea8c77c9d0e24f1e9cbd0214d95a"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part033",
+          "size": 750000,
+          "sha": "a93397f7b4128765a80bc65b2d17ad2dfefb23aa"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part034",
+          "size": 750000,
+          "sha": "c37d8fe6d800cea09aecba09a8b5383fd91b5016"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part035",
+          "size": 750000,
+          "sha": "d848cfd02117bb86e4607e9f2163ddf330c11c7f"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part036",
+          "size": 750000,
+          "sha": "5a98785a3ed47816e1361e5ff9833fc71ce75ba8"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part037",
+          "size": 750000,
+          "sha": "a08741c44aec0725c156ae0b08b1fc32c214f1d7"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part038",
+          "size": 750000,
+          "sha": "16e42cdc54a0d59bd74c03210a0afe9c68dd3691"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part039",
+          "size": 750000,
+          "sha": "5c0db66fd32ae5cce727578668b3e5a0be79c332"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part040",
+          "size": 750000,
+          "sha": "0683e269a9c83728e4b9d42833830d38eecc8ebb"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part041",
+          "size": 750000,
+          "sha": "1936f5c9e9f6c7895e0aa51337bd58f80ff99cda"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part042",
+          "size": 750000,
+          "sha": "20619fa883f4c88905f972e6c859c8d7abaa69af"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part043",
+          "size": 750000,
+          "sha": "c9c93134c1d7194b8312f8c3581dcfd2eae6c8c6"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part044",
+          "size": 750000,
+          "sha": "2afa6b1e7eecfc4a7afc29fd322b6d5f9bb6e98e"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part045",
+          "size": 750000,
+          "sha": "3f1fe7e77f49d6a4de837420df80dd8771bd709b"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part046",
+          "size": 750000,
+          "sha": "86114ea4df2c06cd265c60de3f800cbe3a58683b"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part047",
+          "size": 750000,
+          "sha": "49b81a7e58694cbf535d29f78920acf43198fad2"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part048",
+          "size": 750000,
+          "sha": "81f165d97204dec5715a0f0744eb2ce86ed4f6ee"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part049",
+          "size": 750000,
+          "sha": "e986b43d1e230a3943d4e8473713ead79c8022c6"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part050",
+          "size": 750000,
+          "sha": "4a1ff13ce7f95b73760e515763344d5775318808"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part051",
+          "size": 750000,
+          "sha": "eec7973e8dbfd225b30f6ecc8e5628f05eb73373"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part052",
+          "size": 750000,
+          "sha": "9bda16f1f4ebaf4df85443791e6281911a54b276"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part053",
+          "size": 750000,
+          "sha": "ee578c4f93ab80f37c4ae965f6f1525696f85bb9"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part054",
+          "size": 750000,
+          "sha": "7e443d83f2fa09d88600e84b9a74ff29213facc5"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part055",
+          "size": 750000,
+          "sha": "f7f2e97fa6b9f7b6cf7e20948a8fb157e7506bb9"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part056",
+          "size": 750000,
+          "sha": "991ee55a1225c39eb6773f54caa280e70917f6b1"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part057",
+          "size": 750000,
+          "sha": "645b97b512755c68651fe15523fb3a791458f4b1"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part058",
+          "size": 750000,
+          "sha": "2e1d072638cc5817abfddef6cf442b6757fdd3f5"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part059",
+          "size": 750000,
+          "sha": "add4de641bb67e998d714724839693f325a54c62"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part060",
+          "size": 750000,
+          "sha": "649b1bb6dc5f0871c7788bb011c1a502ae93bb06"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part061",
+          "size": 750000,
+          "sha": "62f2bc9a6dc5a2e0483e18b9e156761ad4b5ce9a"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part062",
+          "size": 750000,
+          "sha": "3064bda24b0958c51b4009a9b3f8b2a172b9cbaa"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part063",
+          "size": 750000,
+          "sha": "83cb07be83e075515d6f96c95d7976bf1896a2ba"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part064",
+          "size": 750000,
+          "sha": "fe47201d980e9fa87b6c989ae853069530c1e6af"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part065",
+          "size": 750000,
+          "sha": "03c7d9b3d325892b031ddbf9813f88844975ae85"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part066",
+          "size": 750000,
+          "sha": "ab7aa9e2dde1f26dbecbb344078aacd626ed4a2e"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part067",
+          "size": 750000,
+          "sha": "28687ae6d28b1aacad3b6b764bf3d5f17afa610d"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part068",
+          "size": 750000,
+          "sha": "9aff40985883c25b91fb85c93457b08fea46a55d"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part069",
+          "size": 750000,
+          "sha": "c2849316607db087383261b649d56e52c86817a1"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part070",
+          "size": 750000,
+          "sha": "bdc4e762725d9378edcd85594b7174933301a5f3"
+        },
+        {
+          "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part071",
+          "size": 718967,
+          "sha": "76e98ba26176ca1b590401edced3e455bf0e8a86"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/MANIFEST.json",
+          "size": 4148,
+          "sha": "8cf1ebaaa4555453cd81cd3152fc5fd902c11fd8"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part000",
+          "size": 750000,
+          "sha": "97d472a63b136098d33b09033461fbe507923100"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part001",
+          "size": 750000,
+          "sha": "786206118baf2216a4d99675a5c7f5a8968573d0"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part002",
+          "size": 750000,
+          "sha": "86f90ef1c70de1501121a1a8997f16d24986f515"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part003",
+          "size": 750000,
+          "sha": "cb5f543740d80111c48318a449886b2c2895f9cc"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part004",
+          "size": 750000,
+          "sha": "0052696d9dd4063b0316d92cb2e1b7f8f6f471bf"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part005",
+          "size": 750000,
+          "sha": "6ffb389b7fa48c67eb1d10226333dfb715c199b2"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part006",
+          "size": 750000,
+          "sha": "6c6d32fa3eba51cc085107e5300e880e68048d97"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part007",
+          "size": 750000,
+          "sha": "6e66ac9ab3408456ab958801d9a9ee5b632962cb"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part008",
+          "size": 750000,
+          "sha": "ec5b5998b81ee6d0643df9c7e42e8a97bdc9153a"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part009",
+          "size": 750000,
+          "sha": "bfeefb46c42c8c7c26a37353d631e3593b7abe6d"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part010",
+          "size": 750000,
+          "sha": "a0626307f48be9947f29a4d1085c6c8ae93523f8"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part011",
+          "size": 750000,
+          "sha": "5c78dae4f1ea4179fd7e87c1b8bafe9bff8001d6"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part012",
+          "size": 750000,
+          "sha": "48a2c580424044047342dd7678d6fdbf622bbb6d"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part013",
+          "size": 750000,
+          "sha": "e28c0a4e9c9885d1be430e854c481faafd033a30"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part014",
+          "size": 750000,
+          "sha": "b24b10c9726cfefb6c559fd9475235289dc25d58"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part015",
+          "size": 750000,
+          "sha": "c2073d4e32267c50bb809afa19c1ea5959e1d2d6"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part016",
+          "size": 750000,
+          "sha": "e054ca1f2ca3ff3c9342f497ca4bdca0d35ebce2"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part017",
+          "size": 750000,
+          "sha": "610c6a425e089781bc1eca80c3d2f986e869555a"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part018",
+          "size": 750000,
+          "sha": "9ae79cc644cd0facc61594b2ca1327f81b55ddb3"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part019",
+          "size": 750000,
+          "sha": "322c989f6f0351dfbabbf36420ee5a047896d071"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part020",
+          "size": 750000,
+          "sha": "e2d588c4f70b2915eee153496d68711458ef3444"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part021",
+          "size": 750000,
+          "sha": "738d3a1ec040ea51b630be50ca61f7ca5ce6f24a"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part022",
+          "size": 750000,
+          "sha": "e7d45dcaadad15adfaa5c753b0d347c1fb780fd5"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part023",
+          "size": 750000,
+          "sha": "b66432345e9f76543ca791f6025ad729bc3b67b1"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part024",
+          "size": 750000,
+          "sha": "b1a7420cc9fcdbed045c0eefcf80089f7aa8f914"
+        },
+        {
+          "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part025",
+          "size": 202344,
+          "sha": "27ec87debef258cbfbd1b6033ca410ac33784016"
+        },
+        {
+          "path": "icones_menu_pirata/png/128/ajuda.png",
+          "size": 6267,
+          "sha": "8a0db2701e317aa38a7b8c16c49a80d0fc1cd263"
+        },
+        {
+          "path": "icones_menu_pirata/png/128/cacadas.png",
+          "size": 9163,
+          "sha": "9a657492c1b1b6143c48533a3158b20e37dd48e9"
+        },
+        {
+          "path": "icones_menu_pirata/png/128/contratos.png",
+          "size": 4838,
+          "sha": "920fd29ed2122be450e238735cccbc309867aa19"
+        },
+        {
+          "path": "icones_menu_pirata/png/128/forja.png",
+          "size": 7778,
+          "sha": "539e71b769d922264e893ab61aaaf50719bb1375"
+        },
+        {
+          "path": "icones_menu_pirata/png/128/inventario.png",
+          "size": 5719,
+          "sha": "3d25704751be263dd2bd103953d4803bfd2a4825"
+        },
+        {
+          "path": "icones_menu_pirata/png/128/mapa.png",
+          "size": 14025,
+          "sha": "3d47d6738c8b8f4eb49e7f74b81d3cfd7786d6af"
+        },
+        {
+          "path": "icones_menu_pirata/png/128/personagem.png",
+          "size": 8992,
+          "sha": "b918cbe1cd9d83465cdd6b7e8858cdfa57359395"
+        },
+        {
+          "path": "icones_menu_pirata/png/256/ajuda.png",
+          "size": 13243,
+          "sha": "1c14a9e437e4b34d43bf8d4d086195100f1a4307"
+        },
+        {
+          "path": "icones_menu_pirata/png/256/cacadas.png",
+          "size": 21746,
+          "sha": "0ebbf6f3fd37597323b573785f265e74a792daa7"
+        },
+        {
+          "path": "icones_menu_pirata/png/256/contratos.png",
+          "size": 10711,
+          "sha": "2605b1fc4f8c50a8541f30cf0219bb9c20351ccd"
+        },
+        {
+          "path": "icones_menu_pirata/png/256/forja.png",
+          "size": 18332,
+          "sha": "5874a64792a23560360b8292cdb105445626deb4"
+        },
+        {
+          "path": "icones_menu_pirata/png/256/inventario.png",
+          "size": 11717,
+          "sha": "97932e571f102453698ac443d785b0c9bfd93239"
+        },
+        {
+          "path": "icones_menu_pirata/png/256/mapa.png",
+          "size": 31181,
+          "sha": "8f39f554102cb5f4fea8612429d08db9f40df6b2"
+        },
+        {
+          "path": "icones_menu_pirata/png/256/personagem.png",
+          "size": 19167,
+          "sha": "7190041cb06d39172fc496e2f9b892225a803789"
+        },
+        {
+          "path": "icones_menu_pirata/png/32/ajuda.png",
+          "size": 1454,
+          "sha": "26069877cc06d15f352369bea3070eecca0f4adb"
+        },
+        {
+          "path": "icones_menu_pirata/png/32/cacadas.png",
+          "size": 1455,
+          "sha": "22d101be8d48267485f88809a4c134fc0c21616c"
+        },
+        {
+          "path": "icones_menu_pirata/png/32/contratos.png",
+          "size": 1091,
+          "sha": "d8b23b19e0bcd16622d1cf2d219c11c4139f0dcd"
+        },
+        {
+          "path": "icones_menu_pirata/png/32/forja.png",
+          "size": 1422,
+          "sha": "e108adac2d8284b82c91bc9bd8b63619c5f395e1"
+        },
+        {
+          "path": "icones_menu_pirata/png/32/inventario.png",
+          "size": 1479,
+          "sha": "1f4266a3ea6487b20236f9fb6dd14e570c25e08e"
+        },
+        {
+          "path": "icones_menu_pirata/png/32/mapa.png",
+          "size": 2039,
+          "sha": "c6b56d25ddf8e353ecfbe7263f5adb36b44dde64"
+        },
+        {
+          "path": "icones_menu_pirata/png/32/personagem.png",
+          "size": 1471,
+          "sha": "8ad017752f617be1b6b7c10e19dcf2edc5214186"
+        },
+        {
+          "path": "icones_menu_pirata/png/48/ajuda.png",
+          "size": 2258,
+          "sha": "e67d4e3f0a6ebc143672240e98d73407b9883a23"
+        },
+        {
+          "path": "icones_menu_pirata/png/48/cacadas.png",
+          "size": 2519,
+          "sha": "930f3cf12b46ebdfc4325bf7122d78eb7fc5b85b"
+        },
+        {
+          "path": "icones_menu_pirata/png/48/configuracoes.png",
+          "size": 913,
+          "sha": "d8c130c2905c22a1b4608a1af13c322b833138c3"
+        },
+        {
+          "path": "icones_menu_pirata/png/48/contratos.png",
+          "size": 1601,
+          "sha": "6b51e1a1907857f702ad87658401ac0d5c9cc12d"
+        },
+        {
+          "path": "icones_menu_pirata/png/48/forja.png",
+          "size": 2310,
+          "sha": "e1d727a929d20c31543874fed79c609a34324f14"
+        },
+        {
+          "path": "icones_menu_pirata/png/48/inventario.png",
+          "size": 2450,
+          "sha": "eaafd1125b9464b9dd5eee667c9ded743f2a20dc"
+        },
+        {
+          "path": "icones_menu_pirata/png/48/mapa.png",
+          "size": 3890,
+          "sha": "2b772a6d3e11f5cbcef9bd83385c2ea5a97b262a"
+        },
+        {
+          "path": "icones_menu_pirata/png/48/personagem.png",
+          "size": 2668,
+          "sha": "848e048229ce8c594f2a20b48a581c9acb43cdf0"
+        },
+        {
+          "path": "icones_menu_pirata/png/512/ajuda.png",
+          "size": 28338,
+          "sha": "bff299dd5f0f4350a88c16681391095769f03b5c"
+        },
+        {
+          "path": "icones_menu_pirata/png/512/cacadas.png",
+          "size": 49131,
+          "sha": "c464f32d330eaf37d638ded70b67bec0f71bb099"
+        },
+        {
+          "path": "icones_menu_pirata/png/512/contratos.png",
+          "size": 23166,
+          "sha": "fd75d99e60386a1651d64a466bc345658ee14cc4"
+        },
+        {
+          "path": "icones_menu_pirata/png/512/forja.png",
+          "size": 42379,
+          "sha": "483d44fa02ad6b17b252d0a287dc2be63c9aac12"
+        },
+        {
+          "path": "icones_menu_pirata/png/512/inventario.png",
+          "size": 22482,
+          "sha": "c6e0466737bf48504e4be0ae653c9fbe4490f8aa"
+        },
+        {
+          "path": "icones_menu_pirata/png/512/mapa.png",
+          "size": 67727,
+          "sha": "608abf3a9aa31e7b980724c6dcff43403a8168c0"
+        },
+        {
+          "path": "icones_menu_pirata/png/512/personagem.png",
+          "size": 40876,
+          "sha": "92fa0b54178c7ea8b71b45d161ae2f2f7550a1aa"
+        },
+        {
+          "path": "icones_menu_pirata/png/64/ajuda.png",
+          "size": 3040,
+          "sha": "f4d945678d018a3bb395e15c0aa7cf142c428a09"
+        },
+        {
+          "path": "icones_menu_pirata/png/64/cacadas.png",
+          "size": 3706,
+          "sha": "a13029ef1e1fe09fc0f7c8712a2d0376c9404c85"
+        },
+        {
+          "path": "icones_menu_pirata/png/64/contratos.png",
+          "size": 1871,
+          "sha": "44ca643944cd91d6b1eb988cd650e9fdee0934b3"
+        },
+        {
+          "path": "icones_menu_pirata/png/64/forja.png",
+          "size": 3256,
+          "sha": "6148e46cc2074d66e399099ff65aeccb07f7963d"
+        },
+        {
+          "path": "icones_menu_pirata/png/64/inventario.png",
+          "size": 3300,
+          "sha": "52532278d9361d246367f6e2da3e016d19e687c0"
+        },
+        {
+          "path": "icones_menu_pirata/png/64/mapa.png",
+          "size": 5775,
+          "sha": "4ed8d567a56384d556fce69ae41677100d389fb8"
+        },
+        {
+          "path": "icones_menu_pirata/png/64/personagem.png",
+          "size": 3806,
+          "sha": "900cab7fc0a4672e628feb311d25fc60ea2b7aa0"
+        },
+        {
+          "path": "icones_menu_pirata/preview_menu.png",
+          "size": 66844,
+          "sha": "ddafaf9d70439a1cf4e26872033e4323fee90938"
+        },
+        {
+          "path": "icones_menu_pirata/svg/ajuda.svg",
+          "size": 1161,
+          "sha": "ac397b61babb3ce4de28c79a0a60059655e64199"
+        },
+        {
+          "path": "icones_menu_pirata/svg/cacadas.svg",
+          "size": 1979,
+          "sha": "dec336e8a1fab3348358502a1bc6a521a086f1b3"
+        },
+        {
+          "path": "icones_menu_pirata/svg/contratos.svg",
+          "size": 2359,
+          "sha": "27625fe1edaf0a6b1f4d3de715bea12023aa03b1"
+        },
+        {
+          "path": "icones_menu_pirata/svg/forja.svg",
+          "size": 3712,
+          "sha": "f4c9b42599b240c6fbd44fed540e0aec0274d661"
+        },
+        {
+          "path": "icones_menu_pirata/svg/inventario.svg",
+          "size": 3207,
+          "sha": "bbdc1c46c5d13171908ae75ae106f26a7d58b8f7"
+        },
+        {
+          "path": "icones_menu_pirata/svg/mapa.svg",
+          "size": 2260,
+          "sha": "ae5dc6f8465660b35809e0ea7816c2b437d1038b"
+        },
+        {
+          "path": "icones_menu_pirata/svg/personagem.svg",
+          "size": 4714,
+          "sha": "eec6988635d5d9637dc8851f2ef56ddedd19611a"
+        },
+        {
+          "path": "pixellab-pip-generations/ilha-porto-20261018/ocean-sand.png",
+          "size": 18312,
+          "sha": "6cf19cf06ce8bb9e3712cfc0e6f720790d374b3f"
+        },
+        {
+          "path": "pixellab-pip-generations/ilha-porto-20261018/port-buildings.png",
+          "size": 142075,
+          "sha": "1d95095f19167a24f93d0b63a82566cdbdfd9520"
+        },
+        {
+          "path": "pixellab-pip-generations/ilha-porto-20261018/sand-grass.png",
+          "size": 18908,
+          "sha": "a47045415e863979e6913883b81d6da38df83467"
+        },
+        {
+          "path": "pixellab-pip-generations/porto-compacto-20261018/harbor-props.png",
+          "size": 98107,
+          "sha": "799b05019ff078e35fb85365cf13735944230f6b"
+        },
+        {
+          "path": "tools/rework-weapons/grip-corrections/08b1fe16f961a6c141205f1b66bdc80b5c6f381145f4022dcbf0325b729cf937.png",
+          "size": 14452,
+          "sha": "7689d3562e619da1edaa90555163b8a23d18f1b2"
+        },
+        {
+          "path": "tools/rework-weapons/grip-corrections/1c375070c7e5ed1a9a74ddb68258fa01d15bf7fc5129aba7d52942f2fbfce1db.png",
+          "size": 12949,
+          "sha": "b919df5d54f257404a10fe29dc986a65b10d9dd7"
+        },
+        {
+          "path": "tools/rework-weapons/grip-corrections/2fc8da30bacf37643dd488794231605e22eab457e49c84e7a8460a3c30c94d50.png",
+          "size": 11810,
+          "sha": "9c2758aa902b40c2e01a190703554f1dd16c80e4"
+        },
+        {
+          "path": "tools/rework-weapons/grip-corrections/995376f4433fe7568ca40ea5e72800a00d6e4ccf9adb9d1c3ce00819274f3b49.png",
+          "size": 12522,
+          "sha": "a3eeace298b004a59c578cff316c4f11d57b52a9"
+        },
+        {
+          "path": "tools/rework-weapons/grip-corrections/f332e2bf15eaa7c1ff72b00e2820fee3d2a16414b99ded2697aa2d23b754da87.png",
+          "size": 13632,
+          "sha": "b38687424ddb5d45c97a5ba6284c71f94907eeae"
+        }
+      ]
+    },
+    "remainingAssetInventory": {
+      "files": 2876,
+      "bytes": 932191839,
+      "scope": "Missing entries of the previously enumerated source asset inventory. Includes images, scripts, data, fonts and other files; not every entry is a required runtime image."
+    },
+    "missingCSSResources": {
+      "files": 211,
+      "bytes": 31024970,
+      "subsetOfRemainingAssetInventory": true,
+      "sources": [
+        {
+          "path": "assets/dawn-manual/water.png",
+          "size": 7871,
+          "sha": "90820e9f2eebc55af72f5f6cf6d00b8020bd1854"
+        },
+        {
+          "path": "assets/ruinas-brasas/water.png",
+          "size": 6385,
+          "sha": "b5c2ab220540bb04c0472bca11b7b9493e822b74"
+        },
+        {
+          "path": "assets/skypiea/celestial-island/scene-4k.webp",
+          "size": 10558968,
+          "sha": "5733dc97049a70fcab0dcf4c70f0ae0c44e4d2a4"
+        },
+        {
+          "path": "assets/ui/captain-hd/accessibility-scene.png",
+          "size": 175914,
+          "sha": "d60cf7556580942cc08d669eb46d34d222b362a5"
+        },
+        {
+          "path": "assets/ui/captain-hd/audio-scene.png",
+          "size": 157720,
+          "sha": "b3998dd6c24d0d30f47a4168bfd1d49b32386234"
+        },
+        {
+          "path": "assets/ui/captain-hd/general-scene.png",
+          "size": 174272,
+          "sha": "a8fc3267261b46482f8b25b93e79d16ba7953dae"
+        },
+        {
+          "path": "assets/ui/captain-hd/graphics-scene.png",
+          "size": 161665,
+          "sha": "3eba79c9312c89f09dae60d3b7ed9686a633cfda"
+        },
+        {
+          "path": "assets/ui/captain-hd/interface-scene.png",
+          "size": 158026,
+          "sha": "c1e6e019e741f90e6074d7493c1e473e67ee6ef4"
+        },
+        {
+          "path": "assets/ui/character-hud/hd/berry-coins.png",
+          "size": 1116805,
+          "sha": "1db1c8780c724fc09217907928d750f39926785c"
+        },
+        {
+          "path": "assets/ui/character-studio/fonts/barlow-semi-condensed-400.woff2",
+          "size": 22300,
+          "sha": "236b542074b84da38b6bf4d47373b64eb5571325"
+        },
+        {
+          "path": "assets/ui/character-studio/fonts/barlow-semi-condensed-700.woff2",
+          "size": 23244,
+          "sha": "d96ddc1d7d5f7d01240202bf804123657cd463f9"
+        },
+        {
+          "path": "assets/ui/character-studio/harbor.png",
+          "size": 104737,
+          "sha": "6772cd640ee46fb28baea39f938d7326b9da7d25"
+        },
+        {
+          "path": "assets/ui/character-studio/sunset-dock.jpg",
+          "size": 204956,
+          "sha": "8a649d3376f7786d1cce64d809aaae71c0fb7ec4"
+        },
+        {
+          "path": "assets/ui/coliseu/frames/bronze.webp",
+          "size": 667444,
+          "sha": "ce9b4455e53e8ae94c1e021c363b54df24236fb6"
+        },
+        {
+          "path": "assets/ui/coliseu/frames/diamante.webp",
+          "size": 763630,
+          "sha": "e3d2196e7863744ea7a21fb4105dd4b1c7dd356d"
+        },
+        {
+          "path": "assets/ui/coliseu/frames/lenda.webp",
+          "size": 836906,
+          "sha": "411ef3f61b385bab41b19846e6c9d59a5ef7cc55"
+        },
+        {
+          "path": "assets/ui/coliseu/frames/mestre.webp",
+          "size": 791236,
+          "sha": "5aeb67fb1f03733b8074023863369728d7cef230"
+        },
+        {
+          "path": "assets/ui/coliseu/frames/platina.webp",
+          "size": 655466,
+          "sha": "84cb6b9a0ea8df15623a8b144e3e2b6507277d95"
+        },
+        {
+          "path": "assets/ui/coliseu/frames/prata.webp",
+          "size": 586086,
+          "sha": "d00eae9534327fa39e3173044fb88dcfe59a07fc"
+        },
+        {
+          "path": "assets/ui/compendium-hd/header.png",
+          "size": 64766,
+          "sha": "9148b9fa760193ccddd78abb8ea1bbdd3e5c923f"
+        },
+        {
+          "path": "assets/ui/compendium-hd/types-atlas.png",
+          "size": 9700,
+          "sha": "e3653e6b617fd1bf66d4445ef5b3e30d27537887"
+        },
+        {
+          "path": "assets/ui/forge-reference/crest.png",
+          "size": 10403,
+          "sha": "029b44202278b13b874eb43170f479ad4fbb5970"
+        },
+        {
+          "path": "assets/ui/forge-reference/forge-fire.png",
+          "size": 133963,
+          "sha": "cac7c9cb01411c7f39ace6ac947a56ede38bee8e"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/action.png",
+          "size": 21101,
+          "sha": "eced980d1dbbf8733e5be8a907bf787ed108b069"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/comparison-panel.png",
+          "size": 145549,
+          "sha": "e280539e7860b46fc8cfe3ce5269148ac4a1d7e0"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/cost-panel.png",
+          "size": 20304,
+          "sha": "4f19a3b89dcbdfe5a27ee6edfb718472bc3aa8d9"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/equipment.png",
+          "size": 143569,
+          "sha": "6e97dac1aac19c204ec1d021134df8630b4e676f"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/extra.png",
+          "size": 14796,
+          "sha": "74185514f96390761f516e56d8b1ae9247a69721"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/filter.png",
+          "size": 8034,
+          "sha": "b0328f0e9b7fdb9dd0a01691b244c69a65819e02"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/fusion-info.png",
+          "size": 17583,
+          "sha": "b9ba860933a10ef10e0e39da59171bc3501e0cb2"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/fusion-inputs.png",
+          "size": 50928,
+          "sha": "768ea28793ba2611737b7890a696e0e3cefe5a0c"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/fusion-pearl-inputs.png",
+          "size": 19677,
+          "sha": "5177001c642ed81e8aff3c85b2a659f9b26fef17"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/fusion-pearl-result.png",
+          "size": 37883,
+          "sha": "5d16cba18ae2f8bb3bc184ca866b771ab9353771"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/fusion-result.png",
+          "size": 48013,
+          "sha": "8dd62707afc7d6c2a3e35d7320f289875fb23a65"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/fusion-stats.png",
+          "size": 16425,
+          "sha": "24665d34ba7789d72eefcb722931c9f5956f8f08"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/fusion-tool.png",
+          "size": 16697,
+          "sha": "07dcbc8b99b7cd3a0ca69a24d77d0394a933b0a1"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/imbue-preview.png",
+          "size": 55041,
+          "sha": "1de60a7ede11488fdcd0939c67d9a5cd0dc544f1"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/item-preview.png",
+          "size": 3565,
+          "sha": "b3440eafd8fa3b89b27ca7b61b8623592a69bfcb"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/item-slot.png",
+          "size": 3309,
+          "sha": "76f62442b6cf6ca959ccbea48023cdaab50e1d54"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/list-toggle.png",
+          "size": 6528,
+          "sha": "a6c700453caa32cf4babfad128254508ad930566"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/material-slot.png",
+          "size": 4463,
+          "sha": "ed6cd69c9f291ee47049f70a00bf0c95dd1ed42b"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/operation.png",
+          "size": 154404,
+          "sha": "c61ddb0d03e4c3775f0a4ee6ae4436f9116a160a"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/pager.png",
+          "size": 6950,
+          "sha": "3f68d524ecf936e57e8ffc4bfc6e7c1a12bd9d25"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/pearl-catalog.png",
+          "size": 5104,
+          "sha": "aee7f30a41eb20ad5f506adb24861d39a9aed3e0"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/pearl-slot.png",
+          "size": 4380,
+          "sha": "2d1098667128c2f0d48b6e252da782944bc154bf"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/portrait-panel.png",
+          "size": 139211,
+          "sha": "52dba3c37185ccd5f21e06d143d4bb5f0be23885"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/resource-card.png",
+          "size": 11344,
+          "sha": "d0b349922aa97168ae50f8121974eddf65dc0dd5"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/result-stage.png",
+          "size": 13959,
+          "sha": "05cb0a8e43be12aee0112147595f8ef3a54d96e2"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/risk.png",
+          "size": 12217,
+          "sha": "ea910cf660d904920d54909ea5298a7a93513585"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/search.png",
+          "size": 9867,
+          "sha": "0c2862cccb00b20218fe02fb7318e23e127c4641"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/smith-tall.png",
+          "size": 64081,
+          "sha": "12acf96e6fcebf8967995394607954b0ede295f3"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/smith.png",
+          "size": 44652,
+          "sha": "9825827a0071ce08a0cf63d8fedbdedba94ba210"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/socket.png",
+          "size": 18749,
+          "sha": "90fcdebc74baf16eb56316bfa1b125871b187588"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/subtab-active.png",
+          "size": 24263,
+          "sha": "83510d17d41ab90e16446a43b47465dc94020019"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/subtab.png",
+          "size": 23101,
+          "sha": "fa10abef884af6ed3ecd9102308a7047c2ef0fe7"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/upgrade-action.png",
+          "size": 27745,
+          "sha": "9ea28b3f3e583a29701155e3a8a6c3c63f858efe"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/upgrade.png",
+          "size": 150087,
+          "sha": "0e50d3a2fb18ab7b5cc79a14bfcee8ca624b3c01"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/warning.png",
+          "size": 11592,
+          "sha": "5865ae8ebe1d8ed281e860d9c4e5f668bfd591cd"
+        },
+        {
+          "path": "assets/ui/forge-reference/frames/window.png",
+          "size": 273141,
+          "sha": "57f2ec0870e65606001285dc189f0322ebc65ab9"
+        },
+        {
+          "path": "assets/ui/honors-hd/achievement-icons.png",
+          "size": 73971,
+          "sha": "af28149ca3a69c5f31e22d375d980a530e6745e4"
+        },
+        {
+          "path": "assets/ui/honors-hd/button-dark.png",
+          "size": 5175,
+          "sha": "82cdc37a59118757744622d94b87e75a0301799b"
+        },
+        {
+          "path": "assets/ui/honors-hd/button-gold.png",
+          "size": 2634,
+          "sha": "4c6729c820205aa0241c485338f612393ba6b032"
+        },
+        {
+          "path": "assets/ui/honors-hd/faction-banner.png",
+          "size": 93774,
+          "sha": "979cb2764986733038cd0e210cd63fea064004a7"
+        },
+        {
+          "path": "assets/ui/honors-hd/header.png",
+          "size": 69897,
+          "sha": "3fb4e91e8d073fe344c3dc9108fb7211ed65c671"
+        },
+        {
+          "path": "assets/ui/honors-hd/medals.png",
+          "size": 27021,
+          "sha": "fde248a4d61273853ddf2882e9cfadd9799d92a7"
+        },
+        {
+          "path": "assets/ui/hud-expedition/button.png",
+          "size": 39858,
+          "sha": "59b35a1a5ffa2cab956d6448a95dd808430ad6e9"
+        },
+        {
+          "path": "assets/ui/hud-expedition/chevrons.png",
+          "size": 4837,
+          "sha": "5bead5d26d8ca8027a2283dea7ea5698b0b8b04a"
+        },
+        {
+          "path": "assets/ui/hud-expedition/panel.png",
+          "size": 309386,
+          "sha": "4f2e8d930cd933bda257ef3974ba5f0c353e6a4d"
+        },
+        {
+          "path": "assets/ui/hud-expedition/plaque-lit.png",
+          "size": 104385,
+          "sha": "983ede91abc175066a13435d4546479a4913d6ea"
+        },
+        {
+          "path": "assets/ui/hud-expedition/plaque.png",
+          "size": 78355,
+          "sha": "c7915e29fe61aa3f25bf33d08f616e706c862680"
+        },
+        {
+          "path": "assets/ui/hud-nautical-v2/helm-crest.png",
+          "size": 1284956,
+          "sha": "48a2d79ddabaccf61d8c910ee8686b4d03d37b3d"
+        },
+        {
+          "path": "assets/ui/hud-nautical-v2/rail-frame.png",
+          "size": 388410,
+          "sha": "5a0e275f86368f3c4dc6d13464d4d17cc1eebfec"
+        },
+        {
+          "path": "assets/ui/hud-nautical-v2/rope-frame.png",
+          "size": 998662,
+          "sha": "c1da21e0d91f8c38c830f2decf1f919d107d68da"
+        },
+        {
+          "path": "assets/ui/hud-potions/buy-hover.png",
+          "size": 16324,
+          "sha": "2da3b7afeee5c2fb4880c82a8b0bb1b283ae065c"
+        },
+        {
+          "path": "assets/ui/hud-potions/buy-press.png",
+          "size": 15655,
+          "sha": "84d67aed6e3e203849dcf9c9755122a336ece6bf"
+        },
+        {
+          "path": "assets/ui/hud-potions/buy.png",
+          "size": 12182,
+          "sha": "5b55c244aa60e9163e657848be58a3709d29881d"
+        },
+        {
+          "path": "assets/ui/hud-potions/key-q.png",
+          "size": 7416,
+          "sha": "a3d123a2b47ed526a493eaf1c85c798751b90b98"
+        },
+        {
+          "path": "assets/ui/hud-potions/slot-hover.png",
+          "size": 26409,
+          "sha": "4521c06f043f12a7e122494348b323afaa1c68e5"
+        },
+        {
+          "path": "assets/ui/hud-potions/slot-press.png",
+          "size": 26802,
+          "sha": "e7e7d1cd564e9ec159a3c72594de6b2258700940"
+        },
+        {
+          "path": "assets/ui/hud-potions/slot.png",
+          "size": 20061,
+          "sha": "c2c1343af27914ee049345657410d1f6b1ce3589"
+        },
+        {
+          "path": "assets/ui/hud-status-reference/frame.png",
+          "size": 1889501,
+          "sha": "bd374b075803d7cc9a571a4471f409485913443c"
+        },
+        {
+          "path": "assets/ui/hud-status-reference/ornaments.png",
+          "size": 1319367,
+          "sha": "2d4212c155a3d93355a2f84c3d8a728fbddbb678"
+        },
+        {
+          "path": "assets/ui/inventory-final/icons/attack.png",
+          "size": 7573,
+          "sha": "e35149147ea01ab00abfd50cba03c2e2123ca780"
+        },
+        {
+          "path": "assets/ui/inventory-final/icons/bag.png",
+          "size": 10783,
+          "sha": "c4726d6fb0e60a5e68f90ffdf2e0dc14d73003bf"
+        },
+        {
+          "path": "assets/ui/inventory-final/negative.png",
+          "size": 2942,
+          "sha": "325f9dad599c6888eeef2ba25e31a293ae5c995f"
+        },
+        {
+          "path": "assets/ui/inventory-final/positive.png",
+          "size": 3918,
+          "sha": "b03875b0e9c0dcdb7d1bd0ecf7a5effb64c20dc5"
+        },
+        {
+          "path": "assets/ui/inventory-final/primary.png",
+          "size": 3844,
+          "sha": "496c7a124c4708c9cef7e7e2c6a0b477debe4d27"
+        },
+        {
+          "path": "assets/ui/inventory-final/secondary.png",
+          "size": 4144,
+          "sha": "ee33d41c0cb9307e97455a2af2178856751647d2"
+        },
+        {
+          "path": "assets/ui/inventory-hd/fonts/AlegreyaSC-Bold.ttf",
+          "size": 378796,
+          "sha": "d9d0ed84fc244c13fe39e7fccf7f9e0cf1fc401e"
+        },
+        {
+          "path": "assets/ui/inventory-hd/frame-v2.png",
+          "size": 44434,
+          "sha": "cc4777d7fbce860dffb7757b72f85300162583b1"
+        },
+        {
+          "path": "assets/ui/inventory-hd/heading-v2.png",
+          "size": 11170,
+          "sha": "aec755a90d88e1c611920b579509adce072903ca"
+        },
+        {
+          "path": "assets/ui/inventory-hd/slot.png",
+          "size": 2514,
+          "sha": "3e9cb6b6d78f1b45c2c20502431830f061135b6a"
+        },
+        {
+          "path": "assets/ui/inventory-hd/tab-v2.png",
+          "size": 7400,
+          "sha": "324571aafb8183adf0ef062072671d25e2bc55a7"
+        },
+        {
+          "path": "assets/ui/inventory-reference/anchor.png",
+          "size": 2052,
+          "sha": "3533ddaaddac5e0af8ce7c5ccdbfda665d2f15ea"
+        },
+        {
+          "path": "assets/ui/inventory-reference/avatar-chart.png",
+          "size": 82046,
+          "sha": "f312f746644a2a84121c2c24eeb1d07ed2890e08"
+        },
+        {
+          "path": "assets/ui/inventory-reference/boots.png",
+          "size": 2525,
+          "sha": "5dafcf3b15906d71afeab367292cf0019bedcca2"
+        },
+        {
+          "path": "assets/ui/inventory-reference/coat.png",
+          "size": 3006,
+          "sha": "b711ff0e295968063bfc2545e4ae0db8d18151d6"
+        },
+        {
+          "path": "assets/ui/inventory-reference/field.png",
+          "size": 4251,
+          "sha": "cfa29b5dffa7c54e6d734eb1f5310c47ba8bcc37"
+        },
+        {
+          "path": "assets/ui/inventory-reference/head.png",
+          "size": 2341,
+          "sha": "208d46343e1285ab75e97168dd9b3bf46102d96c"
+        },
+        {
+          "path": "assets/ui/inventory-reference/legs.png",
+          "size": 2832,
+          "sha": "5b036d4e99a70c14df21fa7bd8112ee6b83e1c37"
+        },
+        {
+          "path": "assets/ui/inventory-reference/nameplate.png",
+          "size": 6565,
+          "sha": "b1a26afeda622011a8fd143c20b7374c0ed6d3d3"
+        },
+        {
+          "path": "assets/ui/inventory-reference/necklace.png",
+          "size": 1188,
+          "sha": "4aef22bb92f8633d4417c8b274a93307e616944e"
+        },
+        {
+          "path": "assets/ui/inventory-reference/plaque.png",
+          "size": 21200,
+          "sha": "7d26bf31efa96fc96727d57a825f8b00231105ad"
+        },
+        {
+          "path": "assets/ui/inventory-reference/ring.png",
+          "size": 2531,
+          "sha": "eb91957a58d30f682ff6676f4adabcc01b658f38"
+        },
+        {
+          "path": "assets/ui/inventory-reference/slot-rim.png",
+          "size": 2140,
+          "sha": "f80fdce4aba7d8793e90eb89c8026821c41b004c"
+        },
+        {
+          "path": "assets/ui/inventory-reference/tab-active.png",
+          "size": 4416,
+          "sha": "885e353993d3f30fb16b491f2a73a71d899832b5"
+        },
+        {
+          "path": "assets/ui/inventory-reference/tab.png",
+          "size": 3443,
+          "sha": "6a180a0d50bd3205c84017caba0f3a0015a9befb"
+        },
+        {
+          "path": "assets/ui/inventory-reference/weapon.png",
+          "size": 1735,
+          "sha": "a71f959868dc946126939536c229bdf1e685a252"
+        },
+        {
+          "path": "assets/ui/nautical/bars/energy.webp",
+          "size": 104,
+          "sha": "a5e09bf9031fbc3d9679da76b4c36cb692b4d116"
+        },
+        {
+          "path": "assets/ui/nautical/bars/experience.webp",
+          "size": 76,
+          "sha": "8722033ff37815ba501fd15a7f3f50414e268f29"
+        },
+        {
+          "path": "assets/ui/nautical/bars/health.webp",
+          "size": 102,
+          "sha": "0ca575aba89df31b3ba329f70a10290fa252cf18"
+        },
+        {
+          "path": "assets/ui/nautical/bars/track.webp",
+          "size": 92,
+          "sha": "028960d82d014e55993e5dfaf15354cfed0302d2"
+        },
+        {
+          "path": "assets/ui/nautical/buttons/disabled.webp",
+          "size": 146,
+          "sha": "3687e908d67bcf1211ad9bd1501cc08e0278f82f"
+        },
+        {
+          "path": "assets/ui/nautical/buttons/focus.webp",
+          "size": 198,
+          "sha": "df41d6fed7f35f29279c4d2f00eaa20f044447b9"
+        },
+        {
+          "path": "assets/ui/nautical/buttons/hover.webp",
+          "size": 198,
+          "sha": "df41d6fed7f35f29279c4d2f00eaa20f044447b9"
+        },
+        {
+          "path": "assets/ui/nautical/buttons/normal.webp",
+          "size": 146,
+          "sha": "3687e908d67bcf1211ad9bd1501cc08e0278f82f"
+        },
+        {
+          "path": "assets/ui/nautical/buttons/pressed.webp",
+          "size": 164,
+          "sha": "bd00b9af0f7a9c190e47f1ace158390fe5de8044"
+        },
+        {
+          "path": "assets/ui/nautical/buttons/selected.webp",
+          "size": 154,
+          "sha": "a6ed95f19f284c02b600d79ed4cfaa112645d8bd"
+        },
+        {
+          "path": "assets/ui/nautical/frames/compact.webp",
+          "size": 274,
+          "sha": "1d651855a85954d7333e1be10070cc580e0efec8"
+        },
+        {
+          "path": "assets/ui/nautical/frames/parchment.webp",
+          "size": 702,
+          "sha": "59d3b87110ce978fd28ea3f8cec141dc42971321"
+        },
+        {
+          "path": "assets/ui/nautical/frames/window.webp",
+          "size": 702,
+          "sha": "59d3b87110ce978fd28ea3f8cec141dc42971321"
+        },
+        {
+          "path": "assets/ui/nautical/headers/rope.webp",
+          "size": 442,
+          "sha": "cb81bf3e6f1d724953fbd90a3f5380f06140250e"
+        },
+        {
+          "path": "assets/ui/nautical/panels/navy.webp",
+          "size": 38,
+          "sha": "3a6eb418ae640e3af59d543d9620e81626505ffb"
+        },
+        {
+          "path": "assets/ui/nautical/panels/parchment.webp",
+          "size": 38,
+          "sha": "5eb689b5af2790a25ce5380965a92151fac2e91b"
+        },
+        {
+          "path": "assets/ui/nautical/panels/sea.webp",
+          "size": 38,
+          "sha": "70e8f952d49e192610b577391074598ef8810109"
+        },
+        {
+          "path": "assets/ui/nautical/panels/wood.webp",
+          "size": 38,
+          "sha": "70669462759aebc2b04bf98be5d44d16777a8ea4"
+        },
+        {
+          "path": "assets/ui/nautical/slots/empty.webp",
+          "size": 178,
+          "sha": "040f24309f731de98f4b35cb5a9355bf527e6739"
+        },
+        {
+          "path": "assets/ui/nav-menu/frame.png",
+          "size": 105691,
+          "sha": "3bcace43c92366d491a66a2aa31ceb424d581560"
+        },
+        {
+          "path": "assets/ui/navigator/control.webp",
+          "size": 204,
+          "sha": "47ce5e19745a69dab976ec9b574b9351610e5a41"
+        },
+        {
+          "path": "assets/ui/navigator/energy-icon.webp",
+          "size": 110,
+          "sha": "f501a1cfca9bb59afdccaa296c0034a45010527e"
+        },
+        {
+          "path": "assets/ui/navigator/energy.webp",
+          "size": 84,
+          "sha": "98fe2a4dd7a2e3209d675b20db82f7ddaeddeae3"
+        },
+        {
+          "path": "assets/ui/navigator/fonts/alegreya-sans-500.woff2",
+          "size": 23928,
+          "sha": "7d10231a33e0b9f2b43a29246c953e9b2ff429d2"
+        },
+        {
+          "path": "assets/ui/navigator/fonts/alegreya-sans-700.woff2",
+          "size": 23976,
+          "sha": "a23520a2db3080648752c0dc6f06d00575db7399"
+        },
+        {
+          "path": "assets/ui/navigator/gold.webp",
+          "size": 70,
+          "sha": "ad9e6fa09ab4c15690d93650a2ebde2d7fd2cad6"
+        },
+        {
+          "path": "assets/ui/navigator/health.webp",
+          "size": 80,
+          "sha": "940defa2d0131d81b8777769db855ec8813e0d56"
+        },
+        {
+          "path": "assets/ui/navigator/heart-icon.webp",
+          "size": 108,
+          "sha": "4a50fe3e6d2bac8f1c0b56d51734171ab331f1aa"
+        },
+        {
+          "path": "assets/ui/navigator/ink.webp",
+          "size": 38,
+          "sha": "195be3a692e8a8404ad124894340730474c6ab8b"
+        },
+        {
+          "path": "assets/ui/navigator/panel.webp",
+          "size": 612,
+          "sha": "d17dc8d1488c4a4e7297029aa67f5293367fbe6b"
+        },
+        {
+          "path": "assets/ui/navigator/paper-fill.webp",
+          "size": 38,
+          "sha": "c4fd448ba9f64e02ab5df9949d0741cf184e5f8b"
+        },
+        {
+          "path": "assets/ui/navigator/paper.webp",
+          "size": 130,
+          "sha": "6cb9a608a3e1f33df276926a146a523fe3f9f35b"
+        },
+        {
+          "path": "assets/ui/navigator/portrait.webp",
+          "size": 354,
+          "sha": "b8e0ca80e7377cac131b5a6334e1ae2f6ce53213"
+        },
+        {
+          "path": "assets/ui/navigator/rule.webp",
+          "size": 38,
+          "sha": "28eb21e6a223c2bfd00b3f70445f6c66eb977071"
+        },
+        {
+          "path": "assets/ui/navigator/slate.webp",
+          "size": 38,
+          "sha": "7e3f47fd8c8874062caaffcaeb318fc913e7203e"
+        },
+        {
+          "path": "assets/ui/navigator/window.webp",
+          "size": 544,
+          "sha": "cf61299bbcfd11ca84a7be05d8f01f203e55a776"
+        },
+        {
+          "path": "assets/ui/navio-luffy.png",
+          "size": 22408,
+          "sha": "afac8e2a0bc9900e839a40c809966aae56cd7c60"
+        },
+        {
+          "path": "assets/ui/notifications/pixel-digits.ttf",
+          "size": 2572,
+          "sha": "29c39f6035948980a530119228a76d8f213f109b"
+        },
+        {
+          "path": "assets/ui/port-chat/close.png",
+          "size": 12655,
+          "sha": "6f85d334a9c775f3aad99f19c308c5bfd2216fa3"
+        },
+        {
+          "path": "assets/ui/port-chat/frame.png",
+          "size": 412445,
+          "sha": "924e2713fa53371c75f16514df4314b0d91135ad"
+        },
+        {
+          "path": "assets/ui/port-chat/header.png",
+          "size": 161871,
+          "sha": "c7ea1c98dd0369e4d9804a2f6d0e90d9d715b041"
+        },
+        {
+          "path": "assets/ui/port-chat/input.png",
+          "size": 42633,
+          "sha": "069b4cbc033b53a8ea9d0a83300c36dd2aac49e5"
+        },
+        {
+          "path": "assets/ui/port-chat/messages.png",
+          "size": 175706,
+          "sha": "470c792d63a9c10bfff30a55a089ea894a9281f2"
+        },
+        {
+          "path": "assets/ui/port-chat/scroll-down.png",
+          "size": 1851,
+          "sha": "ffbf49a9a6b1069087b5a15dac0996b4e8cac4dd"
+        },
+        {
+          "path": "assets/ui/port-chat/scroll-thumb.png",
+          "size": 4933,
+          "sha": "de40407b4fed660c45c8e6748753207161f39475"
+        },
+        {
+          "path": "assets/ui/port-chat/scroll-track.png",
+          "size": 1866,
+          "sha": "58640ec540883c595a3f3b123c3ae3131e7a2a93"
+        },
+        {
+          "path": "assets/ui/port-chat/scroll-up.png",
+          "size": 1771,
+          "sha": "53f8d199d9ff364e93b92347e78deaebd987c965"
+        },
+        {
+          "path": "assets/ui/port-chat/send.png",
+          "size": 31706,
+          "sha": "d4b14b6666fb06a998a8e5b1467c76e22a379050"
+        },
+        {
+          "path": "assets/ui/port-chat/tab-active.png",
+          "size": 42244,
+          "sha": "8a4319a1dcc8937495a8c36db6acfa4160bfcd18"
+        },
+        {
+          "path": "assets/ui/port-chat/tab.png",
+          "size": 26740,
+          "sha": "d228fdf0072f2c6cc3617970b03ea022a0f0d19b"
+        },
+        {
+          "path": "assets/ui/rebrand-adventure/empty-ranking.webp",
+          "size": 12926,
+          "sha": "5f2bbeb4e5ee741d549bc9a8d5a30c5076a428ac"
+        },
+        {
+          "path": "assets/ui/rebrand-adventure/header-compass.png",
+          "size": 18321,
+          "sha": "df80a0f5cdaee1aef951a55e9682ba3113ae66cb"
+        },
+        {
+          "path": "assets/ui/rebrand-v4/access-lock.webp",
+          "size": 14036,
+          "sha": "9f31024b5934da3aaff1b6866c26e11ed1b18d3c"
+        },
+        {
+          "path": "assets/ui/rebrand-v4/anchor.webp",
+          "size": 4386,
+          "sha": "ff5a7a2d6fbb2b11440cc17c4953664a44a380fc"
+        },
+        {
+          "path": "assets/ui/rebrand-v4/coby-berry.webp",
+          "size": 6420,
+          "sha": "660a556f9330ca4f41064ec3033e0d6b42575a14"
+        },
+        {
+          "path": "assets/ui/rebrand-v4/compass.webp",
+          "size": 36348,
+          "sha": "85fb1afe0ea2b9dedfacf2a4323cc51cec51c4d9"
+        },
+        {
+          "path": "assets/ui/rebrand-v4/energy.webp",
+          "size": 12006,
+          "sha": "2a3c5b5a14a2064d54e68b94134fa67042a500d7"
+        },
+        {
+          "path": "assets/ui/rebrand-v4/life.webp",
+          "size": 12146,
+          "sha": "ba1adea3aebe6bcbc3abfdf8c00cf8ea9c078315"
+        },
+        {
+          "path": "assets/ui/rebrand-v4/sea-left.webp",
+          "size": 58618,
+          "sha": "619f89f714d0b500d5f8a9f03bd42565f044f234"
+        },
+        {
+          "path": "assets/ui/rebrand-v4/sea-right.webp",
+          "size": 61380,
+          "sha": "b6d22eabf3aac6dea57c65492b582d299c0315e9"
+        },
+        {
+          "path": "assets/ui/social-v4/contacts.webp",
+          "size": 7938,
+          "sha": "46f880f38cadec14dd3ff79ad10c104d5fb50303"
+        },
+        {
+          "path": "assets/ui/social-v4/flag.webp",
+          "size": 4494,
+          "sha": "f465c51460eb35d2ea37c16307c8c4e907a61253"
+        },
+        {
+          "path": "assets/ui/social-v4/header-wind.webp",
+          "size": 7692,
+          "sha": "e1c641403c46528063451654fbc71998b3ad61d6"
+        },
+        {
+          "path": "assets/ui/social-v4/invite.webp",
+          "size": 5846,
+          "sha": "68d8f3edb7069d63582ff7ead4c9fe206697a9be"
+        },
+        {
+          "path": "assets/ui/social-v4/mail.webp",
+          "size": 10110,
+          "sha": "f1c5d96c6e79773529d74a68fdc3e083d11bbc9e"
+        },
+        {
+          "path": "assets/ui/social-v4/market-compass.webp",
+          "size": 2912,
+          "sha": "16df4db1b79549258c016761508debce199c1e04"
+        },
+        {
+          "path": "assets/ui/social-v4/party-map.webp",
+          "size": 6734,
+          "sha": "15121bc474068d91d194bce45058ddb364f36f40"
+        },
+        {
+          "path": "assets/ui/social-v4/party.webp",
+          "size": 19070,
+          "sha": "42a060866c30bcebba09bf8b76e029540b66d777"
+        },
+        {
+          "path": "assets/ui/social-v4/proposal.webp",
+          "size": 6072,
+          "sha": "740e047acbfd370b2ee20982abdf8e9f48201da8"
+        },
+        {
+          "path": "assets/ui/social-v4/purchase.webp",
+          "size": 4288,
+          "sha": "5be4dc7583deee21b4c8045997f5379440385a72"
+        },
+        {
+          "path": "assets/ui/social-v4/review-buy-fragment.webp",
+          "size": 3132,
+          "sha": "5bef8c68a73c673443897cf0993ddf42177d1b5e"
+        },
+        {
+          "path": "assets/ui/social-v4/review-create.webp",
+          "size": 2604,
+          "sha": "7365a01f2b4fc35aaab2c6aa53024d16ae6ee9db"
+        },
+        {
+          "path": "assets/ui/social-v4/review-dissolve.webp",
+          "size": 3450,
+          "sha": "848865ab372772251b66d38ecee566dcf5cd99ef"
+        },
+        {
+          "path": "assets/ui/social-v4/review-donate.webp",
+          "size": 2910,
+          "sha": "81f8447eeae6b44ad4041d9a76e18fe64524d7cf"
+        },
+        {
+          "path": "assets/ui/social-v4/review-kick.webp",
+          "size": 1956,
+          "sha": "189e61bceead7b73d37ecbb7915512ae51bfd44c"
+        },
+        {
+          "path": "assets/ui/social-v4/review-leave.webp",
+          "size": 3082,
+          "sha": "54f474cfef205b5867b21f2ab4f987d96b3f3b36"
+        },
+        {
+          "path": "assets/ui/social-v4/review-party-kick.webp",
+          "size": 1928,
+          "sha": "e54b7156b4bcc49300cd094f5296a6428d751f50"
+        },
+        {
+          "path": "assets/ui/social-v4/review-party-leave.webp",
+          "size": 2706,
+          "sha": "96c52a1a5ef621b4612e4d61a7bf70324d57880d"
+        },
+        {
+          "path": "assets/ui/social-v4/review-profession.webp",
+          "size": 2408,
+          "sha": "ee3efa49b69bdf580d5f0dd156e8aada2fdf6809"
+        },
+        {
+          "path": "assets/ui/social-v4/review-transfer.webp",
+          "size": 2900,
+          "sha": "051cd043eef7cc7b863745457f9da9e81dd3bda4"
+        },
+        {
+          "path": "assets/ui/social-v4/review-upgrade.webp",
+          "size": 2696,
+          "sha": "c126a922519e4df5d8120057284c4adb2a965eaf"
+        },
+        {
+          "path": "assets/ui/social-v4/sales.webp",
+          "size": 4916,
+          "sha": "9216b80aa99c6d412a297cda85583e3e714cf72e"
+        },
+        {
+          "path": "assets/ui/social-v4/trade.webp",
+          "size": 11274,
+          "sha": "c05632d90c09bad315aa3f498ecb9bbbf5eb6479"
+        },
+        {
+          "path": "assets/ui/social/button-frame.png",
+          "size": 5640,
+          "sha": "e054995752941503eb0561dc93ff6c23962155ee"
+        },
+        {
+          "path": "assets/ui/talents/ocean-background.jpeg",
+          "size": 1936935,
+          "sha": "9dd6ed8bc409d336e91201cd0839bbab3318639c"
+        },
+        {
+          "path": "assets/ui/talents/talent_anchor.png",
+          "size": 138702,
+          "sha": "83f0a87b25d2ce6d4e3daf45831342c0d4560de8"
+        },
+        {
+          "path": "assets/ui/talents/talent_heart.png",
+          "size": 96334,
+          "sha": "3c5fa82d38beea9a041b752dd6e7c6698bb2e55f"
+        },
+        {
+          "path": "assets/ui/talents/talent_star.png",
+          "size": 161035,
+          "sha": "ca69d7ba64133552d04237612f1f8a47c6f34484"
+        },
+        {
+          "path": "assets/ui/voyage-hd/alabasta.png",
+          "size": 145217,
+          "sha": "c70caefd7b530476d947851128626188d1dcbe28"
+        },
+        {
+          "path": "assets/ui/voyage-hd/east-blue.png",
+          "size": 142036,
+          "sha": "265062435149985fa5fd882116a3b8a2327a14c6"
+        },
+        {
+          "path": "assets/ui/voyage-hd/header.png",
+          "size": 56358,
+          "sha": "29395aa6eebd5f9a2e2d2d732064133b4c4020bd"
+        },
+        {
+          "path": "assets/ui/voyage-hd/prison.png",
+          "size": 87810,
+          "sha": "8631b8307e5decb1d8e1add48770547844e5da45"
+        },
+        {
+          "path": "assets/ui/voyage-hd/region-icons.png",
+          "size": 7462,
+          "sha": "c1b3f3f1857503c450e1c19b13837bf1fc826e85"
+        },
+        {
+          "path": "assets/ui/war-v4/book.webp",
+          "size": 2086,
+          "sha": "3cb0850eb88a15323f6e4cac6d441f4ff626f6b0"
+        },
+        {
+          "path": "assets/ui/war-v4/castle.webp",
+          "size": 4330,
+          "sha": "3f0eb0472ef901a76f713f2bfa0f22b219149c5e"
+        },
+        {
+          "path": "assets/ui/war-v4/compass.webp",
+          "size": 12126,
+          "sha": "41d1fe7e5309651196d24b0f1adcf894dae781f2"
+        },
+        {
+          "path": "assets/ui/war-v4/flag.webp",
+          "size": 2272,
+          "sha": "f767b5ceb90560c4f5ded1f0fde1ae8418b355cc"
+        },
+        {
+          "path": "assets/ui/war-v4/fonts/source-sans-3.woff2",
+          "size": 164736,
+          "sha": "d1537d81b4b5488baf83c1741ddc26e4046c5e65"
+        },
+        {
+          "path": "assets/ui/war-v4/fonts/source-serif-4-bold.woff2",
+          "size": 112824,
+          "sha": "39d18a03c217f3b40ea150c5d2210dea1c52782e"
+        },
+        {
+          "path": "assets/ui/war-v4/gift.webp",
+          "size": 2568,
+          "sha": "2fc7218e7ecd4942ea8b21a8ea7c2b32bb69fa0d"
+        },
+        {
+          "path": "assets/ui/war-v4/group.webp",
+          "size": 1960,
+          "sha": "0112e8fad56977d1bdea5b19034ab938353dfebf"
+        },
+        {
+          "path": "assets/ui/war-v4/palm.webp",
+          "size": 2004,
+          "sha": "fce14282c231e3914abaa844d7f7c67f8ace3255"
+        },
+        {
+          "path": "assets/ui/war-v4/register.webp",
+          "size": 27954,
+          "sha": "396213a06f2db95e11a3cbcfedc991c0d822fb52"
+        }
+      ]
+    },
+    "verificationBypassed": false,
+    "sourceCodeChangedToUnblockBuild": false,
+    "scope": "The full client build command completed after 165 original source files were recovered and independently checked by Git blob SHA. Some copy/catalog stages enumerate only present files, so exit 0 in this partial checkout does not establish complete publication resources. The current dist must not be treated as a complete release.",
+    "nextAction": "On the VPS, use a complete isolated checkout of the reviewed PR head; verify local blobs against its Git tree; run the full build, focused/browser/general tests and resolve CI before activating the complete dist through the existing release process.",
+    "pathVariantIntegrity": {
+      "variants": 3192,
+      "missingOrCorrupt": 0,
+      "catalog": "game-content-a95146a08b8f7c5736130064.json",
+      "catalogSHA256": "a95146a08b8f7c573613006436a61a7c58cd5217531aca8ff97f6414cef3a464"
+    },
+    "chromiumOnGeneratedAtlas": {
+      "command": "CHROME_PATH=/caminho/chromium node tests/sprite-atlas-browser.cjs dist",
+      "exitCode": 0,
+      "results": {
+        "sourceImages": 1401,
+        "frames": 11878,
+        "samples": 47512,
+        "differingSamples": 0,
+        "differentBytes": 0,
+        "packedOriginalRequests": 0,
+        "atlasRequests": 164,
+        "examples": []
+      },
+      "logSHA256": "7937acc75ffd240930f9e196ca0ee194f9476e1c4c6ca0da6b722129e023aec4"
+    }
+  },
+  "vpsHandoff": {
+    "guide": "docs/CREATURE-WEBP-OPTIMIZATION.md#retomada-pelo-codex-da-vps",
+    "entrypoint": "docs/AI-HANDOFF.md",
+    "checkoutVerifierValidated": {
+      "completeCheckoutWithAttributesAndSymlink": true,
+      "missingSparseFileRejected": true,
+      "modifiedTrackedFileRejected": true
+    },
+    "request": "Continue from the saved point and leave the PR open with concrete pending work for the server VPS Codex if it cannot be completed here."
+  }
+}
