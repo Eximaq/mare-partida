@@ -34,7 +34,7 @@ assert.ok(game.includes('Math.min(fittedZoom,MareHudTelemetry.maxZoom)'), 'the v
 assert.match(game,/\(event\.clientX-rect\.left\)\*W\/rect\.width/,'canvas click scales with logical zoom');
 assert.match(game,/\(event\.clientY-rect\.top\)\*H\/rect\.height/,'canvas click y scales with zoom');
 assert.match(game,/canvas\.addEventListener\('wheel',/);
-assert.match(game,/document\.querySelector\('\.dashboard'\)\.appendChild\(tracker\)/,'XP/h is independent from the journal');
+assert.match(game,/skillBar\.appendChild\(tracker\)/,'XP/h is independent from the journal');
 assert.match(game,/session\.elapsed,xp:session\.xp/);
 assert.match(game,/tracker\.hidden=!telemetry\.active/,'XP/h hidden in lobby');
 assert.match(game,/if\(xp>0&&scene!=='hunt'\)/,'redundant XP popup removed only while hunting');
