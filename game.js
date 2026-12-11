@@ -413,7 +413,7 @@
   }
   function deferOnlineWalk(){
     return onlineMoveWorking==='world.move'||onlineMoveWorking==='world.stop'||
-      (!onlineMoveWorking&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending&&performance.now()<onlineMoveSendAt);
+      (!onlineMoveWorking&&(ONLINE_GAME.busy||ONLINE_GAME.pending?!!queuedOnlineWalk:performance.now()<onlineMoveSendAt));
   }
   function isArchipelagoHunt(){
     const battle=ONLINE_GAME?.data?.online.battle;
@@ -2603,14 +2603,23 @@
       queuedOnlineWalk=null;
     }
     onlineMoveWorking=action;
-    let accepted=false;
+    let accepted=false,superseded=false;
     try{await ONLINE_GAME.command(action,payload);accepted=true;if(close)closePanel();}
-    catch(error){lobbyAction=null;lobbyDestination=null;onlineUI?.error(error);}
+    catch(error){
+      lobbyAction=null;lobbyDestination=null;
+      // The session has reconciled this conflict. Discard the failed move,
+      // not a newer unsent input. Never retry the rejected destination.
+      superseded=error.code==='state_version_conflict'&&!!queuedOnlineWalk&&
+        (action==='world.move'||action==='world.stop');
+      if(!superseded)onlineUI?.error(error);
+    }
     finally{
-      preview?.presentation.settle(preview.id,performance.now(),{accepted});
+      const newer=superseded&&queuedOnlineWalk?.preview;
+      if(!newer||newer.presentation!==preview?.presentation||newer.id<=preview.id)
+        preview?.presentation.settle(preview.id,performance.now(),{accepted});
       onlineMoveWorking=null;
       void flushOnlinePvpMovement();
-      if(accepted)flushOnlineWalk();
+      if(accepted||superseded)flushOnlineWalk();
       else{queuedOnlineWalk?.preview?.presentation.cancel(performance.now());queuedOnlineWalk=null;}
     }
   }
@@ -2649,7 +2658,7 @@
     if(prison&&oldFloor!==prison.floor){prisonFloor=prison.floor;setAreaLabels();if(currentPanel==='prison')renderPanel();}
     const battle=ONLINE_GAME.data.online.battle,effects=battle?.fruit?.effects,special=!!(effects?.action||effects?.dash),predict=!!onlinePvpMovementContext()&&!special;
     if(onlineWorldFrame?.snapshot!==w||onlineWorldFrame?.predict!==predict){
-      const presentation=onlineWorldFrame?.special===special&&onlineWorldFrame?.predict===predict?onlineWorldFrame.presentation:MareOnlineGameUI.createWorldPresentation({walk:!special,predict,route:(from,to)=>navigator().path(from,to)}),received=performance.now();
+      const presentation=onlineWorldFrame?.special===special&&onlineWorldFrame?.predict===predict?onlineWorldFrame.presentation:MareOnlineGameUI.createWorldPresentation({walk:!special,predict,route:(from,to)=>navigator().path(from,to),predictRoute:(from,to)=>navigator().path(from,to)}),received=performance.now();
       const respawn=onlineBattleSeq!==null&&battle?.events.some(e=>e.seq>onlineBattleSeq&&e.type==='respawn');
       const snap=presentation.update(w,received,{buffered:!!battle?.auto&&!w.path.length,reset:!!respawn,blocked:predict&&onlinePvpPredictionBlocked()});
       onlineWorldFrame={snapshot:w,received,presentation,special,predict};
