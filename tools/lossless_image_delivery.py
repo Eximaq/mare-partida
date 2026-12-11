@@ -4,13 +4,23 @@ import hashlib
 import io
 import os
 import tempfile
+from threading import Lock
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import PurePosixPath
 
 from PIL import Image, features
 
 
+# Multiple logical images can encode to the same immutable file.
+_write_lock = Lock()
+
+
 def write_variant(directory, data, digest):
+    with _write_lock:
+        return _write_variant(directory, data, digest)
+
+
+def _write_variant(directory, data, digest):
     name = 'loading-packs/images/' + digest + '.webp'
     target = directory / name
     if not target.exists() or hashlib.sha256(target.read_bytes()).hexdigest() != digest:

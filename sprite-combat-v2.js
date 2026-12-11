@@ -168,7 +168,8 @@
   if(bytes>MAX_CELL_BYTES){reportMissing(context.consumer,clip.image,context.action,context.direction,'native-cell-too-large');return null;}
   const canvas=typeof root.OffscreenCanvas==='function'?new root.OffscreenCanvas(clip.size,clip.size):document.createElement('canvas');
   canvas.width=canvas.height=clip.size;
-  const c=canvas.getContext('2d');
+  // Reconstruct each cached cell in software to keep alpha rounding identical to the original PNG.
+  const c=canvas.getContext('2d',{willReadFrequently:true});
   if(!c){reportMissing(context.consumer,clip.image,context.action,context.direction,'native-cell-context');return null;}
   const [sx,sy,w,h,ox,oy]=rect;
   c.imageSmoothingEnabled=false;c.drawImage(meta.bitmap,sx,sy,w,h,ox,oy,w,h);
