@@ -92,3 +92,24 @@ test('caster-centered class art respects the authored layer and existing skill r
  assert.equal(calls[0].x,who.x);assert.equal(calls[0].y,who.y);assert.equal(calls[0].options.width,390);
  assert.equal(p.drawEffects(ctx,who,1300,lookup,{...opts,layer:'front'}),0);
 });
+
+test('free secondary areas render once at the confirmed fixed origin, without an enemy',()=>{
+ for(const [classId,kind] of [['sword','arcoHorizonte'],['rogue','dancaAdagas'],['gunner','rajadaEstilhacos'],['strategist','tempestadeCorrentes']]){
+  const p=create(),effect={seq:4,type:'skillEffect',at:1300,attackSeq:3,id:'peer',source:'class',skillIndex:1,x:40,y:70};
+  const who={...peer([effect,{...impact(5),source:'class',skillIndex:1,attackSeq:3},{...impact(6),source:'class',skillIndex:1,attackSeq:3,id:'other'}]),classId};
+  p.update(who,100);assert.deepEqual(p.sampleEffects(who,1299,lookup),[]);
+  const shown=p.sampleEffects(who,1300,lookup,{targetPoint:a=>({x:a.x,y:a.y})});assert.equal(shown.length,1,classId);
+  assert.equal(shown[0].kind,kind);assert.equal(shown[0].x,40);assert.equal(shown[0].y,70);
+  who.x+=50;who.y+=50;assert.equal(p.sampleEffects(who,1310,lookup,{targetPoint:a=>a})[0].x,40);
+  assert.deepEqual(p.sampleEffects(who,10000,lookup),[]);p.update(who,200);assert.deepEqual(p.sampleEffects(who,10001,lookup),[]);
+  const empty=create(),alone={...peer([effect]),classId};empty.update(alone,100);
+  assert.equal(empty.sampleEffects(alone,1300,()=>null).length,1,'free area has no target dependency');
+ }
+});
+
+test('free area effect projection rejects invalid origins, classes and skill indices',()=>{
+ for(const patch of [{x:NaN},{y:Infinity},{skillIndex:0},{id:'other'},{source:'basic'}]){
+  const p=create(),who={...peer([{seq:4,type:'skillEffect',at:1300,attackSeq:3,id:'peer',source:'class',skillIndex:1,x:40,y:70,...patch}]),classId:'sword'};
+  p.update(who,100);assert.deepEqual(p.sampleEffects(who,1300,lookup),[]);
+ }
+});

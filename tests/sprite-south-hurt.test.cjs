@@ -5,7 +5,7 @@ const S=globalThis.MareSpriteCombatV2,D=globalThis.MareSpriteCombatV2Data;
 // Keep every historical South-only reaction; only the newly authored four-way
 // Skypiea strips opt into a different direction.
 const directions={front:'south',back:'north',left:'west',right:'east'};
-const directional=new Set(['shura','gendatsu','ohm']);
+const directional=new Set(['shura','gendatsu','ohm','inu']);
 assert.deepEqual(new Set(Object.keys(D).filter(k=>D[k].directionalHurt)),directional);
 for(const key of Object.keys(D))for(const direction of ['south','north','east','west','front','back','left','right']){
  const result=S.resolve(key,'hurt',direction);

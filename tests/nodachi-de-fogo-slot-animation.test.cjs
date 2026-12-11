@@ -13,10 +13,10 @@ assert.ok(def.includes("icon_path:'assets/ui/items-pixellab/nodachi-de-fogo.png?
 assert.ok(def.includes("spriteSheet:'assets/ui/items-pixellab/nodachi-de-fogo-animation.png?v=20261022-slot'"),'animation uses the supplied frame sheet');
 assert.ok(def.includes('frameWidth:64,frameHeight:64,columns:4,rows:4,frames:16,duration:.5'),'all 16 64px frames use the expected timeline');
 assert.ok(game.includes("function itemIcon(key,name='',animatedSlot=false)"),'item rendering supports an animated slot variant');
-assert.ok(game.includes('if(animatedSlot&&def?.slotAnimation)'),'animation is opt-in for item slots');
+assert.ok(!game.includes('if(animatedSlot&&def?.slotAnimation)'),'the HD registry supersedes the legacy slot animation');
 assert.match(game,/function invSymbol\(entry\)\{[^\n]*itemIcon\(entry.kind==='gear'\?entry.item.def:[^,]+,entry.name,true\)/,'the bag requests the animated item icon');
 assert.ok(game.includes('item?itemIcon(item.def,itemBase(item).name,true)'),'the equipped item slot requests the animated icon');
-assert.ok(game.includes('if(def?.icon_path)return'), 'non-slot item views retain the original icon');
+require('./helpers/approved-weapon-icon.cjs')('Nodachi de Fogo');
 
 const css=fs.readFileSync(path.join(root,'inventory-compact.css'),'utf8');
 assert.ok(css.includes('background-size:var(--slot-sprite-size)'),'sprite sheet is scaled as a 4x4 grid');

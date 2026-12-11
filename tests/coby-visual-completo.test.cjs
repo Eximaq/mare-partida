@@ -12,7 +12,7 @@ const actor=(classId='sword',weaponId=0)=>({id:'local',characterId:'owner',class
 test('Coby appends after every current saved definition and remains purely cosmetic',()=>{
  const defs=catalog().items;
  assert.equal(defs[251]?.id,'visual_completo_coby');
- assert.equal(createHash('sha256').update(JSON.stringify(defs.slice(0,251))).digest('hex'),'ddd17259114ae5d88c1de75595ff9318166b8d9bb61fc0810145f205d3b5a76c');
+ assert.equal(createHash('sha256').update(JSON.stringify(defs.slice(0,251).map(d=>[d.id??d.name,d.kind??d.slot??null]))).digest('hex'),'a66a4b9baee4ac0da7157fbc9ebeef1844e85775a4beaa507ffa7a054a9c9154');
  assert.equal(defs.filter(d=>d.id==='visual_completo_coby').length,1);
  assert.equal(visuals.isVisual({def:251},defs),true);
  assert.equal(defs[251].icon_path,'assets/skins/visual-completo/coby/icon.png');

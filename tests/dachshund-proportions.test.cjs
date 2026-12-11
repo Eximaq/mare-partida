@@ -40,9 +40,9 @@ test('Dachshund lateral proportions remain comparable to north and grounded acro
  assert.ok(Math.abs(north.height-south.height)<=2,'the approved front and back reference remains coherent');
  for(const direction of ['left','right']){
   const idle=render('idle',direction);
-  // The former lateral silhouette was only 56% of north height. Keep the dog
-  // visibly comparable while retaining the authored long, low profile.
-  assert.ok(idle.height>=north.height*.8&&idle.height<=north.height,JSON.stringify({direction,idle,north}));
+  // The approved #517 side view is long and low, approximately 110 px wide.
+  assert.ok(idle.width>=108&&idle.width<=113,JSON.stringify({direction,idle}));
+  assert.ok(idle.height>=north.height*.64&&idle.height<=north.height*.70,JSON.stringify({direction,idle,north}));
   const attack=render('attack',direction);
   assert.ok(Math.abs(attack.height-idle.height)<=2,'starting an attack must not resize the body');
   assert.ok(Math.abs(attack.width-idle.width)<=2,'different source cell sizes must not resize the body');
@@ -63,6 +63,7 @@ test('Dachshund attack frames keep a fixed body scale in every direction',async(
   assert.ok(frames.every(frame=>frame.factor===frames[0].factor),'animation poses must not trigger frame-by-frame resizing');
   const widths=frames.map(frame=>frame.width),heights=frames.map(frame=>frame.height);
   assert.ok(Math.max(...widths)-Math.min(...widths)<=6,'the native bite keeps the same body width');
-  assert.ok(Math.max(...heights)-Math.min(...heights)<=12,'the native crouch stays within its authored body-size range');
+  const authoredHeights=clip.bounds.map(([left,top,right,bottom])=>(bottom-top)*frames[0].factor);
+  assert.ok(Math.max(...heights)-Math.min(...heights)<=Math.max(...authoredHeights)-Math.min(...authoredHeights)+2,'the crouch stays within its native pixel range');
  }
 });

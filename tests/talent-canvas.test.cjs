@@ -4,7 +4,7 @@ const T=require('../talent-system.js'),UI=require('../talent-ui.js');
 const game=(classId,level=100)=>T.migrate({classId,level,achievements:{},talentVersion:2,talentBuilds:{}});
 for(const classId of Object.keys(T.trees)){
  const g=game(classId),tree=T.getTree(classId),b=T.empty(),config=UI.configFor(g,b);
- assert.equal(config.nodes.length,21);
+ assert.equal(config.nodes.length,classId==='gunner'?22:21);
  assert.deepEqual(config.nodes.filter(n=>n.kind==='common').map(n=>n.id),T.nodes(classId).map(n=>n.id));
  for(const n of config.nodes){assert.equal(n.currentLevel,0);assert.ok(fs.existsSync(n.icon));assert.ok(Number.isFinite(n.x)&&Number.isFinite(n.y));}
  const a=tree.branches[0].nodes,b0=tree.branches[1].nodes,c=tree.branches[2].nodes;

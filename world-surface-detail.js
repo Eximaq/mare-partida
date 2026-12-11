@@ -7,7 +7,7 @@
   const profiles={lobby:'earth',dawn:'earth',conchas:'stone',orange:'stone',rare:'earth',syrup:'earth',baratie:'wood',arlong:'stone',loguetown:'stone',alabasta:'sand',alubarna:'stone',skypiea:'cloud',enies:'stone',thriller:'moss',sabaody:'earth',marineford:'stone',boss:'stone',impel:'darkStone',seven:'stone'};
   function family(id){
     if(profiles[id])return id;
-    if(id==='quest-dungeons')return 'boss';if(id==='impel-down')return 'impel';if(id==='arena-espadachins')return 'seven';
+    if(id==='quest-dungeons'||id==='santuario-poneglyphs')return 'boss';if(id==='impel-down')return 'impel';if(id==='arena-espadachins')return 'seven';
     return /^(alubarna|skypiea|sabaody|marineford)-0[1-6]$/.exec(id)?.[1]||(/^enies-lobby(?:-0[1-5])?$/.test(id)?'enies':/^thriller-bark-0[1-4]$/.test(id)?'thriller':null);
   }
   function hash(value){let h=2166136261;for(const c of String(value))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}

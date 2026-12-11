@@ -120,7 +120,6 @@ export async function executeChronicles(c:PoolClient,id:string,input:Command,sta
   const guardian=R.byId[p.guardianId];if(!guardian)throw new AuthFault(400,'chronicles_guardian_unknown');
   const roster=await preparationRoster(c,id,input.control.epoch);
   if(roster.members.length<1||roster.members.length>R.policy.maxPlayers)throw new AuthFault(409,'chronicles_party_size');
-  if(roster.members.length===1&&state.level<guardian.level+R.policy.soloLevelAdvantage)throw new AuthFault(409,'chronicles_party_required');
   for(const member of roster.members.slice().sort((a:any,b:any)=>a.character_id.localeCompare(b.character_id)))await lockPeer(c,member);
   for(const member of roster.members)await participant(c,member,guardian,undefined,true);
   if(roster.partyId)await c.query('UPDATE mare_game.parties SET preparation=NULL WHERE id=$1',[roster.partyId]);
@@ -144,7 +143,6 @@ export async function executeChronicles(c:PoolClient,id:string,input:Command,sta
  const current=await preparationRoster(c,id,input.control.epoch),members=await chroniclesRoster(c,row.id);
  if(current.partyId!==row.party_id||current.members.map((m:any)=>m.character_id).sort().join()!==members.map(m=>m.character_id).sort().join())throw new AuthFault(409,'chronicles_preparation_changed');
  if(!members.every(m=>m.ready))throw new AuthFault(409,'chronicles_members_not_ready');
- if(members.length===1&&state.level<guardian.level+R.policy.soloLevelAdvantage)throw new AuthFault(409,'chronicles_party_required');
  for(const member of members)await lockPeer(c,member);
  // Refresh leases after taking all peer locks, then validate every stack before any mutation.
  const locked=await chroniclesRoster(c,row.id),admitted=[];

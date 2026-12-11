@@ -41,11 +41,11 @@ test('auto potions start off and share nine seconds with manual life and mana us
 test('bulk dismantling enumerates eligible items beyond the first page and shows twenty-four results in two pages',()=>{
  const def=defs.findIndex(d=>d.slot==='boots');
  const make=(id,level=20,rarity='rare')=>F.generateItem({id,def,level,plus:2,rarity},defs,()=>.45);
- const equipped=make('equipped'),bag=Array.from({length:24},(_,i)=>make('item-'+i));
+ const equipped=make('equipped'),bag=Array.from({length:23},(_,i)=>make('item-'+i));
  const game={characterId:'fixture',gold:0,materials:0,forgeSeq:1,equipment:{boots:equipped},inventory:[...bag,make('other-rarity',20,'common'),make('too-low',1),{...make('locked'),locked:true},{...make('reserved'),reserved:true},equipped]};
- const filters={search:defs[def].name.slice(0,3),rarity:'rare',slot:'boots',level:10};
+ const filters={search:defs[def].name.slice(0,3),rarity:'rare',slot:'boots'};
  const hits=UI.dismantleCandidates(game,defs,filters);
- assert.deepEqual(hits.map(i=>i.id),bag.map(i=>i.id));
+ assert.deepEqual(hits.map(i=>i.id),[...bag.map(i=>i.id),'too-low']);
  const plan=F.dismantlePlan(game,hits.map(i=>i.id),defs);
  assert.equal(plan.items.length,24);
  assert.equal(plan.total,hits.reduce((n,i)=>n+F.dismantleReturn(i,game,defs),0));

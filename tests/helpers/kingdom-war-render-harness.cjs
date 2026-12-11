@@ -91,7 +91,7 @@ async function loadReal(options={}){
     set src(value){
       if(String(value).startsWith('data:')){super.src=value;return;}
       const file=String(value).startsWith('file:')?fileURLToPath(value):path.resolve(ROOT,value);
-      loaded.push(path.relative(ROOT,file));
+      loaded.push(path.relative(ROOT,file).split(path.sep).join('/'));
       const bytes=fs.readFileSync(file);
       // Only test transport is normalized; original generated PNGs stay intact.
       super.src=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?PNG.sync.write(PNG.sync.read(bytes)):bytes;

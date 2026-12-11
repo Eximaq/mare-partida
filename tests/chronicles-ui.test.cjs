@@ -18,12 +18,13 @@ test('party readiness and one matching stone per member gate start without chang
   assert.equal(JSON.stringify(snapshot),frozen);
 });
 
-test('solo requires guardian level plus twenty and no disconnected or pending controller can start',()=>{
-  const solo={...snapshot,encounter:{...encounter,members:[encounter.members[0]]}};
-  assert.equal(UI.model(solo,state).canStart,false);
-  const eligible={...solo,encounter:{...solo.encounter,members:[{...solo.encounter.members[0],level:100}]}};
-  assert.equal(UI.model(eligible,{...state,level:100}).canStart,true);
-  for(const patch of [{available:false},{controlled:false},{busy:true},{pending:true}])assert.equal(UI.model(eligible,{...state,...patch}).canStart,false);
+test('a ready solo participant can start below the guardian level while session gates remain enforced',()=>{
+  for(const level of [1,60,79,80,99,100]){
+    const solo={...snapshot,encounter:{...encounter,members:[{...encounter.members[0],level}]}};
+    assert.equal(UI.model(solo,{...state,level}).canStart,true,'solo at level '+level);
+    for(const patch of [{available:false},{controlled:false},{busy:true},{pending:true}])assert.equal(UI.model(solo,{...state,level,...patch}).canStart,false);
+    for(const patch of [{connected:false},{ready:false},{hasPoneglyph:false}])assert.equal(UI.model({...solo,encounter:{...solo.encounter,members:[{...solo.encounter.members[0],...patch}]}},{...state,level}).canStart,false);
+  }
 });
 
 test('reconnected active and terminal encounters show authoritative actions, never another start',()=>{

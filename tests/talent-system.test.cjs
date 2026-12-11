@@ -6,8 +6,8 @@ const stats={physical:100,elemental:120,attack:100,maxHP:100,maxEnergy:100,lifes
 const target=(id=1,x=40,y=0)=>({id,x,y,hp:500,maxHP:500,defense:50,alive:true,emberFacing:'east'}),hero={id:'hero',x:0,y:0};
 test('Seven independent trees have three branches, ordered tiers and 21 unique keystones',()=>{
  assert.equal(Object.keys(T.trees).length,7);const unique=new Set();for(const tree of Object.values(T.trees)){
-  assert.equal(tree.branches.length,3);assert.equal(tree.keystones.length,3);assert.equal(T.nodes(tree.classId).length,15);
-  tree.keystones.forEach(k=>unique.add(k.id));tree.branches.forEach(b=>b.nodes.forEach((n,i)=>assert.equal(n.tier,i)));
+  assert.equal(tree.branches.length,3);assert.equal(tree.keystones.length,3);assert.equal(T.nodes(tree.classId).length,tree.classId==='gunner'?16:15);
+  tree.keystones.forEach(k=>unique.add(k.id));tree.branches.forEach(b=>b.nodes.forEach((n,i)=>assert.equal(n.tier,n.id==='gunner-2-5'?0:i)));
  }assert.equal(unique.size,21);
 });
 test('Legacy level allowance freezes once, deterministic migration, no save or item loss',()=>{
@@ -49,7 +49,7 @@ test('Gunner: distance scales, piercing selects only enemies behind and full-hea
  let g=withKey('gunner','longshot'),rt=C.create();assert.equal(hit(g,rt,target(1,180,0)).multiplier,1.3);
  g=withKey('gunner','pierce');assert(after(g,rt,target(),{projectile:true}).pierce);
  const first=target(1,50,0),behind=target(2,90,5),side=target(3,90,80),front=target(4,20,0);assert.deepEqual(C.piercingTargets(hero,first,[first,behind,side,front]),[behind]);
- g=withKey('gunner','focus');rt=C.create();assert(hit(g,rt,first).critical);assert(!hit(g,rt,first).critical);g.hp=99;assert(!hit(g,rt,target(9)).critical);
+ g=withKey('gunner','focus');rt=C.create();assert(hit(g,rt,first).critical);after(g,rt,first,{critical:true});assert(!hit(g,rt,first).critical);g.hp=99;assert(!hit(g,rt,target(9)).critical);
 });
 test('Rogue: poison ticks exactly four times and refreshes, theft caps, rare chance keeps ordinary rarity types, rear hit only once',()=>{
  let g=withKey('rogue','poison'),rt=C.create(),m=target();after(g,rt,m);let damage=0;for(let i=0;i<80;i++)damage+=C.tick(rt,.05,[m]).reduce((s,a)=>s+a.amount,0);assert.equal(damage,80);

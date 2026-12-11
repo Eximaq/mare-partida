@@ -74,6 +74,7 @@ async function cleanup(version, clientId) {
   const release = await readManifest(version);
   const keep = new Set(release.units.map(unit => byteKey(unit[2])));
   for (const variant of Object.values(release.imageVariants || {})) keep.add(byteKey(variant[2]));
+  for (const variant of Object.values(release.imageVariantsByPath || {})) keep.add(byteKey(variant[2]));
   const bytes = await caches.open(storage);
   for (const key of await bytes.keys()) if (!keep.has(key.url)) await bytes.delete(key);
   for (const key of await meta.keys()) {
@@ -236,7 +237,9 @@ async function serve(request, clientId, path) {
     let stored = await storedUnit(cache, unit[2]);
     // Keep original bytes for callers that read or verify the file. Only an
     // actual image load in a WebP-capable browser can use a lossless variant.
-    const variant = manifest.imageVariants?.[unit[2]];
+    // Packed PNGs have their own response hash; the pack hash identifies all
+    // original members together. Keep support for older standalone manifests.
+    const variant = manifest.imageVariantsByPath?.[path] || manifest.imageVariants?.[unit[2]];
     if (!stored && variant && binding.onDemand && type === 'image/png'
         && request.destination === 'image' && !request.integrity && !request.headers.has('Range')
         && /(?:^|,)\s*image\/webp\s*(?:,|$)/i.test(request.headers.get('Accept') || '')) {
@@ -291,7 +294,9 @@ self.addEventListener('fetch', event => {
   }
   if (!event.clientId || event.request.method !== 'GET' || !url.href.startsWith(scope)) return;
   const path = decodeURI(url.pathname.slice(scopePath.length));
-  const modularMapArt = /^prototypes\/maps\/(?:dawn|conchas|orange|rare)\/assets\/[a-z0-9-]+\.png$/.test(path);
-  if (!modularMapArt && !/^(?:assets\/|tools\/|icones_menu_pirata\/|pixellab-pip-generations\/|journal-feed\.json$)/.test(path)) return;
+  // Runtime map sheets live directly in each map's assets directory. Preview
+  // pages, scripts and nested demonstration sprites stay outside this worker.
+  const publishedMapArt = /^prototypes\/maps\/(?:dawn|conchas|orange|rare|alabasta)\/assets\/[a-z0-9-]+\.png$/.test(path);
+  if (!publishedMapArt && !/^(?:assets\/|tools\/|icones_menu_pirata\/|pixellab-pip-generations\/|journal-feed\.json$)/.test(path)) return;
   event.respondWith(serve(event.request, event.clientId, path));
 });

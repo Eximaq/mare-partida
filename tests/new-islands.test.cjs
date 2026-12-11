@@ -46,7 +46,12 @@ for(const [id,allowed,min] of [['rare','ei',16],['syrup','u',21],['baratie','c',
 assert(islands.syrup.map.spawn.y>islands.syrup.districts[0].y);
 assert(islands.baratie.map.spawn.y>islands.baratie.districts.at(-1).y);
 const python=cp.execFileSync('python',['-X','utf8','-c','import json; from server.monsters import CATALOG; print(json.dumps(CATALOG))'],{cwd:root,encoding:'utf8'});
-assert.deepEqual(catalog,JSON.parse(python));
+const shared=Object.fromEntries(Object.entries(catalog).filter(([,monster])=>!monster.worldOnly));
+assert.deepEqual(shared,JSON.parse(python));
+// Late regions are added by the online world catalog and have no local Python encounter.
+const worldOnly=Object.values(catalog).filter(monster=>monster.worldOnly);
+assert.equal(worldOnly.length,14);
+for(const monster of worldOnly)assert.match(monster.area,/^(thriller-bark|sabaody|marineford)-0[1-6]$/);
 for(const [id,area,level] of [['cocox','rare',18],['sham','syrup',23],['buchi','syrup',23],['pearl','baratie',28],['gin','baratie',28],['kuroobi','arlong',33],['chew','arlong',33],['mr3','orange',13],['cabaji','orange',13],['marinheiro','loguetown',40]]){
   const m=catalog[id],sector=H.get(area).sectors[0],p=H.profile(area,sector.id,id);
   assert.equal(p.level,level);assert(p.maxHP>m.max_hp);assert(p.attack>m.physical_attack);

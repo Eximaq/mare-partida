@@ -200,6 +200,23 @@ html[data-mare-density=compact] #app:not([data-hud-state=minimized]) :is(
   padding-inline:8px;
 }
 #app[data-hud-organizing] #hudLayoutDone { font-size:11px; }
+/* Organization controls share the glass HUD instead of the navigator bitmap. */
+#app[data-hud-organizing] :is(#hudLayoutGroup,#hudLayoutDone) {
+  min-height:44px;
+  border:1px solid var(--glass-line,#d4af3759);
+  border-image:none;
+  border-radius:7px;
+  background:#1c2228f2;
+  color:#f5f6f8;
+  box-shadow:none;
+  text-shadow:none;
+  font-family:var(--glass-type,system-ui,sans-serif);
+  touch-action:manipulation;
+}
+#app[data-hud-organizing] #hudLayoutDone { color:var(--glass-gold,#e4ce96); border-color:#d8c18a90; background:#302b20f2; }
+#app[data-hud-organizing] :is(#hudLayoutGroup,#hudLayoutDone):hover:not(:disabled) { border-color:var(--glass-gold,#e4ce96); background:#3b3427; filter:none; }
+#app[data-hud-organizing] :is(#hudLayoutGroup,#hudLayoutDone):focus-visible { outline:2px solid var(--glass-gold,#e4ce96); outline-offset:2px; }
+#app[data-hud-organizing] :is(#hudLayoutGroup,#hudLayoutDone):disabled { opacity:.55; cursor:not-allowed; }
 /* A small text shortcut, with an invisible touch target instead of button art. */
 #app #panelOverlay.hud-density .kaizoku-context-help {
   display:grid;
