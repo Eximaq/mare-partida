@@ -4,7 +4,6 @@ import {equippedCosmetics} from './cosmetics.js';
 
 const require=createRequire(import.meta.url);
 const projectileVisuals=require('../../../../projectile-visuals.cjs');
-const talentVisuals=require('../../../../talent-visuals.cjs');
 const classes=require('../../../../character-catalog.js').create({characters:require('../../../../character-system.js')}).classes;
 const visibleSlots=['weapon','head','coat','cloak','gloves','legs','boots','visual_completo'] as const;
 type ProjectilePresentation={events:any[];poses:any[]};
@@ -113,10 +112,4 @@ export function publicFruitVisual(battle:any,world:WorldSnapshot|null){
  const now=Date.parse(world.serverNow)/1000,advanced=require('../../../../fruit-visuals.cjs').view(battle.fruit,now);
  const effects=require('../../../../fruit-lower-visuals.cjs').view(battle.fruit,now);
  return advanced||effects?{fruitId:battle.fruit.id,...advanced,...(effects?{effects}:{})}:null;
-}
-
-/** Only confirmed positions and presentation clocks leave talent runtime. */
-export function publicTalentVisual(battle:any,world:WorldSnapshot|null){
- if(!world||!battle||battle.hp<=0||battle.area!==world.area)return null;
- return talentVisuals.view(battle,Date.parse(world.serverNow));
 }

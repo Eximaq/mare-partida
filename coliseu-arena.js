@@ -275,9 +275,6 @@
         if(actor.fruitVisual?.effects)root.MarePeerFruitArt?.draw(ctx,{...actor.fruitVisual,fruitId:actor.fruitId,now},{...actor,...actor.hero},enemies,layer);
       }
     }
-    function paintTalentEffects(sample,layer,quality){
-      for(const actor of sample.actors)root.MareExtraCombatVfx?.drawPresentation?.(ctx,actor.talentVisual,sample.elapsedMs,{layer,quality});
-    }
     function draw(){
       if(!ready||!battle||!renderer||disposed)return null;
       const viewport=size(),sample=sampleReplay(battle,elapsedMs);lastSample=sample;
@@ -294,11 +291,9 @@
       ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
       renderer.ground(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);
       living?.ground(ctx,environmentMap,cam,cam.width,cam.height);
-      const skillLight=root.MareSkillRemakeScene,reduced=!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const effectQuality=reduced?'economico':viewport.width/(viewport.pixelRatio||1)<720?'mobile':'desktop';
-      if(skillLight){skillLight.begin({frameId:sample.elapsedMs,dtMs:dt*1000,viewport:cam,quality:effectQuality});skillLight.actors(sample.actors,sample.elapsedMs/1000,'coliseu:'+battle.id);skillLight.events(sample.events,sample.actors,'coliseu:'+battle.id);skillLight.draw(ctx,sample.actors.map(a=>({...a.hero,id:a.id,hp:a.hp})),cam);}
-      else root.MareSkillRemake?.beginFrame({quality:effectQuality});
-      paintFruitEffects(sample,'back');paintTalentEffects(sample,'back',effectQuality);
+      const skillLight=root.MareSkillRemakeScene;
+      if(skillLight){const reduced=!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;skillLight.begin({frameId:sample.elapsedMs,dtMs:dt*1000,viewport:cam,quality:reduced?'economico':viewport.width/(viewport.pixelRatio||1)<720?'mobile':'desktop'});skillLight.actors(sample.actors,sample.elapsedMs/1000,'coliseu:'+battle.id);skillLight.events(sample.events,sample.actors,'coliseu:'+battle.id);skillLight.draw(ctx,sample.actors.map(a=>({...a.hero,id:a.id,hp:a.hp})),cam);}
+      paintFruitEffects(sample,'back');
       const entries=(renderer.props?.()||[]).map(prop=>({base:prop.base??prop.y+prop.h,prop}));
       for(const actor of sample.actors)entries.push({base:actor.hero.y,actor});
       entries.sort((a,b)=>a.base-b.base);painted=0;actorLabels.length=0;
@@ -310,7 +305,7 @@
       living?.lighting(ctx,environmentMap,cam,cam.width,cam.height);
       living?.foreground(ctx,environmentMap,cam,cam.width,cam.height);
       for(const label of actorLabels)paintActorLabel(label,sample);
-      paintFruitEffects(sample,'front');paintTalentEffects(sample,'front',effectQuality);
+      paintFruitEffects(sample,'front');
       paintImpacts(sample,cam.scale);
       ctx.restore();living?.presented();
       return sample;

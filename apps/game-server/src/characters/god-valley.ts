@@ -8,7 +8,7 @@ import {sendOfficialMail} from './mail.js';
 import {readBattle,readBattleRows,storeBattle} from './battle.js';
 import {readWorld,storeWorld} from './world.js';
 import {weeklyInputs} from './weekly-boss.js';
-import {publicAttackPose,publicPartyAttackPoses,publicRecentImpacts,publicFruitVisual,publicTalentVisual,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicPartyAttackPoses,publicRecentImpacts,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
 import {readEventWindow} from './extra-event-window.js';
@@ -353,7 +353,7 @@ function publicActor(actor:any,room:any,now:Date){
   hp:Math.max(0,actor.battle.hp),maxHp:stats.maxHP,
   energy:Math.max(0,actor.battle.energy),maxEnergy:stats.maxEnergy,connected:actor.connected!==false,
   world:w,instanceId:room.id,attackPose:pose,attackPoses:publicPartyAttackPoses(actor.battle,poseWorld,actor.classId,projectiles),impacts:publicRecentImpacts(actor.battle,poseWorld,projectiles),action:pose?'attack':'idle',
-  fruitId:actor.fruitId??null,zoanTransformed:actor.battle.fruit?.transformed===true,fruitVisual:publicFruitVisual(actor.battle,poseWorld),talentVisual:publicTalentVisual(actor.battle,poseWorld),
+  fruitId:actor.fruitId??null,zoanTransformed:actor.battle.fruit?.transformed===true,fruitVisual:publicFruitVisual(actor.battle,poseWorld),
   haki:actor.battle.hakiRuntime?{active:actor.battle.hakiRuntime.active,eyeFX:actor.battle.hakiRuntime.eyeFX,dodgeFX:actor.battle.hakiRuntime.dodgeFX,kingFX:actor.battle.hakiRuntime.kingFX,kingOrigin:actor.battle.hakiRuntime.kingOrigin}:null,
   respawnAt:actor.diedAt==null?null:actor.diedAt+R.policy.respawnSeconds*1000,protectedUntil:actor.protectedUntil??null};
 }

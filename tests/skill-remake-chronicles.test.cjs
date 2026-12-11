@@ -12,7 +12,7 @@ async function setup(bindings,{grounded=false,phases=false,preload=true}={}){
  const manifest={version:1,clips,bindings:Object.fromEntries(bindings.map((binding,i)=>[binding,'clip'+i]))};
  const loaded=[],r=createRenderer({manifest,loadImage:async path=>{loaded.push(path);return image;}});
  if(preload)await r.preload(bindings);
- const env={MareSkillRemake:r,MARE_SKILL_REMAKE_MANIFEST:manifest,Date,Math,performance:{now:()=>1}};
+ const env={MareSkillRemake:r,MARE_SKILL_REMAKE_MANIFEST:manifest,Date,Math,performance:{now:()=>0}};
  vm.runInNewContext(source,env);env.MareChroniclesArt.sync(1100);
  return {r,art:env.MareChroniclesArt,loaded,ctx:createCanvas(700,700).getContext('2d')};
 }

@@ -34,13 +34,6 @@
  function line(ctx,a,b,w,c,alpha){ctx.lineCap='round';ctx.lineWidth=w;ctx.strokeStyle=col(c,alpha);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
  function star(ctx,x,y,r,c,a){ctx.fillStyle=col(c,a);ctx.beginPath();for(let j=0;j<8;j++){const t=j*Math.PI/4,rr=j%2?r*.23:r,px=x+Math.cos(t)*rr,py=y+Math.sin(t)*rr;j?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.fill();}
  const xy=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
- // Extra textures use the shared atlas cache. A pending or failed decode keeps
- // the original immediate visual; drawing never creates a combat event.
- function extra(ctx,key,pose){const renderer=globalThis.MareSkillRemake,binding='weekly:'+key;return !!(renderer?.has(binding)&&renderer.draw(ctx,binding,pose));}
- function lightRay(ctx,key,from,to,elapsed,width){
-  const dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy);if(!(length>0))return false;
-  return extra(ctx,key,{x:from.x,y:from.y,width:length,height:width,fit:'stretch',angle:Math.atan2(dy,dx),elapsedMs:Math.max(0,elapsed),mode:'loop'});
- }
  function art(ctx,key,p,w,h,alpha=1,angle=0,bias=.5,presentation=null){
   const binding=presentation&&'weekly:'+presentation.boss+':'+key,remake=globalThis.MareSkillRemake;
   const offset=h*(.5-bias),x=p.x-Math.sin(angle)*offset,y=p.y+Math.cos(angle)*offset;
@@ -71,7 +64,7 @@
    if(u<0)continue;
    if(u<1){const q={x:end.x+(j%5-2)*17*(1-u),y:end.y-(id==='akainu'?265:148)*(1-u*u)};
     if(id==='akainu')art(ctx,'meteor',q,63+j%4*8,132+j%4*14,.96,(j%5-2)*.09,.77,{boss:id,elapsedMs:u*travel,durationMs:travel});
-    else if(!lightRay(ctx,'kizaru:light-flight',{x:q.x+15,y:q.y-19},q,u*travel,10)){line(ctx,{x:q.x+15,y:q.y-19},q,4,c,.9);star(ctx,q.x,q.y,5,c,.93);}
+    else{line(ctx,{x:q.x+15,y:q.y-19},q,4,c,.9);star(ctx,q.x,q.y,5,c,.93);}
    }else{
     const f=(u-1)*travel/625;burst(ctx,end,c,f,id==='akainu'?52:26);
     if(f<1&&id==='akainu')art(ctx,'magma_eruption',end,87,85,(1-f)*.9,(j%5-2)*.12,.82,{boss:id,elapsedMs:f*625,durationMs:625});
@@ -111,7 +104,7 @@
    const hs=[...a.hops,{from:a.hops.at(-1).to,to:p}],j=Math.floor(e/127);
    if(j>=hs.length){burst(ctx,p,c,(e-hs.length*127)/230,42);return;}
    const h=hs[j],u=ease((e%127)/127),from={x:h.from.x,y:h.from.y-39},to={x:h.to.x,y:h.to.y-39},q=xy(from,to,u);
-   if(!lightRay(ctx,'kizaru:chain-light',from,q,e%127,13)){line(ctx,from,q,13,c,.53);line(ctx,from,q,5,c,.94);line(ctx,from,q,2,[255,255,236],.98);star(ctx,q.x,q.y,13,c,.9);}
+   line(ctx,from,q,13,c,.53);line(ctx,from,q,5,c,.94);line(ctx,from,q,2,[255,255,236],.98);star(ctx,q.x,q.y,13,c,.9);
    if(j>0)burst(ctx,h.from,c,(e%127)/230,42);return;
   }
   const r=g.radius;
@@ -149,8 +142,6 @@
   }
   return count;
  }
- function frozen(ctx,p,h,until,t=now()){if(!(until>t))return;const u=clamp((until-t)/210),w=Math.min(33,h*.29);
-  if(extra(ctx,'aokiji:frozen-shell',{x:p.x,y:p.y,width:w*2,height:h,fit:'height',elapsedMs:Math.max(0,t),mode:'loop',opacity:u}))return;
-  ctx.save();ctx.beginPath();ctx.moveTo(p.x-w,p.y-6);ctx.lineTo(p.x-w*.9,p.y-h*.7);ctx.lineTo(p.x-w*.42,p.y-h);ctx.lineTo(p.x+w*.6,p.y-h*.91);ctx.lineTo(p.x+w,p.y-h*.36);ctx.lineTo(p.x+w*.65,p.y-4);ctx.closePath();ctx.fillStyle=col([116,212,252],.25*u);ctx.strokeStyle=col([207,247,255],.81*u);ctx.lineWidth=2;ctx.fill();ctx.stroke();ctx.restore();}
+ function frozen(ctx,p,h,until,t=now()){if(!(until>t))return;const u=clamp((until-t)/210),w=Math.min(33,h*.29);ctx.save();ctx.beginPath();ctx.moveTo(p.x-w,p.y-6);ctx.lineTo(p.x-w*.9,p.y-h*.7);ctx.lineTo(p.x-w*.42,p.y-h);ctx.lineTo(p.x+w*.6,p.y-h*.91);ctx.lineTo(p.x+w,p.y-h*.36);ctx.lineTo(p.x+w*.65,p.y-4);ctx.closePath();ctx.fillStyle=col([116,212,252],.25*u);ctx.strokeStyle=col([207,247,255],.81*u);ctx.lineWidth=2;ctx.fill();ctx.stroke();ctx.restore();}
  return Object.freeze({is,pose,draw,vfx,frozen,collectLights,height:m=>is(m)?D.roster[m.weeklyBossId].height:114});
 });

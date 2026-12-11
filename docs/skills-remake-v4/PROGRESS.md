@@ -1,20 +1,6 @@
-# Retomada de 11/12/2026 — checkpoint 12
-
-O complemento do **PR #531** está integrado à branch do **PR #528**, com revisão independente preservada. O conjunto continua com **189 atlas WebP, 218 vínculos e 6.648 quadros animados**, além de três ícones estáticos. As seis auras de frutas permanecem preservadas.
-
-Esta continuação entrega os **sete gatilhos e dois campos de talentos a outros jogadores e ao replay do Coliseu**, usando posição e tempo confirmados. A revisão corrigiu o desaparecimento de campos ainda ativos após cancelamento, limpou a apresentação no reset efetivo e preservou o estado dos combates salvos nos dois caminhos de atualização.
-
-Validação final: **215/215 testes de cliente na combinação, 92/92 na variante independente, 135/135 no bloco de servidor combinado e 1/1 no smoke de empacotamento**. Esses blocos se sobrepõem e não representam um total somado. O Chromium real passou com **171 atlas / 85 consumidores / oito ancoragens** no remake e **16 armas / 12 extras / nove talentos públicos** no complemento, em desktop e móvel.
-
-`npm run build`, `npm run typecheck` e `npm run build:client` passaram. A auditoria encontrou os **189 atlas desta entrega no build, byte a byte iguais aos fontes**. O checkout ainda é parcial, seis arquivos de testes legados falham igualmente na main, e faltam validação autenticada entre duas contas, FPS em aparelhos reais e checks remotos aprovados. **Não houve merge na main nem deploy.**
-
-Consulte [CONTINUATION-2026-12-11.md](CONTINUATION-2026-12-11.md), [BUILD_VALIDATION.md](BUILD_VALIDATION.md) e [checkpoint-12-validation.json](checkpoint-12-validation.json) para o estado atual. Os checkpoints abaixo registram as verificações e limitações observadas em cada etapa anterior.
-
----
-
 # Remake das habilidades — progresso
 
-PR incremental solicitado pelo usuário. A cobertura das artes está completa; os resultados atuais estão no checkpoint 12 acima.
+PR incremental solicitado pelo usuário. A cobertura das artes está completa. A integração final depende do build completo, do navegador e do combate online descritos em `BUILD_VALIDATION.md`.
 
 ## Checkpoint 10 — cobertura completa e relógios finais
 
@@ -109,8 +95,8 @@ PR incremental solicitado pelo usuário. A cobertura das artes está completa; o
 
 ## Em andamento
 
-- Repetir o build em checkout integral e verificar os recursos gerais do jogo, conforme `BUILD_VALIDATION.md`.
-- Validar os consumidores no combate autenticado com duas contas e o corpo V6.
-- Observar tempo de quadro, rede e memória do jogo nos dispositivos reais e obter checks remotos aprovados antes da integração final.
+- Executar o build integral em um checkout completo, conforme `BUILD_VALIDATION.md`.
+- Executar o fixture Chromium e validar os consumidores no combate online com o corpo V6.
+- Observar tempo de quadro, rede e memória do jogo nos dispositivos reais antes da integração final.
 
 O código preserva alcance, geometria, dano, cooldown, duração de status e autoridade dos eventos de combate. A taxa de quadros das artes não modifica essas regras.

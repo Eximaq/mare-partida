@@ -1,33 +1,5 @@
 # Validação do build e integração com o personagem V6
 
-## Estado atual — execução final de 11/12/2026
-
-O build do conjunto **#528 + #531** foi concluído com `npm run build:client`, que executa `python3 tools/build_pages.py --optimize --lossless-images`. O log final registra a criação de `dist/` com o personagem V6 e 70 variantes WebP lossless. A saída ainda **não está liberada para publicação**, pois a cobertura geral de recursos permanece incompleta nesta cópia local.
-
-| Verificação | Resultado final |
-| --- | --- |
-| Arquivos encontrados em `dist/` | 1.992 arquivos; 361.306.985 bytes |
-| Pares de consumidor/referência não resolvidos estaticamente | 4.384 |
-| Caminhos distintos da main não encontrados em `dist/` | 2.308; 348.921.987 bytes nas fontes originais |
-| Assets VFX enumerados para esta tarefa | 189 presentes; zero ausentes; zero diferenças SHA-256 entre fonte e build |
-| Colisões de caminhos por maiúsculas/minúsculas em `dist/` | Zero |
-
-**Como interpretar os ausentes:** a auditoria reutiliza `index_references` de `tools/audit_game_resources.py`, que procura referências literais por expressão regular nos arquivos textuais da saída. Um mesmo caminho pode aparecer em vários consumidores, compondo vários dos 4.384 pares. O cruzamento com o inventário da main `b406c6091ab19e72723b6ddcfbc235df4b54003f` deduplica esses caminhos e chega aos 2.308. Portanto, **não são 2.308 assets novos deste PR**: todos esses caminhos já constam na main de referência. A soma de bytes usa os tamanhos das fontes dessa main; não mede transferência de rede nem tamanho incremental do remake.
-
-O índice não avalia se um trecho é executado, se um recurso é solicitado em gameplay ou se uma referência é legada, opcional ou de fallback. Também não resolve caminhos construídos dinamicamente. Assim, **não comprova que todos os 2.308 recursos sejam usados durante uma partida**, nem oferece cobertura completa das dependências. A ausência é em `dist/`: uma conferência adicional encontrou 27 desses caminhos presentes nas fontes locais e 2.281 ausentes também nelas. O relatório, sozinho, não classifica a causa de cada ausência.
-
-O script `audit_final_build.py` registra `publicDeployReady: false` explicitamente; sua reprovação explícita cobre somente VFX enumerados ausentes ou diferentes da fonte. Seu código de saída não funciona como gate geral de referências. Os campos `publishedFiles` e `publishedBytes` do JSON são o inventário da pasta local, **não evidência de deploy**.
-
-As evidências complementares consultadas registram **215/215 testes de cliente aprovados** e fixture Chromium aprovado em larguras de 1.280 e 390 pixels, com 16 armas, 12 extras e nove talentos públicos em cada viewport, sem falhas. Esses fixtures não comprovam combate autenticado completo nem desempenho em aparelho real. Fontes desta atualização: `final-build-client.log`, `final-build-reference-summary.json`, `final-build-referenced-missing.json`, `final-client-tests.tap` e `final-public-browser.log`, produzidos na validação local final.
-
-A consolidação persistida desses resultados está em [checkpoint-12-validation.json](checkpoint-12-validation.json), com as regressões e os hashes das fontes em [public-talents-validation.json](../weapon-projectiles-v1/public-talents-validation.json). Os logs brutos e a auditoria auxiliar citados acima são registros locais de verificação.
-
-## Histórico anterior preservado
-
-Os registros abaixo descrevem as etapas anteriores da retomada. As afirmações de build pendente ou navegador bloqueado nessas etapas foram superadas pelos resultados da seção atual; as limitações de checkout completo e validação online continuam distintas.
-
-> **Atualização de 11/12/2026:** o Chromium foi recuperado e os dois fixtures passaram no conjunto #528 + #531. O bloqueio de navegador descrito abaixo é histórico. O build integral permanece pendente; veja [CONTINUATION-2026-12-11.md](CONTINUATION-2026-12-11.md).
-
 Registro de 11 de dezembro de 2026, após a integração da main V6 no PR #528. O build completo do cliente permanece **bloqueado pela materialização parcial do repositório neste ambiente**. O gate de integridade do personagem V6 e as três suítes V6 menores foram executados com sucesso. Esse resultado não comprova publicação, navegador ou combate online.
 
 ## Fontes e preservação da integração
