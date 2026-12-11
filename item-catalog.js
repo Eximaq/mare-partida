@@ -1300,6 +1300,10 @@
       description:material?`Material exclusivo de ${entry.guardian}, reservado para futuras receitas de fabricação.`
         :`Consumido ao iniciar um desafio contra ${entry.guardian} nas Crônicas do Século Perdido. Cada participante utiliza o seu próprio Poneglyph.`});
   } // Append only: Poneglyphs 262–268 and guardian materials 269–275.
+  itemDefs.push({id:'awakening-essence',catalogId:276,name:'Essência do Despertar',kind:'awakening-essence',
+    slot:'material',rarity:'legendary',fixedRarity:true,stackLimit:9999,tradable:true,marketable:true,
+    dismantlable:false,craftingMaterial:true,attack:0,defense:0,hp:0,icon_path:'assets/ui/awakening/essence.svg',
+    description:'Material usado para evoluir Akuma no Mi até o Tier 5. Tem 5% de chance de drop por vitória elegível contra um guardião de Poneglyph.'});
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
  const api={create,potions,potionRules,potionCooldownMs,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;

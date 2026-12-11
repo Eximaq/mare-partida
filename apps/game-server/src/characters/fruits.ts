@@ -8,6 +8,7 @@ import {readTalents} from './talents.js';
 import {AuthFault} from '../auth/errors.js';
 import {readOriginalInventory,equipmentWear} from '../gameplay/inventory.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
+import {readFruitAwakening,fruitAwakeningView,type FruitAwakening} from './fruit-awakening.js';
 const A=createRequire(import.meta.url)('../../../../akuma-system.js');
 const require=createRequire(import.meta.url),E=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load;
 export async function mutateFruit(client:PoolClient,id:string,input:CharacterCommand,state:CharacterState){
@@ -28,11 +29,11 @@ export async function mutateFruit(client:PoolClient,id:string,input:CharacterCom
 export async function readFruits(client:PoolClient,id:string){
  if(!(await client.query("SELECT to_regclass('mare_game.fruit_registrations') present")).rows[0].present)return null;
  const registered=(await client.query('SELECT fruit_id FROM mare_game.fruit_registrations WHERE character_id=$1 ORDER BY fruit_id',[id])).rows.map(r=>r.fruit_id);
- return fruitView(registered);
+ return fruitView(registered,await readFruitAwakening(client,id));
 }
-export function fruitView(registered:string[]){
+export function fruitView(registered:string[],awakening:FruitAwakening=fruitAwakeningView()){
  if(registered.length>30||registered.some(v=>!A.byId(v)))throw new AuthFault(503,'fruit_state_unavailable');
- return {rulesetId:'original-fruits-v1',registered};
+ return {rulesetId:'original-fruits-v1',registered,awakening};
 }
 export async function registerFruit(client:PoolClient,id:string,requestId:string,state:CharacterState,itemId:string){
  const fruits=await readFruits(client,id);if(!fruits)throw new AuthFault(503,'fruit_state_unavailable');

@@ -1,0 +1,11 @@
+{
+  "approved": true,
+  "productionEnabled": true,
+  "items": [{
+    "id": "awakening-essence",
+    "catalogId": 276,
+    "path": "assets/ui/awakening/essence.svg",
+    "width": 96,
+    "height": 96
+  }]
+}

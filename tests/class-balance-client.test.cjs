@@ -29,7 +29,7 @@ function fixture(classId){
   const session={talents:TC.create(),haki:H.start(),guard:0,blessing:0,respawn:0,cooldowns:[0,0],skillEnergySpent:0,healingDone:0};
   const box={game,session,world:{hero:{x:100,y:100,direction:'right',facing:1},mobs:[mob],target:mob,time:1,fx:[],corpses:[]},
     scene:'hunt',ONLINE_GAME:null,classes:catalog.classes,factions:catalog.factions,itemDefs,
-    MareCharacters:C,MareAttributeRules:R,MareForge:Forge,MareAkuma:A,MareHaki:H,MareTalents:T,MareTalentCombat:TC,MareUltimates:U,
+    MareCharacters:C,MareAttributeRules:R,MareForge:Forge,MareAkuma:A,MareAwakening:require('../awakening-system.js'),MareHaki:H,MareTalents:T,MareTalentCombat:TC,MareUltimates:U,
     MareCombatBalance:require('../combat-balance.js'),MareCombatPolicy:require('../combat-action-policy.js'),MareAkumaPassives:require('../akuma-passives.js'),
     MareRankA:require('../rank-a-system.js'),MareRankB:require('../rank-b-system.js'),MareRankC:require('../rank-c-system.js'),MareRankCExpansion:require('../rank-c-expansion.js'),
     MareUshi:require('../ushi-system.js'),MareWolf:require('../wolf-system.js'),MareRyu:require('../ryu-system.js'),

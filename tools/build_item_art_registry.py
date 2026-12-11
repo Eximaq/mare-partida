@@ -31,6 +31,18 @@ if regional_path.exists():
             paths[key] = entry['losslessAlternative']['path']
             legacy[entry['icon']['path']] = key
             legacy[entry['losslessAlternative']['path']] = key
+awakening_path = ROOT / 'assets/ui/awakening/manifest.json'
+if awakening_path.exists():
+    awakening = json.loads(awakening_path.read_text())
+    if awakening.get('approved') is True and awakening.get('productionEnabled') is True:
+        for entry in awakening['items']:
+            key, catalog_id = entry['id'], entry['catalogId']
+            if key in keys or str(catalog_id) in aliases:
+                raise ValueError(f'Duplicate approved art identity: {key}')
+            keys.append(key)
+            aliases[str(catalog_id)] = aliases[f'item-{catalog_id}'] = aliases[key] = key
+            paths[key] = entry['path']
+            legacy[entry['path']] = key
 data = {'keys': keys, 'aliases': aliases, 'legacy': legacy, 'paths': paths}
 encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 (ROOT / 'item-art-data.js').write_text(

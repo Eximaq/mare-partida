@@ -663,6 +663,8 @@
     return {
       ...base,
       characterId:data.character.id,onlineFruits:!!o.fruits,akumaCompendium:[...(o.fruits?.registered||[])],zoanTransformed:!!o.battle?.fruit?.transformed,fruitCooldowns:{...o.battle?.fruit?.cooldowns},
+      fruitAwakening:structuredClone(o.fruits?.awakening??{version:1,tiers:{},available:false}),
+      fruitAwakeningBerry:o.state.gold,reservedItemIds:[...(o.reservedItemIds||[])],
       name:o.profile?.identity.name??data.character.name,
       classId:o.profile?.identity.classId??data.character.classId,
       factionId:o.profile?.identity.factionId??data.character.factionId,
@@ -739,6 +741,7 @@
     party_member_missing:'Esse membro não está mais no grupo.',party_rejoin_unavailable:'Não é possível retornar à atividade. Na masmorra, você precisa ter participado da entrada original.',party_dungeon_reward_pending:'Resgate seu baú da masmorra antes de sair ou trocar de atividade.',party_dungeon_finished:'O combate da masmorra terminou enquanto você estava fora. Não há um baú retroativo; o grupo continua disponível.',
 
     appearance_temporarily_unavailable:'Personalização · Temporariamente indisponível',profile_port_only:'Volte ao Lobby para editar a aparência do personagem.',profile_vip_required:'A personalização de aparência exige VIP ativo.',profile_unavailable:'O perfil está temporariamente indisponível.',
+    fruit_awakening_pending:'Em breve: despertar das Akuma no Mi de Rank A e S.',fruit_awakening_maximum:'Esta fruta já está no Tier 5.',fruit_awakening_changed:'O Tier mudou. Confira a etapa novamente.',fruit_awakening_requirements:'Faltam materiais para evoluir. Confira as quantidades na tela de Despertar.',fruit_awakening_unavailable:'O despertar está indisponível no momento. Tente novamente em instantes.',
     fruit_cast_unavailable:'Confira sua fruta equipada, energia, recarga e alvo.',fruit_transform_unavailable:'A transformação exige uma fruta Zoan equipada.',fruit_required:'Você precisa possuir essa fruta para registrá-la.',fruit_already_registered:'Essa fruta já está registrada.',fruit_move_unavailable:'O Gênio não pode alcançar esse destino.',
     dungeon_level_required:'Seu nível ainda não permite esta masmorra.',
     dungeon_already_claimed:'Esta masmorra já foi concluída.',

@@ -173,7 +173,7 @@ export async function executeChronicles(c:PoolClient,id:string,input:Command,sta
 
 export async function readChronicles(c:PoolClient,id:string,sessionId?:string,options:{readOnly?:boolean}={}){
  const at=(await c.query('SELECT clock_timestamp() now')).rows[0].now as Date;
- const catalog=R.guardians.map((guardian:any)=>({id:guardian.id,name:guardian.name,title:guardian.title,regionId:guardian.regionId,level:guardian.level,materialDef:guardian.materialDef,fragmentDef:guardian.fragmentDef,...R.rewards(guardian.id,xpNeeded),poneglyphDef:definition(guardian.id),poneglyphChance:R.policy.poneglyphDropChance,materialChance:R.policy.materialDropChance,fragmentChance:R.policy.weaponFragmentDropChance}));
+ const catalog=R.guardians.map((guardian:any)=>({id:guardian.id,name:guardian.name,title:guardian.title,regionId:guardian.regionId,level:guardian.level,materialDef:guardian.materialDef,fragmentDef:guardian.fragmentDef,awakeningEssenceDef:guardian.awakeningEssenceDef,awakeningEssenceQty:guardian.awakeningEssenceQty,...R.rewards(guardian.id,xpNeeded),poneglyphDef:definition(guardian.id),poneglyphChance:R.policy.poneglyphDropChance,materialChance:R.policy.materialDropChance,fragmentChance:R.policy.weaponFragmentDropChance,awakeningEssenceChance:R.policy.awakeningEssenceDropChance}));
  if(!await chroniclesAvailable(c))return {catalog,encounter:null,peers:[],serverNow:at.toISOString()};
  if(sessionId&&!options.readOnly)await touchChroniclesPresence(c,id,sessionId);
  const owner=await chroniclesMembership(c,id),row=owner?await chroniclesRoom(c,owner.encounter_id):null;

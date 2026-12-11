@@ -20,6 +20,7 @@
   if(access.fruits!==false&&A&&root.MareCompendium){
    const owned=new Set([...inventory,game.equipment?.akuma_no_mi].map(item=>A.itemData(item,defs)?.id).filter(Boolean));
    ready.akuma=[...owned].filter(id=>{const state=root.MareCompendium.registration(game,A.byId(id));return state.possessed&&state.eligible;}).length;
+   if(root.MareAwakening)ready.akuma+=[...owned].filter(id=>root.MareAwakening.requirements(game,id,defs).ready).length;
   }
   if(access.haki!==false&&H&&P){
    if(game.has_haki_unlocked)ready.haki=P.nodes.filter(node=>!P.error(game,node.id,defs)).length;
@@ -55,9 +56,9 @@
  }
  function createProgression(){
   let previousKey,previousDefs,result;
-  const itemKey=item=>item&&[item.id,item.def,item.fruitId,item.materialId,item.quantity,item.qty,item.locked,item.binding,item.boundToCharacter];
+  const itemKey=item=>item&&[item.id,item.def,item.fruitId,item.materialId,item.quantity,item.qty,item.locked,item.binding,item.boundToCharacter,item.reserved,item.listed,item.marketListingId,item.auctionId,item.tradeReserved];
   return {update(game,defs,access={}){
-   const key=JSON.stringify([access,game.characterId,game.level,game.onlineFruits,game.akumaCompendium,game.has_haki_unlocked,game.haki?.mastery,game.swords,!!game.bossDungeons?.reveal,(game.inventory||[]).map(itemKey),itemKey(game.equipment?.akuma_no_mi)]);
+   const key=JSON.stringify([access,game.characterId,game.level,game.onlineFruits,game.akumaCompendium,String(game.fruitAwakeningBerry??game.gold??0),game.fruitAwakening,game.reservedItemIds,game.has_haki_unlocked,game.haki?.mastery,game.swords,!!game.bossDungeons?.reveal,(game.inventory||[]).map(itemKey),itemKey(game.equipment?.akuma_no_mi)]);
    if(key!==previousKey||defs!==previousDefs){previousKey=key;previousDefs=defs;result=progression(game,defs,access);}
    return result;
   }};
