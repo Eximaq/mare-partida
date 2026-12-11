@@ -2,6 +2,16 @@
 
 PR incremental solicitado pelo usuário. Não integrar este checkpoint parcial.
 
+## Checkpoint 8 — primeiro lote recuperado das Crônicas
+
+- Acrescenta 13 atlas originais das Crônicas: quatro de Benn Beckman, duas sequências de Bon Clay, três de Enel e quatro de Franky. São 416 novos quadros desenhados, com 32 poses distintas por sequência.
+- Cobertura entregue: 156 atlas, 5.592 quadros animados e três ícones estáticos, com 175 de 190 vínculos. Restam 15 vínculos; a cobertura parcial é reportada como incompleta, sem erros nos arquivos já entregues.
+- Total: 195.635.228 bytes das fontes PNG → 124.730.196 bytes WebP (36,24% menores). O lote novo soma 10.208.638 bytes WebP, com igualdade RGBA exata inclusive sob transparência total.
+- Proveniência individual registra prompt, origem, hashes, retângulos, 32 hashes visíveis distintos, ausência de cortes no núcleo e pivô fixo. Efeitos verticais usam o contato real da arte com o chão, sem incluir a margem vazia da célula.
+- Empacotador reproduzível `tools/pack_chronicles_vfx.py`: não redimensiona, não redesenha, não remove fundo e não interpola. Dois testes verificam a preservação RGBA e a rejeição de artes cortadas antes de publicar.
+- As sete suítes Node focadas mantêm 113 testes aprovados. O relógio do fixture visual de Crônicas inicia depois da decodificação de cada recurso, para que o tempo de rede não expire artificialmente a amostra.
+- A main avançou para personagens V6 no PR #529 durante a retomada. Sua integração está sendo preparada a partir da árvore nova, preservando a retirada do compositor antigo.
+
 ## Checkpoint 7 — posição e duração das Crônicas
 
 - Efeitos circulares e anéis usam o centro confirmado da área e permanecem verticais; projéteis seguem a linha confirmada e os golpes ocupam o cone dianteiro. A apresentação não escreve nos dados de combate.

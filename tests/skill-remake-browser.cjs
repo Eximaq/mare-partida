@@ -151,10 +151,13 @@ const served=[],server=http.createServer(async(req,res)=>{try{
      const actor={id:boss,alive:true,source:'weekly-boss',weeklyAdmiralVersion:1,weeklyBossId:boss,x:180,y:180,action:{startedAt:-600,impactAt:0,origin:{x:180,y:180},geometry:kind==='capsule'?{kind,from:{x:80,y:180},to:{x:260,y:180},radius:20}:{kind,center:{x:180,y:180},radius:70}}};
      await consume('weekly:'+boss+':'+kind,keys.map(key=>'weekly:'+boss+':'+key),()=>{for(const layer of ['back','front'])MareWeeklyAdmiralArt.vfx(ctx,actor,layer,time,false);},actor);
     }
+    let chroniclesCase=0;
     for(const binding of Object.keys(manifest.bindings).filter(id=>id.startsWith('chronicles:'))){
-     const [,id,skillId]=binding.split(':'),actor={id,type:id,x:180,y:220,direction:'east',chroniclesAction:{id:'cast',skillId,phase:'impact',impactAt:1000,startedAt:900,direction:'east'},action:{pulses:[{at:1000,impacted:true,shapes:[{shape:'circle',center:{x:180,y:220},radius:60}]}]}};
-     MareChroniclesArt.sync(1100);
-     await consume(binding,[binding],()=>MareChroniclesArt.vfx(ctx,actor,'front'),actor);
+     const impactAt=1000+(chroniclesCase++)*1000;
+     const [,id,skillId]=binding.split(':'),actor={id,type:id,x:180,y:220,direction:'east',chroniclesAction:{id:'cast',skillId,phase:'impact',impactAt,startedAt:impactAt-100,direction:'east'},action:{pulses:[{at:impactAt,impacted:true,shapes:[{shape:'circle',center:{x:180,y:220},radius:60}]}]}};
+     // Start each authoritative sample after decoding; network/decode time is
+     // not part of the synthetic attack clock in this visual fixture.
+     await consume(binding,[binding],()=>{MareChroniclesArt.sync(impactAt+100);MareChroniclesArt.vfx(ctx,actor,'front');},actor);
     }
     const job={id:1,kind:'pillar',started:0,duration:7,until:7,x:180,y:260,origin:{x:180,y:260},direction:[1,0]},state={time:0,jobs:[job],burns:[]},before=JSON.stringify(state);
     api.beginFrame({quality});await api.preload(['rank-s:pillar']);ctx.clearRect(0,0,360,300);MareRankS.draw(ctx,state,.24,[],'back',{x:180,y:260});

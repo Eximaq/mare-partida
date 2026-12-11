@@ -1,0 +1,1042 @@
+{
+  "version": 2,
+  "id": "chronicles_benn_beckman_vice_captain_aim_32",
+  "sequenceId": "seq-f39f2d281349",
+  "canonicalAbilityIds": [
+    "chronicles:benn-beckman:vice-captain-aim"
+  ],
+  "image": "exec-b4d3d91c-02ab-42c8-8a6e-e88337dfc632.png",
+  "width": 1774,
+  "height": 887,
+  "bytes": 1281166,
+  "bytesPNG": 1281166,
+  "sha256": "f39f2d281349ade0fa360b4ab7129d356edfadfb75ccc7d043dbddf8c9766983",
+  "grid": {
+    "columns": 8,
+    "rows": 4,
+    "xBounds": [
+      0,
+      222,
+      444,
+      665,
+      887,
+      1109,
+      1330,
+      1552,
+      1774
+    ],
+    "yBounds": [
+      0,
+      222,
+      444,
+      665,
+      887
+    ],
+    "sourceRects": "explicit; original pixels unchanged"
+  },
+  "frameCount": 32,
+  "generatedFrames": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "visibleFrameHashes": [
+    "283751770707bb7c008e48e1d83b199f855b6195692d91070d5fc8483f302b75",
+    "cd88cd723c62214450462f38c332940917266b33ce959253caeb0a4fe1868db0",
+    "d624ecd1b817de13912f7e5a41ef89a0f35e67133f61f788238bbf213c0bfd4c",
+    "736cd6f9c3584a008f8f4dd708ffb7ba0f598da429788ceb8c17c3508e07712f",
+    "0764478f74e018a2e714a82147b9c74ec2ab934d9141b877e7d1fcbc43643989",
+    "7bdfb1768ca4f090cef50b149e64e2705a9c4f63dd8097c44c4e6539b8a34d76",
+    "1d9e568b948a86479857cae34837bf4b421413750e0faa51189eebf5408fbfe5",
+    "37c08bb33ff0384ca61f9ea2907ad2ff5f2b3b9318b5f1129c05be79f7eefbf8",
+    "034e5ae3f450d0e6bb6f4d3d44a36379343f763b280e91ae7d691688a5895866",
+    "c26a0e78665d9129ba7999e1e3200d77d1e4ea4cda356ff900b645ddf70f7552",
+    "defd8f4223f2cafb926209ca6afa9ed5cd5e7964705b1a8043ed29c7c50a3d3a",
+    "50ffc47fb026af4968e068bb1c581d0b63407efd814e7b20631da6c3c2fdb1c3",
+    "31f79e84a7fa654dfa9bc6e934d104012b898ec214fd557f6724c33a7e694499",
+    "631dfd830bee5f4f7fafd5eaa9af07a71ac28eae887abffbb2be85b2f341d3d6",
+    "da2f2705ed8bfafee62bdf38fc8f1b615bda1aeb83885bbff4e50be5e4099472",
+    "988fda78795eb8f793d37ced6f8a8e0c3b4b947283e5973e89cfddbd0a81a8d6",
+    "11c9f5ec55eb9b2586ddc9b2d8ddf1ee2794e02876096a4c256d0b26699c3aef",
+    "bb60af8e199014ca35dcf0d1bf7405b5768ad3ce88388def588d070396beda19",
+    "0eb2bd43031b99f22134493c939613a605ee4fefa20572e1e0d5e80d52202b48",
+    "91459abab437bc9efafb161991c29fa524842ab9fcf81416ab0fbc5f736cec6b",
+    "b2cdc321fea266a5dd44b22654574060fc1864b0152f94d618ae242ea42f2295",
+    "1ea879890a51c5d200540b8173ba6003e9cdeea51bdd5d761e72ab8f15453a06",
+    "febb52fb40624d12f48534eedf894c095d563b44e596b2118563652f3dca20f5",
+    "368fd7219e529f2926302149f8ddba6bc51de4572c8d2f440fb325f227cd3733",
+    "f81716cae4bde66484a2dc0c0665bcbb57dd96c3336302fa7c4999947a16b4da",
+    "01e3d386de10e5670c174006674f1098293276c361dd484d605deb1cb362e855",
+    "005f607b0a914e23696c8ec7e4ee14960a4878823f83c662077fffab917060f9",
+    "4c29a872584f3ae4e2137413f32010c904ff48981172d9f70f3c0eb6aa4a5992",
+    "1f7ed47dc771b0a885f05bd8bd72f14c74cee3a60cc36a9a095db3b3743ff3f2",
+    "bdd946a975c2b87a57d6c8c9981891d2c1fc57879a43c845c0ec8c78b8cfa912",
+    "538c598ad809b8b527f8dd8487284de900a71c07a948f09bf86804ea6faf4821",
+    "f38ea8c6f2cde6b0edc3a66f44888c62ff84ea47119f621991893173305cd1dd"
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 102,
+        "y": 98,
+        "w": 29,
+        "h": 29
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 1,
+      "x": 222,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 91,
+        "y": 91,
+        "w": 47,
+        "h": 43
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 2,
+      "x": 444,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 84,
+        "y": 79,
+        "w": 62,
+        "h": 67
+      },
+      "logicalOffsetX": -5.5,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 3,
+      "x": 665,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 75,
+        "y": 73,
+        "w": 72,
+        "h": 74
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 4,
+      "x": 887,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 68,
+        "y": 72,
+        "w": 78,
+        "h": 81
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 5,
+      "x": 1109,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 64,
+        "y": 62,
+        "w": 85,
+        "h": 100
+      },
+      "logicalOffsetX": -5.5,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 6,
+      "x": 1330,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 58,
+        "y": 67,
+        "w": 102,
+        "h": 92
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 7,
+      "x": 1552,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 47,
+        "y": 65,
+        "w": 132,
+        "h": 96
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 8,
+      "x": 0,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 56,
+        "y": 69,
+        "w": 126,
+        "h": 89
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 9,
+      "x": 222,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 43,
+        "y": 67,
+        "w": 140,
+        "h": 94
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 10,
+      "x": 444,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 56,
+        "w": 161,
+        "h": 104
+      },
+      "logicalOffsetX": -5.5,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 11,
+      "x": 665,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 24,
+        "y": 53,
+        "w": 173,
+        "h": 108
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 12,
+      "x": 887,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 16,
+        "y": 53,
+        "w": 184,
+        "h": 108
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 13,
+      "x": 1109,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 14,
+        "y": 53,
+        "w": 194,
+        "h": 107
+      },
+      "logicalOffsetX": -5.5,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 14,
+      "x": 1330,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 14,
+        "y": 49,
+        "w": 195,
+        "h": 118
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 15,
+      "x": 1552,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 14,
+        "y": 50,
+        "w": 197,
+        "h": 117
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 16,
+        "y": 49,
+        "w": 196,
+        "h": 120
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -40.5
+    },
+    {
+      "index": 17,
+      "x": 222,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 16,
+        "y": 50,
+        "w": 194,
+        "h": 118
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -40.5
+    },
+    {
+      "index": 18,
+      "x": 444,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "pivotX": 110.5,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 16,
+        "y": 50,
+        "w": 193,
+        "h": 118
+      },
+      "logicalOffsetX": -5.5,
+      "logicalOffsetY": -40.5
+    },
+    {
+      "index": 19,
+      "x": 665,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 16,
+        "y": 51,
+        "w": 194,
+        "h": 117
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -40.5
+    },
+    {
+      "index": 20,
+      "x": 887,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 16,
+        "y": 50,
+        "w": 192,
+        "h": 116
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -40.5
+    },
+    {
+      "index": 21,
+      "x": 1109,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "pivotX": 110.5,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 15,
+        "y": 52,
+        "w": 192,
+        "h": 113
+      },
+      "logicalOffsetX": -5.5,
+      "logicalOffsetY": -40.5
+    },
+    {
+      "index": 22,
+      "x": 1330,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 17,
+        "y": 52,
+        "w": 186,
+        "h": 107
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -40.5
+    },
+    {
+      "index": 23,
+      "x": 1552,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 18,
+        "y": 58,
+        "w": 178,
+        "h": 99
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -40.5
+    },
+    {
+      "index": 24,
+      "x": 0,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 24,
+        "y": 65,
+        "w": 166,
+        "h": 91
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 25,
+      "x": 222,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 69,
+        "w": 147,
+        "h": 88
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 26,
+      "x": 444,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 72,
+        "w": 134,
+        "h": 86
+      },
+      "logicalOffsetX": -5.5,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 27,
+      "x": 665,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 40,
+        "y": 84,
+        "w": 108,
+        "h": 75
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 28,
+      "x": 887,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 50,
+        "y": 83,
+        "w": 94,
+        "h": 74
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 29,
+      "x": 1109,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 56,
+        "y": 83,
+        "w": 87,
+        "h": 42
+      },
+      "logicalOffsetX": -5.5,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 30,
+      "x": 1330,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 62,
+        "y": 85,
+        "w": 80,
+        "h": 40
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    },
+    {
+      "index": 31,
+      "x": 1552,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 61,
+        "y": 90,
+        "w": 82,
+        "h": 38
+      },
+      "logicalOffsetX": -6.0,
+      "logicalOffsetY": -41.0
+    }
+  ],
+  "logicalCanvas": {
+    "width": 214.0,
+    "height": 136.5,
+    "pivotX": 105.0,
+    "pivotY": 70.0,
+    "padding": 8,
+    "basis": "fixed union of alpha>16 bounds relative to cell center; no pixel edits"
+  },
+  "attachment": "center",
+  "nativeFacing": "east",
+  "anchorBasis": "fixed geometric cell center",
+  "authoringDurationMs": 1120,
+  "phases": {},
+  "loop": false,
+  "fit": "contain",
+  "constraints": {
+    "id": "chronicles:benn-beckman:vice-captain-aim",
+    "description": "Subject: Benn Beckman's Mira do Vice-Capitão, a heavy pinpoint sniper shot. A small angular purple aiming glint charges, then emits one elongated black Haki core with intense white-violet razor streak facing RIGHT/EAST and a tight concentric pressure ring behind it. A few jagged purple lightning branches trail and vanish. Powerful single precise long shot with controlled thin silhouette, no gun, no scope, no crosshair UI or text."
+  },
+  "origin": {
+    "tool": "image_gen.imagegen",
+    "newArtwork": true,
+    "originalFilename": "exec-b4d3d91c-02ab-42c8-8a6e-e88337dfc632.png",
+    "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 60 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates. Subject: Benn Beckman's Mira do Vice-Capitão, a heavy pinpoint sniper shot. A small angular purple aiming glint charges, then emits one elongated black Haki core with intense white-violet razor streak facing RIGHT/EAST and a tight concentric pressure ring behind it. A few jagged purple lightning branches trail and vanish. Powerful single precise long shot with controlled thin silhouette, no gun, no scope, no crosshair UI or text.",
+    "revision": "v1",
+    "sourceReferences": [],
+    "requestedFrames": 32,
+    "requestedGrid": [
+      8,
+      4
+    ],
+    "transparentBackground": true
+  },
+  "validation": {
+    "maxBoundaryAlpha": 3,
+    "boundaryWidthPixels": 2,
+    "visibleCoreThreshold": 16,
+    "coreCutByFrameBoundary": false,
+    "badBoundaries": [],
+    "visibleHashesDistinct": true,
+    "playbackInGameTested": false,
+    "zeroAlphaPixelRatio": 0.38170161762855426
+  },
+  "combatTiming": "authoring preview only; runtime uses authoritative original combat clocks",
+  "runtimeImage": "assets/skills-remake-v4/chronicles-benn-beckman-vice-captain-aim-32.webp",
+  "runtimeBytes": 668390,
+  "runtimeSha256": "4a6573e7a05a499e8eced670ad076a63ece008a97d37452477d63349afac9f0c",
+  "encoding": "WebP lossless exact RGBA",
+  "rgbaRoundtripExact": true,
+  "runtimeClip": {
+    "image": "assets/skills-remake-v4/chronicles-benn-beckman-vice-captain-aim-32.webp",
+    "sheet": [
+      1774,
+      887
+    ],
+    "canvas": [
+      214.0,
+      136.5
+    ],
+    "anchor": [
+      105.0,
+      70.0
+    ],
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 222,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 444,
+        "y": 0,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -5.5,
+        "offsetY": -41.0
+      },
+      {
+        "x": 665,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 887,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 1109,
+        "y": 0,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -5.5,
+        "offsetY": -41.0
+      },
+      {
+        "x": 1330,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 1552,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 0,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 222,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 444,
+        "y": 222,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -5.5,
+        "offsetY": -41.0
+      },
+      {
+        "x": 665,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 887,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 1109,
+        "y": 222,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -5.5,
+        "offsetY": -41.0
+      },
+      {
+        "x": 1330,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 1552,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 0,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -40.5
+      },
+      {
+        "x": 222,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -40.5
+      },
+      {
+        "x": 444,
+        "y": 444,
+        "w": 221,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": -5.5,
+        "offsetY": -40.5
+      },
+      {
+        "x": 665,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -40.5
+      },
+      {
+        "x": 887,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -40.5
+      },
+      {
+        "x": 1109,
+        "y": 444,
+        "w": 221,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": -5.5,
+        "offsetY": -40.5
+      },
+      {
+        "x": 1330,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -40.5
+      },
+      {
+        "x": 1552,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -40.5
+      },
+      {
+        "x": 0,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 222,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 444,
+        "y": 665,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -5.5,
+        "offsetY": -41.0
+      },
+      {
+        "x": 665,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 887,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 1109,
+        "y": 665,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -5.5,
+        "offsetY": -41.0
+      },
+      {
+        "x": 1330,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      },
+      {
+        "x": 1552,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": -6.0,
+        "offsetY": -41.0
+      }
+    ],
+    "phases": {},
+    "fit": "contain"
+  }
+}
