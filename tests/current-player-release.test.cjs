@@ -20,7 +20,7 @@ from player_v6_release import MODULES,IDENTITY_MODULES,expected_release,javascri
 root=Path.cwd()
 with tempfile.TemporaryDirectory() as directory:
  target=Path(directory)
- (target/'assets').symlink_to(root/'assets',target_is_directory=True)
+ shutil.copytree(root/'assets/player-v6',target/'assets/player-v6')
  for name in MODULES+IDENTITY_MODULES:
   dest=target/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(root/name,dest)
  release=expected_release(target);(target/'player-v6-release.js').write_text(javascript(release))

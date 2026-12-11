@@ -2,6 +2,14 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {fixture,canvas}=require('./helpers/player-v6-fixture.cjs');
 const gameSource=fs.readFileSync(require.resolve('../game.js'),'utf8');
+function peerPreloadContext(){
+ const akuma=require('../akuma-system.js');
+ return {
+  game:null, session:{}, world:{hero:{direction:'south'}}, itemDefs:[],
+  MareAkuma:{itemData:()=>null,activeSkills:()=>[],byId:akuma.byId,isZoan:akuma.isZoan},
+  MareZoanTransition:{preload(){}}
+ };
+}
 
 for(const scene of ['battlefield','lobby'])test('a '+scene+' peer can walk and fire north from the already decoded V6 appearance',async()=>{
  const f=fixture(),core=f.createCore();await core.ready;
@@ -22,7 +30,7 @@ for(const scene of ['battlefield','lobby'])test('a '+scene+' peer can walk and f
 test('remote Zoan forms are requested with the roster before their first rendered attack',()=>{
  const start=gameSource.indexOf('  function warmCombatImpactArt('),end=gameSource.indexOf('\n  function syncFruitVfx(',start);
  assert(start>=0&&end>start);
- const requested=[],scope={game:null,itemDefs:[],MareAkuma:{itemData:()=>null,activeSkills:()=>[]},
+ const requested=[],scope={...peerPreloadContext(),
   MareCombatVfx:{data:{classHits:{sword:'slash'},classSkills:{}},preload(){}},MareRankA:{has:()=>false,preload(){}},
   MareSpriteCombatV2:{fruits:{akuma_tori_phoenix:'phoenix',akuma_uma_uma:'uma'},preload:key=>requested.push(key)}};
  vm.runInNewContext(gameSource.slice(start,end)+';globalThis.warm=warmCombatImpactArt;',scope);
@@ -67,7 +75,7 @@ test('God Valley death and respawn discard the prior walking route and attack cl
 test('remote advanced fruit sheets preload for every supported public effect family',()=>{
  const start=gameSource.indexOf('  function warmCombatImpactArt('),end=gameSource.indexOf('\n  function syncFruitVfx(',start),requested=[];
  const fruits=['akuma_ope_ope','akuma_bari_bari','akuma_mera_mera','akuma_hie_hie','akuma_tori_phoenix'];
- const scope={game:null,itemDefs:[],MareAkuma:{itemData:()=>null,activeSkills:()=>[]},MareSpriteCombatV2:{fruits:{},preload(){}},
+ const scope={...peerPreloadContext(),MareSpriteCombatV2:{fruits:{},preload(){}},
   MareCombatVfx:{data:{classHits:{},classSkills:{}},preload(){}},MareRankA:{has:id=>fruits.includes(id),preload:id=>requested.push(id)}};
  vm.runInNewContext(gameSource.slice(start,end)+';globalThis.warm=warmCombatImpactArt;',scope);
  scope.warm(fruits.map(fruitId=>({classId:'sword',fruitId})));
@@ -77,7 +85,7 @@ test('remote advanced fruit sheets preload for every supported public effect fam
 test('remote lower fruit controllers preload their approved artwork before a cast arrives',()=>{
  const start=gameSource.indexOf('  function warmCombatImpactArt('),end=gameSource.indexOf('\n  function syncFruitVfx(',start),requested=[];
  const fruits=['akuma_doru_doru','akuma_supa_supa','akuma_hoya_hoya','akuma_beri_beri'];
- const scope={game:null,itemDefs:[],MareAkuma:{itemData:()=>null,activeSkills:()=>[]},MareSpriteCombatV2:{fruits:{},preload(){}},
+ const scope={...peerPreloadContext(),MareSpriteCombatV2:{fruits:{},preload(){}},
   MareCombatVfx:{data:{classHits:{},classSkills:{}},preload(){}},MareRankA:{has:()=>false,preload(){}},MarePeerFruitArt:{preload:id=>requested.push(id)}};
  vm.runInNewContext(gameSource.slice(start,end)+';globalThis.warm=warmCombatImpactArt;',scope);
  scope.warm(fruits.map(fruitId=>({classId:'sword',fruitId})));
