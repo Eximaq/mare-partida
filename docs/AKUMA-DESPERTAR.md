@@ -89,6 +89,45 @@ com o formato de inventário existente. Níveis de personagem e equipamento
 continuam funcionando. Mercado e inspeção pública não mostram o Tier do
 personagem consultante como propriedade negociável da fruta.
 
+## Códice: registro das frutas aprimoradas
+
+O Compêndio recebe **80 marcos de despertar**, além dos 30 registros base:
+20 frutas dos ranks E–B × quatro tiers adicionais, totalizando **110 marcos**.
+Registrar uma fruta aprimorada reconhece o maior Tier já alcançado pelo próprio
+personagem e os marcos inferiores. A ação preserva a cópia e não cobra Berry,
+essências ou outros materiais. É necessário possuir a fruta na mochila ou
+equipada para registrar; guardá-la, vendê-la ou desequipá-la depois não remove
+o registro nem seu bônus permanente.
+
+| Marco registrado | Vida base adicional nesta etapa | Vida base acumulada da fruta | Força base acumulada |
+|---|---:|---:|---:|
+| Registro base / Tier 1 | +0,1% | +0,1% | +0,1% |
+| Tier 2 | +0,1% | +0,2% | +0,1% |
+| Tier 3 | +0,2% | +0,4% | +0,1% |
+| Tier 4 | +0,3% | +0,7% | +0,1% |
+| Tier 5 | +0,4% | +1,1% | +0,1% |
+
+Os quatro novos marcos somam até **+1% de vida base por fruta elegível**. No
+catálogo atual, todos os registros podem atingir **+23% de vida base e +3% de
+força base**: os 3% originais e mais 20% de vida do despertar. A soma entra na
+mesma parcela de vida base, sem multiplicar a vida fixa dos equipamentos nem
+compor um percentual sobre o outro. Os efeitos próprios da fruta equipada
+continuam sendo calculados separadamente.
+
+Despertar não registra automaticamente no Códice: o jogador vê o novo marco
+disponível e confirma o registro. Uma fruta já no Tier 5 pode registrar os
+quatro marcos de uma vez. Repetir a ação não duplica o benefício e o registro
+nunca regride. Frutas A/S conservam seus registros base, com despertar em breve.
+
+O comando existente `fruit.register` mantém o payload `{itemId}`. O servidor
+obtém o Tier real do personagem; o cliente não escolhe o Tier a conceder.
+A migration `0138_fruit_compendium_tiers.sql` persiste o maior Tier registrado,
+vinculado ao registro base e ao recibo transacional. O snapshot publica
+`online.fruits.registeredTiers` e `compendiumTiersAvailable`, projetados para
+`game.akumaCompendiumTiers` e `akumaCompendiumTiersAvailable`. Sem a migration,
+o registro de Tier 1 continua funcionando; registros aprimorados aguardam sua
+disponibilidade. Vida extra é aplicada no servidor e no modo local.
+
 ## Essência do Despertar
 
 Item `awakening-essence`, definição **276**, anexado ao catálogo sem renumerar
@@ -139,15 +178,39 @@ sessão online nunca cai para a operação local quando perde conexão ou contro
 
 ## Integração e atualização
 
-1. Aplicar a migration aditiva pelo procedimento existente do servidor.
+1. Aplicar as migrations aditivas **0137 e 0138** pelo procedimento existente
+   do servidor.
 2. Publicar backend e frontend do mesmo commit. O Docker inclui os dois módulos
    compartilhados e o build estático inclui regras, cliente, UI e CSS.
 3. Verificar o snapshot disponível, evolução de uma fruta E–B, uma fruta A/S,
    falta de materiais e recebimento da essência por mochila/correio.
+4. Registrar a fruta aprimorada no Códice e conferir o novo bônus permanente.
 
 O runtime reconhece o hash do predecessor `ada5b32` sem reiniciar encontros,
 recargas, HP, projéteis, monstros feridos ou recibos. Não há migração de um
 antigo level de fruta para Tier: personagens sem progresso começam no Tier 1.
+
+## Correções incluídas no mesmo PR
+
+**Pilhas de itens.** A origem e os metadados de aquisição não separam itens
+com as mesmas características. Isso inclui fragmentos de Akuma por rank,
+fragmentos de arma/Haki/espada, pérolas e consumíveis como boosts de XP.
+Identidade do catálogo, atributos, raridade, nível, potência, duração e vínculos
+continuam sendo comparados. Itens bloqueados e reservados não são compactados;
+equipamentos e frutas permanecem instâncias individuais. Os limites de cada
+pilha e os formatos `qty`/`quantity` são preservados.
+
+A forja usa quantidades: imbuir consome uma pérola e fundir usa cinco unidades,
+inclusive de uma mesma pilha. Mochila, armazém, correio, mercado, trocas e
+avisos de ganho reconhecem pilhas existentes. Caixas de pérolas verificam antes
+do sorteio que qualquer resultado cabe; uma falha por capacidade não permite
+rerrolar seletivamente. Saves locais normalizam os vínculos antigos de Impel
+Down antes de juntar pilhas, preservando a negociação das pérolas de nível 4+.
+
+**Novo patch.** O aviso “Novo patch · Ver no Jornal” permanece por 30 segundos.
+Atualizações periódicas do mesmo patch não reiniciam o prazo. Um novo patch
+recebe seu próprio prazo, e a leitura o dispensa imediatamente. O indicador
+de patch não lido no Jornal permanece depois que o aviso temporário desaparece.
 
 ## Testes do recurso
 
@@ -162,6 +225,17 @@ antigo level de fruta para Tier: personagens sem progresso começam no Tier 1.
   5%, quantidades, correio e replay de acertos e falhas.
 - `tests/awakening-ui-browser.cjs` e `tests/fruit-level-display-browser.cjs`:
   interação em Chromium, cores, desktop/celular, mudança de recursos e níveis.
+- `tests/compendium-*.test.cjs` e
+  `tests/integration/server-fruit-compendium-tiers.test.mts`: marcos, vida base,
+  persistência, projeção, concorrência e rollback dos registros aprimorados.
+- `tests/inventory-stacking.test.cjs`, `tests/forge-pearl-stacks.test.cjs`,
+  `tests/pearl-box-stacks.test.cjs`, `tests/stack-*.test.cjs` e
+  `tests/integration/server-cross-origin-stacks.test.mts`: pilhas, consumidores,
+  negociação, capacidade e conservação de quantidades.
+- `tests/patch-notification-browser.cjs`: prazo exato, polling, novo patch e
+  leitura em desktop/celular.
+- `tests/compendium-tier-ui-browser.cjs`: registro de Tiers, prévia de ganhos,
+  estados indisponíveis, atualização por snapshot e ação visível no celular.
 
 O workflow autoritativo executa os testes do recurso e os testes de navegador;
 as integrações novas também entram no conjunto existente de PostgreSQL.

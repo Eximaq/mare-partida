@@ -113,6 +113,9 @@ GRANT INSERT(character_id,fruit_id,item_id,request_id,version_before) ON mare_ga
 GRANT SELECT ON mare_game.fruit_awakenings TO mare_runtime;
 GRANT INSERT(character_id,fruit_id,tier,last_request_id,last_version_before),
  UPDATE(tier,last_request_id,last_version_before,updated_at) ON mare_game.fruit_awakenings TO mare_runtime;
+GRANT SELECT ON mare_game.fruit_compendium_tiers TO mare_runtime;
+GRANT INSERT(character_id,fruit_id,tier,last_request_id,last_version_before),
+ UPDATE(tier,last_request_id,last_version_before,updated_at) ON mare_game.fruit_compendium_tiers TO mare_runtime;
 
 GRANT SELECT ON mare_game.character_profile,mare_game.profile_events TO mare_runtime;
 GRANT INSERT(character_id,appearance,preferences,class_builds,starter_classes),UPDATE(appearance,preferences,class_builds,starter_classes) ON mare_game.character_profile TO mare_runtime;

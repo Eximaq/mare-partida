@@ -64,6 +64,16 @@
     return [...new Set(ids)].filter(id=>!!byId(id,entries));
   }
   const passiveCount=(game,entries=catalog)=>registered(game,entries).length;
+  function registeredTiers(game,entries=catalog){
+    const raw=game?.akumaCompendiumTiers,base=new Set(registered(game,entries));
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+    return Object.fromEntries(Object.entries(raw).filter(([id,tier])=>base.has(id)&&awakening.supported(id)&&Number.isInteger(tier)&&tier>=2&&tier<=5));
+  }
+  const registeredTier=(game,id)=>registeredTiers(game)[id]??1;
+  function compendiumAwakeningBonus(game){
+    const milestones=[0,0,1,3,6,10];
+    return Math.min(200,Object.values(registeredTiers(game)).reduce((total,tier)=>total+milestones[tier],0))/1000;
+  }
   function slotsForRank(game,rank,entries=catalog){
     if(!ranks.includes(rank))return [];
     const owned=new Set(registered(game,entries));
@@ -75,9 +85,13 @@
   }
   function register(game,id,entries=catalog){
     if(!byId(id,entries))return {ok:false,state:game};
-    return {ok:true,state:{...game,akumaCompendium:[...new Set([...registered(game,entries),id])]}};
+    const tiers=registeredTiers(game,entries),current=awakening.tier(game,id);
+    if(current>1)tiers[id]=Math.max(tiers[id]??1,current);
+    const state={...game,akumaCompendium:[...new Set([...registered(game,entries),id])]};
+    if(Object.hasOwn(game??{},'akumaCompendiumTiers')||Object.keys(tiers).length)state.akumaCompendiumTiers=tiers;
+    return {ok:true,state};
   }
-  function migrate(game){return {...game,akumaCompendium:[...new Set((Array.isArray(game?.akumaCompendium)?game.akumaCompendium:[]).filter(id=>typeof id==='string'))],zoanTransformed:!!game?.zoanTransformed&&isZoan(byId(game?.equipment?.akuma_no_mi?.fruitId))};}
+  function migrate(game){return {...game,akumaCompendium:[...new Set((Array.isArray(game?.akumaCompendium)?game.akumaCompendium:[]).filter(id=>typeof id==='string'))],...(Object.hasOwn(game??{},'akumaCompendiumTiers')?{akumaCompendiumTiers:registeredTiers(game)}:{}),zoanTransformed:!!game?.zoanTransformed&&isZoan(byId(game?.equipment?.akuma_no_mi?.fruitId))};}
   function itemData(item,defs,entries=catalog){return isFruit(item,defs)?byId(item.fruitId||defs?.[item.def]?.fruitId,entries):null;}
   function bonusStats(item,defs,entries=catalog,tier=1){
     if(!isFruit(item,defs))return {};
@@ -132,6 +146,6 @@
   }
   if(typeof module!=='undefined')require('./paramecia-rework-data.js');
   root.MareParameciaReworks?.applyCatalog?.(catalog,supaRules);
-  root.MareAkuma={offenseRules,offensiveStats,castStats,castCoefficient,ranks,rankRarities,rarityFor,familyFor,slotsPerRank,AkumaNoMiData,catalog,byId,isZoan,zoanBasicByRank,zoanBasicMultiplier,isFruit,registered,slotsForRank,passiveCount,register,migrate,itemData,bonusStats,applyGear,activeSkill,activeSkills,cooldownKey,supaRules,supaTargets,retaliate};
+  root.MareAkuma={offenseRules,offensiveStats,castStats,castCoefficient,ranks,rankRarities,rarityFor,familyFor,slotsPerRank,AkumaNoMiData,catalog,byId,isZoan,zoanBasicByRank,zoanBasicMultiplier,isFruit,registered,registeredTiers,registeredTier,compendiumAwakeningBonus,slotsForRank,passiveCount,register,migrate,itemData,bonusStats,applyGear,activeSkill,activeSkills,cooldownKey,supaRules,supaTargets,retaliate};
   if(typeof module!=='undefined')module.exports=root.MareAkuma;
 })(globalThis);

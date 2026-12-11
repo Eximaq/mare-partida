@@ -58,7 +58,7 @@
   let previousKey,previousDefs,result;
   const itemKey=item=>item&&[item.id,item.def,item.fruitId,item.materialId,item.quantity,item.qty,item.locked,item.binding,item.boundToCharacter,item.reserved,item.listed,item.marketListingId,item.auctionId,item.tradeReserved];
   return {update(game,defs,access={}){
-   const key=JSON.stringify([access,game.characterId,game.level,game.onlineFruits,game.akumaCompendium,String(game.fruitAwakeningBerry??game.gold??0),game.fruitAwakening,game.reservedItemIds,game.has_haki_unlocked,game.haki?.mastery,game.swords,!!game.bossDungeons?.reveal,(game.inventory||[]).map(itemKey),itemKey(game.equipment?.akuma_no_mi)]);
+   const key=JSON.stringify([access,game.characterId,game.level,game.onlineFruits,game.akumaCompendium,game.akumaCompendiumTiers,game.akumaCompendiumTiersAvailable,String(game.fruitAwakeningBerry??game.gold??0),game.fruitAwakening,game.reservedItemIds,game.has_haki_unlocked,game.haki?.mastery,game.swords,!!game.bossDungeons?.reveal,(game.inventory||[]).map(itemKey),itemKey(game.equipment?.akuma_no_mi)]);
    if(key!==previousKey||defs!==previousDefs){previousKey=key;previousDefs=defs;result=progression(game,defs,access);}
    return result;
   }};

@@ -44,6 +44,13 @@ test('offline character derivation applies passive Tier and the captured Bison H
  g.equipment.akuma_no_mi.fruitId='akuma_beri_beri';assert.equal(derive().impactResistancePercent,.18);
  g.equipment.akuma_no_mi.fruitId='akuma_ushi_bison';const plain=derive();g.bisonHPScale=1.24;context.session.bisonUtility=1.2;context.bisonShellActive=()=>true;
  const active=derive();assert.ok(Math.abs(active.maxHP/plain.maxHP-1.24)<1e-8);assert.ok(Math.abs(active.defense/plain.defense-1.42)<1e-8);
+ // Permanent collection health also applies after the awakened fruit is unequipped.
+ context.bisonShellActive=()=>false;g.equipment.akuma_no_mi=null;
+ g.akumaCompendium=['akuma_supa_supa'];const registered=derive();
+ let captured;context.MareCharacters={...C,derive(...args){captured=args[3];return C.derive(...args);}};
+ g.akumaCompendiumTiers={akuma_supa_supa:5};const mastered=derive();
+ assert.equal(captured.akumaAwakeningHp,.01);assert.ok(mastered.maxHP>registered.maxHP);
+ assert.equal(mastered.attributes.strength,registered.attributes.strength,'Awakened collection records add health only');
 });
 
 test('offline Kobu stores the caster strength on enemies and armor reads it',()=>{

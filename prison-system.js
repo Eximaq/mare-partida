@@ -186,18 +186,41 @@
   const allItems=save=>[...(save.inventory||[]),...Object.values(save.equipment||{}).filter(Boolean)];
   const unique=save=>new Set(allItems(save).map(i=>i.id)).size===allItems(save).length;
   const batch=()=>root.MareInventoryBatch||(typeof require==='function'?require('./inventory-batch.js'):null);
+  // Reserve enough slots for every possible roll before using RNG. A player
+  // must not be able to retry a full-bag failure to select a desired pearl.
+  function pearlBoxFits(inventory,candidates,quantity,defs,reserved,makePearl){
+    const B=batch(),last=new Map();
+    for(const item of inventory)if(!item.id.startsWith('split:')&&B.canArrange(item,defs,reserved))last.set(B.stackKey(item,defs),item);
+    let slots=Array(quantity+1).fill(-Infinity);slots[0]=0;
+    for(const candidate of candidates){
+      const limit=B.stackLimitFor(candidate),existing=last.get(B.stackKey(makePearl(candidate,'preview:pearl'),defs));
+      const room=existing?limit-B.quantity(existing):0,next=Array(quantity+1).fill(-Infinity);
+      for(let used=0;used<=quantity;used++)if(slots[used]>=0)for(let count=0;count+used<=quantity;count++){
+        const extra=Math.max(0,Math.ceil((count-room)/limit));
+        next[used+count]=Math.max(next[used+count],slots[used]+extra);
+      }
+      slots=next;
+    }
+    return inventory.length+slots[quantity]<=CAPACITY;
+  }
   function openBox(original,id,defs,random=Math.random,now=Date.now(),quantity=1){
-    const fail=message=>({ok:false,message});
+    const fail=(message,error)=>({ok:false,message,...(error?{error}:{})});
     if(!original||!Array.isArray(original.inventory)||original.inventory.length>CAPACITY||!unique(original))return fail('Inventário inválido.');
     const item=original.inventory.find(i=>i.id===id),box=defs[item?.def];
     if(!item||box?.kind!=='pearl-box'||!boxes.some(b=>b.boxLevel===box.boxLevel))return fail('Caixa não encontrada.');
-    if(item.locked)return fail('Desbloqueie a caixa antes de abrir.');
+    const reserved=new Set(original.reservedItemIds||[]);
+    if(item.locked||item.reserved||reserved.has(item.id))return fail('Desbloqueie a caixa antes de abrir.');
     if(item.boundToCharacter&&item.boundToCharacter!==original.characterId||item.binding==='character'&&!item.boundToCharacter)return fail('Esta caixa pertence a outro personagem.');
     const total=batch().quantity(item);
     if(!Number.isSafeInteger(quantity)||quantity<1||quantity>total||quantity>CAPACITY)return fail('Quantidade inválida.');
-    if(original.inventory.length+quantity-Number(total===quantity)>CAPACITY)return fail('Libere espaço na mochila para receber as pérolas.');
     const candidates=defs.map((d,index)=>({...d,index})).filter(d=>d.kind==='pearl'&&Number(d.pearlId?.split('_').at(-1))===box.boxLevel);
     if(candidates.length!==5)return fail('Catálogo de pérolas incompleto.');
+    const owner=item.boundToCharacter||original.characterId;
+    const makePearl=(chosen,newId)=>({id:newId,def:chosen.index,pearlId:chosen.pearlId,level:1,plus:0,locked:false,obtainedAt:now,origin:`${item.origin||'Impel Down'} · ${box.name}`,...(owner?{binding:'character',boundToCharacter:owner}:{})});
+    const save=migrate(original,defs),remaining=batch().consume(save.inventory,id,quantity);
+    if(!remaining)return fail('Quantidade inválida.');
+    save.inventory=batch().compact(remaining,defs,reserved);
+    if(!pearlBoxFits(save.inventory,candidates,quantity,defs,reserved,makePearl))return fail('Libere espaço na mochila para receber as pérolas.','inventory_full');
     try{
       const existing=new Set(allItems(original).map(i=>i.id)),opened=[];
       for(let index=0;index<quantity;index++){
@@ -205,12 +228,9 @@
         const chosen=candidates[Math.floor(roll*candidates.length)],newId=item.qty===undefined?'pearl-from-'+id:'pearl-'+crypto.randomUUID();
         if(existing.has(newId))return fail('Identidade de recompensa duplicada.');
         existing.add(newId);
-        const owner=item.boundToCharacter||original.characterId;
-        opened.push({id:newId,def:chosen.index,pearlId:chosen.pearlId,level:1,plus:0,locked:false,obtainedAt:now,origin:`${item.origin||'Impel Down'} · ${box.name}`,...(owner?{binding:'character',boundToCharacter:owner}:{})});
+        opened.push(makePearl(chosen,newId));
       }
-      const save=migrate(original,defs),index=save.inventory.findIndex(i=>i.id===id);
-      const remaining=total>quantity?[{...save.inventory[index],qty:total-quantity}]:[];
-      save.inventory.splice(index,1,...remaining,...opened);
+      save.inventory=batch().compact([...save.inventory,...opened],defs,reserved);
       return {ok:true,state:save,item:opened[0],items:opened,name:candidates.find(c=>c.index===opened[0].def).name};
     }catch{return fail('A caixa não foi aberta; nenhum item foi consumido.');}
   }

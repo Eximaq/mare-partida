@@ -42,7 +42,7 @@
         && new Set(q.map(r=>r.id)).size===q.length;
     }
     const batchSize=op.type==='dismantle'?[1,250]:op.type==='fuseEquipment'?[6,6]:[5,5];
-    return [...fields,...optional].every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&new Set(op[k]).size===op[k].length&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
+    return [...fields,...optional].every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&(op.type==='fuse'||new Set(op[k]).size===op[k].length)&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
   }
   function validProfessionDailyAction(action){
     if(!action||typeof action!=='object'||Array.isArray(action))return false;

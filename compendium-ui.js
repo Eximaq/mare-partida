@@ -14,49 +14,81 @@
   const classification=f=>{const id=root.MareAkuma.rarityFor(f),r=root.MareForge.rarity[id];return {id,name:r.name,color:r.color};};
   const artwork=f=>root.MareItemArt.path(null,{fruitId:f.id})||f.icon_path;
   function registration(game,f,capacity=250){
-    const registered=root.MareAkuma.registered(game).includes(f.id);
+    const A=root.MareAkuma,W=root.MareAwakening;
+    const registered=A.registered(game).includes(f.id),registeredTier=registered?A.registeredTier(game,f.id):0;
     const equipped=game?.equipment?.akuma_no_mi?.fruitId===f.id;
     const possessed=equipped||(game?.inventory||[]).some(i=>i.fruitId===f.id);
-    // Every catalog entry is currently available in the existing demonstration.
-    const available=!!root.MareAkuma.byId(f.id),space=possessed||(game?.inventory||[]).length<capacity;
-    if(game.onlineFruits)return {registered,equipped,possessed,available,eligible:available&&possessed&&!registered,label:registered?'REGISTRADA':possessed?'REGISTRAR FRUTA':'FRUTA NÃO POSSUÍDA',reason:registered?'Registro permanente, mesmo sem uma cópia na mochila.':possessed?'Registra a fruta que você possui. O item permanece com você.':'Obtenha esta fruta no jogo para registrá-la.'};
-    return {registered,equipped,possessed,available,eligible:available&&!registered&&space,
-      label:registered?'REGISTRADA':!available?'INDISPONÍVEL':!space?'MOCHILA CHEIA':'REGISTRAR FRUTA',
-      reason:registered?'Registro permanente, mesmo sem uma cópia na mochila.':!available?'Fruta ainda indisponível no catálogo atual.':!space?'Libere um espaço na mochila.':'O registro atual concede uma cópia quando você ainda não possui a fruta. Não há custo de Berry.'};
+    const available=!!A.byId(f.id),supported=W.supported(f.id),tier=W.tier(game,f.id),targetTier=Math.max(registeredTier,tier);
+    const hasProgress=!registered||tier>registeredTier,unavailable=tier>1&&game?.akumaCompendiumTiersAvailable===false;
+    // The existing offline base demonstration grants a first copy. Tier records
+    // and every online registration always require a fruit already possessed.
+    const demonstration=!game?.onlineFruits&&!registered&&tier===1;
+    const space=possessed||(game?.inventory||[]).length<capacity;
+    const eligible=available&&hasProgress&&!unavailable&&(possessed||demonstration&&space);
+    let label,reason;
+    if(!available){label='INDISPONÍVEL';reason='Fruta ainda indisponível no catálogo atual.';}
+    else if(!hasProgress){label=registeredTier===5?'CÓDICE COMPLETO':registeredTier>1?'TIER '+registeredTier+' REGISTRADO':'REGISTRADA';reason='Registro permanente, mesmo sem uma cópia na mochila.';}
+    else if(unavailable){label='REGISTRO INDISPONÍVEL';reason='O registro dos tiers está temporariamente indisponível. Tente novamente após a atualização.';}
+    else if(!possessed&&!demonstration){label='FRUTA NÃO POSSUÍDA';reason=registered?'Tenha uma cópia desta fruta para registrar o aprimoramento.':'Obtenha esta fruta no jogo para registrá-la.';}
+    else if(!space){label='MOCHILA CHEIA';reason='Libere um espaço na mochila.';}
+    else{label=registered?'REGISTRAR TIER '+targetTier:targetTier>1?'REGISTRAR ATÉ TIER '+targetTier:'REGISTRAR FRUTA';reason=demonstration&&!possessed?'O registro atual concede uma cópia quando você ainda não possui a fruta. Não há custo de Berry.':'Registro permanente. Não consome a fruta, Berry ou Essências.';}
+    const hpAt=value=>A.compendiumAwakeningBonus({akumaCompendium:[f.id],akumaCompendiumTiers:{[f.id]:value}})*100;
+    const milestones=Array.from({length:supported?5:1},(_,index)=>{
+      const value=index+1;return {tier:value,hp:value===1?.1:Math.round((hpAt(value)-hpAt(value-1))*10)/10,strength:value===1?.1:0,registered:registeredTier>=value,ready:eligible&&value>registeredTier&&value<=targetTier};
+    });
+    return {registered,registeredTier,equipped,possessed,available,supported,tier,targetTier,hasProgress,unavailable,eligible,label,reason,milestones};
   }
   function model(game,state,capacity=250,defs=[]){
     const A=root.MareAkuma,registered=new Set(A.registered(game)),catalog=A.catalog;
+    const registrations=new Map(catalog.map(f=>[f.id,registration(game,f,capacity)]));
     const awakeningReadyIds=new Set(catalog.filter(f=>root.MareAwakening?.requirements(game,f.id,defs).ready).map(f=>f.id));
     const rows=catalog.filter(f=>(state.type==='all'||A.familyFor(f)===state.type)&&(state.rank==='all'||f.rank===state.rank)&&(state.rarity==='all'||classification(f).id===state.rarity)&&fold(f.name).includes(fold(state.query.trim())));
     const rankIndex=r=>A.ranks.indexOf(r);
     rows.sort((a,b)=>Number(awakeningReadyIds.has(b.id))-Number(awakeningReadyIds.has(a.id))||(state.sort==='name'?a.name.localeCompare(b.name,'pt-BR'):state.sort==='registered'?Number(registered.has(b.id))-Number(registered.has(a.id))||rankIndex(b.rank)-rankIndex(a.rank):rankIndex(b.rank)-rankIndex(a.rank)));
     const selected=rows.find(f=>f.id===state.selected)||rows[0]||null;
-    return {rows,selected,registered,awakeningReadyIds,awakeningReadyCount:awakeningReadyIds.size,count:registered.size,bonus:Math.round((root.MareCharacters.compendiumMultiplier(registered.size)-1)*10000)/100,
+    const status=selected?registrations.get(selected.id):null;
+    const totalBonuses=source=>{const strength=Math.round((root.MareCharacters.compendiumMultiplier(A.registered(source).length)-1)*10000)/100;return {hp:Math.round((strength+A.compendiumAwakeningBonus(source)*100)*10)/10,strength};};
+    const current=totalBonuses(game),after=status?.eligible?totalBonuses(A.register(game,selected.id).state):current;
+    return {rows,selected,registered,registrations,awakeningReadyIds,awakeningReadyCount:awakeningReadyIds.size,count:registered.size,bonus:current.strength,
+      registering:state.registering||null,registrationError:selected&&state.registrationError?.fruitId===selected.id?state.registrationError.message:null,
+      bonuses:{...current,afterHP:after.hp,afterStrength:after.strength},
+      milestoneCount:registered.size+Object.values(A.registeredTiers(game)).reduce((sum,tier)=>sum+tier-1,0),
+      milestoneTotal:catalog.length+catalog.filter(f=>root.MareAwakening.supported(f.id)).length*4,
       ranks:[...A.ranks].reverse().map(rank=>{const fruits=catalog.filter(f=>f.rank===rank);return {rank,total:fruits.length,count:fruits.filter(f=>registered.has(f.id)).length,...classification(rank)};}),
       awakeningTier:selected&&root.MareAwakening?.supported(selected.id)?root.MareAwakening.tier(game,selected.id):null,
-      status:selected?registration(game,selected,capacity):null};
+      status};
   }
   const visual=(fruit,registered,large=false)=>`<span class="comp-fruit-art ${large?'is-large':''} ${registered?'':'is-silhouette'}"><canvas width="${large?320:224}" height="${large?320:224}" data-compendium-art="${E(fruit.id)}" data-colored="${registered}" role="img" aria-label="${registered?E(fruit.name):'Silhueta da fruta '+E(fruit.name)}"></canvas>${registered?'':'<span class="comp-question" aria-hidden="true">?</span>'}</span>`;
   const badge=f=>`<span class="comp-rank-letter" style="--fruit-rarity:${classification(f).color}">${f.rank}</span>`;
   function card(f,m){
     const c=classification(f),registered=m.registered.has(f.id),selected=m.selected?.id===f.id;
-    const ready=m.awakeningReadyIds.has(f.id);
-    return `<button type="button" class="comp-fruit-card rarity-${c.id} ${registered?'is-registered':'is-unregistered'} ${selected?'is-selected':''} ${ready?'is-awakening-ready':''}" style="--fruit-rarity:${c.color}" data-compendium-fruit="${E(f.id)}" aria-pressed="${selected}" aria-label="${E(f.name)} · Rank ${f.rank}, ${c.name} · ${types[root.MareAkuma.familyFor(f)]} · ${registered?'Registrada':'Não registrada'}${ready?' · Disponível para despertar':''}">${badge(f)}${visual(f,registered)}${ready?'<span class="comp-awakening-mark"><span aria-hidden="true">✓</span> Disponível</span>':''}<span class="comp-card-copy"><strong>${E(f.name)}</strong><small>${typeGlyph(root.MareAkuma.familyFor(f))}${types[root.MareAkuma.familyFor(f)]}<span class="comp-registered-mark" aria-label="${registered?'Registrada':'Não registrada'}">${registered?'✓':'?'}</span></small></span></button>`;
+    const ready=m.awakeningReadyIds.has(f.id),s=m.registrations.get(f.id),count=s.milestones.filter(row=>row.registered).length;
+    return `<button type="button" class="comp-fruit-card rarity-${c.id} ${registered?'is-registered':'is-unregistered'} ${selected?'is-selected':''} ${ready?'is-awakening-ready':''}" style="--fruit-rarity:${c.color}" data-compendium-fruit="${E(f.id)}" aria-pressed="${selected}" aria-label="${E(f.name)} · Rank ${f.rank}, ${c.name} · ${types[root.MareAkuma.familyFor(f)]} · ${registered?'Registrada':'Não registrada'} · ${count} de ${s.milestones.length} marcos do Códice${s.eligible?' · Registro disponível até Tier '+s.targetTier:''}${ready?' · Disponível para despertar':''}">${badge(f)}${visual(f,registered)}${ready?'<span class="comp-awakening-mark"><span aria-hidden="true">✓</span> Disponível</span>':''}<span class="comp-card-copy"><strong>${E(f.name)}</strong><small>${typeGlyph(root.MareAkuma.familyFor(f))}<span class="comp-card-family">${types[root.MareAkuma.familyFor(f)]}</span><span class="comp-registered-mark ${s.eligible?'has-record-ready':''}" title="${E(s.eligible?'Registro disponível até Tier '+s.targetTier:count+' marcos registrados no Códice')}">${count}/${s.milestones.length}${s.eligible?'<span aria-hidden="true"> +</span>':''}</span></small><span class="comp-codex-bars" aria-hidden="true">${s.milestones.map(row=>`<i class="${row.registered?'is-recorded':row.ready?'is-ready':''}"></i>`).join('')}</span></span></button>`;
   }
   const percentage=n=>'+'+n.toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1})+'%';
+  function codexMilestones(s){
+    const count=s.milestones.filter(row=>row.registered).length;
+    return `<section class="comp-codex" aria-label="Marcos permanentes desta fruta"><div class="comp-codex-heading"><h3>CÓDICE DA FRUTA</h3><span>${count} / ${s.milestones.length} marcos</span></div><ol class="comp-codex-milestones">${s.milestones.map(row=>{
+      const status=row.registered?'Registrado':row.ready?'Pronto para registrar':'Ainda não registrado';
+      return `<li data-compendium-milestone="${row.tier}" class="${row.registered?'is-recorded':row.ready?'is-ready':''}" aria-label="${row.tier===1?'Base':'Tier '+row.tier}: ${percentage(row.hp)} de Vida base${row.strength?' e '+percentage(row.strength)+' de Força base':''}. ${status}."><span class="comp-codex-tier">${row.tier===1?'Base':'T'+row.tier}<b aria-hidden="true">${row.registered?'✓':row.ready?'+':'·'}</b></span><strong>${percentage(row.hp)}</strong><small>${row.tier===1?'Vida + Força':'Vida'}</small></li>`;
+    }).join('')}</ol><p>${s.supported?'Ganhos somados a cada marco. O registro é permanente.':'Base permanente. Despertar dos ranks A e S em breve.'}</p></section>`;
+  }
+  function bonusPreview(m){
+    const b=m.bonuses,hasGain=b.afterHP>b.hp||b.afterStrength>b.strength;
+    const value=(current,after,key)=>`<span>${percentage(current)}</span>${after>current?`<span class="comp-bonus-arrow" aria-hidden="true">→</span><strong data-compendium-${key}-after>${percentage(after)}</strong>`:''}`;
+    return `<section class="comp-bonus"><h3>BÔNUS PERMANENTE DA COLEÇÃO</h3>${hasGain?'<p class="comp-bonus-comparison">Atual <span aria-hidden="true">→</span> Após registrar</p>':''}<dl><div class="comp-bonus-life"><dt><img src="assets/ui/inventory-reference/heart.png" alt="">Vida base</dt><dd data-compendium-bonus data-compendium-hp>${value(b.hp,b.afterHP,'hp')}</dd></div><div><dt><img src="assets/ui/character-studio/attributes/strength.png" alt="">Força base</dt><dd data-compendium-strength>${value(b.strength,b.afterStrength,'strength')}</dd></div></dl><small>Base: +0,1% de Vida e Força por fruta. Tiers 2–5 acrescentam somente Vida base.</small></section>`;
+  }
   function detail(m){
     const f=m.selected;if(!f)return '<div class="comp-empty-details"><h3>Nenhuma fruta selecionada</h3><p>Limpe os filtros para explorar o catálogo.</p></div>';
     const c=classification(f),s=m.status;
     const stats=root.MareAkuma.bonusStats({type:'akuma_no_mi',fruitId:f.id},undefined,undefined,m.awakeningTier??1);
     const labels={...root.MareAkumaPassives.labels,healing_received_percent:'Cura recebida',max_hp_percent:'Vida máxima',impact_resistance_percent:'Resistência a impacto',move_speed_percent:'Velocidade de movimento',evasion_percent:'Esquiva',physical_defense_percent:'Defesa física'};
     const effectRows=Object.entries(stats).filter(([,n])=>Number.isFinite(n)&&n!==0).map(([k,v])=>`<div><dt>${E(labels[k]||k.replace('bonus_','').replaceAll('_',' '))}</dt><dd>${E((v>0?'+':'')+((k.endsWith('_percent')||root.MareAkumaPassives.percent(k))?(v*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':v.toLocaleString('pt-BR',{maximumFractionDigits:2})))}</dd></div>`).join('');
-    return `<div class="comp-detail-scroll"><header class="comp-detail-heading" style="--fruit-rarity:${c.color}">${badge(f)}<div><h2>${E(f.name)}</h2><small>${typeGlyph(root.MareAkuma.familyFor(f))}${types[root.MareAkuma.familyFor(f)]} · ${c.name}</small></div></header>
-      ${visual(f,s.registered,true)}<p class="comp-description">${m.awakeningTier>1?'<small class="comp-description-label">Descrição base</small>':''}${E(describe(f.description||'Descrição não cadastrada.'))}</p>
-      <section class="comp-bonus"><h3>BÔNUS PERMANENTE DO COMPÊNDIO</h3><dl><div><dt><img src="assets/ui/inventory-reference/heart.png" alt="">Vida máxima base</dt><dd data-compendium-bonus>${percentage(m.bonus)}</dd></div><div><dt><img src="assets/ui/character-studio/attributes/strength.png" alt="">Força base</dt><dd>${percentage(m.bonus)}</dd></div></dl><small>Acumulado de ${m.count} fruta(s) registrada(s) em toda a coleção.</small></section>
+    return `<div class="comp-detail-scroll"><div class="comp-codex-primary"><header class="comp-detail-heading" style="--fruit-rarity:${c.color}">${badge(f)}<div><h2>${E(f.name)}</h2><small>${typeGlyph(root.MareAkuma.familyFor(f))}${types[root.MareAkuma.familyFor(f)]} · ${c.name}</small></div></header>
+      ${codexMilestones(s)}${bonusPreview(m)}</div><div class="comp-fruit-reference">${visual(f,s.registered,true)}<p class="comp-description">${m.awakeningTier>1?'<small class="comp-description-label">Descrição base</small>':''}${E(describe(f.description||'Descrição não cadastrada.'))}</p>
       <section class="comp-information"><h3>INFORMAÇÕES</h3><dl><div><dt>Rank / raridade</dt><dd class="rarity-${c.id}">${f.rank} · ${c.name}</dd></div><div><dt>Tipo</dt><dd>${types[root.MareAkuma.familyFor(f)]}</dd></div><div><dt>Despertar</dt><dd>${m.awakeningTier?'Tier '+m.awakeningTier+' / 5':'Em breve'}</dd></div><div><dt>Registro</dt><dd>${s.registered?'Permanente':'Não registrada'}</dd></div><div><dt>Cópia possuída</dt><dd>${s.possessed?'Sim':'Não'}</dd></div><div><dt>Equipada</dt><dd>${s.equipped?'Sim':'Não'}</dd></div></dl></section>
       <details class="comp-own-effects"><summary>Efeitos próprios ao equipar${m.awakeningTier?' · Tier '+m.awakeningTier:''}</summary>${effectRows?`<dl>${effectRows}</dl>`:'<p>Consulte as habilidades abaixo para os efeitos próprios desta fruta.</p>'}${m.awakeningTier>1?'<p>Habilidades · descrição base. Compare os valores atuais em Despertar.</p>':''}<ul>${root.MareAkuma.activeSkills(f.id).map(skill=>`<li><strong>${E(skill.name)}</strong>${skill.description?`<p>${E(describe(skill.description))}</p>`:''}</li>`).join('')}</ul><p>Estes efeitos dependem do equipamento e não são o bônus permanente da coleção.</p></details>
-      <small class="comp-rate">Cada registro único: +0,1% de Vida máxima base e Força base. O filtro não altera o bônus.</small></div>
-      <footer class="comp-register-action"><button type="button" data-fruit-register="${E(f.id)}" ${s.eligible?'':'disabled'}>${s.label}</button><small role="status">${E(s.reason)}</small></footer>`;
+      </div></div><footer class="comp-register-action"><button type="button" data-fruit-register="${E(f.id)}" ${s.eligible&&!m.registering?'':'disabled'}>${m.registering?(m.registering===f.id?'REGISTRANDO…':'AGUARDE O REGISTRO'):s.label}</button><small role="status" ${m.registrationError?'class="is-error"':''}>${E(m.registrationError||s.reason)}</small></footer>`;
   }
   function shell(state,m){
     return `<section class="compendium-hd" aria-label="Compêndio de Akuma no Mi"><div class="comp-top-row"><nav class="comp-type-tabs" aria-label="Tipo de fruta">${Object.entries(types).map(([id,name])=>`<button type="button" data-compendium-type="${id}" aria-pressed="${id===state.type}">${typeGlyph(id)}${name}</button>`).join('')}</nav><button type="button" class="comp-availability comp-awakening-entry" data-compendium-awaken><span class="comp-awakening-symbol" aria-hidden="true">✧</span>Despertar<span class="comp-awakening-badge" data-awakening-badge ${m.awakeningReadyCount?'':'hidden'}>${m.awakeningReadyCount}</span></button></div>
@@ -117,12 +149,12 @@
     };
     const refreshDetails=m=>{details.innerHTML=detail(m);showArt(details);};
     const refresh=({preservePosition=false}={})=>{
-      const prior=preservePosition?{selected:state.selected,gridTop:grid.scrollTop,detailTop:details.querySelector('.comp-detail-scroll')?.scrollTop||0,effectsOpen:details.querySelector('.comp-own-effects')?.open,focusedFruit:document.activeElement?.dataset.compendiumFruit,focusedEffects:document.activeElement?.matches('.comp-own-effects summary')}:null;
+      const prior=preservePosition?{selected:state.selected,gridTop:grid.scrollTop,detailTop:details.querySelector('.comp-detail-scroll')?.scrollTop||0,effectsOpen:details.querySelector('.comp-own-effects')?.open,focusedFruit:document.activeElement?.dataset.compendiumFruit,focusedEffects:document.activeElement?.matches('.comp-own-effects summary'),focusedRegister:document.activeElement?.matches('[data-fruit-register]')}:null;
       hideTooltip();const m=model(getGame(),state,capacity,defs);state.selected=m.selected?.id||null;
       const notice=body.querySelector('[data-awakening-badge]'),entry=body.querySelector('[data-compendium-awaken]');
       notice.textContent=m.awakeningReadyCount;notice.hidden=m.awakeningReadyCount===0;
       entry.classList.toggle('has-ready',m.awakeningReadyCount>0);entry.setAttribute('aria-label','Despertar'+(m.awakeningReadyCount?', '+m.awakeningReadyCount+' '+(m.awakeningReadyCount===1?'fruta disponível':'frutas disponíveis'):''));
-      body.querySelector('[data-compendium-results]').textContent=m.rows.length+' de '+root.MareAkuma.catalog.length+' frutas · '+m.count+' registradas';
+      body.querySelector('[data-compendium-results]').textContent=m.rows.length+' de '+root.MareAkuma.catalog.length+' frutas · '+m.count+' registradas · Códice '+m.milestoneCount+' / '+m.milestoneTotal;
       body.querySelector('[data-compendium-ranks]').innerHTML=m.ranks.map(r=>`<button type="button" data-compendium-rank="${r.rank}" aria-pressed="${state.rank===r.rank}" style="--fruit-rarity:${r.color}"><span class="comp-rank-letter">${r.rank}</span><strong>${r.name}</strong><small>${r.count}/${r.total}</small></button>`).join('');
       body.querySelector('[data-compendium-rank=all]').setAttribute('aria-pressed',state.rank==='all');
       body.querySelectorAll('[data-compendium-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.compendiumType===state.type));
@@ -135,6 +167,7 @@
         if(scroll)scroll.scrollTop=prior.detailTop;
         if(prior.focusedFruit)grid.querySelector('[data-compendium-fruit="'+prior.focusedFruit+'"]')?.focus({preventScroll:true});
         else if(prior.focusedEffects)effects?.querySelector('summary')?.focus({preventScroll:true});
+        else if(prior.focusedRegister)details.querySelector('[data-fruit-register]')?.focus({preventScroll:true});
       }
     };
     const click=async e=>{
@@ -146,15 +179,19 @@
       else if(b.hasAttribute('data-compendium-clear')){Object.assign(state,{type:'all',rank:'all',rarity:'all',query:''});body.querySelector('[data-compendium-query]').value='';refresh();}
       else if(b.hasAttribute('data-compendium-awaken')){state.view='awakening';state.awakening??=root.MareAwakeningUI.createState();state.awakening.selected=state.selected;state.awakening.targetTier=null;mount(body,options);}
       else if(b.hasAttribute('data-fruit-register')){
-        e.stopPropagation();if(b.disabled)return;const fruit=root.MareAkuma.byId(b.dataset.fruitRegister);if(!fruit||!registration(getGame(),fruit,capacity).eligible)return;
-        b.disabled=true;b.textContent='REGISTRANDO…';await register(fruit.id);if(alive&&body.isConnected)refresh();
+        e.stopPropagation();if(b.disabled||state.registering)return;const fruit=root.MareAkuma.byId(b.dataset.fruitRegister);if(!fruit||!registration(getGame(),fruit,capacity).eligible)return;
+        state.registering=fruit.id;state.registrationError=null;b.disabled=true;b.textContent='REGISTRANDO…';
+        try{await register(fruit.id);}
+        catch(error){state.registrationError={fruitId:fruit.id,message:'Não foi possível registrar. Tente novamente.'};}
+        finally{state.registering=null;if(alive&&body.isConnected)refresh({preservePosition:true});else refreshMounted();}
       }
     };
     const change=e=>{const t=e.target;if(t.matches('[data-compendium-type-select]'))state.type=t.value;else if(t.matches('[data-compendium-rarity]'))state.rarity=t.value;else if(t.matches('[data-compendium-sort]'))state.sort=t.value;else return;refresh();};
     const input=e=>{if(e.target.matches('[data-compendium-query]')){state.query=e.target.value;refresh();}};
     body.addEventListener('click',click);body.addEventListener('change',change);body.addEventListener('input',input);refresh();
-    let stamp=root.MareAwakeningUI?.signature(getGame(),defs);
-    refreshMounted=()=>{const next=root.MareAwakeningUI?.signature(getGame(),defs);if(next!==stamp){stamp=next;refresh({preservePosition:true});}};
+    const collectionSignature=()=>{const game=getGame();return JSON.stringify([root.MareAwakeningUI?.signature(game,defs),root.MareAkuma.registered(game),root.MareAkuma.registeredTiers(game),game.akumaCompendiumTiersAvailable,state.registering,state.registrationError]);};
+    let stamp=collectionSignature();
+    refreshMounted=()=>{const next=collectionSignature();if(next!==stamp){stamp=next;refresh({preservePosition:true});}};
     dispose=()=>{alive=false;hideTooltip();subtitle.remove();body.removeEventListener('click',click);body.removeEventListener('change',change);body.removeEventListener('input',input);refreshMounted=()=>{};};
   }
   const api={types,createState,classification,artwork,registration,model,tooltip,mount,refresh:()=>refreshMounted(),unmount:()=>dispose(),cacheSize:()=>images.size};
