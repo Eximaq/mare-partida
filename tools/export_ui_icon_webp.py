@@ -31,8 +31,9 @@ def git_blob(data: bytes) -> str:
 
 def relative_path(root: Path, value: str, suffix: str) -> Path:
     path = Path(value)
+    icon_roots = ('assets/ui/', 'assets/haki/mastery/', 'assets/akuma/', 'assets/skins/visual-completo/')
     if (path.is_absolute() or '..' in path.parts
-            or not value.startswith('assets/ui/') or path.suffix != suffix):
+            or not value.startswith(icon_roots) or path.suffix != suffix):
         raise ValueError(f'Invalid icon path: {value}')
     return root / path
 
