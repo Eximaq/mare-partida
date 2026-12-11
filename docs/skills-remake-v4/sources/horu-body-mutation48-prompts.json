@@ -1,0 +1,27 @@
+{
+  "sequenceId": "seq-0da0966ae4bd",
+  "slug": "horu-body-mutation48",
+  "frameCount": 48,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-079b7707-97e4-4d5d-b086-7e686da51a42.png",
+  "prompt": "Use case: stylized-concept. Production2D RPG combat sprite atlas, premium crisp pixel art. Truly transparent RGBA background, strict regular grid, one frame per cell, row-major, fixed foot/ground pivot and camera. Detailed deliberate local shading and bright restrained highlights; no blurry photographic glow, no background, checkerboard, labels, text, numerals, gridline, border, logo, person or creature. Generous clear gutters: all content contained in cell. Empty central space must stay transparent for the real game character. Smooth progressive time evolution, every frame distinct, preserve source identity. Exactly48frames,8columns ×6rows. Subject: MAGENTA HORMONE MUTATION ring around the character's feet, shallow tilted ellipse with two short upward side streaks and small rose-pink sparkles, matching reference. Frames1–8 ring grows from thin wisps;9–40 ellipse pulses smoothly and two tapering side streaks rise, giving physical enhancement/mutation feel;41–48 energy retracts and fades. No body or giant silhouette. Ground ring thin and open, head area empty. Palette deep plum shadows, luminous hot pink/magenta accents, tiny pale pink glints. Not a healing cross spiral, not a fire cage or blue genie smoke.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/horu/mutation.png",
+  "phases": {
+    "entry": {
+      "start": 0,
+      "endExclusive": 8
+    },
+    "sustain": {
+      "start": 8,
+      "endExclusive": 40
+    },
+    "exit": {
+      "start": 40,
+      "endExclusive": 48
+    }
+  },
+  "pivot": [
+    0.5,
+    0.82
+  ],
+  "loop": false
+}

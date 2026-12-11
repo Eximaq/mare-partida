@@ -1,0 +1,10 @@
+{
+  "checkpoint": 1,
+  "atlases": 12,
+  "authoredFrames": 448,
+  "bindings": 13,
+  "pngSourceBytes": 20472141,
+  "webpBytes": 14734050,
+  "rgbaRoundtripExact": true,
+  "status": "partial; remaining skills and scene integration in progress"
+}

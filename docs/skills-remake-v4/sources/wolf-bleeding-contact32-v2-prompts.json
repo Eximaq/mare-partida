@@ -1,0 +1,14 @@
+{
+  "sequenceId": "seq-7e171af6540a",
+  "slug": "wolf-bleeding-contact32-v2",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-8b34f53b-264e-4a58-b0f1-9d0ff4a06119.png",
+  "prompt": "Use case: precise-object-edit. Repair ONLY the last row of this8×4 crimson contact effect atlas. Preserve first24frames and exactlayout/style. Last8cells must contain8 DISTINCT arrangements of small dark-crimson game hit droplets, progressively sparse but visibly present alpha>64 through the LASTframe. Currentlastcells are blank/nearlyblank; replace with clearly visible small crisp red droplets that retain this physical contact style. No wounds/body/gore scenes.32totalframes in8columns×4rows, fixedcenter, allbackgroundfullytransparent, amplegutters. Do not change earliercontactstarburst or introduce flames/orange/largeclouds.",
+  "reference": "/workspace/scratch/d87354ad3fd1/work/remake-art/wolf-bleeding-contact32.png",
+  "phases": {},
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "loop": false
+}

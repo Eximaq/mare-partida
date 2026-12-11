@@ -1,0 +1,5 @@
+{
+  "id": "combat-heal32",
+  "prompt": "Create a production-ready HD pixel-art game VFX sprite atlas, TRUE alpha-0 TRANSPARENT background. EXACTLY32 separately drawn frames in an EIGHT-column FOUR-row regular grid of equal SQUARE cells, read left-to-right top-to-bottom. No text, no frame outlines, no character, no floor painted behind. Fixed pivot camera scale. Keep every sprite entirely within central60% of its cell with20% completely transparent clearance at all four edges. Crisp shaped pixel clusters with highlights and dark material shadows, restrained soft alpha edges. Clearly evolving temporal poses, no repeated frames. Confirmed HEAL pulse, gentle mint-green light with a thin gold ellipse at base and five pearl sparks rising. Empty vertical center for the game character. Frames1–6 tiny glow grows,7–16 one restrained expanding green healing pulse with luminous motes,17–32 motes rise then fade. No medical red cross, no person, no persistent aura.",
+  "generatedPath": "/workspace/scratch/606d0490a713/generated_images/exec-d7f4cdca-5042-4200-8ebb-a0384de1b7ee.png"
+}

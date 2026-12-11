@@ -1,0 +1,13 @@
+{
+  "sequenceId": "seq-b04d146a7b8c",
+  "slug": "bison-heavy-charge-dust32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-f4a2a158-f38c-422e-a740-767902d7eca7.png",
+  "prompt": "Use case: stylized-concept. High-quality2D RPG combat effect sprite sheet, crisp clean pixel art, actual transparent RGBA background. Equal regular grid, row-major frames, one animation frame per cell with ample safety gutters, no overlap or clipping. No visible grid/labels/numbers/text/watermark/environment/actor. Fixed perspective and anchor. Strong compact silhouettes, authentic materials, local shading and narrow highlights; no broad noisy blurry glow. Exactly32frames in8columns ×4rows. Subject: HEAVY low dust and small stone chunks from a bison charging to the RIGHT; ONLY dust VFX, no bison. Starts at lower-right, massive short compressed brown-gray dust roll thrown LEFT behind heavy hooves. Frames1–6 gritty impact puffs push out;7–16 thick low rolling dust plus3or4 tiny stones tumble backward;17–26 dust breaks into separated angular clumps close to floor;27–32 smaller particles fall and fade. Heavier and wider than horse dust but stays LOW in lowerhalf, not a tall explosion. Desaturated earth brown/gray/olive shadows, warm tan edge highlights. Fixed lower-right ground pivot.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/zoan/reworks/investida-poeira.png",
+  "phases": {},
+  "pivot": [
+    0.7,
+    0.8
+  ]
+}

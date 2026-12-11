@@ -1,0 +1,18 @@
+{
+  "sequenceId": "seq-d7259a6f4d93",
+  "slug": "doru-wax-projectile-splash48",
+  "frameCount": 48,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-9e32e6cb-1870-4238-afdb-9d23a3c24efc.png",
+  "prompt": "Use case: stylized-concept. Production sprite atlas for a 2D RPG, crisp premium pixel art, transparent RGBA background only. Precise regular grid, row-major temporal order, one frame in every cell, ample transparent safety gutters, no content crosses cells. No background, checkerboard, labels, numbers, gridlines, border, person, watermark. Fixed camera, fixed pivot, excellent silhouette at128px. Rich local shading and controlled specular light with minimal blurry bloom. Reference establishes subject/material; remake smoothly with all distinct authored frames. EXACTLY48 frames,8columns ×6rows. Subject is warm ivory/cream CANDLE WAX, not fire or energy. Frames1–24: a compact flowing wax projectile traveling RIGHT, glossy rounded head and short viscous tail to LEFT, warm cream highlights and tan underside. Small wax droplets deform smoothly, projectile remains solid opaque creamy wax. Frames25–32 it hits and squashes into a dense round wax splash. Frames33–40 wax lobes and droplets expand, fall and form a small pale puddle. Frames41–48 droplets break away and settle/dissolve. No orange flame, glow core, stone or smoke. Each frame same fixed central anchor, straight right-facing trajectory.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/doru/skill-1.png",
+  "phases": {
+    "travel": {
+      "start": 0,
+      "endExclusive": 16
+    },
+    "impact": {
+      "start": 16,
+      "endExclusive": 48
+    }
+  }
+}

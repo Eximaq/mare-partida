@@ -103,8 +103,9 @@
       ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
       s.ground(ctx,cam,cam.width,cam.height,secondsAmbient,!!view.paused);
       living?.ground(ctx,s.map,cam,cam.width,cam.height);
-      const effectQuality=reduced?'economico':(view.cssWidth||width)<720?'mobile':'desktop';
-      root.MareSkillRemake?.beginFrame({quality:effectQuality});
+      const skillLight=root.MareSkillRemakeScene,effectQuality=reduced?'economico':(view.cssWidth||width)<720?'mobile':'desktop';
+      if(skillLight){skillLight.begin({frameId:seconds,dtMs:dt*1000,viewport:cam,quality:effectQuality});skillLight.actors(actors,seconds,'war:'+arena.id);view.collectLights?.(actors,seconds);skillLight.draw(ctx,actors.map(a=>({...a.hero,id:a.id,hp:a.hp})),cam);}
+      else root.MareSkillRemake?.beginFrame({quality:effectQuality});
       view.drawEffects?.(ctx,'back',actors);
       for(const actor of arena.actors??[])root.MareExtraCombatVfx?.drawPresentation?.(ctx,actor.talentVisual,Number.isFinite(actor.talentVisualTime)?actor.talentVisualTime:seconds*1000,{layer:'back',quality:effectQuality});
       const props=typeof s.props==='function'?s.props():s.props??[];

@@ -12,7 +12,7 @@ function talentScope(){
 }
 test('different talent effects have different icons; same effect units retain one identity',()=>{
  const scope=talentScope(),nodes=Object.values(scope.MareTalentUI.TALENT_TREE_CONFIG).flatMap(tree=>tree.nodes),common=nodes.filter(node=>node.kind==='common');
- assert.equal(common.length,105);assert.equal(nodes.length,147);
+ assert.equal(common.length,106);assert.equal(nodes.length,148);
  const icon=stat=>common.find(node=>node.stat===stat)?.icon;
  for(const [a,b] of [['speed','moveSpeed'],['speed','evasion'],['maxHP','lifesteal'],['maxHP','healthRegen'],['crit','accuracy'],['crit','critDamage'],['range','accuracy'],['elemental','energyRegen'],['elemental','magicPen'],['elemental','maxEnergy'],['elemental','aoe'],['maxEnergy','energyEfficiency'],['defense','mitigation'],['defense','shieldBonus'],['physical','penetration'],['maxHP','healing']]){
   assert.ok(icon(a)&&icon(b),'Both effects exist: '+a+' and '+b);

@@ -5,7 +5,7 @@ const source=fs.readFileSync(require('node:path').join(__dirname,'../game.js'),'
 const entry=name=>source.match(new RegExp('^  function '+name+'\\([^]*?^  \\}','m'))?.[0];
 test('decorative fauna joins scenery depth without becoming a monster or hiding a nearer actor',()=>{
   const c=createCanvas(64,64),ctx=c.getContext('2d');let monsterDraws=0;
-  const box={ctx,camera:{x:0,y:0},W:64,H:64,world:{hero:{x:20,y:25},mobs:[],time:4},scene:'hunt',npcs:[],dungeonRun:null,factionShowcase:false,ONLINE_GAME:null,
+  const box={ctx,livingWorld:{conditions:()=>null,actors:()=>[]},camera:{x:0,y:0},W:64,H:64,world:{hero:{x:20,y:25},mobs:[],time:4},scene:'hunt',npcs:[],dungeonRun:null,factionShowcase:false,ONLINE_GAME:null,
     activeMap:()=>({id:'rare'}),ambientReduced:()=>false,document:{hidden:false},
     combatVisualHeight:()=>20,combatActorHeight:()=>20,hoyaActive:()=>false,
     MareWorld:{sortDepth:items=>items.sort((a,b)=>a.y-b.y)},MareWorldDepth:{regions:()=>[],draw(){}},

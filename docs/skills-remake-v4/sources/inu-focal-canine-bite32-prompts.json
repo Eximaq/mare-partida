@@ -1,0 +1,13 @@
+{
+  "sequenceId": "seq-ca5f74050ae2",
+  "slug": "inu-focal-canine-bite32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-394897f5-a9b6-4978-a9d9-31190501fef5.png",
+  "prompt": "Use case: stylized-concept. High-quality2D RPG combat effect sprite sheet, crisp clean pixel art, actual transparent RGBA background. Equal regular grid, row-major frames, one animation frame per cell with ample safety gutters, no overlap or clipping. No visible grid/labels/numbers/text/watermark/environment/actor. Fixed perspective and anchor. Strong compact silhouettes, authentic materials, local shading and narrow highlights; no broad noisy blurry glow. Exactly32frames in8columns ×4rows. Subject: a short localized CANINE BITE contact, shown as two compact opposing arcs of ivory canine teeth, upper and lower teeth closing on an empty center. Pure symbolic physical bite effect, no animal head, no human face, no gore. Frames1–8 small top/bottom fang arcs emerge separated;9–16 upper and lower teeth move together and snap at center with a few pale tan contact sparks;17–24 tooth arc impressions briefly hold then open slightly;25–32 fade into tiny beige flecks. Sharp small fangs readable, warm ivory highlights and brown shadow. No cat claw slashes, sword cut, fire or circle. Center contact pivot fixed.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/zoan/reworks/mordida-focal.png",
+  "phases": {},
+  "pivot": [
+    0.5,
+    0.5
+  ]
+}

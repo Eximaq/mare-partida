@@ -24,7 +24,7 @@
   'tides-shot':{color:'#7cdbeb',shape:'wind',asset:127},
   'miracle-shot':{color:'#f9e5ad',shape:'rings',asset:128}
  });
- const cache=new Map(),missiles=new Map();
+ const cache=new Map(),missiles=new Map();let remakeTile;
  function legacyMissile(asset){
   if(!missiles.has(asset)&&typeof Image!=='undefined'){
    const image=new Image();image.decoding='async';missiles.set(asset,image);
@@ -36,7 +36,13 @@
  function hit(ctx,key,kind,x,y,elapsed,options={}){
   const theme=themes[key],vfx=root.MareCombatVfx,index=vfx.frame(kind,elapsed,options);
   if(!theme||index===null||typeof document==='undefined')return false;
-  const cacheKey=[key,kind,index].join(':'),width=options.width||64;let tile=cache.get(cacheKey);
+  const cacheKey=[key,kind,index].join(':'),width=options.width||64,newAtlas=root.MareSkillRemake?.has('combat:'+kind)&&!root.MareSkillRemake.shouldFallback('combat:'+kind);let tile=newAtlas?null:cache.get(cacheKey);
+  if(newAtlas){
+   remakeTile??=document.createElement('canvas');if(remakeTile.width!==192||remakeTile.height!==192)remakeTile.width=remakeTile.height=192;
+   const c=remakeTile.getContext('2d');c.clearRect(0,0,192,192);c.save();
+   try{if(!vfx.draw(c,kind,96,96,elapsed,{...options,width:144}))return false;c.globalCompositeOperation='source-atop';c.globalAlpha=.55;c.fillStyle=theme.color;c.fillRect(0,0,192,192);}finally{c.restore();}
+   tile=remakeTile;
+  }
   if(!tile){
    tile=document.createElement('canvas');tile.width=tile.height=192;
    const c=tile.getContext('2d');c.imageSmoothingEnabled=false;

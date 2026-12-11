@@ -1,0 +1,79 @@
+{
+  "status": "art_coverage_complete_integration_pending",
+  "manifestSha256": "85cde18be1204d4ad635f2f48642925167e957ce4ef2ddde6d4493ab42c73166",
+  "delivery": {
+    "status": "passed",
+    "validation": "declared bindings, delivered WebP bytes, provenance, rectangles and phase bounds; browser and online combat are separate checks",
+    "atlases": 171,
+    "requiredBindings": 190,
+    "coveredBindings": 190,
+    "authoredFrames": 6072,
+    "preservedStaticFrames": 3,
+    "runtimeFrames": 6075,
+    "webpBytes": 137380616,
+    "pngSourceBytes": 215962605,
+    "reductionPercent": 36.39,
+    "missingBindings": [],
+    "errors": []
+  },
+  "focusedNodeTests": {
+    "passed": 123,
+    "failed": 0,
+    "suites": 9
+  },
+  "playerV6Tests": {
+    "passed": 31,
+    "failed": 0,
+    "suites": 3,
+    "release": "player-v6-f127ad1a096bdd979c1d"
+  },
+  "pythonTests": {
+    "passed": 7,
+    "failed": 0,
+    "deliveryContracts": 4,
+    "packingRegressions": 3
+  },
+  "chroniclesRgbaRoundtrips": {
+    "compared": 28,
+    "exact": 28,
+    "authoredFrames": 896
+  },
+  "nativeCanvas": [
+    {
+      "quality": "desktop",
+      "clips": 171,
+      "consumers": 85,
+      "anchors": 8,
+      "failures": 0,
+      "decodedBytes": 63080896,
+      "budget": 67108864,
+      "layoutVerified": false,
+      "networkVerified": false
+    },
+    {
+      "quality": "mobile",
+      "clips": 171,
+      "consumers": 85,
+      "anchors": 8,
+      "failures": 0,
+      "decodedBytes": 31618216,
+      "budget": 33554432,
+      "layoutVerified": false,
+      "networkVerified": false
+    }
+  ],
+  "browser": {
+    "executed": false,
+    "reason": "Local Chromium binary unavailable, installation HTTP 403; remote browser could not reach local server"
+  },
+  "onlineCombat": {
+    "executed": false
+  },
+  "fullBuild": {
+    "passed": false,
+    "reason": "Partial checkout; first missing module prototypes/maps/alabasta/map-data.js",
+    "missingGeneralAssetFiles": 5318,
+    "missingGeneralAssetBytes": 1230656092,
+    "instructions": "BUILD_VALIDATION.md"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "id": "status-armorUp-preserved",
+  "sequenceId": "seq-2df6b521fe43",
+  "image": "status-armorUp-preserved.png",
+  "width": 192,
+  "height": 192,
+  "bytes": 15676,
+  "sha256": "49c5da4e742cb44ed33fb1b18a091e1d6541d5e8b4568bc185c27464819b9d65",
+  "frameCount": 1,
+  "generatedFrames": 0,
+  "preservedFrames": 1,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "logicalOffsetX": 0,
+      "logicalOffsetY": 0,
+      "durationMs": 1000
+    }
+  ],
+  "logicalCanvas": {
+    "width": 64,
+    "height": 64,
+    "pivotX": 32,
+    "pivotY": 32
+  },
+  "phases": {},
+  "fit": "contain",
+  "bindingIds": [
+    "combat:armorUp"
+  ],
+  "origin": {
+    "tool": "lossless format conversion",
+    "newArtwork": false,
+    "source": "assets/combat-vfx/armorUp.png",
+    "note": "Preserves the exact approved statusFrame 0; the production contract calls for a static icon, not a new animation."
+  },
+  "validation": {
+    "framesInsideSource": true,
+    "playbackInGameTested": false
+  },
+  "runtimeImage": "assets/skills-remake-v4/status-armorUp-preserved.webp",
+  "runtimeBytes": 2736,
+  "runtimeSha256": "de161c029b460f36b1f3875c6ee57d15349b6af648cd6ed91711d114794007d3",
+  "encoding": "WebP lossless exact RGBA",
+  "rgbaRoundtripExact": true
+}

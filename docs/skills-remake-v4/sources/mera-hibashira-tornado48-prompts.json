@@ -1,0 +1,13 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "postprocessing": "No raster frame creation, interpolation, recoloring or alpha masking was performed outside the generator.",
+  "id": "mera-hibashira-tornado48",
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW final48-frame spell animation sprite atlas for Kaizoku Idle: Mera-Mera no Mi / Hibashira. The attached32-frame source establishes the approved shape and palette ONLY. Expand by DRAWING48 actual different sequential poses, no frame duplication or image interpolation. Exactly8 columns by6 rows,48 square cells, row-major reading order,4:3 landscape canvas approx1536x1152. Each cell contains ONE upright rotating FIRE TORNADO, unmistakable funnel with a narrow anchored base, broad circular crown, and TWO LONG HELICAL FLAME RIBBONS winding around its vertical shaft. This is a powerful flaming hurricane, NOT a straight labareda, not generic explosion, not a sphere, not a fist. Hot white-yellow inner spirals, fiery orange planes, dark red shadow troughs, tiny isolated rising embers, elegant polished HD pixel-art finish. Rotation must visibly advance clockwise every frame: traveling bands, different crown curls, advancing shadow structure, not merely brightness changes. Sequence: frames0-7 form from a small ground whirl and grow upward; frames8-31 fully developed vortex spinning with 24 distinct rotational phases; frames32-39 lose cohesion and unravel from crown downward; frames40-47 shrink into curling base embers then nearly vanish. Ground root anchor fixed at x50%,y80% of EACH cell. Mature tornado height64%cell, width55%cell; widest crown INSIDE x22%-78%. All flames, sparks and small glow must remain inside inner72% width and72%height with at least14% absolutely clear transparent padding. Do not fill each cell with art: leave roomy invisible gutters. TRUE RGBA TRANSPARENT background alpha0 outside each effect; no black/white background, fake checkerboard, floor/ground disk, broad fog, scene, text, numbers or visible grid.48 unique poses in8x6 clean grid, no missing/extra sprites. Retain recognizable two helical bands and pin-point narrow base.",
+      "reference": "mera-hibashira-tornado32.png"
+    }
+  ]
+}

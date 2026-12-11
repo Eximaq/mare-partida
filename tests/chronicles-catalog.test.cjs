@@ -66,15 +66,20 @@ test('all fourteen numeric and named identities resolve to their approved transp
   assert.equal(relicArt.approved,true);assert.equal(relicArt.productionEnabled,true);
   assert.equal(relicArt.integration.catalogIdsAssigned,true);assert.equal(relicArt.integration.runtimeRegistered,true);
   for(const [i,id] of ids.entries()){
-    const expected='assets/ui/regional-relics/'+id+'.png';
+    const expected='assets/ui/regional-relics/'+id+'.webp';
     const entry=relicArt.items.find(entry=>entry.id===id);
     assert.equal(entry.catalogId,262+i);assert.equal(entry.approved,true);assert.equal(entry.productionEnabled,true);
     for(const key of [262+i,'item-'+(262+i),id,{def:262+i},defs[262+i]])assert.equal(art.path(key),expected,id);
     assert.equal(art.pathForLegacy(expected+'?v=old'),expected);
+    assert.equal(art.pathForLegacy(entry.icon.path+'?v=old'),expected);
     const bytes=readFileSync(path.join(__dirname,'..',expected));
-    assert.equal(bytes.subarray(1,4).toString(),'PNG');assert.equal(bytes[25],6);
-    assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[128,128]);
-    assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.icon.sha256);
+    assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.losslessAlternative.sha256);
+    assert.equal(bytes.length,entry.losslessAlternative.bytes);
+    const png=readFileSync(path.join(__dirname,'..',entry.icon.path));
+    assert.equal(png.subarray(1,4).toString(),'PNG');assert.equal(png[25],6);
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[128,128]);
+    assert.equal(createHash('sha256').update(png).digest('hex'),entry.icon.sha256);
   }
 });
 

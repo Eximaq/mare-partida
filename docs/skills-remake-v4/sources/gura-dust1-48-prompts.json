@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW48-frame HDpixelart game VFX sprite atlas for Gura-Gura earthquake GROUND DEBRIS, Kaizoku Idle.48different consecutive animation poses,8columns x6rows,4:3canvas approx1536x1152,equal squarecells. Reference suppliesbrownrockmaterial and originaleffect shape. Palette warmstonebrown, charcoalrockshadow, buff/sandy highlights; volume from clear angularfacets and softsemitransparent localized dustpuffs. No bluewhite magicalfracturenetwork, no fire,lava,ice,electricity. This layer is separate from primaryairfracture andsupportcracks. Actual RGBA zeroalpha transparentcanvas, notblack/whitebackdrop,no checkerboard,no scenery,no biggroundtile,no text/labels/numbers/grid. Keep allflyingrocks,dust,glints within inner68%width/height ofeachcell andleave16%completelyclear alpha safety margin all4sides. Fixedgroundorigin atcell50%,72%. Everyframe physicallydifferent, not reusedholds. Lastframe still has a few smallvisiblepebbles so count48realposes. Quebra-Crânio RADIAL DEBRIS1: compactroundcrater with broken angularbrownstone rim surrounding a darkshallowcenter, smallrockchunks lift andscatter OUTWARD in all directions, lowrollingdust alongground. Do notdrawa tallmountain or verticalrockspikecluster. Frames0-7 groundcracks bulge and firststonesrise.8-15 heavy radialimpact pops stones upward with a short paleivory physicalpressureflash (notmagicglow).16-23 rockarc peaks anddustswells low.24-31 stonesfallback andbounce whilecraterrim settles.32-39 dustdissolves,cratersegmentsseparate and shrink.40-47 groundfragmentsandtiny dust wisps fadeprogressively intoisolatedpebbles, no hard squarefloorpatch. Slightlyelevatedgamecamera shows ellipticalcrater footprint. Clearlybrown earthenmaterial.",
+      "reference": "references/gura-dust1-original.png"
+    }
+  ]
+}

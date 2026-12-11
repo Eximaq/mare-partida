@@ -1,0 +1,18 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "postprocessing": "No raster frame creation, interpolation, recoloring or alpha masking was performed outside the generator.",
+  "id": "hie-bird-east32",
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW game animation sprite atlas for Kaizoku Idle ability Hie-Hie no Mi / Pássaro Gélido. The supplied old atlas is reference for icy bird identity and right-facing side-view silhouette only. Draw 32 NEW physically distinct animation poses, not a copied grid or interpolation. Exactly 8 COLUMNS x 4 ROWS, row-major reading order, landscape 2:1 canvas approximately 1536x768. Each square cell holds ONE crystalline blue/cyan phoenix-like ice bird flying toward the RIGHT (EAST), with long swept jagged ice tail trailing LEFT, pointed beak at right, sharp ice feather wings, glowing pale cyan breast and eye, faceted frost-blue shadow planes and white ice glints. No characters/rider, no scenery. Maintain clean HD pixel-art game VFX finish at small display size; carefully shaped pixel clusters, no blurred painterly smears. Same body size, consistent central body anchor at cell (50%,52%), same camera side view in all cells; wings flap but bird never turns direction. EXACT SEQUENCE: row1 cells1-4 condense from translucent ice feather fragments into the bird; row1 cells5-8 wings rising; row2 cells1-8 broad full wings up then down through 8 distinct in-betweens; row3 cells1-8 complete the next phase of fluid flapping back upward, changing every joint silhouette and glint, no duplicated poses; row4 cells1-8 gradually fracture from head outward into icy fragments and tiny frost crystals, last cell only a few faint crystals. Frames5-24 should form a smooth optional flight loop. No big burst circle. Must be actual RGBA transparent background, all empty space zero alpha; NO white/blue backdrop, NO floor, NO checkerboard baked in, NO grid lines/text/labels. All art and particles strictly inside the inner 74% of each cell; leave at least13% transparent margin on all four edges, including raised wing tips and long tail. No pixels cross into neighboring cells. Strong readable bird silhouette, clean cyan-white light, rich blue shadow, small confined frost wisps only.",
+      "reference": "original hieBird.png"
+    },
+    {
+      "kind": "alpha-correction",
+      "prompt": "Correct this exact ice-bird animation atlas for game export. Preserve exactly32 distinct poses in row-major order:8 columns x4 rows. Preserve side-facing EAST/RIGHT bird, ice feather wings, birth phases, flight phases, break-apart phases and crisp cyan-blue art. Remove ALL of the white and blue matte behind and between the sprites. The canvas must be true RGBA TRANSPARENT with alpha0 in all empty space, every cell boundary, every gutter and all four corners. No fake transparent checkerboard, no white canvas, no black canvas, no broad fog, no floor. Retain thin confined cyan edge highlights and tiny individual ice shards but no continuous haze. Within EACH of the32 cells, shrink the complete sprite group uniformly by about15% to make fully transparent safe margins: maximum bounds72% of cell width and72% of cell height, with14% completely empty alpha margin on all sides. Keep body center consistent; do not change wing pose or crop tail. All32 poses remain unique. Final landscape2:1 around1536x768. No numbers, lines or labels.",
+      "reference": "hie-bird-east32-source-v1.png"
+    }
+  ]
+}

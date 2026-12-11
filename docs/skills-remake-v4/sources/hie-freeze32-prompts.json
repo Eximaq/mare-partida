@@ -1,0 +1,18 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "postprocessing": "No raster frame creation, interpolation, recoloring or alpha masking was performed outside the generator.",
+  "id": "hie-freeze32",
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Produce a WIDE LANDSCAPE original HD pixel-art game sprite sheet, ideally1536×768 (width exactly twice height), with true transparent RGBA background. EXACTLY32 distinct sequential frames in8columns by4rows, each row has8separate sprites. No duplicate frames, copied rows, grid lines, labels, text, characters, floor or scenery. Keep each effect compact, inside the central65% of its cell, with safe empty alpha gutters. All32 sprites isolated, no particles cross a neighbor. Crisp stepped pixel clusters and rich shading, no broad blur or glow: runtime adds lighting separately.\nEffect: HIE HIE NO MI TEMPO GÉLIDO. Reference shows the existing frozen prison/cocoon. Create a new32-frame evolution of a faceted UPRIGHT ICE PRISON around an invisible target. No person inside. It is a rounded tall crystal boulder/cocoon with sharp angular cyan-white facets, a pointed crystalline top and small ice splinters around its grounded base, not a burst of loose spears, not a snowflake, not a bird. Fixed bottom-center origin at local x50%, y78% in each cell.\nFrames1–8: a small frost rim closes and icy plates rise from the base to enclose the central space. Frames9–24: fully formed cocoon holds the same silhouette and scale; distinct glints move along facets, thin frost veins pulse and a few tiny cold wisps remain close to the object. Frames25–32: visible cracks develop, the top splits and melts/shatters downward into a few small chips at the base. Strong readable opaque edges, lighter translucent interior, cyan and ice-blue lit facets and deep cobalt shadowed recesses. Keep all32poses genuinely distinct but preserve anchor and dimensions. Empty transparent background and safe gutters.",
+      "reference": "original hieFreeze.png"
+    },
+    {
+      "kind": "alpha-correction",
+      "prompt": "Edit this exact 32-frame animation atlas. It has exactly 8 columns and 4 rows on a 2:1 landscape canvas. Preserve all 32 distinct frozen-prison poses, their order, size, positions, sharp cyan crystalline facets and transparent bluish inner ice. CRITICAL EDIT: remove the entire white/blue paper-like background and the broad continuous blue haze behind and between sprites. Return actual RGBA transparency: every gutter, cell boundary, and all canvas corners must be fully transparent alpha 0, not white or a checkerboard. Retain only each isolated ice cocoon and its small individual ice chips; any tiny frost vapor must have alpha fade to zero well inside its cell. The central ice surface can be translucent pale cyan, but no background matte behind it. Keep the 8x4 grid implied by positions, with NO drawn grid, NO text, NO labels, NO numbers. Keep no shadow floor or horizontal ground patches. Each sprite should fit within the middle 72% width and 76% height of its own cell, with 12% transparent padding on every edge; do not let fragments cross cells. If necessary slightly shrink the art uniformly within each cell while maintaining the same center and base, do not crop off ice pieces. 32 actual different frames, no duplicates, no new extra cells. High-quality crisp HD pixel-art-style game magic VFX. Transparent background is mandatory. Preserve 2:1 landscape aspect ratio approximately 1536x768.",
+      "reference": "hie-freeze32-source-v1.png"
+    }
+  ]
+}

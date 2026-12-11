@@ -1,0 +1,977 @@
+{
+  "version": 3,
+  "id": "haki_dodge_south_front32",
+  "canonicalAbilityId": "haki:observation",
+  "name": "Haki Observação — esquiva sul, brilho frontal",
+  "owner": "Haki da Observação",
+  "sourceKind": "dodge-south-front",
+  "image": "haki-dodge-south-front32.png",
+  "width": 1774,
+  "height": 887,
+  "bytes": 554170,
+  "sha256": "75a63379f5cf121f5936942feb83f97e5fd6dcfea22b82ca69f61c8a7f0f85c4",
+  "format": "PNG RGBA source; runtime delivery lossless WebP only",
+  "grid": {
+    "columns": 8,
+    "rows": 4,
+    "sourceRects": "explicit integer rectangles; do not infer dimensions",
+    "xBounds": [
+      0,
+      222,
+      440,
+      665,
+      887,
+      1109,
+      1330,
+      1552,
+      1774
+    ],
+    "yBounds": [
+      0,
+      222,
+      444,
+      665,
+      887
+    ]
+  },
+  "frameCount": 32,
+  "generatedFrames": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "loop": false,
+  "direction": "south/front",
+  "authoringDurationMs": 350,
+  "combatTiming": "Authoritative original duration preserved; new authored poses sampled over the same event duration.",
+  "referenceCanvas": [
+    128,
+    128
+  ],
+  "anchor": [
+    64,
+    112
+  ],
+  "logicalCanvas": {
+    "width": 128,
+    "height": 128,
+    "pivotX": 64,
+    "pivotY": 112,
+    "basis": "existing actor body reference, never the effect-only content bounds"
+  },
+  "sourceToReferenceScale": 0.286290323,
+  "referenceAnchor": [
+    64.14,
+    26.73
+  ],
+  "referenceCoreUnion": [
+    31.398064,
+    22.678505,
+    84.648064,
+    31.173107
+  ],
+  "originalReferenceROI": [
+    37.5,
+    24,
+    53.25,
+    5.75
+  ],
+  "anchorMethod": "eye; fixed reference body pivot with uniform source scaling, no X/Y deformation",
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.445506,
+        "y": -5.645326,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 114.200485,
+      "pivotY": 113.085646,
+      "logicalOffsetX": 31.445506,
+      "logicalOffsetY": -5.645326,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 76,
+        "y": 107,
+        "w": 75,
+        "h": 13
+      }
+    },
+    {
+      "index": 1,
+      "x": 222,
+      "y": 0,
+      "w": 218,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.445506,
+        "y": -5.645326,
+        "w": 62.41129,
+        "h": 63.556452
+      },
+      "pivotX": 114.200485,
+      "pivotY": 113.085646,
+      "logicalOffsetX": 31.445506,
+      "logicalOffsetY": -5.645326,
+      "drawW": 62.41129,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 63,
+        "y": 108,
+        "w": 89,
+        "h": 12
+      }
+    },
+    {
+      "index": 2,
+      "x": 440,
+      "y": 0,
+      "w": 225,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 30.300345,
+        "y": -5.645326,
+        "w": 64.415323,
+        "h": 63.556452
+      },
+      "pivotX": 118.200485,
+      "pivotY": 113.085646,
+      "logicalOffsetX": 30.300345,
+      "logicalOffsetY": -5.645326,
+      "drawW": 64.415323,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 55,
+        "y": 107,
+        "w": 101,
+        "h": 13
+      }
+    },
+    {
+      "index": 3,
+      "x": 665,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.445506,
+        "y": -5.645326,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 114.200485,
+      "pivotY": 113.085646,
+      "logicalOffsetX": 31.445506,
+      "logicalOffsetY": -5.645326,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 41,
+        "y": 107,
+        "w": 112,
+        "h": 14
+      }
+    },
+    {
+      "index": 4,
+      "x": 887,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.445506,
+        "y": -5.645326,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 114.200485,
+      "pivotY": 113.085646,
+      "logicalOffsetX": 31.445506,
+      "logicalOffsetY": -5.645326,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 105,
+        "w": 121,
+        "h": 16
+      }
+    },
+    {
+      "index": 5,
+      "x": 1109,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.445506,
+        "y": -5.645326,
+        "w": 63.270161,
+        "h": 63.556452
+      },
+      "pivotX": 114.200485,
+      "pivotY": 113.085646,
+      "logicalOffsetX": 31.445506,
+      "logicalOffsetY": -5.645326,
+      "drawW": 63.270161,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 31,
+        "y": 104,
+        "w": 125,
+        "h": 21
+      }
+    },
+    {
+      "index": 6,
+      "x": 1330,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.445506,
+        "y": -5.645326,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 114.200485,
+      "pivotY": 113.085646,
+      "logicalOffsetX": 31.445506,
+      "logicalOffsetY": -5.645326,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 14,
+        "y": 105,
+        "w": 143,
+        "h": 21
+      }
+    },
+    {
+      "index": 7,
+      "x": 1552,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.445506,
+        "y": -5.645326,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 114.200485,
+      "pivotY": 113.085646,
+      "logicalOffsetX": 31.445506,
+      "logicalOffsetY": -5.645326,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 10,
+        "y": 105,
+        "w": 152,
+        "h": 21
+      }
+    },
+    {
+      "index": 8,
+      "x": 0,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.398064,
+        "y": -5.185764,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 114.366199,
+      "pivotY": 111.480416,
+      "logicalOffsetX": 31.398064,
+      "logicalOffsetY": -5.185764,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 5,
+        "y": 102,
+        "w": 169,
+        "h": 24
+      }
+    },
+    {
+      "index": 9,
+      "x": 222,
+      "y": 222,
+      "w": 218,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.398064,
+        "y": -5.185764,
+        "w": 62.41129,
+        "h": 63.556452
+      },
+      "pivotX": 114.366199,
+      "pivotY": 111.480416,
+      "logicalOffsetX": 31.398064,
+      "logicalOffsetY": -5.185764,
+      "drawW": 62.41129,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 2,
+        "y": 101,
+        "w": 181,
+        "h": 25
+      }
+    },
+    {
+      "index": 10,
+      "x": 440,
+      "y": 222,
+      "w": 225,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 30.252903,
+        "y": -5.185764,
+        "w": 64.415323,
+        "h": 63.556452
+      },
+      "pivotX": 118.366199,
+      "pivotY": 111.480416,
+      "logicalOffsetX": 30.252903,
+      "logicalOffsetY": -5.185764,
+      "drawW": 64.415323,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 4,
+        "y": 101,
+        "w": 184,
+        "h": 26
+      }
+    },
+    {
+      "index": 11,
+      "x": 665,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.398064,
+        "y": -5.185764,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 114.366199,
+      "pivotY": 111.480416,
+      "logicalOffsetX": 31.398064,
+      "logicalOffsetY": -5.185764,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 2,
+        "y": 101,
+        "w": 184,
+        "h": 25
+      }
+    },
+    {
+      "index": 12,
+      "x": 887,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.398064,
+        "y": -5.185764,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 114.366199,
+      "pivotY": 111.480416,
+      "logicalOffsetX": 31.398064,
+      "logicalOffsetY": -5.185764,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 5,
+        "y": 98,
+        "w": 181,
+        "h": 29
+      }
+    },
+    {
+      "index": 13,
+      "x": 1109,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.398064,
+        "y": -5.185764,
+        "w": 63.270161,
+        "h": 63.556452
+      },
+      "pivotX": 114.366199,
+      "pivotY": 111.480416,
+      "logicalOffsetX": 31.398064,
+      "logicalOffsetY": -5.185764,
+      "drawW": 63.270161,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 5,
+        "y": 98,
+        "w": 172,
+        "h": 28
+      }
+    },
+    {
+      "index": 14,
+      "x": 1330,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.398064,
+        "y": -5.185764,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 114.366199,
+      "pivotY": 111.480416,
+      "logicalOffsetX": 31.398064,
+      "logicalOffsetY": -5.185764,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 11,
+        "y": 98,
+        "w": 160,
+        "h": 29
+      }
+    },
+    {
+      "index": 15,
+      "x": 1552,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.398064,
+        "y": -5.185764,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 114.366199,
+      "pivotY": 111.480416,
+      "logicalOffsetX": 31.398064,
+      "logicalOffsetY": -5.185764,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 10,
+        "y": 100,
+        "w": 157,
+        "h": 25
+      }
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.431511,
+        "y": -5.377946,
+        "w": 63.556452,
+        "h": 63.270161
+      },
+      "pivotX": 114.24937,
+      "pivotY": 112.151699,
+      "logicalOffsetX": 31.431511,
+      "logicalOffsetY": -5.377946,
+      "drawW": 63.556452,
+      "drawH": 63.270161,
+      "visibleCoreBounds": {
+        "x": 15,
+        "y": 100,
+        "w": 148,
+        "h": 24
+      }
+    },
+    {
+      "index": 17,
+      "x": 222,
+      "y": 444,
+      "w": 218,
+      "h": 221,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.431511,
+        "y": -5.377946,
+        "w": 62.41129,
+        "h": 63.270161
+      },
+      "pivotX": 114.24937,
+      "pivotY": 112.151699,
+      "logicalOffsetX": 31.431511,
+      "logicalOffsetY": -5.377946,
+      "drawW": 62.41129,
+      "drawH": 63.270161,
+      "visibleCoreBounds": {
+        "x": 13,
+        "y": 102,
+        "w": 147,
+        "h": 21
+      }
+    },
+    {
+      "index": 18,
+      "x": 440,
+      "y": 444,
+      "w": 225,
+      "h": 221,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 30.28635,
+        "y": -5.377946,
+        "w": 64.415323,
+        "h": 63.270161
+      },
+      "pivotX": 118.24937,
+      "pivotY": 112.151699,
+      "logicalOffsetX": 30.28635,
+      "logicalOffsetY": -5.377946,
+      "drawW": 64.415323,
+      "drawH": 63.270161,
+      "visibleCoreBounds": {
+        "x": 15,
+        "y": 101,
+        "w": 147,
+        "h": 23
+      }
+    },
+    {
+      "index": 19,
+      "x": 665,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.431511,
+        "y": -5.377946,
+        "w": 63.556452,
+        "h": 63.270161
+      },
+      "pivotX": 114.24937,
+      "pivotY": 112.151699,
+      "logicalOffsetX": 31.431511,
+      "logicalOffsetY": -5.377946,
+      "drawW": 63.556452,
+      "drawH": 63.270161,
+      "visibleCoreBounds": {
+        "x": 12,
+        "y": 101,
+        "w": 136,
+        "h": 22
+      }
+    },
+    {
+      "index": 20,
+      "x": 887,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.431511,
+        "y": -5.377946,
+        "w": 63.556452,
+        "h": 63.270161
+      },
+      "pivotX": 114.24937,
+      "pivotY": 112.151699,
+      "logicalOffsetX": 31.431511,
+      "logicalOffsetY": -5.377946,
+      "drawW": 63.556452,
+      "drawH": 63.270161,
+      "visibleCoreBounds": {
+        "x": 10,
+        "y": 102,
+        "w": 141,
+        "h": 21
+      }
+    },
+    {
+      "index": 21,
+      "x": 1109,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.431511,
+        "y": -5.377946,
+        "w": 63.270161,
+        "h": 63.270161
+      },
+      "pivotX": 114.24937,
+      "pivotY": 112.151699,
+      "logicalOffsetX": 31.431511,
+      "logicalOffsetY": -5.377946,
+      "drawW": 63.270161,
+      "drawH": 63.270161,
+      "visibleCoreBounds": {
+        "x": 13,
+        "y": 99,
+        "w": 135,
+        "h": 23
+      }
+    },
+    {
+      "index": 22,
+      "x": 1330,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.431511,
+        "y": -5.377946,
+        "w": 63.556452,
+        "h": 63.270161
+      },
+      "pivotX": 114.24937,
+      "pivotY": 112.151699,
+      "logicalOffsetX": 31.431511,
+      "logicalOffsetY": -5.377946,
+      "drawW": 63.556452,
+      "drawH": 63.270161,
+      "visibleCoreBounds": {
+        "x": 13,
+        "y": 98,
+        "w": 136,
+        "h": 23
+      }
+    },
+    {
+      "index": 23,
+      "x": 1552,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.431511,
+        "y": -5.377946,
+        "w": 63.556452,
+        "h": 63.270161
+      },
+      "pivotX": 114.24937,
+      "pivotY": 112.151699,
+      "logicalOffsetX": 31.431511,
+      "logicalOffsetY": -5.377946,
+      "drawW": 63.556452,
+      "drawH": 63.270161,
+      "visibleCoreBounds": {
+        "x": 11,
+        "y": 101,
+        "w": 141,
+        "h": 24
+      }
+    },
+    {
+      "index": 24,
+      "x": 0,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.906289,
+        "y": -5.278969,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 112.590989,
+      "pivotY": 111.805977,
+      "logicalOffsetX": 31.906289,
+      "logicalOffsetY": -5.278969,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 13,
+        "y": 102,
+        "w": 139,
+        "h": 20
+      }
+    },
+    {
+      "index": 25,
+      "x": 222,
+      "y": 665,
+      "w": 218,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.906289,
+        "y": -5.278969,
+        "w": 62.41129,
+        "h": 63.556452
+      },
+      "pivotX": 112.590989,
+      "pivotY": 111.805977,
+      "logicalOffsetX": 31.906289,
+      "logicalOffsetY": -5.278969,
+      "drawW": 62.41129,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 28,
+        "y": 103,
+        "w": 122,
+        "h": 19
+      }
+    },
+    {
+      "index": 26,
+      "x": 440,
+      "y": 665,
+      "w": 225,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 30.761128,
+        "y": -5.278969,
+        "w": 64.415323,
+        "h": 63.556452
+      },
+      "pivotX": 116.590989,
+      "pivotY": 111.805977,
+      "logicalOffsetX": 30.761128,
+      "logicalOffsetY": -5.278969,
+      "drawW": 64.415323,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 37,
+        "y": 106,
+        "w": 118,
+        "h": 16
+      }
+    },
+    {
+      "index": 27,
+      "x": 665,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.906289,
+        "y": -5.278969,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 112.590989,
+      "pivotY": 111.805977,
+      "logicalOffsetX": 31.906289,
+      "logicalOffsetY": -5.278969,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 38,
+        "y": 104,
+        "w": 114,
+        "h": 15
+      }
+    },
+    {
+      "index": 28,
+      "x": 887,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.906289,
+        "y": -5.278969,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 112.590989,
+      "pivotY": 111.805977,
+      "logicalOffsetX": 31.906289,
+      "logicalOffsetY": -5.278969,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 45,
+        "y": 104,
+        "w": 106,
+        "h": 15
+      }
+    },
+    {
+      "index": 29,
+      "x": 1109,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.906289,
+        "y": -5.278969,
+        "w": 63.270161,
+        "h": 63.556452
+      },
+      "pivotX": 112.590989,
+      "pivotY": 111.805977,
+      "logicalOffsetX": 31.906289,
+      "logicalOffsetY": -5.278969,
+      "drawW": 63.270161,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 52,
+        "y": 104,
+        "w": 98,
+        "h": 15
+      }
+    },
+    {
+      "index": 30,
+      "x": 1330,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.906289,
+        "y": -5.278969,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 112.590989,
+      "pivotY": 111.805977,
+      "logicalOffsetX": 31.906289,
+      "logicalOffsetY": -5.278969,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 62,
+        "y": 106,
+        "w": 89,
+        "h": 13
+      }
+    },
+    {
+      "index": 31,
+      "x": 1552,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 10.9375,
+      "phase": "once",
+      "referenceDrawRect": {
+        "x": 31.906289,
+        "y": -5.278969,
+        "w": 63.556452,
+        "h": 63.556452
+      },
+      "pivotX": 112.590989,
+      "pivotY": 111.805977,
+      "logicalOffsetX": 31.906289,
+      "logicalOffsetY": -5.278969,
+      "drawW": 63.556452,
+      "drawH": 63.556452,
+      "visibleCoreBounds": {
+        "x": 77,
+        "y": 104,
+        "w": 74,
+        "h": 15
+      }
+    }
+  ],
+  "phases": {
+    "once": {
+      "start": 0,
+      "endExclusive": 32,
+      "durationPerFrameMs": 10.9375
+    }
+  },
+  "origin": {
+    "tool": "image_gen.imagegen",
+    "promptFile": "haki-dodge-south-front32-prompts.json",
+    "catalogReferenceCommit": "98d587d0b76e2ce72002315d56e14a92c5db5ca5"
+  },
+  "validation": {
+    "inspectionFile": "haki-dodge-south-front32-inspection.json",
+    "uniqueVisibleHashes": 32,
+    "maxBoundaryAlpha": 7,
+    "coreCutByFrameBoundary": false,
+    "playbackInGameTested": false,
+    "bodyReferencePlacementReviewedInGame": false
+  },
+  "integrationNotes": [
+    "Map referenceDrawRect to offsetX/offsetY/drawW/drawH. Keep source x/y/w/h unchanged and use anchor [64,112], referenceCanvas [128,128].",
+    "Do not size eye or ground effects by their own cropped union as a full 128px body.",
+    "Alpha<=16 residue may reach source borders; no generated frame pixels were cleaned or synthesized.",
+    "Actual equipped actor and dodge ghost remain rendered by the game, not embedded in this art."
+  ],
+  "sequenceId": "seq-52c448f92078",
+  "runtimeImage": "assets/skills-remake-v4/haki-dodge-south-front32.webp",
+  "runtimeBytes": 231178,
+  "runtimeSha256": "2a9090d32d5d1cff4c3e0de0fd5bf00ad4969a6950e769e0ef32aaf8847d91c4",
+  "encoding": "WebP lossless exact RGBA",
+  "rgbaRoundtripExact": true
+}

@@ -1,0 +1,822 @@
+{
+  "version": 2,
+  "id": "supa_radial_steel_blades32",
+  "sequenceId": "seq-be16c97b8a6a",
+  "canonicalAbilityId": "akuma_supa_supa:1",
+  "canonicalAbilityIds": [
+    "akuma_supa_supa:1"
+  ],
+  "name": "Espiral Cortante",
+  "owner": "Supa Supa no Mi",
+  "image": "supa-radial-steel-blades32.png",
+  "width": 1774,
+  "height": 887,
+  "bytes": 1055386,
+  "sha256": "64b92574da2c0c077849085bdf87e674dc5668f43fc244203f018d23a5414e37",
+  "format": "PNG RGBA source only; runtime WebP lossless conversion required",
+  "grid": {
+    "columns": 8,
+    "rows": 4,
+    "sourceRects": "explicit integer rectangles; never assume uniform cell dimensions",
+    "xBounds": [
+      0,
+      222,
+      444,
+      665,
+      887,
+      1109,
+      1330,
+      1552,
+      1774
+    ],
+    "yBounds": [
+      0,
+      222,
+      444,
+      665,
+      887
+    ]
+  },
+  "frameCount": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "generatedFrames": 32,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "loop": false,
+  "authoringDurationMs": 1280,
+  "combatTiming": "Authoring preview only; preserve authoritative combat durations/contact events.",
+  "phases": {
+    "entry": {
+      "start": 0,
+      "endExclusive": 6
+    },
+    "sweep": {
+      "start": 6,
+      "endExclusive": 26
+    },
+    "decay": {
+      "start": 26,
+      "endExclusive": 32
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "entry",
+      "visibleCoreBounds": {
+        "x": 65,
+        "y": 76,
+        "w": 91,
+        "h": 85
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 436,
+      "visibleCoreSha256": "ac54837fbb7ca76d318ceed491f8b7e1a8b921cbb2290d9316a8bd1d6de8cc92",
+      "pivotX": 111.0,
+      "pivotY": 113.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -14.75
+    },
+    {
+      "index": 1,
+      "x": 222,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "entry",
+      "visibleCoreBounds": {
+        "x": 56,
+        "y": 24,
+        "w": 115,
+        "h": 153
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 2103,
+      "visibleCoreSha256": "a657c7a576e25d589fc30dd37c14dd6d19948d7a1e06dfcf8e5d22307032dad6",
+      "pivotX": 111.0,
+      "pivotY": 113.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -14.75
+    },
+    {
+      "index": 2,
+      "x": 444,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "entry",
+      "visibleCoreBounds": {
+        "x": 54,
+        "y": 25,
+        "w": 142,
+        "h": 165
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 3418,
+      "visibleCoreSha256": "1baaa6ed184ea4c89dd6ab86268f74c792ab9b0973e3e79a10dfe8980f610cec",
+      "pivotX": 110.5,
+      "pivotY": 113.75,
+      "logicalOffsetX": -20.5,
+      "logicalOffsetY": -14.75
+    },
+    {
+      "index": 3,
+      "x": 665,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "entry",
+      "visibleCoreBounds": {
+        "x": 49,
+        "y": 25,
+        "w": 157,
+        "h": 168
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 4991,
+      "visibleCoreSha256": "5c582d6386b1fef01f0b547ce76419804e15d6b061194230b1e49262fd4934bf",
+      "pivotX": 111.0,
+      "pivotY": 113.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -14.75
+    },
+    {
+      "index": 4,
+      "x": 887,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "entry",
+      "visibleCoreBounds": {
+        "x": 44,
+        "y": 24,
+        "w": 165,
+        "h": 173
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 6611,
+      "visibleCoreSha256": "2cc7bdf6741126d74b3a1cba27cceb6b26880dd9003e6eb18ab62cf2e489755b",
+      "pivotX": 111.0,
+      "pivotY": 113.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -14.75
+    },
+    {
+      "index": 5,
+      "x": 1109,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "entry",
+      "visibleCoreBounds": {
+        "x": 39,
+        "y": 32,
+        "w": 171,
+        "h": 170
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 7743,
+      "visibleCoreSha256": "137f44c1b0fa7f6943af3f154688c17c3469994921e36190f83c8ac52f55454a",
+      "pivotX": 110.5,
+      "pivotY": 113.75,
+      "logicalOffsetX": -20.5,
+      "logicalOffsetY": -14.75
+    },
+    {
+      "index": 6,
+      "x": 1330,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 38,
+        "y": 36,
+        "w": 172,
+        "h": 169
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 7924,
+      "visibleCoreSha256": "bef4c3d321b3ff71cbba83ad45627b868b78199140d61cc32323cff433fc5a99",
+      "pivotX": 111.0,
+      "pivotY": 113.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -14.75
+    },
+    {
+      "index": 7,
+      "x": 1552,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 39,
+        "y": 46,
+        "w": 172,
+        "h": 162
+      },
+      "boundaryMaxAlpha": 3,
+      "visiblePixelsAbove16": 7546,
+      "visibleCoreSha256": "1ecde66f1a0584bb4b254619ce48c1a1d5c3823f319f019bc75c3aac2971896c",
+      "pivotX": 111.0,
+      "pivotY": 113.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -14.75
+    },
+    {
+      "index": 8,
+      "x": 0,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 47,
+        "w": 179,
+        "h": 164
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 8369,
+      "visibleCoreSha256": "2910bcc8974871ac4db1f17aded6b616d6b7d60417495ebe3ece6cc9be67fd32",
+      "pivotX": 111.0,
+      "pivotY": 130.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -31.75
+    },
+    {
+      "index": 9,
+      "x": 222,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 31,
+        "y": 48,
+        "w": 178,
+        "h": 164
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 8324,
+      "visibleCoreSha256": "f29200a8118cfb55e8ad40099aa0c6a69b64297122e9e549314fd45b69061614",
+      "pivotX": 111.0,
+      "pivotY": 130.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -31.75
+    },
+    {
+      "index": 10,
+      "x": 444,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 32,
+        "y": 48,
+        "w": 178,
+        "h": 165
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 8554,
+      "visibleCoreSha256": "3aab741c4f692dc8fb55fcac639cb9149d035c62adc316bc19189f06195b5821",
+      "pivotX": 110.5,
+      "pivotY": 130.75,
+      "logicalOffsetX": -20.5,
+      "logicalOffsetY": -31.75
+    },
+    {
+      "index": 11,
+      "x": 665,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 47,
+        "w": 176,
+        "h": 168
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 8696,
+      "visibleCoreSha256": "e3697de02fd4afc1db13cb402bcce826710e4553811b59863c7cad3df0f3b185",
+      "pivotX": 111.0,
+      "pivotY": 130.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -31.75
+    },
+    {
+      "index": 12,
+      "x": 887,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 34,
+        "y": 47,
+        "w": 175,
+        "h": 167
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 8579,
+      "visibleCoreSha256": "f7cda33cfbf2c009157344798593beb1c7a5041b861b9c148cd1ceee03f477b9",
+      "pivotX": 111.0,
+      "pivotY": 130.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -31.75
+    },
+    {
+      "index": 13,
+      "x": 1109,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 34,
+        "y": 48,
+        "w": 174,
+        "h": 169
+      },
+      "boundaryMaxAlpha": 2,
+      "visiblePixelsAbove16": 8606,
+      "visibleCoreSha256": "bd1d020388f165661cf7d503a3804b566621fb5c914748fea369eb2ba614bade",
+      "pivotX": 110.5,
+      "pivotY": 130.75,
+      "logicalOffsetX": -20.5,
+      "logicalOffsetY": -31.75
+    },
+    {
+      "index": 14,
+      "x": 1330,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 32,
+        "y": 47,
+        "w": 176,
+        "h": 170
+      },
+      "boundaryMaxAlpha": 2,
+      "visiblePixelsAbove16": 8560,
+      "visibleCoreSha256": "ca5688a6749d2d1170e08cd47402111eda2a358fa582462ee55de3e10e6d79f2",
+      "pivotX": 111.0,
+      "pivotY": 130.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -31.75
+    },
+    {
+      "index": 15,
+      "x": 1552,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 29,
+        "y": 45,
+        "w": 174,
+        "h": 173
+      },
+      "boundaryMaxAlpha": 3,
+      "visiblePixelsAbove16": 8445,
+      "visibleCoreSha256": "8a940557747873451eb32e180e88212ad00873fd917260c9d2c8125846b99409",
+      "pivotX": 111.0,
+      "pivotY": 130.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -31.75
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 42,
+        "w": 167,
+        "h": 174
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 8558,
+      "visibleCoreSha256": "b89d5605285aad11de2e30c2f08a6ab57a2f21a630f4e0a49fb84a31f28f3a2f",
+      "pivotX": 111.0,
+      "pivotY": 126.25,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -27.25
+    },
+    {
+      "index": 17,
+      "x": 222,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 43,
+        "w": 165,
+        "h": 172
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 8122,
+      "visibleCoreSha256": "c611e3f9751133b5a6ff467670e3b7a9026ada5d15656832a22a69f260460de8",
+      "pivotX": 111.0,
+      "pivotY": 126.25,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -27.25
+    },
+    {
+      "index": 18,
+      "x": 444,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 29,
+        "y": 41,
+        "w": 166,
+        "h": 174
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 7704,
+      "visibleCoreSha256": "10cfaf5b083eab5d68cd04f69a2f7aceb39466e44969750cc755f1414144abc4",
+      "pivotX": 110.5,
+      "pivotY": 126.25,
+      "logicalOffsetX": -20.5,
+      "logicalOffsetY": -27.25
+    },
+    {
+      "index": 19,
+      "x": 665,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 39,
+        "w": 165,
+        "h": 175
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 7507,
+      "visibleCoreSha256": "5e7fe02d1d7f349efd538d5830a2024b15ed80730cd5e56971947481a9eecb8b",
+      "pivotX": 111.0,
+      "pivotY": 126.25,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -27.25
+    },
+    {
+      "index": 20,
+      "x": 887,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 38,
+        "w": 163,
+        "h": 176
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 6932,
+      "visibleCoreSha256": "b5f19fc4391cecc17494f8a486b587d4c9e9b2f91d22264f58693b2d40f93cb1",
+      "pivotX": 111.0,
+      "pivotY": 126.25,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -27.25
+    },
+    {
+      "index": 21,
+      "x": 1109,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 29,
+        "y": 39,
+        "w": 162,
+        "h": 172
+      },
+      "boundaryMaxAlpha": 2,
+      "visiblePixelsAbove16": 5909,
+      "visibleCoreSha256": "6beea05bf1bace075f5515c665ebd670b8770f9cf861a339cb04da11fa241dcd",
+      "pivotX": 110.5,
+      "pivotY": 126.25,
+      "logicalOffsetX": -20.5,
+      "logicalOffsetY": -27.25
+    },
+    {
+      "index": 22,
+      "x": 1330,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 32,
+        "y": 42,
+        "w": 158,
+        "h": 167
+      },
+      "boundaryMaxAlpha": 2,
+      "visiblePixelsAbove16": 4562,
+      "visibleCoreSha256": "9e4d530c609718cecacb624da17191c9caa8496d3230e306ff221d93b242cee9",
+      "pivotX": 111.0,
+      "pivotY": 126.25,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -27.25
+    },
+    {
+      "index": 23,
+      "x": 1552,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 36,
+        "y": 36,
+        "w": 149,
+        "h": 170
+      },
+      "boundaryMaxAlpha": 2,
+      "visiblePixelsAbove16": 3004,
+      "visibleCoreSha256": "d818eeeaedddd76ee9d82951c751923aeac73820cb73a76fbe043fd7c4b7ad25",
+      "pivotX": 111.0,
+      "pivotY": 126.25,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -27.25
+    },
+    {
+      "index": 24,
+      "x": 0,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 32,
+        "y": 39,
+        "w": 154,
+        "h": 167
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 2971,
+      "visibleCoreSha256": "5eff668b25aecb26c5b31d780db1c2d74ea95d61c890528d169d6bddc3927621",
+      "pivotX": 111.0,
+      "pivotY": 120.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -21.75
+    },
+    {
+      "index": 25,
+      "x": 222,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "sweep",
+      "visibleCoreBounds": {
+        "x": 32,
+        "y": 39,
+        "w": 154,
+        "h": 164
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 2557,
+      "visibleCoreSha256": "f5846cf97ec3304411880fe42908ea8b2dabcd9c2da8351ba906d0f8f4319aa8",
+      "pivotX": 111.0,
+      "pivotY": 120.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -21.75
+    },
+    {
+      "index": 26,
+      "x": 444,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "decay",
+      "visibleCoreBounds": {
+        "x": 35,
+        "y": 47,
+        "w": 150,
+        "h": 150
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 1950,
+      "visibleCoreSha256": "af845e5bbf1b20ff85ca208116ba76d49b6f6ae47def8f486340d24cd96b184e",
+      "pivotX": 110.5,
+      "pivotY": 120.75,
+      "logicalOffsetX": -20.5,
+      "logicalOffsetY": -21.75
+    },
+    {
+      "index": 27,
+      "x": 665,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "decay",
+      "visibleCoreBounds": {
+        "x": 38,
+        "y": 48,
+        "w": 148,
+        "h": 141
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 1446,
+      "visibleCoreSha256": "5eb68296c2eb65ff386ca6407ed627ccc9d431ce15e6c99425e7a608077cda40",
+      "pivotX": 111.0,
+      "pivotY": 120.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -21.75
+    },
+    {
+      "index": 28,
+      "x": 887,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "decay",
+      "visibleCoreBounds": {
+        "x": 44,
+        "y": 56,
+        "w": 133,
+        "h": 127
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 1039,
+      "visibleCoreSha256": "e9fa4dbc74a932ad6d9dbd59db5571e4ea20c4a25167b57e4677576b62c6354c",
+      "pivotX": 111.0,
+      "pivotY": 120.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -21.75
+    },
+    {
+      "index": 29,
+      "x": 1109,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "decay",
+      "visibleCoreBounds": {
+        "x": 53,
+        "y": 66,
+        "w": 113,
+        "h": 105
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 690,
+      "visibleCoreSha256": "6855f8e827a6cea06a76edc585b35722430624da3cc23805b64094009aa64790",
+      "pivotX": 110.5,
+      "pivotY": 120.75,
+      "logicalOffsetX": -20.5,
+      "logicalOffsetY": -21.75
+    },
+    {
+      "index": 30,
+      "x": 1330,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "decay",
+      "visibleCoreBounds": {
+        "x": 66,
+        "y": 77,
+        "w": 90,
+        "h": 88
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 340,
+      "visibleCoreSha256": "5326bc18b8866fb01925cedb8a5322e4cece9ddbf0aad03fd62f577addbfb25c",
+      "pivotX": 111.0,
+      "pivotY": 120.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -21.75
+    },
+    {
+      "index": 31,
+      "x": 1552,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "decay",
+      "visibleCoreBounds": {
+        "x": 78,
+        "y": 86,
+        "w": 69,
+        "h": 69
+      },
+      "boundaryMaxAlpha": 0,
+      "visiblePixelsAbove16": 172,
+      "visibleCoreSha256": "bdedd46497fd91a1792a32052b253a12a576b9a6f31e26d0e4e51ff127ec275e",
+      "pivotX": 111.0,
+      "pivotY": 120.75,
+      "logicalOffsetX": -21.0,
+      "logicalOffsetY": -21.75
+    }
+  ],
+  "origin": {
+    "method": "built-in image_gen",
+    "prompts": "supa-radial-steel-blades32-prompts.json",
+    "newArtwork": true,
+    "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/supa/slash.png",
+    "artStatus": "new generated source; measured extraction pass; live gameplay review pending"
+  },
+  "constraints": {
+    "requiredForm": {
+      "id": "radial_steel_blades",
+      "material": "steel",
+      "description": "Lâminas metálicas curvas em espiral radial ao redor do usuário, alcance visual preso à área existente."
+    },
+    "pixelResampling": "nearest-neighbor",
+    "scalePolicy": "uniform scale; preserve aspect",
+    "lightLayer": "separate environment light; alpha artwork preserves local shading",
+    "preserveGameplay": true
+  },
+  "sourceKind": "imagegen-atlas",
+  "bindingIds": [
+    "supa:slash"
+  ],
+  "logicalCanvas": {
+    "width": 198,
+    "height": 202,
+    "pivotX": 90,
+    "pivotY": 99,
+    "padding": 8,
+    "unionRelativeToPivot": [
+      -90,
+      -99,
+      108,
+      103
+    ],
+    "basis": "union of all alpha>16 content relative to row-aligned semantic anchors; source pixels remain unmodified"
+  },
+  "anchorMethod": "row-aligned foot baseline for ground effects; stable center for contacts; explicit flower/pole anchor for asymmetric objects",
+  "validation": {
+    "status": "pass",
+    "failures": [],
+    "frameCount": 32,
+    "visibleFramesAboveAlpha16": 32,
+    "uniqueVisibleFrameHashes": 32,
+    "maximumSourceBoundaryAlpha": 3,
+    "framesWithCoreOnBoundary": [],
+    "blankFrames": [],
+    "pixelEdits": false,
+    "runtimePlayback": "not yet validated in live game; source extraction and anchor contract only"
+  },
+  "runtimeImage": "assets/skills-remake-v4/supa-radial-steel-blades32.webp",
+  "runtimeBytes": 671296,
+  "runtimeSha256": "744bb9d08e9db282122a56b112932fda00cd3a113eda009e22c672bc9b2a501c",
+  "encoding": "WebP lossless exact RGBA",
+  "rgbaRoundtripExact": true
+}

@@ -1,0 +1,14 @@
+{
+  "sequenceId": "seq-e70468bf9f29",
+  "slug": "hoya-genie-caster-aura32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-6ab8fb87-1795-40e2-aaa5-6fd4d48e5b78.png",
+  "prompt": "Use case: stylized-concept. Production2D RPG combat sprite atlas, premium crisp pixel art. Truly transparent RGBA background, strict regular grid, one frame per cell, row-major, fixed foot/ground pivot and camera. Detailed deliberate local shading and bright restrained highlights; no blurry photographic glow, no background, checkerboard, labels, text, numerals, gridline, border, logo, person or creature. Generous clear gutters: all content contained in cell. Empty central space must stay transparent for the real game character. Smooth progressive time evolution, every frame distinct, preserve source identity. Exactly32frames,8columns ×4rows. Subject: low CYAN-BLUE smoke swirls curling around the summoner's feet with two outward side curls; preserve reference identity. This is only the caster's own summoning aura, not the Genie itself. Low U-shaped blue smoky base, rounded curls with dark ultramarine shadows and bright turquoise edges. Smooth32-frame flowing loop: curls rise slightly and roll outward continuously. Keep top half and center empty, no face/arms/genie/lamp or replacement creature. No orange flames, no magic sigils, no ground disc. High clarity painterly pixel clusters, soft translucency only at smoke edges.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/hoya/summoner.png",
+  "phases": {},
+  "pivot": [
+    0.5,
+    0.85
+  ],
+  "loop": true
+}

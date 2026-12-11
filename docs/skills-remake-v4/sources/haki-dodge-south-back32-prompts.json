@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparent_background": true,
+  "prompts": [
+    {
+      "stage": "initial",
+      "prompt": "Create a NEW32-frame Observation Haki DODGE-SOUTH-BACK speed-trail atlas for2Dgame, exactly8columns x4rows,2:1landscape1536x768approx,equal squarecells. Oldpackedreference is onlythe identity of thin paleblue horizontalvelocityribbons andtiny diamondglints. Draw ONLYground-level speedfilaments, no character,body,ghostsilhouette,feet,weapon,cloud,water/fire,portal,magiccircle. ONELOWFLAT fan of several verythin paleiceblue/silverblue streaks sweeping towardLEFT, shorttapered rightleadingtips andlongslightlyupcurving lefttrails. View is a SOUTH/FRONT actor dodging; trail is behinditsfeet. Nativeequipped-character ghost is drawn separately bygame andMUSTNOTappearhere. Fixedattachment atcell70%,55%. Entiretrail maxwidth70%cell,height22%cell,stays x14%-86%,y40%-66%, allparticlesinsidewithclearalpha margin.32chronologicalphysicalposes:0-5 fewshortlines ignite;6-13 long velocityfan expandsandshearsLEFT;14-23 strandsseparate,breakintothinfragments andsmallblue-whiteglints;24-31 progressivelyshorter,fainterstrandsandfewtinyglints, laststillvisible. Everypose different. Crisp refined HDpixelart with subtle darkerblue undersides towhiterays,no blurryfog. ActualRGBA transparentalpha0background, no white/blackmatte orcheckerboard,no scenery,grid/text/numbers/labels.",
+      "output_hint": "Generated images are saved to /workspace/scratch/d87354ad3fd1/generated_images as /workspace/scratch/d87354ad3fd1/generated_images/exec-3225168f-4067-45ee-b142-5db2addca641.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+    }
+  ]
+}

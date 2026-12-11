@@ -1,5 +1,7 @@
 # Projéteis de armas e efeitos adicionais em WebP
 
+> **Preparação atual para merge:** a main `ada5b32` foi integrada ao #531 a pedido do proprietário. Consulte [MERGE-READINESS.md](MERGE-READINESS.md) e [merge-readiness-validation.json](merge-readiness-validation.json) para os conflitos resolvidos, a migração da main atual e as verificações novas. Os resultados abaixo registram a etapa anterior, na base `b406c609`, e não substituem a conferência do head atual.
+
 ## Escopo
 
 Complemento independente #531, também validado em conjunto com o remake #528. A base original foi a main `b406c6091ab19e72723b6ddcfbc235df4b54003f`. A solicitação do proprietário foi preservar as auras existentes, completar os projéteis específicos das armas e procurar efeitos ativos que ficaram fora do remake, em um novo PR.

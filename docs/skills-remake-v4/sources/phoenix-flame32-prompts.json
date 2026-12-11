@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW32-frame game sprite atlas for Kaizoku Idle ability Phoenix Flame (Tori-Tori no Mi: Phoenix). Supplied old16frame atlas establishes exact effect identity: luminous BLUE/TURQUOISE phoenix-feather FLAMES erupting from one fixed ground point. It is not a literal flying bird. Remake32 distinct consecutive phases,8columns x4rows,2:1canvas approx1536x768,equal squarecells. Cold bright cyan-white inner flame veins, rich royalblue shadow planes, flowing feather-shaped blue flame tongues that briefly form a spread-wing silhouette at peak, a few small warmgold sparks as accent. Crisp premium HD pixel-art game VFX, clean readable silhouettes at170px. Row1 frames0-7: small tight blue ignition at anchoredgroundpoint growing into a curling featherflame for preparation. Row2 frames8-15: contact eruption rapidly opens into broad upward wing-shaped blue plume with two outer featherarms and sharp luminouscenter. Row3 frames16-23: flame curls peel upward, energy starts fading, increasingly open interior. Row4 frames24-31: shrink and dissipate through small curling wisps and isolated gold/cyan sparks, final frame nearlyempty. All32 different actual shapes,not16copiedtwice. Groundanchor remainscell(50%,80%). Matureplume maximumwidth60%cell,height64%cell. Keep everyglow,sparkandflame entirelywithininner72%cell with14%completelyclear transparentpadding on all4sides. Actual RGBA background alpha0 mandatory, no whitebluepaperbackground, no blackmatte, no floor, no haze between cells, no bakedcheckerboard. No characters,scene,grid,numbers,labels,text. Keep effect bluephoenixflames noticecrystals orgenericexplosion.",
+      "reference": "references/phoenix-flame-original.png"
+    }
+  ]
+}

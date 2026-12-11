@@ -25,14 +25,15 @@
  const fruit=id=>root.MareAkuma?.byId(id);
  function preload(id){
   const work=[root[modules[id]]?.preload?.(),root.MareZoanArt?.preloadVfx?.(id)];
-  if(id==='akuma_supa_supa')for(const art of Object.values(root.MareSupaArt?.animations||{}))work.push(image(art.image)?.promise);
-  if(['akuma_kuku_kuku','akuma_beri_beri'].includes(id))work.push(image(fruit(id)?.skill_sprite_sheet)?.promise);
+  if(id==='akuma_supa_supa')work.push(root.MareSupaArt?.preload?.());
+  if(['akuma_kuku_kuku','akuma_beri_beri'].includes(id))work.push(root.MareSkillRemake?.preloadFallback('fruit:'+id,()=>image(fruit(id)?.skill_sprite_sheet)?.promise)??image(fruit(id)?.skill_sprite_sheet)?.promise);
   return Promise.all(work);
  }
  function sheet(c,id,x,y,age,{last=false,scale=1}={}){
-  const f=fruit(id),entry=image(f?.skill_sprite_sheet),im=entry?.image;
-  if(!entry?.ready)return false;
-  const cols=f.skill_columns||1,frames=f.skill_frames||1,cell=f.skill_frame_size||48,size=f.skill_render_size||cell;
+  const f=fruit(id);if(!f)return false;const cols=f.skill_columns||1,frames=f.skill_frames||1,cell=f.skill_frame_size||48,size=f.skill_render_size||cell,durationMs=frames/(f.skill_fps||12)*1000,binding='fruit:'+id;
+  if(root.MareSkillRemake?.draw(c,binding,{x,y,elapsedMs:last?durationMs:age*1000,durationMs,mode:last?'hold':'once',width:size*scale,height:size*scale}))return true;
+  if(root.MareSkillRemake?.shouldFallback(binding)===false)return false;
+  const entry=image(f.skill_sprite_sheet),im=entry?.image;if(!entry?.ready)return false;
   if(im.naturalWidth<cols*cell||im.naturalHeight<Math.ceil(frames/cols)*cell)return false;
   const frame=last?frames-1:Math.min(frames-1,Math.floor(Math.max(0,age)*(f.skill_fps||12)));
   c.save();c.imageSmoothingEnabled=false;
@@ -64,7 +65,7 @@
    if(e.kind==='ushi')paint(root.MareZoanArt?.drawRework(c,front?'giraffe-front':'giraffe-back',hero.x,hero.y,age/1000));
    else if(e.kind==='bison')paint(root.MareZoanArt?.drawRework(c,front?'bison-front':'bison-back',hero.x,hero.y,age/1000));
    else if(e.kind==='wolf'&&back)paint(root.MareWolf?.drawEffect(c,'aura',hero.x,hero.y,age));
-   else if(e.kind==='supa'&&back){const art=root.MareSupaArt?.animations.shield,im=image(art?.image);if(im?.ready)paint(root.MareSupaArt.draw(c,im.image,'shield',hero.x,hero.y-32,age,{loop:true,scale:120/art.frames[0].w}));}
+   else if(e.kind==='supa'&&back){const art=root.MareSupaArt?.animations.shield;if(art)paint(root.MareSupaArt.draw(c,null,'shield',hero.x,hero.y-32,age,{loop:true,scale:120/art.frames[0].w}));}
    else if(e.kind==='horu'&&front){const X=root.MareRankC,aura=X?.rules.horu.mutationVfx;if(aura)paint(X.draw(c,'mutation',hero.x,hero.y+aura.offsetY,age,{width:aura.width,height:aura.height}));}
   }
   if(back)for(const e of live(effects.actions)){
@@ -81,7 +82,7 @@
     c.save();if(front){c.beginPath();c.rect(e.x-120*scale,e.y-52*scale,240*scale,160*scale);c.clip();}
     paint(X.draw(c,'heal',e.x,e.y-36*scale,age*X.rules.horu.healPlaybackRate,{width:120*scale,height:120*scale,loop:false}));c.restore();
    }else if(front){
-    if(e.kind==='supa-slash'){const art=root.MareSupaArt?.animations.slash,im=image(art?.image);if(im?.ready)paint(root.MareSupaArt.draw(c,im.image,'slash',e.x,e.y,age,{scale:(root.MareAkuma?.supaRules.radius||64)*2/art.frames[0].w}));}
+    if(e.kind==='supa-slash'){const art=root.MareSupaArt?.animations.slash;if(art)paint(root.MareSupaArt.draw(c,null,'slash',e.x,e.y,age,{scale:(root.MareAkuma?.supaRules.radius||64)*2/art.frames[0].w}));}
     else if(e.kind==='beta-burst')paint(root.MareRankB?.drawBurst(c,e,age));
     else if(e.kind==='bomu-impact')paint(root.MareRankCExpansion?.drawEffect(c,e.key==='1'?'breath':'bomb',e.x,e.y-24,age,{width:e.key==='1'?96:256,mode:'impact',mirror:e.key==='1'}));
     else if(e.kind==='jiki-impact')paint(root.MareJiki?.draw(c,e.projectile==='mass'?'blast':'rocket',e.x,e.y,age,{width:e.projectile==='mass'?320:96,phase:e.projectile==='mass'?'once':'impact',angle:e.projectile==='rocket'?(e.angle||0)+Math.PI/4:0}));

@@ -29,6 +29,7 @@ function gameHarness(extra={}){
  const env=vm.createContext({world:{hero:{x:100,y:220},mobs:[{id:'target',x:300,y:220}],fx:[],time:10},session:{talents:{ultimate:{fields:[],delayed:[]}}},scene:'hunt',ONLINE_GAME:null,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),reducedFX:false,...extra});
  const start=gameSource.indexOf('  function presentTalentEffect(');
  if(start>=0)vm.runInContext(gameFunction('presentTalentEffect'),env);
+ vm.runInContext(gameFunction('isFreeClassAreaEffect'),env);
  return env;
 }
 function paintGameFx(env){const line=gameSource.split('\n').find(line=>line.trim().startsWith('for(let f of world.fx){'));assert.ok(line,'The world effects consumer must exist.');vm.runInContext(line,env);}

@@ -1,0 +1,22 @@
+{
+  "sequenceId": "seq-18960323740f",
+  "slug": "supa-steel-retaliation-spiral48",
+  "frameCount": 48,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-201bad7e-9638-4ba3-a4e5-44868f672a50.png",
+  "prompt": "Use case: stylized-concept. Production sprite atlas for a 2D RPG, crisp premium pixel art, transparent RGBA background only. Precise regular grid, row-major temporal order, one frame in every cell, ample transparent safety gutters, no content crosses cells. No background, checkerboard, labels, numbers, gridlines, border, person, watermark. Fixed camera, fixed pivot, excellent silhouette at128px. Rich local shading and controlled specular light with minimal blurry bloom. Reference establishes subject/material; remake smoothly with all distinct authored frames. EXACTLY48frames,8columns ×6rows. Subject: compact layered STEEL spiral bands that protect a body and retaliate, viewed front/top at shallow angle. Preserve reference nested open C-shaped metallic spirals. Empty transparent center and gaps allow actor to stay visible. Frames1–8 two silvery-blue metal arcs coil into position;9–40 arcs slowly revolve, polished razor edge highlights sweep along steel;41–48 arcs loosen and dissipate as small metal flecks. Strong dark-blue metal undersides, narrow bright silver bevels. Not a green barrier dome, not wind/fire, not a solid opaque sphere, not full suit armor. Very clean open spiral silhouette with minimal glow.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/supa/shield.png",
+  "phases": {
+    "entry": {
+      "start": 0,
+      "endExclusive": 8
+    },
+    "hold": {
+      "start": 8,
+      "endExclusive": 40
+    },
+    "exit": {
+      "start": 40,
+      "endExclusive": 48
+    }
+  }
+}

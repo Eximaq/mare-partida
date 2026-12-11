@@ -189,9 +189,11 @@
       };
       ctx.save();
       if(actor.hp<=0)ctx.globalAlpha=.42;
-      const drawn=body(ctx,hero.x,hero.y),height=form?(form.entry.world_header_height||form.entry.worldHeight*(form.entry.world_scale??1)):96;
+      const visual=actor.fruitVisual?{...actor.fruitVisual,fruitId:actor.fruitId,now:sample.elapsedMs/1000}:null;
+      const shownBody=(c,x,y)=>root.MarePeerFruitArt?.drawBody?root.MarePeerFruitArt.drawBody(c,visual,{...actor,...hero},body,x,y):body(c,x,y);
+      const drawn=shownBody(ctx,hero.x,hero.y),height=form?(form.entry.world_header_height||form.entry.worldHeight*(form.entry.world_scale??1)):96;
       if(drawn&&actor.hp>0)root.MareFruitBodyAura?.draw(ctx,actor.fruitId,hero.x,hero.y,sample.elapsedMs/1000,
-        clamp(height/96,.65,2.5),body,{reduced:!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches});
+        clamp(height/96,.65,2.5),shownBody,{reduced:!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches});
       ctx.restore();
       actorLabels.push({actor,drawn,height});return drawn;
     }
@@ -262,14 +264,15 @@
         cached?{room:null,jobs:[],trails:[],rankS:cached.rankS}:null;
     }
     function paintFruitEffects(sample,layer){
-      const art=root.MareRankA;if(!art?.draw)return;
+      const art=root.MareRankA,now=sample.elapsedMs/1000;
       for(const actor of sample.actors){
-        const state=fruitState(actor,sample.elapsedMs/1000);if(!state)continue;
+        if(actor.hp<=0)continue;const state=fruitState(actor,now);
         const enemies=sample.actors.filter(other=>other.id!==actor.id).map(other=>
           ({id:other.id,...other.hero,hp:other.hp,maxHP:other.maxHP,alive:other.hp>0,rankSFreezeUntil:finite(other.rankSFreezeUntil)}));
         // These are the server's visual-only jobs, already shifted to the replay
         // clock. Rendering never calls cast/step or applies a hit a second time.
-        art.draw(ctx,state,sample.elapsedMs/1000,enemies,layer,actor.hero);
+        if(state)art?.draw?.(ctx,state,now,enemies,layer,actor.hero);
+        if(actor.fruitVisual?.effects)root.MarePeerFruitArt?.draw(ctx,{...actor.fruitVisual,fruitId:actor.fruitId,now},{...actor,...actor.hero},enemies,layer);
       }
     }
     function paintTalentEffects(sample,layer,quality){
@@ -291,9 +294,10 @@
       ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
       renderer.ground(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);
       living?.ground(ctx,environmentMap,cam,cam.width,cam.height);
-      const reduced=!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const skillLight=root.MareSkillRemakeScene,reduced=!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const effectQuality=reduced?'economico':viewport.width/(viewport.pixelRatio||1)<720?'mobile':'desktop';
-      root.MareSkillRemake?.beginFrame({quality:effectQuality});
+      if(skillLight){skillLight.begin({frameId:sample.elapsedMs,dtMs:dt*1000,viewport:cam,quality:effectQuality});skillLight.actors(sample.actors,sample.elapsedMs/1000,'coliseu:'+battle.id);skillLight.events(sample.events,sample.actors,'coliseu:'+battle.id);skillLight.draw(ctx,sample.actors.map(a=>({...a.hero,id:a.id,hp:a.hp})),cam);}
+      else root.MareSkillRemake?.beginFrame({quality:effectQuality});
       paintFruitEffects(sample,'back');paintTalentEffects(sample,'back',effectQuality);
       const entries=(renderer.props?.()||[]).map(prop=>({base:prop.base??prop.y+prop.h,prop}));
       for(const actor of sample.actors)entries.push({base:actor.hero.y,actor});
@@ -335,12 +339,18 @@
         if(disposed||generation!==token)return false;
         stage=bundle.createRenderer();await stage.prepare();
         if(disposed||generation!==token){stage.dispose?.();return false;}
-        const effectFruits=new Set();
-        for(const frame of battle.frames)for(const actor of frame.actors)
-          if(actor.fruitVisual?.advanced&&actor.fruitId)effectFruits.add(actor.fruitId);
+        const effectFruits=new Set(),lowerFruits=new Set();
+        for(const frame of battle.frames)for(const actor of frame.actors)if(actor.fruitId){
+          if(actor.fruitVisual?.advanced)effectFruits.add(actor.fruitId);
+          if(actor.fruitVisual?.effects)lowerFruits.add(actor.fruitId);
+        }
         for(const fruitId of effectFruits){
           if(!root.MareRankA?.has?.(fruitId)||!await root.MareRankA.preload(fruitId))
             throw Error('Não foi possível preparar os efeitos da Akuma no Mi.');
+          if(disposed||generation!==token){stage.dispose?.();return false;}
+        }
+        for(const fruitId of lowerFruits){
+          await root.MarePeerFruitArt?.preload(fruitId);
           if(disposed||generation!==token){stage.dispose?.();return false;}
         }
         if(!options.drawActor){

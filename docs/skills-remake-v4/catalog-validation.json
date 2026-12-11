@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "validation": "source/spec structural completeness, not runtime or visual playback validation",
+  "reference_commit": "b219c56103f9aa1ff1369edcd20bd37da4336d6d",
+  "checks": [
+    {
+      "check": "all_eligible_exactly_once",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "83_player_actions_105_extras_43_exclusions",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "all_bindings_resolve",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "all_specs_have_sources_and_specific_form",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "minimum32_and_preserve_existing_except3_static_icons",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "no_shared_asset_form_conflict",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "hibashira_helical_tornado",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "distinct_axe_arms_genie_room",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "no_kuku_beri_body_aura",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "lower_rank_reservation36",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "140_distinct_sequences_129_images",
+      "passed": true
+    },
+    {
+      "check": "phoenix_unique_transition_8_shared_cloud_transitions",
+      "passed": true
+    }
+  ],
+  "counts": {
+    "player_actions": 83,
+    "eligible_extra_specs": 105,
+    "eligible_total": 188,
+    "excluded_records": 43,
+    "core_effect_sequences": 106,
+    "core_unique_effect_images": 96,
+    "current_effect_sequences": 140,
+    "current_unique_effect_images": 129,
+    "core_native_body_files": 60,
+    "static_status_icons": 3,
+    "new_boss_visual_bindings": 29
+  }
+}

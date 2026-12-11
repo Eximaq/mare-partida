@@ -1,0 +1,8 @@
+{
+  "sequenceId": "seq-8b4c83e03a7a",
+  "slug": "jiki-scrap-fragmentation32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-55997108-fff9-4ebf-8cba-8e8d582b00da.png",
+  "prompt": "Use case: stylized-concept. Asset type: high-quality 2D RPG transparent RGBA sprite atlas. Exactly32 progressive animation frames in strict8columns ×4rows, row-major, one frame per cell, even spacing, fixed center/pivot. Premium crisp pixel art, readable silhouette at128px, clean deliberate pixels and strong local light/shadow. Background completely transparent, no grid/labels/numbers/watermark/environment/characters. Keep generous clear gutters around each cell; no effect crosses cell edges. Art must show actual physical subject and material; don't substitute colored generic circles. Subject: a magnetic scrap-metal impact breaking apart into visible iron gears, riveted plates, bolts, short beams and copper pipes. Reference is visual identity. Frames1–4 compact irregular pile of metal begins shuddering;5–10 sharp warm impact star inside heavy mechanical fragments;11–22 recognizable gears/plates fly radially outward with subtle violet magnetic sparks;23–32 fragments decelerate and fade. Maintain sharp metal forms and dark occlusion shadows, silver edge reflections; not a fire explosion and not a glowing purple energy ball. No whole machine, no fist, no body. Pivot at exact impact center throughout.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/jiki/blast.png"
+}

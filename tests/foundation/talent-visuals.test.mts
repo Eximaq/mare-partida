@@ -161,7 +161,7 @@ test('recording presentation preserves combat outcomes, RNG progression and pers
  }
 });
 
-for(const predecessor of ['60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b','f5da8bd27b283725bcdb3bf1a4f7fe7df6af459ee05bdb70a60914ed85a1479e'])
+for(const predecessor of ['60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b','f5da8bd27b283725bcdb3bf1a4f7fe7df6af459ee05bdb70a60914ed85a1479e','65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca'])
 test('the exact visual-release predecessor '+predecessor.slice(0,8)+' preserves live combat fields and upgrades idempotently',()=>{
  const f=fixture('cyborg','orbital');f.hit();
  E.upgradeBalance(f.b); // Use the same canonical encounter projection read by persistence.
@@ -171,4 +171,21 @@ test('the exact visual-release predecessor '+predecessor.slice(0,8)+' preserves 
  assert.deepEqual(f.b,{...before,rulesHash:E.rulesHash},'only the validated predecessor signature changes');
  E.upgradeBalance(f.b);assert.deepEqual(f.b,{...before,rulesHash:E.rulesHash},'the migration is idempotent');
  assert.doesNotThrow(()=>f.step(),'an existing battle can resume after the presentation-only release');
+});
+
+test('current main migrates a pending free secondary cast without losing its origin or spending twice',()=>{
+ const f=fixture('sword',null);f.b.mobs=[];f.b.targetId=null;
+ Object.assign(f.context,{shared:{actorId:'self',owns:()=>true}});
+ assert.equal(E.skill(f.b,1,{...f.context,now:f.now}),true);
+ assert.deepEqual(f.b.skillJob.areaOrigin,{x:f.hero.x,y:f.hero.y});
+ f.b.rulesHash='65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca';
+ const before=structuredClone(f.b),energy=f.b.energy;
+ E.upgradeBalance(f.b);assert.deepEqual(f.b,{...before,rulesHash:E.rulesHash});
+ E.upgradeBalance(f.b);assert.deepEqual(f.b,{...before,rulesHash:E.rulesHash});
+ for(let n=0;n<25&&f.b.skillJob;n++)f.step();
+ assert.equal(f.b.skillJob,null,'the accepted main cast resumes and resolves');
+ assert.equal(f.b.energy,energy,'resuming the cast cannot spend its cost again');
+ const effect=f.b.events.find((event:any)=>event.type==='skillEffect'&&event.source==='class'&&event.skillIndex===1);
+ assert.ok(effect,'the preserved secondary cast still confirms its free area presentation');
+ assert.deepEqual({x:effect.x,y:effect.y},before.skillJob.areaOrigin);
 });

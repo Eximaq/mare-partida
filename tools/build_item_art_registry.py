@@ -28,7 +28,7 @@ if regional_path.exists():
             keys.append(key)
             aliases[str(catalog_id)] = key
             aliases[f'item-{catalog_id}'] = key
-            paths[key] = entry['icon']['path']
+            paths[key] = entry['losslessAlternative']['path']
             legacy[entry['icon']['path']] = key
             legacy[entry['losslessAlternative']['path']] = key
 data = {'keys': keys, 'aliases': aliases, 'legacy': legacy, 'paths': paths}

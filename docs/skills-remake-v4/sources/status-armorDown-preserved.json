@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "id": "status-armorDown-preserved",
+  "sequenceId": "seq-0d7ea019a9c8",
+  "image": "status-armorDown-preserved.png",
+  "width": 192,
+  "height": 192,
+  "bytes": 24000,
+  "sha256": "2e9fc352affb5df666a9ea11f2b8309b5770f0f6d02e8858dd8520f00088a5f4",
+  "frameCount": 1,
+  "generatedFrames": 0,
+  "preservedFrames": 1,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "logicalOffsetX": 0,
+      "logicalOffsetY": 0,
+      "durationMs": 1000
+    }
+  ],
+  "logicalCanvas": {
+    "width": 64,
+    "height": 64,
+    "pivotX": 32,
+    "pivotY": 32
+  },
+  "phases": {},
+  "fit": "contain",
+  "bindingIds": [
+    "combat:armorDown"
+  ],
+  "origin": {
+    "tool": "lossless format conversion",
+    "newArtwork": false,
+    "source": "assets/combat-vfx/armorDown.png",
+    "note": "Preserves the exact approved statusFrame 0; the production contract calls for a static icon, not a new animation."
+  },
+  "validation": {
+    "framesInsideSource": true,
+    "playbackInGameTested": false
+  },
+  "runtimeImage": "assets/skills-remake-v4/status-armorDown-preserved.webp",
+  "runtimeBytes": 6580,
+  "runtimeSha256": "11071841be648e087047c847d0cba9454e8600d83c1b93085be6389006a3f68a",
+  "encoding": "WebP lossless exact RGBA",
+  "rgbaRoundtripExact": true
+}

@@ -1,0 +1,27 @@
+{
+  "sequenceId": "seq-e7af9d74e6ec",
+  "slug": "horu-cleansing-heal48",
+  "frameCount": 48,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-f6eb2662-0dbc-42cd-9649-317124c070f0.png",
+  "prompt": "Use case: stylized-concept. Production2D RPG combat sprite atlas, premium crisp pixel art. Truly transparent RGBA background, strict regular grid, one frame per cell, row-major, fixed foot/ground pivot and camera. Detailed deliberate local shading and bright restrained highlights; no blurry photographic glow, no background, checkerboard, labels, text, numerals, gridline, border, logo, person or creature. Generous clear gutters: all content contained in cell. Empty central space must stay transparent for the real game character. Smooth progressive time evolution, every frame distinct, preserve source identity. Exactly48frames,8columns ×6rows. Subject: THREE thin pink-violet healing rings stacked vertically in perspective around empty body space, with small soft lilac plus-shaped healing glints drifting upward, reference identity. Frames1–8 first bottom ring appears then two rings rise;9–40 the three open ellipses revolve upward gently in a continuous healing/cleansing cycle, glints rise;41–48 upper rings disperse and lower ring fades. Pale rose highlight edges, deep magenta underside, no solid glowing cylinder. Rings and crosses remain thin so actor can be seen through. No flame, no mutation spikes, no target person.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/horu/heal.png",
+  "phases": {
+    "entry": {
+      "start": 0,
+      "endExclusive": 8
+    },
+    "sustain": {
+      "start": 8,
+      "endExclusive": 40
+    },
+    "exit": {
+      "start": 40,
+      "endExclusive": 48
+    }
+  },
+  "pivot": [
+    0.5,
+    0.85
+  ],
+  "loop": false
+}

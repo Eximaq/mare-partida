@@ -8,6 +8,7 @@
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
  const selfKinds=new Set(['folegoFerro','blindagemAtiva','mareRestauradora','bencaoFarol']);
  const casterKinds=new Set(['dancaAdagas','protocoloProvocacao']);
+ const areaKinds=new Set(['arcoHorizonte','dancaAdagas','rajadaEstilhacos','tempestadeCorrentes']);
  function create(){
   const peers=new Map();
   const key=peer=>String(peer.id)+':'+String(peer.instanceId??peer.world?.mapId??'');
@@ -17,7 +18,7 @@
    const identity=key(peer);let state=peers.get(identity);
    if(!state){
     for(const [id,s] of peers)if(s.id===peer.id)peers.delete(id);
-    state={id:peer.id,received:-Infinity,lastTime:-Infinity,seen:new Map(),shots:new Map(),impacts:new Map(),projectileKeys:new Map(),effects:new Map()};
+    state={id:peer.id,received:-Infinity,lastTime:-Infinity,seen:new Map(),shots:new Map(),impacts:new Map(),projectileKeys:new Map(),effects:new Map(),freeAreas:new Map()};
     peers.set(identity,state);while(peers.size>4)peers.delete(peers.keys().next().value);
    }
    if(received<state.received)return;state.received=received;
@@ -41,12 +42,14 @@
     }
     const skill=Number.isInteger(e.skillIndex)?V.data.classSkills[peer.classId]?.[e.skillIndex]:null;
     const self=e.type==='skillEffect'&&e.id===peer.id&&e.source==='class'&&selfKinds.has(skill);
-    const kind=self?skill:e.type==='damage'&&e.amount>0&&e.source==='class'?skill:
+    const freeArea=e.type==='skillEffect'&&e.id===peer.id&&e.source==='class'&&e.skillIndex===1&&areaKinds.has(skill)&&point(e)&&Number.isInteger(e.attackSeq);
+    if(freeArea)state.freeAreas.set(e.attackSeq,e.at);
+    const kind=self||freeArea?skill:e.type==='damage'&&e.amount>0&&e.source==='class'&&!state.freeAreas.has(e.attackSeq)?skill:
      e.type==='damage'&&e.amount>0&&e.source==='basic'&&!peer.zoanTransformed?V.data.classHits[peer.classId]:null;
     if(kind&&V.data.effects[kind]&&!V.data.effects[kind].flightOnly&&!V.data.flightEnds[kind]&&
      (self||!correlation||!state.projectileKeys.has(correlation))){
-     const effectKey=(self||casterKinds.has(kind))&&Number.isInteger(e.attackSeq)?'cast:'+e.attackSeq+':'+kind:'hit:'+e.seq;
-     if(!state.effects.has(effectKey))state.effects.set(effectKey,{seq:e.seq,at:e.at,id:e.id,attackSeq:e.attackSeq,kind,self:self||casterKinds.has(kind),correlation,started:null});
+     const effectKey=(self||freeArea||casterKinds.has(kind))&&Number.isInteger(e.attackSeq)?'cast:'+e.attackSeq+':'+kind:'hit:'+e.seq;
+     if(!state.effects.has(effectKey))state.effects.set(effectKey,{seq:e.seq,at:e.at,id:e.id,attackSeq:e.attackSeq,kind,self:self||!!freeArea||casterKinds.has(kind),origin:freeArea?point(e):null,correlation,started:null});
      warming.add(kind);
     }
    }
@@ -68,6 +71,8 @@
    for(const [id,e] of state.effects)if(e.at<epoch-12000||e.correlation&&state.projectileKeys.has(e.correlation))state.effects.delete(id);
    while(state.shots.size>32)state.shots.delete(state.shots.keys().next().value);
    while(state.effects.size>32)state.effects.delete(state.effects.keys().next().value);
+   for(const [id,at] of state.freeAreas)if(at<epoch-12000)state.freeAreas.delete(id);
+   while(state.freeAreas.size>32)state.freeAreas.delete(state.freeAreas.keys().next().value);
    while(state.seen.size>128)state.seen.delete(state.seen.keys().next().value);
    while(state.impacts.size>64)state.impacts.delete(state.impacts.keys().next().value);
    while(state.projectileKeys.size>64)state.projectileKeys.delete(state.projectileKeys.keys().next().value);
@@ -125,7 +130,7 @@
    const now=state.lastTime=Math.max(state.lastTime,serverNow),result=[];
    for(const [id,e] of state.effects){
     if(now<e.at)continue;
-    const actor=e.self?peer:typeof targetLookup==='function'?targetLookup(e.id):targetLookup?.get?.(e.id);
+    const actor=e.origin?{...peer,...e.origin}:e.self?peer:typeof targetLookup==='function'?targetLookup(e.id):targetLookup?.get?.(e.id);
     if(!actor||e.self&&peer.hp<=0)continue;
     const effect=V.data.effects[e.kind],start=V.impactStart(e.kind),rate=effect.playbackRate??V.data.impactPlaybackRate;
     const clipMs=V.duration(e.kind,start),lifeMs=(effect.activeSeconds?effect.activeSeconds*1000+V.duration(e.kind,effect.loopFrames):clipMs/rate)+(effect.impactTailMs??83);
@@ -149,8 +154,9 @@
    return result;
   }
   function drawEffects(ctx,peer,serverNow,targetLookup,options={}){
-   const effects=sampleEffects(peer,serverNow,targetLookup,options).filter(e=>e.layer===(options.layer||'front'));
+   const effects=sampleEffects(peer,serverNow,targetLookup,options).filter(e=>e.layer===(options.layer||'front')||e.kind==='mareRestauradora'&&V.hasTide(e.actor?.direction));
    for(const e of effects){
+    if(e.kind==='mareRestauradora'&&V.drawTide(ctx,e.actor,e.elapsed/e.rate,{height:options.actorHeight?.(e.actor)||e.actor.visualHeight||107,layer:options.layer||'front'}))continue;
     if(e.radius){ctx.save();ctx.beginPath();ctx.arc(e.x,e.y,e.radius,0,Math.PI*2);ctx.clip();}
     if(!options.drawClassSkillArt?.(ctx,e.kind,e.x,e.y,e.elapsed,e.rate,e.options)&&
      !root.MareClassWeaponVfx?.hit(ctx,e.weaponStyle,e.kind,e.x,e.y,e.elapsed,e.options))V.draw(ctx,e.kind,e.x,e.y,e.elapsed,e.options);
@@ -158,8 +164,29 @@
    }
    return effects.length;
   }
+  function collectLights(peer,serverNow,targetLookup,options={}){
+   const state=peers.get(key(peer)),remake=root.MareSkillRemake;if(!state||!finite(serverNow))return;
+   const target=id=>typeof targetLookup==='function'?targetLookup(id):targetLookup?.get?.(id),now=Math.max(state.lastTime,serverNow);
+   for(const [id,e]of state.effects){
+    if(now<e.at)continue;const actor=e.self?peer:target(e.id),effect=V.data.effects[e.kind];if(!actor||e.self&&peer.hp<=0||!effect)continue;
+    const rate=effect.playbackRate??V.data.impactPlaybackRate,start=V.impactStart(e.kind),life=(effect.activeSeconds?effect.activeSeconds*1000+V.duration(e.kind,effect.loopFrames):V.duration(e.kind,start)/rate)+(effect.impactTailMs??83);
+    const started=e.started??(now>e.at+life?now:e.at),age=now-started;if(age<0||age>=life)continue;
+    const binding=e.kind==='mareRestauradora'&&V.hasTide(actor.direction)?V.tideBindings(actor.direction)[1]:remake?.has('class:'+e.kind)?'class:'+e.kind:'combat:'+e.kind;
+    remake?.submitEffectLight(binding,{id:'duel:'+key(peer)+':effect:'+id,x:actor.x,y:actor.y,elapsedMs:age,durationMs:life,mode:'loop',width:effect.worldWidth||96});
+   }
+   for(const [id,shot]of state.shots){
+    const e=shot.event;if(now<e.at)continue;const actor=target(e.id),destination=point(actor&&options.targetPoint?.(actor,e))||point(actor&&{x:actor.x,y:actor.y-(actor.visualHeight||96)*.45})||shot.target;if(!destination)continue;
+    const origin=shot.origin||point(e.source!=='talent'&&options.origin?.(peer,e))||{x:e.x,y:e.y-27};
+    const shift=shot.started?shot.shift||0:shot.impact&&now>shot.impact.at?now-e.at:0,recovered=shot.recoveredFlight??(!shot.started&&shot.impact&&now>shot.impact.at?clamp(shot.impact.at-e.at,80,350):null);
+    const start=e.at+shift,age=(now-start)/1000,impactAt=shot.impact?(recovered!=null?start+recovered:shot.impact.at+shift):Infinity;
+    let position,elapsedMs=age*1000,durationMs,phase='flight';
+    if(now>=impactAt){if(shot.impact.type==='miss'||V.data.effects[e.kind]?.flightOnly)continue;phase='impact';elapsedMs=(now-impactAt)*V.data.impactPlaybackRate;durationMs=V.impactDuration({kind:e.kind});if(elapsedMs>=durationMs)continue;position=shot.impactPoint||destination;}
+    else{if(age<0||age>V.data.maxFlight)continue;const dx=destination.x-origin.x,dy=destination.y-origin.y,d=Math.hypot(dx,dy),travel=finite(impactAt)?d*clamp((now-start)/Math.max(1,impactAt-start),0,1):Math.min(d,age*V.data.projectileSpeed);position=e.kind==='cyborg'?destination:{x:origin.x+(d?dx/d*travel:0),y:origin.y+(d?dy/d*travel:0)};}
+    remake?.submitEffectLight('combat:'+e.kind,{id:'duel:'+key(peer)+':projectile:'+id,...position,elapsedMs,durationMs,phase,mode:phase==='flight'?'loop':'once',width:80});
+   }
+  }
   function clear(id){if(id==null)peers.clear();else for(const [key,state] of peers)if(state.id===id)peers.delete(key);}
-  return {update,sample,draw,sampleEffects,drawEffects,clear};
+  return {update,sample,draw,sampleEffects,drawEffects,collectLights,clear};
  }
  const api={create};root.MareDuelPeerCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

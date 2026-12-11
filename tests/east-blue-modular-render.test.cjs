@@ -76,7 +76,7 @@ test('game routes all four destinations to live layers, passes the clock and exp
   const canvas=createCanvas(32,32),ctx=canvas.getContext('2d');let id='dawn',status='loading';
   const renderer={prepare:()=>status==='failed'?Promise.reject(new Error('missing atlas')):Promise.resolve(),state:()=>status,
     ground(c,cam,w,h,t,reduced){c.fillStyle=t===2.5&&reduced?'#126d75':'#000';c.fillRect(0,0,w,h);}};
-  const box={console,ctx,W:32,H:32,camera:{x:0,y:0},world:{time:2.5},ambientReduced:()=>true,
+  const box={console,MareChroniclesWorld:require('../chronicles-world.js'),ctx,W:32,H:32,camera:{x:0,y:0},world:{time:2.5},ambientReduced:()=>true,
     activeMap:()=>({id}),mapKey:()=>id,
     MareEastBlueLiving:{has:value=>maps.some(([map])=>map===value),get:()=>renderer},
     MareMapExports:{get:()=>({}),prepare:()=>({complete:true,naturalWidth:1}),ground(c){c.fillStyle='#f00';c.fillRect(0,0,32,32);}},

@@ -109,7 +109,7 @@ def expected_release(root=ROOT):
         digest.update(name.encode() + b'\0' + (root / name).read_bytes().replace(b'\r\n', b'\n') + b'\0')
     return {
         'renderer': 'player-v6', 'revision': 'player-v6-' + digest.hexdigest()[:20],
-        'manifestURL': str(ASSET_ROOT / 'manifest.json') + '?v=' + hashlib.sha256(raw).hexdigest()[:20],
+        'manifestURL': (ASSET_ROOT / 'manifest.json').as_posix() + '?v=' + hashlib.sha256(raw).hexdigest()[:20],
         'profiles': report['profiles'], 'classes': report['classes'], 'weapons': report['weapons'],
         'weaponItems': report['weaponItems'],
     }

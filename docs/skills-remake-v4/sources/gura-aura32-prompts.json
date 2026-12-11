@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW32-frame game sprite animation atlas for Gura-Gura no Mi / Exército de um Homem Só body-attached QUAKE PRESSURE AURA. Oldreference establishes a hollow arch/dome of wavering compressionwaves with an elliptical base, not a creature. Draw32 unique consecutive animation poses in8columns x4rows,row-major,2:1landscape canvas approximately1536x768,squarecells. A hollow standing oval arch of translucent slate-cyan PRESSURE RIBBONS, two or three staggered curved shockbands and fine white/silver tension glints travel aroundit, shallow ground ellipse underfoot. CENTRAL BODY-SIZED SPACE MUST STAY TRANSPARENT, enough to see the character unobscured, no actor/body drawn. Wavebands are layered arcs with slightlyjagged trembling outlines, not lickingflames,not waterbubble,not magicfire,notice,not electricity. Palette cooldesaturatedsteelblue/cyan with whitecompressionhighlights and darkslate undersides. Crisp refined HDpixelart finish with depth fromshadows, restrainedglow confined tobandedges. All32 are a looping vibrationcycle, visible changes inphase andtravelingripplepositions, no repeatedcolumns orduplicates; same overallarchsize and stablegroundanchor atcell50%,79%. Approximatearchwidth58%cell,height62%cell, ellipticalfootprintwidth60%height12%. Everyripple,speckandglow withininner70%cell with15%emptyalpha marginall4sides. Actual RGBA TRANSPARENT background alpha0 everywhereoutside thebands and in theinneropenbodyspace; no black/white/bluebackdrop,no broadfog,no checkerboard,no scene, text,labels,numbersorgrid. Preserve separate hollow pressurewave identity, notgenericexplosion.",
+      "reference": "references/gura-aura-original.png"
+    }
+  ]
+}

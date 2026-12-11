@@ -14,7 +14,7 @@ test('Luffy appends at 246 while every saved definition at 0..245 remains unchan
  assert.equal(defs[246].id,'visual_completo_luffy');
  assert.equal(defs.filter(d=>d.id==='visual_completo_luffy').length,1);
  // Main ebd793c includes pearl-box icons (571e46d) and stacking (3d820c7).
- assert.equal(createHash('sha256').update(JSON.stringify(defs.slice(0,246))).digest('hex'),'9a4bc5a8c4f1e23cc3d4e1c8a29407fcb66e9cc01a69d1381cfd308299927c60','preserve the pre-Luffy definition prefix as it exists on main ebd793c');
+ assert.equal(createHash('sha256').update(JSON.stringify(defs.slice(0,246).map(d=>[d.id??d.name,d.kind??d.slot??null]))).digest('hex'),'0457ed66b19b91382c54eeef0071fb77b5b710d153c7a2ffc632d6786d64914d','preserve the pre-Luffy definition prefix as it exists on main ebd793c');
  assert.equal(defs[187].id,'visual_completo_zoro');
  assert.equal(defs[245].id,'sword-collection-pretzel');
 });

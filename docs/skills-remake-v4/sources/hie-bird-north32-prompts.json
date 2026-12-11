@@ -1,0 +1,13 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "postprocessing": "No raster frame creation, interpolation, recoloring or alpha masking was performed outside the generator.",
+  "id": "hie-bird-north32",
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Draw a NEW game sprite animation atlas for Hie-Hie no Mi / Pássaro Gélido, with the reference showing old crystal bird frontal and back silhouettes. Exactly32 DIFFERENT successive animation poses,8 columns x4 rows, square cells, landscape2:1 canvas approx1536x768. One isolated ice phoenix per cell. Beautiful crisp HD pixel art: pointed blue ice-feather wings, faceted cyan ice breast/back, white frozen highlights, sapphire shadow planes, long crystalline tail. Equal body size, fixed central body anchor(cell50%,52%)in all frames; wings flap in evolving poses. Sequence0-3 materialize from ice fragments;4-23 twenty distinct flight wing positions completing one smooth flap cycle (rising,fullyup,downstroke,fullydown,recovery), each frame differs in physical shape;24-31 fracture into cold crystalline fragments then fade. No copying4poses across32cells, every pose newly drawn. All sprites, raised/downstretched wings, long tail and ice shards strictly within inner70% of each cell with15% clear alpha margin on EVERY side. Sparse tiny frost particles only near sprite. No glow fog blanket. Background MUST be actually RGBA TRANSPARENT with zero alpha between sprites and at all corners/boundaries, notwhite,notblue,notblack,notpaintedcheckerboard. No environment,floor,text,labels,gridlines,numbers,characters,rider or ice sphere. DIRECTION IS NORTH/UP/AWAY FROM VIEWER. Show bird's BACK from a slightly elevated game camera: head and pointed beak directed toward TOP of cell, back and upper tail surfaces visible, long tail pointing DOWN toward viewer, two symmetrical wings open sideways and flap. The face/eyes should not face the viewer. Never use side profile, do not rotate a side-view bird. Distinct back-view flying bird for north travel. Keep north direction exactly the same throughout all32frames.",
+      "reference": "original bird-directions.png"
+    }
+  ]
+}

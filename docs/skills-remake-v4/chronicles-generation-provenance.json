@@ -1,0 +1,1172 @@
+{
+  "version": 1,
+  "recovery": "28 unpublished Chronicles atlases regenerated; no old pilot art reused as an effect",
+  "summary": {
+    "atlasCount": 28,
+    "frameCount": 896,
+    "bindingCount": 28,
+    "generationCalls": 35,
+    "supersededSources": 7,
+    "sourcePngBytes": 36861003,
+    "runtimeWebpBytes": 22859058,
+    "allRgbaRoundtripsExact": true,
+    "maximumFrameBoundaryAlpha": 5,
+    "inGamePlaybackTestedByPacker": false
+  },
+  "reviewAdjustments": [
+    "Kid bindings use canonical chronicles:eustass-kid:* while filenames retain chronicles-kid-*",
+    "Kid magnetic-fist contact uses a ground anchor on the visible source union, preserving its original WebP pixels"
+  ],
+  "selectedAtlases": [
+    {
+      "id": "chronicles-benn-beckman-haki-shot-32",
+      "binding": "chronicles:benn-beckman:haki-shot",
+      "pngBytes": 757316,
+      "webpBytes": 527306,
+      "sourceSha256": "0b9b6a39be8b71aab0a04a7da8e00e1f0cf86277fc2e2c485848ad7faeafea61",
+      "runtimeSha256": "483803925c46f19cc6f591f8065e0cd596b38a674574a37730ad1c44356866b6",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 1,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        181.0,
+        114.0
+      ],
+      "anchor": [
+        92.0,
+        59.0
+      ]
+    },
+    {
+      "id": "chronicles-benn-beckman-precision-burst-32",
+      "binding": "chronicles:benn-beckman:precision-burst",
+      "pngBytes": 1025588,
+      "webpBytes": 571346,
+      "sourceSha256": "2d97320137099b56341eae209c222e913d76274fba90219604ff546e70cfb31d",
+      "runtimeSha256": "398ee7f99f6825fa889ac4a3df2b4b1a7d40a3404313cad415964dc7f22e6c0d",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        196.0,
+        113.0
+      ],
+      "anchor": [
+        101.0,
+        53.0
+      ]
+    },
+    {
+      "id": "chronicles-benn-beckman-rifle-32",
+      "binding": "chronicles:benn-beckman:rifle",
+      "pngBytes": 933533,
+      "webpBytes": 490678,
+      "sourceSha256": "1c51fd264dc2100a5f519065a7ec09f2a2effc4d0c1cd05e11a303aeabcd2ca6",
+      "runtimeSha256": "34cf56c9f6a8022abd0c8b75b0b8bdbf494cd8a9f24c9e36ce6bd68c187f2ad1",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        182.0,
+        123.0
+      ],
+      "anchor": [
+        92.0,
+        58.0
+      ]
+    },
+    {
+      "id": "chronicles-benn-beckman-vice-captain-aim-32",
+      "binding": "chronicles:benn-beckman:vice-captain-aim",
+      "pngBytes": 1281166,
+      "webpBytes": 668390,
+      "sourceSha256": "f39f2d281349ade0fa360b4ab7129d356edfadfb75ccc7d043dbddf8c9766983",
+      "runtimeSha256": "4a6573e7a05a499e8eced670ad076a63ece008a97d37452477d63349afac9f0c",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 3,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        214.0,
+        136.5
+      ],
+      "anchor": [
+        105.0,
+        70.0
+      ]
+    },
+    {
+      "id": "chronicles-bon-clay-acrobatic-counter-32",
+      "binding": "chronicles:bon-clay:acrobatic-counter",
+      "pngBytes": 1287321,
+      "webpBytes": 727300,
+      "sourceSha256": "13a2b1e65ecd555669d833ea7f43119254be3a0de3dc3882061a4874ac3d56bd",
+      "runtimeSha256": "fad5f17ced3b4fadfc8e10bea8e916627956d007035c62d5249ab5cd18040c33",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        209.0,
+        156.0
+      ],
+      "anchor": [
+        102.0,
+        83.0
+      ]
+    },
+    {
+      "id": "chronicles-bon-clay-bombardier-arabesque-32",
+      "binding": "chronicles:bon-clay:bombardier-arabesque",
+      "pngBytes": 1411094,
+      "webpBytes": 968184,
+      "sourceSha256": "eeab331b082f2f872d63b0190198d2d8559236e38a8918062a1a80ee71c6644f",
+      "runtimeSha256": "919d137f016684d999fe87de078e6b8db93714fd6514ea9ea1b3837e89ee8160",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 3,
+      "attachment": "center",
+      "nativeFacing": "upright",
+      "canvas": [
+        217.5,
+        213.0
+      ],
+      "anchor": [
+        108.0,
+        106.0
+      ]
+    },
+    {
+      "id": "chronicles-bon-clay-kicks-32",
+      "binding": "chronicles:bon-clay:kicks",
+      "pngBytes": 1365086,
+      "webpBytes": 796038,
+      "sourceSha256": "04fb0fb0a4d179a6e3738db32ef8fb9942486168226e7690bfef26a17f4d35a0",
+      "runtimeSha256": "d55231cec6aa35e7649373d8c4c1613751c71f41433581c3b7be8e11bbfabd45",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 4,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        211.0,
+        172.5
+      ],
+      "anchor": [
+        112.0,
+        84.5
+      ]
+    },
+    {
+      "id": "chronicles-bon-clay-okama-dance-32",
+      "binding": "chronicles:bon-clay:okama-dance",
+      "pngBytes": 885632,
+      "webpBytes": 540516,
+      "sourceSha256": "ed193e47d3290b2bb6b83154d230f49a9bd3c086a0f65d168bd8a34abf54fc49",
+      "runtimeSha256": "2e1bc7d6c16791bf2b08dbc14f77b9c98faca1197d45ce74dbc0865b9982305a",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        163.0,
+        110.5
+      ],
+      "anchor": [
+        75.0,
+        49.0
+      ]
+    },
+    {
+      "id": "chronicles-brook-blade-dance-32",
+      "binding": "chronicles:brook:blade-dance",
+      "pngBytes": 1046701,
+      "webpBytes": 443406,
+      "sourceSha256": "9e20c6557a5df1e3c4ab229150b96a24b41ec6e786ffa6912a7646d15ec8f6ae",
+      "runtimeSha256": "f5aedfcfbebd627cf1bda1f7cbf4ebd6ef7597c6c0f23c9d0b3f64f30f469897",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        181.0,
+        132.0
+      ],
+      "anchor": [
+        79.0,
+        69.5
+      ]
+    },
+    {
+      "id": "chronicles-brook-spectral-step-32",
+      "binding": "chronicles:brook:spectral-step",
+      "pngBytes": 662367,
+      "webpBytes": 443596,
+      "sourceSha256": "7f190b16b5a2502a1a319c0fc74731f72d387c69d679c2e7044121bbaa6a7160",
+      "runtimeSha256": "717d2dfa772d80779d45c614725a8ca777a2d59ca6a323cfa34e26ab6841ed91",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 1,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        214.0,
+        128.5
+      ],
+      "anchor": [
+        106.0,
+        61.5
+      ]
+    },
+    {
+      "id": "chronicles-brook-sword-cut-32",
+      "binding": "chronicles:brook:sword-cut",
+      "pngBytes": 846845,
+      "webpBytes": 434992,
+      "sourceSha256": "3c9044b3e6592827624c477da073ce5e101b70bba95c274645b4e221a75368fe",
+      "runtimeSha256": "06f2af1ce5f0fde01f7ea8e3e235d363ba4c6eb5f98031db28cc4184f277f209",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 1,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        208.0,
+        140.0
+      ],
+      "anchor": [
+        103.5,
+        65.0
+      ]
+    },
+    {
+      "id": "chronicles-brook-yahazu-giri-32",
+      "binding": "chronicles:brook:yahazu-giri",
+      "pngBytes": 673795,
+      "webpBytes": 383896,
+      "sourceSha256": "3b7a36f08119a16b4df20fbf29886b424a3e132e05a5fcf30df21e82aff42d8a",
+      "runtimeSha256": "aaf790f6c0177ba18f71d01603abef4354cd929bee776ae9387b7f9bbd7d720f",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        177.5,
+        93.0
+      ],
+      "anchor": [
+        84.0,
+        47.0
+      ]
+    },
+    {
+      "id": "chronicles-enel-amaru-32",
+      "binding": "chronicles:enel:amaru",
+      "pngBytes": 1409147,
+      "webpBytes": 1081378,
+      "sourceSha256": "9868f57b371c913108ea5c4de182b37fe6f0a316c05f8766f2eeca58760ad710",
+      "runtimeSha256": "1897ccc75bc5687154d42827efb9165ca8f6651b088684aae76cd4c1faedb677",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 1,
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "canvas": [
+        180.0,
+        179.0
+      ],
+      "anchor": [
+        92.0,
+        171.0
+      ]
+    },
+    {
+      "id": "chronicles-enel-divine-discharge-32",
+      "binding": "chronicles:enel:divine-discharge",
+      "pngBytes": 1727795,
+      "webpBytes": 1056682,
+      "sourceSha256": "1b072d6237ebce71792d9e5233ff98241983fb3a36083f7d08e2ecbbffbc9f83",
+      "runtimeSha256": "022ff2ed4beca51edaac262a60ec892758627a63f168674e5041d4e81080d5d9",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "canvas": [
+        189.5,
+        184.5
+      ],
+      "anchor": [
+        92.5,
+        176.5
+      ]
+    },
+    {
+      "id": "chronicles-enel-el-thor-32",
+      "binding": "chronicles:enel:el-thor",
+      "pngBytes": 1239965,
+      "webpBytes": 794742,
+      "sourceSha256": "f63359e44a31383831da739d4c65d70d102fcc606f0f93b0a33bb4ed1f8f5df8",
+      "runtimeSha256": "98dc5e5da7ecfdad1e463b8d7aff26bca9e470419dedbbd0c30e6f5b82224cfc",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 3,
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "canvas": [
+        154.0,
+        164.5
+      ],
+      "anchor": [
+        76.5,
+        156.5
+      ]
+    },
+    {
+      "id": "chronicles-enel-electric-discharge-32",
+      "binding": "chronicles:enel:electric-discharge",
+      "pngBytes": 1066212,
+      "webpBytes": 662866,
+      "sourceSha256": "0a3b172cc56d6b1623150ef5ab1f583ef6706906a0ee0d6543eef1cac675d7e1",
+      "runtimeSha256": "9aec9871a9f73218cf9bc5ba8b0cb7e397105a63d5ce2bf86692fbeb4c22d5c4",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 4,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        217.0,
+        130.0
+      ],
+      "anchor": [
+        108.5,
+        75.0
+      ]
+    },
+    {
+      "id": "chronicles-franky-coup-de-vent-32",
+      "binding": "chronicles:franky:coup-de-vent",
+      "pngBytes": 1793911,
+      "webpBytes": 1085500,
+      "sourceSha256": "fe42994936943f1338416b202efd70545ae5db0e9c16b6c8c1083f8bab789d5b",
+      "runtimeSha256": "1b909aa25cc2f8593d32caaed9e9afd235aef7ea15231672fceec85817bbfa7a",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 3,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        211.5,
+        175.0
+      ],
+      "anchor": [
+        105.5,
+        87.5
+      ]
+    },
+    {
+      "id": "chronicles-franky-mechanical-strike-32",
+      "binding": "chronicles:franky:mechanical-strike",
+      "pngBytes": 1171097,
+      "webpBytes": 816014,
+      "sourceSha256": "09882df5ea4b303b6f21a92343a50f6f562131de2197b7d3378dade9da7781cc",
+      "runtimeSha256": "e5bfbe13c8646c397cceed567a07ef5904faf16c61037f7a70819bfcc8f7a3aa",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 1,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        189.5,
+        167.0
+      ],
+      "anchor": [
+        87.0,
+        83.0
+      ]
+    },
+    {
+      "id": "chronicles-franky-strong-right-32",
+      "binding": "chronicles:franky:strong-right",
+      "pngBytes": 1499500,
+      "webpBytes": 1055086,
+      "sourceSha256": "57c50c5ad38e07ad4d2d13f98679e66d28dd921f94fe2617a4656fd3ce6395eb",
+      "runtimeSha256": "63bd430f0cf4d88bbd30191236e5df9edbc133e8511217feeb41f99a1ceb33b9",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 3,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        213.0,
+        166.0
+      ],
+      "anchor": [
+        100.0,
+        83.5
+      ]
+    },
+    {
+      "id": "chronicles-franky-weapons-left-32",
+      "binding": "chronicles:franky:weapons-left",
+      "pngBytes": 1339128,
+      "webpBytes": 784544,
+      "sourceSha256": "d2df802d4c881b11772f91324ef163bbbfbad9b3ebb101fcf3b13c819e1a4767",
+      "runtimeSha256": "711d055d4289d2cb909141cf235a6519e7024557b8df7c3e729ebfb2eeae2d54",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        194.0,
+        130.0
+      ],
+      "anchor": [
+        84.0,
+        64.5
+      ]
+    },
+    {
+      "id": "chronicles-kid-magnetic-fist-32",
+      "binding": "chronicles:eustass-kid:magnetic-fist",
+      "pngBytes": 2226883,
+      "webpBytes": 1520328,
+      "sourceSha256": "e93b6f4e3cf0c82ea5fb8b8f43afbcaa807dfaca6db102d46c0947fe13c678b9",
+      "runtimeSha256": "64d09d08676ea0422ee7a8f142349d1e137f40280272a24b39c0c61914cb9f3a",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 3,
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "canvas": [
+        214.5,
+        197.5
+      ],
+      "anchor": [
+        106.0,
+        189.5
+      ]
+    },
+    {
+      "id": "chronicles-kid-magnetic-pull-32",
+      "binding": "chronicles:eustass-kid:magnetic-pull",
+      "pngBytes": 1619624,
+      "webpBytes": 1066826,
+      "sourceSha256": "5e3dd8cb696471f8468f68d822970870eb66dd7791df68b31c7d4c2d9944f06f",
+      "runtimeSha256": "1d8bf757a5c409825218672c5485b08e762c6f382f4f72de8cc91fafa0e77509",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "center",
+      "nativeFacing": "upright",
+      "canvas": [
+        179.5,
+        168.5
+      ],
+      "anchor": [
+        91.5,
+        76.5
+      ]
+    },
+    {
+      "id": "chronicles-kid-metal-arm-32",
+      "binding": "chronicles:eustass-kid:metal-arm",
+      "pngBytes": 2177237,
+      "webpBytes": 1277900,
+      "sourceSha256": "a00c34ba4bfd02abd6a1685151e8a4c6edf2ebe91fb9bd1eaae55d2650644c6e",
+      "runtimeSha256": "8a2e85463cf5d1f39cdc03357e06485ca8fd24a06709a0e359c0046cf7e5a2a7",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 5,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        220.5,
+        173.0
+      ],
+      "anchor": [
+        106.5,
+        86.0
+      ]
+    },
+    {
+      "id": "chronicles-kid-repel-32",
+      "binding": "chronicles:eustass-kid:repel",
+      "pngBytes": 2028619,
+      "webpBytes": 1041824,
+      "sourceSha256": "066b02e7eb76bdccc2b2425ea45492b63c4d3c1476351a0cec78032dc3d1bfaf",
+      "runtimeSha256": "060641b621d69e5b5c0580f138614da153eeced20dcec157e7899a50801d45cd",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 4,
+      "attachment": "center",
+      "nativeFacing": "upright",
+      "canvas": [
+        201.5,
+        196.0
+      ],
+      "anchor": [
+        100.5,
+        97.0
+      ]
+    },
+    {
+      "id": "chronicles-marco-blue-flame-strike-32",
+      "binding": "chronicles:marco:blue-flame-strike",
+      "pngBytes": 1164938,
+      "webpBytes": 810772,
+      "sourceSha256": "1fbe8c93ba7d6e028a71b8f8b9fad87b87d40d89ae02d8bd8b9990e86ed1beb8",
+      "runtimeSha256": "e50854368f04d14ea0590fa2951d7fe263f722a1269af4d43e4f0cc27863dde7",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        198.5,
+        159.0
+      ],
+      "anchor": [
+        95.5,
+        85.0
+      ]
+    },
+    {
+      "id": "chronicles-marco-blue-flames-32",
+      "binding": "chronicles:marco:blue-flames",
+      "pngBytes": 1510178,
+      "webpBytes": 1027742,
+      "sourceSha256": "d625c6c7972dadd9e21ec6724fa839d302659878aced34767fd5f5cbf873ad77",
+      "runtimeSha256": "192000fbdff40763dde96112d47acc482feb6ed21cf9e2a0902db915c22ab5e5",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "canvas": [
+        195.0,
+        192.5
+      ],
+      "anchor": [
+        93.0,
+        184.5
+      ]
+    },
+    {
+      "id": "chronicles-marco-phoenix-dive-32",
+      "binding": "chronicles:marco:phoenix-dive",
+      "pngBytes": 1262197,
+      "webpBytes": 784906,
+      "sourceSha256": "8e547f9697a2cf75e06618121eecc9380afbc8bbf433a3cb84c40d2873769b4f",
+      "runtimeSha256": "a2ba45440c5ceb094fbe49d8a7d0ad4ee33beaa791bc89508540d7e32ad6af43",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 2,
+      "attachment": "center",
+      "nativeFacing": "east",
+      "canvas": [
+        212.5,
+        131.0
+      ],
+      "anchor": [
+        107.5,
+        64.0
+      ]
+    },
+    {
+      "id": "chronicles-marco-resurrection-flames-32",
+      "binding": "chronicles:marco:resurrection-flames",
+      "pngBytes": 1448128,
+      "webpBytes": 996300,
+      "sourceSha256": "16b10de92fb7868ba5fa940b6f8f8bf26d85439dc61c382a17174ff3a5bfae13",
+      "runtimeSha256": "72ea127526c533d9bc6770665c0ca5d8e89c9c4789801ae56677e06dde45e1f8",
+      "frameCount": 32,
+      "uniqueVisibleFrameHashes": 32,
+      "rgbaRoundtripExact": true,
+      "maxBoundaryAlpha": 5,
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "canvas": [
+        222.5,
+        181.5
+      ],
+      "anchor": [
+        112.0,
+        173.5
+      ]
+    }
+  ],
+  "generations": [
+    {
+      "assetId": "chronicles-benn-beckman-rifle-32",
+      "binding": "chronicles:benn-beckman:rifle",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-4c539fcc-d0c2-4c1a-b514-9828e5656918.png",
+      "sourceSha256": "1c51fd264dc2100a5f519065a7ec09f2a2effc4d0c1cd05e11a303aeabcd2ca6",
+      "sourceBytes": 933533,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 60 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates. Subject: Benn Beckman's basic rifle shot. A compact warm gold muzzle flash becomes a thin silvery bullet streak facing RIGHT/EAST, with a brief pale lavender energy trail, ending in small golden spark fragments. Only the shot VFX, absolutely no visible rifle or character. Distinct small physical shot, not a broad magical beam. Effect centered at cell center; a narrow horizontal silhouette.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-benn-beckman-haki-shot-32",
+      "binding": "chronicles:benn-beckman:haki-shot",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-0728f297-6260-453c-8404-400676f9ae9c.png",
+      "sourceSha256": "c2505eeed2993765018d1218a2da894cccf1a809447ec555873c06272665ba99",
+      "sourceBytes": 1056013,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 60 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates. Subject: Benn Beckman's Disparo de Haki. A powerful narrow obsidian-black projectile core faces RIGHT/EAST, wrapped with violet lightning and bright pearl-purple rim sparks. A concentrated charged shot and sharp energy trail with a brief angular violet discharge. Dark Haki is opaque black-purple, visible via luminous thin lavender contour. No weapon or person. Horizontal centered effect, stronger and darker than a normal rifle shot, no circular explosion.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": false
+    },
+    {
+      "assetId": "chronicles-benn-beckman-precision-burst-32",
+      "binding": "chronicles:benn-beckman:precision-burst",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-6ccd4189-3345-4a30-8a87-5bc75a48e0f5.png",
+      "sourceSha256": "2d97320137099b56341eae209c222e913d76274fba90219604ff546e70cfb31d",
+      "sourceBytes": 1025588,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 60 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates. Subject: Benn Beckman's Rajada de Precisão. One visual pulse of a precise high-speed rifle burst: 3 compact staggered silvery-gold bullet streaks with fine pale lilac Haki filaments, all traveling RIGHT/EAST in a tightly aligned horizontal track, tiny repeating muzzle shock diamonds, quickly fading sparks. Not a full barrage or wide fan; this sprite is one event pulse the game repeats. No rifle or person.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-benn-beckman-vice-captain-aim-32",
+      "binding": "chronicles:benn-beckman:vice-captain-aim",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-b4d3d91c-02ab-42c8-8a6e-e88337dfc632.png",
+      "sourceSha256": "f39f2d281349ade0fa360b4ab7129d356edfadfb75ccc7d043dbddf8c9766983",
+      "sourceBytes": 1281166,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 60 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates. Subject: Benn Beckman's Mira do Vice-Capitão, a heavy pinpoint sniper shot. A small angular purple aiming glint charges, then emits one elongated black Haki core with intense white-violet razor streak facing RIGHT/EAST and a tight concentric pressure ring behind it. A few jagged purple lightning branches trail and vanish. Powerful single precise long shot with controlled thin silhouette, no gun, no scope, no crosshair UI or text.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-bon-clay-bombardier-arabesque-32",
+      "binding": "chronicles:bon-clay:bombardier-arabesque",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-5184c8b1-bc8f-45c2-b0c1-b35e6033d94e.png",
+      "sourceSha256": "eeab331b082f2f872d63b0190198d2d8559236e38a8918062a1a80ee71c6644f",
+      "sourceBytes": 1411094,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 60 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates. Subject: Bon Clay's Bombardier Arabesque. An elegant spinning martial-arts kick creates a FULL CIRCULAR pink-and-white sweep ring seen from top-down/slightly elevated game camera; two opposing pale pink crescent motion trails turn around a fixed empty center. Small petal-shaped sparks, a concentrated brighter expanding impact ring, then broken fading curved streaks. This is a circular spinning kick shockwave, NO person, NO legs or ballet dancer. Fixed center at the exact center of every cell, no horizontal projectile.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "upright",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-bon-clay-okama-dance-32",
+      "binding": "chronicles:bon-clay:okama-dance",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-fc33fade-effb-456d-a201-beb1fed9c03e.png",
+      "sourceSha256": "8d177336c4ceb3db930a5ed98dadb7a4bf26dc8f3d7da6548658a9c54776521f",
+      "sourceBytes": 1103439,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 60 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates. Subject: Bon Clay's Dança do Okama Kenpo. A graceful rapid martial-arts kick combination depicted ONLY as three sweeping overlapping curved pink-white attack trails opening in a short fan toward RIGHT/EAST. Crisp sharp pink crescents and small petal-like impact flecks, no heart symbols. The fan's full silhouette remains CENTERED in every cell. No legs, no feet, no body or character.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": false
+    },
+    {
+      "assetId": "chronicles-bon-clay-acrobatic-counter-32",
+      "binding": "chronicles:bon-clay:acrobatic-counter",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-243d5e1c-88f9-4b9c-902f-f1847e100904.png",
+      "sourceSha256": "13a2b1e65ecd555669d833ea7f43119254be3a0de3dc3882061a4874ac3d56bd",
+      "sourceBytes": 1287321,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 60 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates. Subject: Bon Clay's Contra-Ataque Acrobático. A tight pink-white evasive spiral resolves into one decisive bright counter-kick crescent sweeping RIGHT/EAST, then a sharp pink star impact and fading petal-shaped sparks. A distinct single curved strike with a short hooked trail, NOT a spinning full circle or a missile. Whole VFX centered at cell center. No person, no limbs, no feet.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-benn-beckman-haki-shot-32",
+      "binding": "chronicles:benn-beckman:haki-shot",
+      "revision": "v2",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-53545c8a-aa47-4fde-b0af-922a39ad2089.png",
+      "sourceSha256": "0b9b6a39be8b71aab0a04a7da8e00e1f0cf86277fc2e2c485848ad7faeafea61",
+      "sourceBytes": 757316,
+      "prompt": "Edit this NEWLY GENERATED 32-frame combat VFX sprite sheet. Preserve the exact 8-column by 4-row arrangement, all 32 poses in their existing order, the purple-black Haki projectile identity, east/right facing orientation, HD pixel details and original transparent background. REQUIRED CORRECTION: uniformly REDUCE THE SIZE of the complete effect in EVERY cell by 30 percent around each cell's center, at the SAME scale for ALL frames, and restore any cut projectile tips. All visible pixels including glow and trails must be safely inside the middle 60 percent of every cell. Add no new background, no grid lines, no text, no new characters. Do not change sheet proportions or merge neighboring frames. This is a sprite margin repair, not a redesign.",
+      "references": [
+        {
+          "filename": "exec-0728f297-6260-453c-8404-400676f9ae9c.png",
+          "sha256": "c2505eeed2993765018d1218a2da894cccf1a809447ec555873c06272665ba99",
+          "role": "same new atlas before generator repaired clipped margins"
+        }
+      ],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-enel-electric-discharge-32",
+      "binding": "chronicles:enel:electric-discharge",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-fd360d4d-5771-4aea-982c-21f92ab5b177.png",
+      "sourceSha256": "0a3b172cc56d6b1623150ef5ab1f583ef6706906a0ee0d6543eef1cac675d7e1",
+      "sourceBytes": 1066212,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  ELECTRIC DISCHARGE — Enel basic Goro Goro attack. A compact branching cyan-blue and white lightning bolt instantly connecting left and right, broken angular electric forks, one bright core channel with very small gold-white electric sparks. Horizontally EAST / right-facing, fixed center at cell center, no movement of the whole sprite between frames; the lightning evolves in place, controlled narrow line geometry.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-enel-el-thor-32",
+      "binding": "chronicles:enel:el-thor",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-5cfb1713-bccb-45db-b6ec-1b371b1b7b8a.png",
+      "sourceSha256": "f63359e44a31383831da739d4c65d70d102fcc606f0f93b0a33bb4ed1f8f5df8",
+      "sourceBytes": 1239965,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  EL THOR — Enel's signature divine thunder pillar. One upright, thick cyan-white lightning column crashes down onto a compact circular electric impact ring. Narrow branching cobalt-blue electrical arcs spiral around the column, bright white strike core, concentrated brilliant contact at the bottom, fading fragments at the end. Absolutely no clouds, sky or scenery. Exactly ONE complete pillar per cell. Fixed ground contact x50%, y75% in every cell; entire visible effect including spark tips above that point within x25–75%, y25–75%. Upright screen plane, keep the same contact point throughout; no drifting.",
+      "references": [],
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-enel-divine-discharge-32",
+      "binding": "chronicles:enel:divine-discharge",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-e0321285-74fb-474d-9702-42f837e5d7b6.png",
+      "sourceSha256": "1b072d6237ebce71792d9e5233ff98241983fb3a36083f7d08e2ecbbffbc9f83",
+      "sourceBytes": 1727795,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  DIVINE DISCHARGE — Enel. ONE individual compact upright lightning strike zone, to be instantiated separately by the game: concentrated forked blue-white divine thunder, a split twin electric filament converging into one circular crackling ground corona with gold-white heart; higher branching density but less tall than El Thor. Do NOT draw multiple separate targets or columns in each cell. It must read as one electrically charged impact zone. Exactly one centered ground contact at x50%, y75% in every cell, all visible pixels between x25–75%, y25–75%. Upright; same fixed point all frames.",
+      "references": [],
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-enel-amaru-32",
+      "binding": "chronicles:enel:amaru",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-a5409688-ff4b-4ee5-a0ad-72d44edbc290.png",
+      "sourceSha256": "76246de739fe20d1bd2b1c6590ab95f313fcf832fd8ca3eeff23c46cc1db1659",
+      "sourceBytes": 4328588,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  The following specific phase structure OVERRIDES the generic phases above. 200 MILLION VOLTS AMARU — Enel. Isolated powerful blue-white lightning transformation AURA, with tall looping electric tendrils and a circular thunder corona around EMPTY SPACE where a separate character would stand. NO deity figure, NO human silhouette, NO face or body. Signature intense white-cyan inner lightning and cobalt branching outer arcs with small gold core sparks. Upright tall electrical aura, ground contact at x50%, y75% in every cell, whole effect fits within x25–75%, y25–75%. Frames1–6 power-up gathering; frames7–26 a continuous sustained energized lightning aura with many distinctly evolving electric patterns, smooth end-to-start loop for that sustain range; frames27–32 clean collapse and fading sparks. Do not dissipate during sustain frames7–26. Scale, empty center and foot contact fixed.",
+      "references": [],
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "adopted": false
+    },
+    {
+      "assetId": "chronicles-franky-mechanical-strike-32",
+      "binding": "chronicles:franky:mechanical-strike",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-dc548c8a-8b3e-4a7b-a23a-c419ceebd984.png",
+      "sourceSha256": "09882df5ea4b303b6f21a92343a50f6f562131de2197b7d3378dade9da7781cc",
+      "sourceBytes": 1171097,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  MECHANICAL STRIKE — Franky's basic cyborg attack. An isolated short steel-blue angular mechanical impact burst with bright white-yellow contact star, small red plated-metal fragments and silver rivet-shaped sparks. Emphasize heavy machinery with compact squared impact streaks, not magical flame. No complete fist, body or character. A short cone opening toward EAST / right; fixed geometric center in each cell.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-franky-strong-right-32",
+      "binding": "chronicles:franky:strong-right",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-55965ff2-a174-46e1-91b4-53887578e746.png",
+      "sourceSha256": "57c50c5ad38e07ad4d2d13f98679e66d28dd921f94fe2617a4656fd3ce6395eb",
+      "sourceBytes": 1499500,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  STRONG RIGHT — Franky's iconic detachable mechanical fist projectile. One chunky red square-plated robotic fist with dark steel knuckle joints and a short linked steel chain trailing LEFT, driven EAST/right by compressed white-blue propulsion streaks. Clearly manufactured metal equipment, absolutely no organic arm or character. Sequence shows projectile energy building, active punch with moving chain links, impact star, then fragments and propulsion dissipating. Never translate entire object across a cell; keep center fixed, full chain and fist safely within central50% each frame, no cropped tip.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-franky-weapons-left-32",
+      "binding": "chronicles:franky:weapons-left",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-f9507b03-1815-4837-97b3-0a9006f367e5.png",
+      "sourceSha256": "d2df802d4c881b11772f91324ef163bbbfbad9b3ebb101fcf3b13c819e1a4767",
+      "sourceBytes": 1339128,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  WEAPONS LEFT — Franky's concealed weapon barrage. An isolated three-pronged fan of fast golden tracer bullets and two tiny smoke-tailed steel-blue mini missiles moving toward EAST/right, emitted from an EMPTY focal point on the LEFT. No weapon barrel or person. Compact angular yellow-white muzzle sparks, metallic flecks and a little crisp blue-gray smoke. Three trajectories clearly separated but the whole fan stays contained in central50% of each frame, fixed scale and whole-effect center.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-franky-coup-de-vent-32",
+      "binding": "chronicles:franky:coup-de-vent",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-f87466c4-a7e6-4079-aed8-c30271168578.png",
+      "sourceSha256": "fe42994936943f1338416b202efd70545ae5db0e9c16b6c8c1083f8bab789d5b",
+      "sourceBytes": 1793911,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  COUP DE VENT — Franky's powerful compressed air cannon. One huge-looking yet compact cyclone pressure blast, an expanding conical spiral of white-cyan compressed wind rings opening EAST/right with sharply drawn transparent air crescents, pale blue speed streaks and tiny neutral dust flecks. Empty/transparent central tunnel, avoid solid water or fire. Same complete blast centered in every cell, no movement of entire effect across cell, bounded central50%. Begins tightly coiled, expands into corkscrew pressure, ends with broken wind arcs.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-bon-clay-okama-dance-32",
+      "binding": "chronicles:bon-clay:okama-dance",
+      "revision": "v2",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-273988af-6b58-4b86-a640-70b87db1640e.png",
+      "sourceSha256": "ed193e47d3290b2bb6b83154d230f49a9bd3c086a0f65d168bd8a34abf54fc49",
+      "sourceBytes": 885632,
+      "prompt": "Edit this NEWLY GENERATED 32-frame VFX atlas: preserve exact 8 columns x4 rows, frame order, all32 distinct poses, pink-white three curved kick trails fanning EAST and all details. Uniformly REDUCE SIZE of entire effect in EACH cell by30percent around its fixed cell center with identical scale reduction in all32 cells, restoring any cut off tips. Complete trails, sparks and glow must stay safely inside middle60percent of each cell. Keep true transparent alpha, no background haze, no grid/text/labels/numbers/characters. Preserve HD pixelart style. This is a margin repair, not a redesign.",
+      "references": [
+        {
+          "filename": "exec-fc33fade-effb-456d-a201-beb1fed9c03e.png",
+          "sha256": "8d177336c4ceb3db930a5ed98dadb7a4bf26dc8f3d7da6548658a9c54776521f",
+          "role": "reference for same new atlas edit"
+        }
+      ],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-enel-amaru-32",
+      "binding": "chronicles:enel:amaru",
+      "revision": "v2",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-61d82964-df2e-482a-bdbc-bfafdfc43402.png",
+      "sourceSha256": "9868f57b371c913108ea5c4de182b37fe6f0a316c05f8766f2eeca58760ad710",
+      "sourceBytes": 1409147,
+      "prompt": "Edit this NEWLY GENERATED 32-frame Amaru lightning aura sprite sheet. Preserve exact8columns4rows, all32distinctposes in same order, blue-white electrical aura looping around an empty center, fixed ground contact, style, cyan/cobalt/gold highlights. REMOVE ALL BACKGROUND completely: all gray/blue haze behind the actual electrical arcs must become truly alpha0 transparent, no translucent rectangular matte, no diffuse fog covering sheet. Keep only tight electric arcs, compact contact ring and nearby discrete sparks. Slightly shrink each complete aura uniformly10percent around its same lower contact point, ensuring generous blank transparent margins inside allcells. No checkerboard, no white/gray/black fill, no shadow, text/grid/characters. Keep introframes1–6, sustained electrical activityframes7–26, collapseframes27–32. This is transparency and margin correction, preserve all32 distinct poses.",
+      "references": [
+        {
+          "filename": "exec-a5409688-ff4b-4ee5-a0ad-72d44edbc290.png",
+          "sha256": "76246de739fe20d1bd2b1c6590ab95f313fcf832fd8ca3eeff23c46cc1db1659",
+          "role": "reference for same new atlas edit"
+        }
+      ],
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-bon-clay-kicks-32",
+      "binding": "chronicles:bon-clay:kicks",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-6f4c09ae-0b3e-4b80-b9ac-3dd0dabc8cfe.png",
+      "sourceSha256": "04fb0fb0a4d179a6e3738db32ef8fb9942486168226e7690bfef26a17f4d35a0",
+      "sourceBytes": 1365086,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  Bon Clay's basic two-kick combo: compact two pink-white curved crescent kick swishes opening in a short cone to EAST, crisp silver inner edges and a few rose-pink petal sparks; no body, feet or person. First sharp swish grows, second separate swish overlaps, both trails break into small pink sparks. Fixed centered effect scale and anchor. Elegant physical kick momentum, no magical fire.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-brook-sword-cut-32",
+      "binding": "chronicles:brook:sword-cut",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-08e2895b-7516-4ff1-9eb8-a35ecb8a9ae1.png",
+      "sourceSha256": "1f6cd20de1e7a6ce31150092814bd766c4a76413121c027d15158f0a05a62710",
+      "sourceBytes": 1673146,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  Brook's basic fencing sword cut: one slender precise silver-white crescent blade slash toward EAST, pale turquoise icy soul chill following the edge, tiny diamond-like frost sparks. Short narrow forward cone, distinguished by thin rapier precision and cold ghostly hue. No sword handle, body, skeleton, face or skull. Whole slash centered in each frame, fixed scale, breaks into a few ice-blue glints.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": false
+    },
+    {
+      "assetId": "chronicles-brook-yahazu-giri-32",
+      "binding": "chronicles:brook:yahazu-giri",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-84808ba7-94e2-4d02-946a-95529db5ca0f.png",
+      "sourceSha256": "6579f53436cad00a93cf36798e061a7962eadc289f45c81384be245b42a41941",
+      "sourceBytes": 746188,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  CRITICAL alpha: like individual isolated transparent stickers, every blank area must be exactly alpha0, and every effect has a sharply bounded outline. No ambient haze, no colored matte, no mist filling cells, no wide glow halos. Keep glow tight to the drawn edges. YAHazu GIRI — Brook's impossibly quick fencing draw-cut. A razor-thin horizontal white-silver cutting line with two elegant crossing icy-cyan crescent fragments and sharp frost crystals splitting at the center. EAST/right-facing elongated low profile, ghostly pale turquoise edge, short clean motion echoes. This is a precision sword-speed slash, not a water wave or electric bolt. Empty character space, no skeleton/person/skull, no sword handle. Keep the entire line at fixed center with generous transparent margin on both tips.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": false
+    },
+    {
+      "assetId": "chronicles-brook-blade-dance-32",
+      "binding": "chronicles:brook:blade-dance",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-17305a08-b44f-4a9b-86f9-425d2dc325a2.png",
+      "sourceSha256": "9e20c6557a5df1e3c4ab229150b96a24b41ec6e786ffa6912a7646d15ec8f6ae",
+      "sourceBytes": 1046701,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  CRITICAL alpha: like individual isolated transparent stickers, every blank area must be exactly alpha0, and every effect has a sharply bounded outline. No ambient haze, no colored matte, no mist filling cells, no wide glow halos. Keep glow tight to the drawn edges. BLADE DANCE — Brook's three sweeping fencing slashes. Three separate thin silver-white curved blade trails fan toward EAST/right, each with a small icy turquoise rim and sparse crystalline frost flecks. Elegant narrow crossing arcs at slightly different angles, not thick flames. No music symbols, letters or drawn person, body, sword handle or skull. Fixed whole-effect center, all three arcs contained in central50percent of each cell. Distinct sweeping order with one arc following another; clean fragmented dissipation.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-brook-spectral-step-32",
+      "binding": "chronicles:brook:spectral-step",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-fe5029b2-b9f6-4938-a9ba-311d10f265bc.png",
+      "sourceSha256": "6656b7b4e53bc0a2e9c2fb1f4b3f31f0ec998cdda2cc6933763eef4fbb6f3ad8",
+      "sourceBytes": 2112639,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  CRITICAL alpha: like individual isolated transparent stickers, every blank area must be exactly alpha0, and every effect has a sharply bounded outline. No ambient haze, no colored matte, no mist filling cells, no wide glow halos. Keep glow tight to the drawn edges. SPECTRAL STEP — Brook's soul-powered quickstep. Compact horizontal pale cyan-white spectral speed streaks moving EAST/right, two wispy yet sharply outlined soul ribbons with pointed ends and a few icy star glints, curving around EMPTY center where a separate character moves. NO body silhouette, skeleton, feet or humanoid ghosts. This is a lightweight spectral motion trail, no flame plume, no atmospheric fog. Same center and scale throughout, evolve the ribbons in place, leave sparse cold spark remnants.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": false
+    },
+    {
+      "assetId": "chronicles-brook-sword-cut-32",
+      "binding": "chronicles:brook:sword-cut",
+      "revision": "v2",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-0e48d8e1-140b-4e2a-b513-59364f504b78.png",
+      "sourceSha256": "3c9044b3e6592827624c477da073ce5e101b70bba95c274645b4e221a75368fe",
+      "sourceBytes": 846845,
+      "prompt": "Edit this NEWLY GENERATED VFX sprite sheet. Preserve exact8columns4rows, all32distinct sword-cut poses/order, fixed center/EAST direction, thin silver-white blade crescent, icy turquoise edge and discrete frost glints. REMOVE ALL BACKGROUND COMPLETELY so every blank area is exact alpha0 transparency. Delete gray/white/turquoise matte and ambient fog across and between cells. Keep only the actual crisp blade trail and discrete nearby particles, with tight clean edges. Do not replace background with any color or checkerboard. No text/grid/character. Preserve32poses and original layout. Transparent isolated game VFX stickers, not a scene.",
+      "references": [
+        {
+          "filename": "exec-08e2895b-7516-4ff1-9eb8-a35ecb8a9ae1.png",
+          "sha256": "1f6cd20de1e7a6ce31150092814bd766c4a76413121c027d15158f0a05a62710",
+          "role": "reference for same new atlas edit"
+        }
+      ],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-kid-metal-arm-32",
+      "binding": "chronicles:eustass-kid:metal-arm",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-c6ec95b4-f856-4a2e-ae76-0431a24a8ed9.png",
+      "sourceSha256": "a00c34ba4bfd02abd6a1685151e8a4c6edf2ebe91fb9bd1eaae55d2650644c6e",
+      "sourceBytes": 2177237,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  CRITICAL: individual isolated cutout sprites with precisely transparent blank pixels. Keep any glow only on compact drawn edges; no ambient haze or background matte. METAL ARM — Eustass Kid's basic Jiki Jiki magnetic strike. An isolated compact striking mass of jagged scrap iron plates, square bolts, dark gunmetal gears and copper-red metal fragments assembled into a chunky mechanical striking head, brief deep red-magenta magnetic arcs linking the parts. Strong heavy cone motion toward EAST/right, sharp silver-white impact star at the leading edge. This is detached assembled scrap equipment, no organic arm/person. Entire effect centered and contained, no whole-object translation, metal fragments break apart during final6frames.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-kid-magnetic-pull-32",
+      "binding": "chronicles:eustass-kid:magnetic-pull",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-c09b9207-c19f-4353-aad6-2b49308b0c80.png",
+      "sourceSha256": "b6be4066768a387fc16636c13a0cd0635dd555feadacea8a46a462a05d5ff025",
+      "sourceBytes": 4831748,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  CRITICAL: individual isolated cutout sprites with precisely transparent blank pixels. Keep any glow only on compact drawn edges; no ambient haze or background matte. MAGNETIC PULL — Eustass Kid. Circular top-down magnetic vortex collecting scattered bolts, small steel plates, nuts and gear teeth INWARD to an EMPTY center. Two thin red-magenta circular magnetic field arcs curl inward, dark gray steel with bright silver edges, faint yellow contact sparks. The metal clearly gathers inward, compact circle shape. No character or fist, no groundtexture. Fixed center same in every frame, radial orientation upright, pieces condense then field collapses and residualsparks fade.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "upright",
+      "adopted": false
+    },
+    {
+      "assetId": "chronicles-kid-magnetic-fist-32",
+      "binding": "chronicles:eustass-kid:magnetic-fist",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-31058030-92ce-4a9e-b096-72094ec05dfd.png",
+      "sourceSha256": "e93b6f4e3cf0c82ea5fb8b8f43afbcaa807dfaca6db102d46c0947fe13c678b9",
+      "sourceBytes": 2226883,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  CRITICAL: individual isolated cutout sprites with precisely transparent blank pixels. Keep any glow only on compact drawn edges; no ambient haze or background matte. MAGNETIC FIST — Eustass Kid. One massive-looking scrap-metal fist built from dark gunmetal plates, bolts, gears and rusty copper panels smashes DOWN into a compact circular impact corona; bright silver-white contact flash with sharp red-magenta magnetic arcs and a few flying metallic chips. Detached constructed mechanical object with no organic arm/body. View elevated threequarter, fist above the exact center and circular impact at center; preserve whole compact composition in central50%cell and fixed center. Distinct assembly, powerful impact, crumbling metal and sparks phases.",
+      "references": [],
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-kid-repel-32",
+      "binding": "chronicles:eustass-kid:repel",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-165fd2c4-3b94-466b-8192-f43000f7e96e.png",
+      "sourceSha256": "066b02e7eb76bdccc2b2425ea45492b63c4d3c1476351a0cec78032dc3d1bfaf",
+      "sourceBytes": 2028619,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  CRITICAL: individual isolated cutout sprites with precisely transparent blank pixels. Keep any glow only on compact drawn edges; no ambient haze or background matte. REPEL — Eustass Kid's magnetic repulsion. A circular red-magenta pressure ring suddenly expands from an EMPTY center, forcefully blasting sharp iron plates, small bolts, nuts and gearteeth OUTWARD in every direction. Thin concentric magnetic field arcs, brilliant silver-white radial contact sparks, dark gunmetal scraps with rusty red edges. Top-down radial animation, fixedcenter, no person/body/ground or background. Keep every ejected scrap insidecentral50%cell even at largestframe; fragments disperse then fade.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "upright",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-marco-blue-flame-strike-32",
+      "binding": "chronicles:marco:blue-flame-strike",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-0ccd8d4c-77cd-49f3-9903-16d4c509e492.png",
+      "sourceSha256": "1fbe8c93ba7d6e028a71b8f8b9fad87b87d40d89ae02d8bd8b9990e86ed1beb8",
+      "sourceBytes": 1164938,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  True isolated transparent-cutout VFX: every blank pixel must be alpha0. Keep luminous flame edges sharply bounded with compact colored pixel clusters, no ambient haze, no colored fog or full-sheet translucent matte. BLUE FLAME STRIKE — Marco's basic phoenix-powered strike. One short curving blue phoenix fire swish with a bright gold-white contact core, turquoise feather-shaped tongues of flame fanning EAST/right. Compact cone silhouette with three small gold-cyan embers. Clearly magical phoenix fire (blue with golden core), not water or lightning. No actual bird/person/body/hand. Fixed whole-effect center and scale, growing swish, crisp impact, then feather-shaped embers.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-marco-phoenix-dive-32",
+      "binding": "chronicles:marco:phoenix-dive",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-aa091602-fa95-477c-9d62-9ab5fe2ce90e.png",
+      "sourceSha256": "8e547f9697a2cf75e06618121eecc9380afbc8bbf433a3cb84c40d2873769b4f",
+      "sourceBytes": 1262197,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  True isolated transparent-cutout VFX: every blank pixel must be alpha0. Keep luminous flame edges sharply bounded with compact colored pixel clusters, no ambient haze, no colored fog or full-sheet translucent matte. PHOENIX DIVE — Marco. A fast horizontal lance of turquoise-blue phoenix flame moving EAST/right, framed by TWO short sweeping wing-like flame trails, bright golden-white leading core and long narrow cobalt tail to the LEFT. Energy wing SHAPES only: no actual bird head, beak, eye, body or character. Compact streamlined flame strike that feels like a diving phoenix, all tips safely inside central50% of everycell. Whole effect stays fixed at each cellcenter, flameflow evolves in place. Ends in falling blue-gold embers.",
+      "references": [],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-marco-blue-flames-32",
+      "binding": "chronicles:marco:blue-flames",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-86fa91a5-cc27-44b5-9556-31c02bd860b5.png",
+      "sourceSha256": "d625c6c7972dadd9e21ec6724fa839d302659878aced34767fd5f5cbf873ad77",
+      "sourceBytes": 1510178,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  True isolated transparent-cutout VFX: every blank pixel must be alpha0. Keep luminous flame edges sharply bounded with compact colored pixel clusters, no ambient haze, no colored fog or full-sheet translucent matte. BLUE FLAMES — Marco. An upright compact phoenix flame eruption at one circular zone: three featherlike cyan-blue fire tongues rise from a small golden-white luminous contact ring, elegant cobalt inner shadows, turquoise edges and gold embers. The energy is warm restorative phoenix flame, no ordinary orange fire, no actual bird or body. Fixed contact point x50%, y75% of everycell, entire effect above that point, whole flame including tips within central50% with large transparent margins. One distinct zone percell, not multiple separated targets. Rise, bloom, flicker and recede.",
+      "references": [],
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-marco-resurrection-flames-32",
+      "binding": "chronicles:marco:resurrection-flames",
+      "revision": "v1",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-43075208-c207-4cc5-b661-d9ecebdef6a4.png",
+      "sourceSha256": "16b10de92fb7868ba5fa940b6f8f8bf26d85439dc61c382a17174ff3a5bfae13",
+      "sourceBytes": 1448128,
+      "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  True isolated transparent-cutout VFX: every blank pixel must be alpha0. Keep luminous flame edges sharply bounded with compact colored pixel clusters, no ambient haze, no colored fog or full-sheet translucent matte. RESURRECTION FLAMES — Marco's phoenix rebirth. Upright isolated aura of brilliant blue-gold phoenix flame rising from a compact golden-white lower contact, opening symmetrically into two elegant winglike flame fans around an EMPTY center. No body/person/actual phoenix head or bird, just feather-shaped turquoise flames and sparse golden sparks. Distinct stronger rebirth bloom than basic blue-flames: golden heart, sweeping blue featherflames, then peaceful small embers. Fixed groundcontact x50%, y75% everycell, full effect insidecentral50%, broad transparent margins. Sameuprightcamera andscale.",
+      "references": [],
+      "attachment": "ground",
+      "nativeFacing": "upright",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-brook-yahazu-giri-32",
+      "binding": "chronicles:brook:yahazu-giri",
+      "revision": "v2",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-a0910096-790a-40c4-89ba-893f1994250b.png",
+      "sourceSha256": "3b7a36f08119a16b4df20fbf29886b424a3e132e05a5fcf30df21e82aff42d8a",
+      "sourceBytes": 673795,
+      "prompt": "Edit this NEWLY GENERATED 32-frame game VFX sprite sheet. Preserve EXACT8columns4rows and all32distinct poses in exact order, identical grid and imageproportions. REMOVE ALL BACKGROUND completely: every blank area must be truly alpha0 transparent, not semitransparentgray, white or coloredmatte. Preserve the foreground details and pixelart style. Do not add anycheckerboard or backgroundcolor, ground, shadow, text, grid, labels or character. Preserve the thin horizontal silver-white precision slash line, icy crescent fragments, turquoise rim and diamond frost glints, EAST/right direction. Especially remove the erroneous white opaque vertical strip along the left edge of the whole sheet; it is background contamination, not part of the effect. Uniformly reduce the complete actual effect15percent around each cell center so all line tips have safe blank margins.",
+      "references": [
+        {
+          "filename": "exec-84808ba7-94e2-4d02-946a-95529db5ca0f.png",
+          "sha256": "6579f53436cad00a93cf36798e061a7962eadc289f45c81384be245b42a41941",
+          "role": "reference for same new atlas edit"
+        }
+      ],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-brook-spectral-step-32",
+      "binding": "chronicles:brook:spectral-step",
+      "revision": "v2",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-3a2ec757-ef72-4299-8232-2c4dde734947.png",
+      "sourceSha256": "7f190b16b5a2502a1a319c0fc74731f72d387c69d679c2e7044121bbaa6a7160",
+      "sourceBytes": 662367,
+      "prompt": "Edit this NEWLY GENERATED 32-frame game VFX sprite sheet. Preserve EXACT8columns4rows and all32distinct poses in exact order, identical grid and imageproportions. REMOVE ALL BACKGROUND completely: every blank area must be truly alpha0 transparent, not semitransparentgray, white or coloredmatte. Preserve the foreground details and pixelart style. Do not add anycheckerboard or backgroundcolor, ground, shadow, text, grid, labels or character. Preserve the pair of sharply outlined pale cyan-white spectral ribbons around the EMPTY center, icy stars and EAST/right motion flow. Remove the entire gray/white/turquoise atmospheric haze and matte, especially the top three rows, keeping only the compact bright ribbons and nearby discrete particles. No diffuse fog.",
+      "references": [
+        {
+          "filename": "exec-fe5029b2-b9f6-4938-a9ba-311d10f265bc.png",
+          "sha256": "6656b7b4e53bc0a2e9c2fb1f4b3f31f0ec998cdda2cc6933763eef4fbb6f3ad8",
+          "role": "reference for same new atlas edit"
+        }
+      ],
+      "attachment": "center",
+      "nativeFacing": "east",
+      "adopted": true
+    },
+    {
+      "assetId": "chronicles-kid-magnetic-pull-32",
+      "binding": "chronicles:eustass-kid:magnetic-pull",
+      "revision": "v2",
+      "tool": "image_gen.imagegen",
+      "sourceFilename": "exec-5568cd31-382c-47db-9a27-e17f224b28cc.png",
+      "sourceSha256": "5e3dd8cb696471f8468f68d822970870eb66dd7791df68b31c7d4c2d9944f06f",
+      "sourceBytes": 1619624,
+      "prompt": "Edit this NEWLY GENERATED 32-frame game VFX sprite sheet. Preserve EXACT8columns4rows and all32distinct poses in exact order, identical grid and imageproportions. REMOVE ALL BACKGROUND completely: every blank area must be truly alpha0 transparent, not semitransparentgray, white or coloredmatte. Preserve the foreground details and pixelart style. Do not add anycheckerboard or backgroundcolor, ground, shadow, text, grid, labels or character. Preserve the dark steel bolts, nuts, gearteeth and rusty metal plates spiraling INWARD with tight red-magenta magnetic arcs around an empty center. Keep the progression of outward separated scraps gathering into a compact spiral, then the energy dissipating. Remove the entire gray/pink background and diffuse pink fog; keep isolated actual metal and narrow arcs only.",
+      "references": [
+        {
+          "filename": "exec-c09b9207-c19f-4353-aad6-2b49308b0c80.png",
+          "sha256": "b6be4066768a387fc16636c13a0cd0635dd555feadacea8a46a462a05d5ff025",
+          "role": "reference for same new atlas edit"
+        }
+      ],
+      "attachment": "center",
+      "nativeFacing": "upright",
+      "adopted": true
+    }
+  ]
+}

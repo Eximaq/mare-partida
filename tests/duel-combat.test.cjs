@@ -122,6 +122,21 @@ test('an interrupted self skill never emits a confirmed effect',()=>{
  assert.equal(f.a.battle.skillJob,null);assert.equal(f.a.battle.events.some(e=>e.type==='skillEffect'),false);
  assert.equal(f.a.battle.hp,4000);assert.ok(f.a.battle.peerPoseFloor>0);
 });
+test('manual duel secondary areas resolve without selecting an opponent and cancel without a false impact',()=>{
+ for(const classId of ['sword','rogue','gunner','strategist']){
+  const f=fixture({classId}),origin={x:f.a.hero.x,y:f.a.hero.y};
+  assert.equal(f.a.battle.targetId,null);assert.deepEqual(f.act('battle.skill',{index:1}),{ok:true});
+  assert.equal(f.b.hp,10000);assert.equal(f.a.battle.events.some(e=>e.type==='skillEffect'),false);
+  f.drain();assert(f.b.hp<10000,classId);
+  const effects=f.a.battle.events.filter(e=>e.type==='skillEffect');assert.equal(effects.length,1,classId);
+  assert.equal(effects[0].id,'a');assert.deepEqual({x:effects[0].x,y:effects[0].y},origin);
+  assert.equal(f.a.battle.auto,false);assert.equal(f.a.battle.autoSkills,false);
+ }
+ const cancelled=fixture();assert.deepEqual(cancelled.act('battle.skill',{index:1}),{ok:true});
+ cancelled.a.control.talentControl={type:'stun',remaining:2};cancelled.step(1000);
+ assert.equal(cancelled.b.hp,10000);assert.equal(cancelled.a.battle.skillJob,null);
+ assert.equal(cancelled.a.battle.events.some(e=>e.type==='skillEffect'),false);
+});
 for(const kind of ['basic','class','fruit'])test('catch-up reaches the exact command time before a new '+kind+' wind-up',()=>{
  const f=fixture({fruitId:kind==='fruit'?'akuma_mera_mera':null}),issued=100427;
  D.step(f.match,issued,()=>Infinity,()=>.5);assert.equal(f.match.tick,issued);

@@ -2,9 +2,6 @@
 :is(.coliseu-dialog,.coliseu-battle-stage,.coliseu-match-status) {
   --coliseu-gold:#e4ce96; --coliseu-line:#b795526b; --coliseu-muted:#c0c3bc;
   --coliseu-ink:#0b1012; --coliseu-ivory:#f6ebd2;
-  --coliseu-control:url(assets/ui/forge-reference/frames/tab.png);
-  --coliseu-control-selected:url(assets/ui/forge-reference/frames/tab-active.png);
-  --coliseu-control-close:url(assets/ui/forge-reference/frames/close.png);
   --coliseu-positive:#a2e576; --coliseu-negative:#ff8176;
   color:var(--coliseu-ivory); font-family:var(--kaizoku-interface,var(--rpg-font,'Segoe UI',sans-serif)); font-size:16px; line-height:1.4;
 }
@@ -17,13 +14,13 @@
 /* UI.upgrade adds .ui-button later. Own the border image as well as the
    background so navigator/control.webp cannot paint blue over these controls. */
 :is(.coliseu-dialog,.coliseu-battle-stage,.coliseu-match-status) :is(button,.ui-button) {
-  cursor:pointer; touch-action:manipulation; border:1px solid #947440; border-image:none; border-radius:5px; color:var(--coliseu-ivory);
+  cursor:pointer; touch-action:manipulation; border:1px solid var(--glass-line,var(--coliseu-line)); border-image:none; border-radius:7px; color:var(--coliseu-ivory);
   font-family:inherit; font-size:14px; font-weight:700; line-height:1.2; padding:9px 14px; min-height:42px;
-  background:linear-gradient(#292b26ed,#171b18f5),var(--rpg-workshop-surface,url(assets/ui/forge-hd/workshop-surface.png));
-  box-shadow:inset 0 1px #f0d39d12,0 2px 4px #0003; text-shadow:0 1px 2px #0008;
+  background:#ffffff05;
+  box-shadow:none; text-shadow:none;
 }
-:is(.coliseu-dialog,.coliseu-battle-stage,.coliseu-match-status) button:hover:not(:disabled) { border-color:#e1bf74; filter:brightness(1.12); box-shadow:inset 0 0 14px #dba94218; }
-:is(.coliseu-dialog,.coliseu-battle-stage,.coliseu-match-status) button:disabled { cursor:not-allowed; opacity:.55; filter:saturate(.35); }
+:is(.coliseu-dialog,.coliseu-battle-stage,.coliseu-match-status) button:hover:not(:disabled) { border-color:var(--glass-gold,var(--coliseu-gold)); background-color:#ffffff12; filter:none; box-shadow:none; }
+:is(.coliseu-dialog,.coliseu-battle-stage,.coliseu-match-status) button:disabled { cursor:not-allowed; opacity:.55; filter:none; }
 :is(.coliseu-dialog,.coliseu-battle-stage,.coliseu-match-status) button:active:not(:disabled) { transform:translateY(1px); }
 .coliseu-dialog {
   width:min(1120px,calc(100vw - 28px)); max-width:none; max-height:min(930px,calc(100dvh - 28px));
@@ -36,10 +33,10 @@
 .coliseu-header { min-height:64px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; border-bottom:1px solid var(--coliseu-line); padding:10px 0; position:sticky; top:0; z-index:6; background:var(--kaizoku-header-surface,linear-gradient(100deg,#17201e,#0b1112 74%)); }
 .coliseu-header > span { font:700 12px var(--kaizoku-heading,'Bitter',Georgia,serif); text-transform:uppercase; color:#c8b584; }
 .coliseu-header h2 { font-size:clamp(23px,3vw,28px); color:var(--coliseu-ivory); text-align:center; text-transform:uppercase; line-height:1.2; text-wrap:balance; }
-.coliseu-header [data-coliseu-close] { justify-self:end; width:44px; min-height:44px; padding:0; font:28px/1 sans-serif; color:var(--coliseu-gold); background:#171b18; border:1px solid transparent; border-image:var(--coliseu-control-close) 10 fill / 5px / 0 stretch; box-shadow:none; }
+.coliseu-header [data-coliseu-close] { justify-self:end; width:44px; min-height:44px; padding:0; font:28px/1 sans-serif; color:var(--coliseu-muted); background:transparent; border:1px solid transparent; border-image:none; box-shadow:none; }
 .coliseu-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:12px 0; background:var(--coliseu-ink); position:sticky; top:64px; z-index:5; }
-.coliseu-tabs [role=tab] { display:grid; place-items:center; min-height:46px; padding:10px 12px; font:700 15px var(--kaizoku-heading,'Bitter',Georgia,serif); text-transform:uppercase; border:1px solid transparent; border-image:var(--coliseu-control) 12 fill / 6px / 0 stretch; color:#e8ddc3; background:var(--coliseu-ink); box-shadow:none; }
-.coliseu-tabs [aria-selected=true] { border-image-source:var(--coliseu-control-selected); color:#fff4d4; text-shadow:0 1px 2px #241600; box-shadow:0 2px 8px #0005; }
+.coliseu-tabs [role=tab] { display:grid; place-items:center; min-height:46px; padding:10px 12px; font:700 15px var(--glass-type,var(--kaizoku-interface,system-ui)); text-transform:uppercase; border:1px solid var(--glass-line,var(--coliseu-line)); border-image:none; color:#e8ddc3; background:#ffffff05; box-shadow:none; }
+.coliseu-tabs [role=tab][aria-selected=true] { border-color:#d8c18a90; color:var(--glass-gold,var(--coliseu-gold)); background:#d4af371a; text-shadow:none; box-shadow:inset 0 -2px var(--glass-gold,var(--coliseu-gold)); }
 .coliseu-season { display:flex; justify-content:space-between; align-items:center; gap:24px; min-height:78px; padding:12px 22px; margin-bottom:18px; position:relative; border:1px solid #b494556b; border-radius:5px; background:linear-gradient(110deg,#352c1c85,#171c19 58%,#211e16); box-shadow:inset 0 1px #e4ce9612; }
 .coliseu-season-copy { position:relative; padding-left:63px; }
 .coliseu-season-copy:before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:49px; height:49px; background:url(assets/ui/crew/elos/ouro.png) center/contain no-repeat; image-rendering:pixelated; }
@@ -91,8 +88,8 @@
 .coliseu-daily strong { font-size:36px; line-height:1.35; font-weight:800; font-variant-numeric:tabular-nums; color:#f6e7b9; }
 .coliseu-daily small { color:var(--coliseu-muted); font-size:13px; padding:6px 8px 14px; }
 .coliseu-matchmaking { text-align:center; padding:0 0 16px; }
-.coliseu-dialog .coliseu-primary { width:min(440px,100%); min-height:52px; color:#fff4d4; font:700 clamp(17px,2.3vw,20px) var(--kaizoku-heading,'Bitter',Georgia,serif); text-transform:uppercase; background:#594023; border:1px solid transparent; border-image:var(--coliseu-control-selected) 12 fill / 6px / 0 stretch; box-shadow:0 3px 12px #0005; text-shadow:0 1px 2px #241600; }
-.coliseu-dialog .coliseu-primary:hover:not(:disabled) { filter:brightness(1.16); }
+.coliseu-dialog .coliseu-primary { width:min(440px,100%); min-height:52px; color:var(--glass-gold,var(--coliseu-gold)); font:700 clamp(17px,2.3vw,20px) var(--glass-type,var(--kaizoku-interface,system-ui)); text-transform:uppercase; background:#d4af3720; border:1px solid #d8c18a90; border-image:none; box-shadow:none; text-shadow:none; }
+.coliseu-dialog .coliseu-primary:hover:not(:disabled) { background:#d4af3730; filter:none; }
 .coliseu-matchmaking > p { margin:10px auto 0; max-width:640px; font-size:14px; color:#d6d5d0; }
 .coliseu-dialog .coliseu-watch { display:block; margin:10px auto 0; color:#ffe49c; border-color:#d6af5e; }
 .coliseu-score-rules { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; justify-content:center; padding:12px 0; border-top:1px solid #b7955240; border-bottom:1px solid #b7955240; font-size:13px; color:#d4d4c7; }
@@ -137,7 +134,7 @@
 .coliseu-hall-power { text-align:right; font-variant-numeric:tabular-nums; }
 .coliseu-hall-power span { display:block; color:var(--coliseu-muted); font-size:10px; }
 .coliseu-hall-power strong { color:var(--coliseu-ivory); font-size:18px; }
-.coliseu-dialog .coliseu-hall-fight { min-width:78px; min-height:42px; padding:8px 12px; color:#fff1ce; font-weight:700; border:1px solid transparent; border-image:var(--coliseu-control-selected) 12 fill / 5px / 0 stretch; background:#594023; }
+.coliseu-dialog .coliseu-hall-fight { min-width:78px; min-height:42px; padding:8px 12px; color:var(--glass-gold,var(--coliseu-gold)); font-weight:700; border:1px solid #d8c18a90; border-image:none; background:#d4af3720; }
 .coliseu-hall-status { padding:7px 3px; color:var(--coliseu-muted); font-size:12px; text-align:center; }
 .coliseu-hall-empty { display:flex; align-items:center; justify-content:center; gap:12px; padding:30px 12px; border:1px solid var(--coliseu-line); color:var(--coliseu-muted); }
 .coliseu-dialog[data-view=arena] .coliseu-season { min-height:64px; margin-bottom:12px; padding:8px 16px; }
@@ -452,3 +449,4 @@ body.coliseu-presentation-open { overflow:hidden; }
   .coliseu-hall-empty { flex-direction:column; text-align:center; }
 }
 @media(prefers-reduced-motion:reduce){ .coliseu-search-spinner { animation:none; } }
+@media(pointer:coarse){ .coliseu-dialog .coliseu-hall-fight { min-height:44px; } }

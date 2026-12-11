@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "id": "status-buff-preserved",
+  "sequenceId": "seq-524c100ab03e",
+  "image": "status-buff-preserved.png",
+  "width": 192,
+  "height": 192,
+  "bytes": 13541,
+  "sha256": "0d2a2653d8d0f525898f60795415557be9f964a3712af1971f2159868d07b134",
+  "frameCount": 1,
+  "generatedFrames": 0,
+  "preservedFrames": 1,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "logicalOffsetX": 0,
+      "logicalOffsetY": 0,
+      "durationMs": 1000
+    }
+  ],
+  "logicalCanvas": {
+    "width": 64,
+    "height": 64,
+    "pivotX": 32,
+    "pivotY": 32
+  },
+  "phases": {},
+  "fit": "contain",
+  "bindingIds": [
+    "combat:buff"
+  ],
+  "origin": {
+    "tool": "lossless format conversion",
+    "newArtwork": false,
+    "source": "assets/combat-vfx/buff.png",
+    "note": "Preserves the exact approved statusFrame 0; the production contract calls for a static icon, not a new animation."
+  },
+  "validation": {
+    "framesInsideSource": true,
+    "playbackInGameTested": false
+  },
+  "runtimeImage": "assets/skills-remake-v4/status-buff-preserved.webp",
+  "runtimeBytes": 3754,
+  "runtimeSha256": "2acc3afd420f5946f142fbf5158a60999d00d7ac1b9659b3351a5efd974ecce2",
+  "encoding": "WebP lossless exact RGBA",
+  "rgbaRoundtripExact": true
+}

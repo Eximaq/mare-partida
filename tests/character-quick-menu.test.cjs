@@ -36,7 +36,7 @@ for(const pending of [0,4]){
   const trigger={setAttribute:(k,v)=>attributes[k]=v,focus:()=>focused++};
   const menu={classList:{contains:k=>classes.has(k),toggle:(k,on)=>on?classes.add(k):classes.delete(k)},
     querySelector:()=>({focus:()=>focused++,classList:{toggle:()=>{}},setAttribute:()=>{}})};
-  const context={game:{},notificationManager:{state:{character:pending},focus:()=>{throw Error('Badge bypassed the menu')}},
+  const context={renderNotificationBadges:()=>{},game:{},notificationLabels:new WeakMap(),notificationManager:{state:{character:pending},focus:()=>{throw Error('Badge bypassed the menu')}},
     updateNotifications:()=>{},closeModesMenu:()=>{},closeCaptainMenu:()=>{},
     MareUI:{positionQuickMenu:button=>assert.equal(button,trigger)},document:{querySelector:()=>null},$:id=>({characterQuickMenu:menu,characterMenuTrigger:trigger,
       panelOverlay:{classList:{contains:()=>true}}}[id])};
