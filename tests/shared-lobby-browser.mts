@@ -11,7 +11,7 @@ import {createDevGateway} from '../tools/dev-gateway.mjs';
 declare global {var MareGameSession:any;var __mareDiagnostics:any;var __mareMotionSample:()=>{x:number};}
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const {movementSteps}=require('./helpers/movement-samples.cjs');
-const {installPeerPixelProbe,armPeerComparison,preparePeerFrames,comparePeerFrames,assertAppliedPeerPosition}=require('./helpers/peer-visual-pixels.cjs');
+const {playerV6Evidence,installPeerPixelProbe,armPeerComparison,preparePeerFrames,comparePeerFrames,assertAppliedPeerPosition}=require('./helpers/peer-visual-pixels.cjs');
 const pixelProbeOptions={tracePreparation:process.env.MARE_QA_TRACE_PEER_PREPARATION==='1'};
 // Sample the pose already presented by the game. Asking for the full debug
 // snapshot each frame rebuilds unrelated diagnostics and samples the peers again.
@@ -66,7 +66,7 @@ await authDatabase(async f=>{
   await installMotionProbe(p);
   traceMovementRequests(p,'first-account');
   await p.goto('https://localhost:9445/online/');await p.locator('#email').fill('acceptance@example.invalid');await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#classStep [data-class=sword]').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
-  await p.waitForFunction(()=>globalThis.MareGameSession?.data?.online?.battle&&globalThis.__mareDiagnostics?.().map.navigation.ready);await p.waitForFunction(()=>globalThis.__mareDiagnostics().lobby96.visualState==='ready',null,{timeout:90000});
+  await p.waitForFunction(()=>globalThis.MareGameSession?.data?.online?.battle&&globalThis.__mareDiagnostics?.().map.navigation.ready);await p.waitForFunction(()=>globalThis.__mareDiagnostics().lobby96.state==='ready',null,{timeout:90000});
   const other=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(other,pixelProbeOptions);const q=await other.newPage();
   await q.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());q.on('pageerror',(e:any)=>errors.push(e.stack||e.message));
   await installMotionProbe(q);
@@ -180,17 +180,15 @@ await authDatabase(async f=>{
   const southA={key:'a-idle',name:'Navegante',action:'idle',direction:'south',coat:6},southB={...southA,key:'b-idle',name:'Companheiro'};
   await Promise.all([armPeerComparison(p,q,southA),armPeerComparison(q,p,southB)]);
   const [aIdle,aRemote]=await comparePeerFrames(p,q,southA.key),[bIdle,bRemote]=await comparePeerFrames(q,p,southB.key);
-  const manifestText=await readFile('hd-position-approved.json','utf8'),manifest=JSON.parse(manifestText);
-  const manifestSha256=createHash('sha256').update(manifestText).digest('hex');
+  const manifest=await playerV6Evidence(),manifestSha256=manifest.manifestSha256;
   assert.equal(aRemote.revision,manifest.revision);assert.equal(bRemote.revision,manifest.revision);
   assert.equal(aIdle.weapon,0);assert.equal(bIdle.weapon,0);assert.notEqual(aIdle.pixels,bIdle.pixels,'viewers must show each player’s own appearance');
   await writeFile(resolve(out,'applied-peer-positions-idle.json'),JSON.stringify(await Promise.all([p,q].map(page=>page.evaluate(()=>({
    configured:(globalThis as any).appliedPeerPositions,counters:(globalThis as any).peerPositionCounters,
    world:globalThis.__mareDiagnostics?.().lobby96?.worldVisual,peers:globalThis.__mareDiagnostics?.().sharedLobby?.displayed
   })))),null,2));
-  // Configure names describe the original composer, while a shared raster may
-  // serve another actor or requested action. Prove the offsets on the bundle
-  // actually consumed by each exact world draw and its normalized pixel copy.
+  // Follow the real V6 foot anchor through raster cropping, resizing and world
+  // transforms, preserving the saved actor and the signed source manifest.
   const appliedPositions=[['Navegante',aIdle],['Navegante',aRemote],['Companheiro',bIdle],['Companheiro',bRemote]]
    .map(([name,frame])=>assertAppliedPeerPosition(frame,{name,revision:manifest.revision,manifestSha256}));
   await writeFile(resolve(out,'approved-position-draws.json'),JSON.stringify({manifestSha256,revision:manifest.revision,draws:appliedPositions},null,2));
@@ -202,7 +200,7 @@ await authDatabase(async f=>{
   await p.evaluate(itemId=>globalThis.MareGameSession.command('items.equip',{itemId}),coatId);
   const [restored]=await comparePeerFrames(p,q,'a-coat-restored');assert.equal(restored.pixels,aIdle.pixels);
   for(const [key,capture] of [['a-idle',aIdle],['a-observed',aRemote],['b-idle',bIdle],['b-observed',bRemote],['a-coat-removed',withoutCoat]])await writeFile(resolve(out,key+'.png'),Buffer.from(capture.pixels.split(',')[1],'base64'));
-  console.log('Two isolated sessions: locally and remotely painted pixels match, shared approved offsets were applied and an equipment change was reflected in both views.');
+  console.log('Two isolated sessions: locally and remotely painted pixels match, signed V6 foot anchors were preserved and an equipment change was reflected in both views.');
   // Hidden load/status labels must not churn DOM on every animation frame.
   await p.waitForFunction(()=>document.querySelector('#worldLoading')?.getAttribute('data-state')==='ready');
   await p.evaluate(`(() => {
@@ -260,7 +258,7 @@ await authDatabase(async f=>{
   if(walkingError)throw walkingError;
   await q.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   await q.waitForFunction(()=>MareGameSession.available&&!MareGameSession.busy&&!MareGameSession.pending&&MareGameSession.data.online.world.path.length===0);
-  const resumeDirection=await q.evaluate(()=>(globalThis as any).MarePaperDoll96Lobby.directionOf(MareGameSession.data.online.world.direction));
+  const resumeDirection=await q.evaluate(()=>(globalThis as any).MarePlayerVisual.directionOf(MareGameSession.data.online.world.direction));
   await p.screenshot({path:resolve(out,'two-players-original-port.png')});console.log('two isolated accounts visible; authoritative movement rendered');
   await q.screenshot({path:resolve(out,'companion-view.png')});
   await p.route('**/online-state',(r:any)=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'fixture_unavailable'})}));
@@ -369,7 +367,7 @@ await authDatabase(async f=>{
     return {path:location.pathname,document:document.readyState,focus:document.activeElement?.tagName,
      available:session?.available,controlled:session?.controlled,busy:session?.busy,
      map:d?.map?.id,navigation:d?.map?.navigation,worldLoading:load?.getAttribute('data-state'),
-     visualState:d?.lobby96?.visualState,renderer:d?.lobby96?.renderer,draws:d?.sharedLobby?.draws,
+     visualState:d?.lobby96?.state,renderer:d?.lobby96?.renderer,draws:d?.sharedLobby?.draws,
      peers:d?.sharedLobby?.players?.map((peer:{x:number;y:number})=>({x:peer.x,y:peer.y})),
      hero:d?.hero&&{x:d.hero.x,y:d.hero.y,direction:d.hero.direction,walking:d.hero.walking,gait:d.hero.gait},
      serverPosition:session?.data?.online?.world?.position,serverWorld:session?.data?.online?.world,

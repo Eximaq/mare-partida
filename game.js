@@ -172,7 +172,7 @@
   let drawPortrait=null,portraitRefresh=null;
   function drawContactPortrait(canvas,player){
     drawPortrait??=MareSocialUI.createPortraits((ctx,person,{x,y})=>{
-      socialPortraitRenderer??=MarePaperDoll96Lobby.create({search:location.search,sharedLobby:true,onChange:()=>{
+      socialPortraitRenderer??=MarePlayerVisual.create({search:location.search,sharedLobby:true,onChange:()=>{
         if(portraitRefresh!==null)return;
         portraitRefresh=requestAnimationFrame(()=>{
           portraitRefresh=null;
@@ -185,7 +185,7 @@
       if(person.zoanTransformed&&person===game){
         const zoan=equippedZoan();if(zoan)return MareZoanArt.draw(ctx,zoan.id,x,y,{fit:100,time:0,scale:.77});
       }
-      const preview=MarePaperDoll96Lobby.portraitPlayer({...person,appearance96:MareCharacterAppearance.read(person)});
+      const preview=MarePlayerVisual.portraitPlayer({...person,appearance96:MareCharacterAppearance.read(person)});
       return socialPortraitRenderer.draw(ctx,preview,{scene:'lobby',action:'idle',direction:'south',time:0,x,y,scale:.77,consumer:'social-portrait'});
     });
     drawPortrait(canvas,player);
@@ -343,7 +343,7 @@
     const ok=await onlineItemCommand(intent.action,intent.payload);
     if(currentPanel==='party'){renderPartyPanel();const status=$('dialogBody').querySelector('.party-management-note');if(status)status.textContent=ok?'Alteração salva.':'Não foi possível alterar. Tente novamente.';$(focusId)?.focus({preventScroll:true});}
   }
-  const lobby96=MarePaperDoll96Lobby.create({search:location.search,onChange:()=>{if(game){renderPortrait();const inventoryPreview=$('inventorySprite');if(currentPanel==='inventory'&&inventoryPreview)drawInventoryAvatar(inventoryPreview,{force:true});if(currentPanel==='character'&&characterTab==='appearance')renderPanel();}}});
+  const lobby96=MarePlayerVisual.create({search:location.search,onChange:()=>{if(game){renderPortrait();const inventoryPreview=$('inventorySprite');if(currentPanel==='inventory'&&inventoryPreview)drawInventoryAvatar(inventoryPreview,{force:true});if(currentPanel==='character'&&characterTab==='appearance')renderPanel();}}});
   let paperDollDebug=DEV_ACTIVE&&new URLSearchParams(location.search).get('paperDollDebug')==='1';
   const STORAGE_KEY=MareDev.key(location.search);
   const saveWriter=ONLINE_GAME?{ready:true,owner:true,exclusive:false}:MareSaveWriter.create(STORAGE_KEY);
@@ -3400,7 +3400,7 @@
     }
     window.MareCharacterHUD?.portrait(c=>{
       const player=game.zoanTransformed?{...game,zoanTransformed:false}:game;
-      lobby96.drawWorldPortrait(c,player,{consumer:'wantedPortrait',scale:192/46});
+      lobby96.drawWorldPortrait(c,player,{consumer:'wantedPortrait',fit:true});
     });
   }
   function drawProfilePortrait(canvas,hideItems){
@@ -3809,14 +3809,14 @@
   }
   function drawEquippedPortrait(canvas,consumer){
     const c=canvas.getContext('2d');
-    const player=MarePaperDoll96Lobby.portraitPlayer(game.zoanTransformed?{...game,zoanTransformed:false}:game);
+    const player=MarePlayerVisual.portraitPlayer(game.zoanTransformed?{...game,zoanTransformed:false}:game);
     c.clearRect(0,0,canvas.width,canvas.height);
     const fullSkin=MareVisualCompletoRenderer.equipped(player);
     const drawn=lobby96.drawWorldPortrait(c,player,{
-      consumer,zoom:2,scale:(canvas.height-24)/46,y:canvas.height-20,
+      consumer,zoom:2,y:canvas.height-20,
       fit:consumer==='inventory',worldPose:consumer==='inventory',time:consumer==='inventory'?world.time:0
     });
-    canvas.dataset.avatarRenderer=drawn?(fullSkin?'visual-completo':'native-hd'):'pending-hd';
+    canvas.dataset.avatarRenderer=drawn?(fullSkin?'visual-completo':'player-v6'):'pending-v6';
   }
   let inventoryAvatarLast=null;
   function drawInventoryAvatar(canvas,{force=false}={}){
@@ -5422,7 +5422,7 @@
         }
       }
     }
-    const options={scene,classId:game.classId,skillIndex,action:unarmed&&action!=='hurt'?'attack-unarmed':action,direction,time,progress,timing,x,y,scale,worldView,weaponless:unarmed,freeHandPower:unarmed,consumer:mapSilhouette?'world-silhouette':worldView?'world':c.canvas.id||'preview'};
+    const options={scene,classId:game.classId,skillIndex,action:unarmed&&!['hurt','death'].includes(action)?'attack-unarmed':action,direction,time,progress,timing,x,y,scale,worldView,walkPhase:action==='walk'?lobby96.walkPose(world.hero).phase:undefined,weaponless:unarmed,freeHandPower:unarmed,consumer:mapSilhouette?'world-silhouette':worldView?'world':c.canvas.id||'preview'};
     return lobby96.draw(c,game,options);
   }
   function drawPlayerSprite(c,x,y,mapSilhouette=false){
@@ -5924,7 +5924,7 @@
     const fruit=MareAkuma.byId(peer.fruitId),key=peer.zoanTransformed&&MareSpriteCombatV2.fruits[peer.fruitId],entry=key&&MareSpriteCombatV2Data[key];
     const clock=peer.attackTimeline?peer.sampledAttack:peer.attackPose,elapsed=clock?(clock.elapsed??(peer.visualServerNow+peer.hakiVisualAge*1000-clock.startedAt)/1000):null;
     const classVisual=['visual_completo_luffy','visual_completo_coby'].includes(MareVisualCompletoRenderer.skinId?.(peer));
-    const attacking=clock?elapsed>=0&&elapsed<clock.duration&&(!clock.self||classVisual):!peer.attackTimeline&&peer.action==='attack';
+    const attacking=!(Number.isFinite(peer.hp)&&peer.hp<=0)&&(clock?elapsed>=0&&elapsed<clock.duration&&(!clock.self||classVisual):!peer.attackTimeline&&peer.action==='attack');
     const weaponless=attacking&&clock?.weaponless===true,direction=attacking&&clock?.direction||peer.direction;
     Object.assign(peer.gait,{x:peer.x,y:peer.y});
     const gait=lobby96.stepWalk(peer.gait,world.time,!attacking&&peer.moving,{context:scene+':'+mapKey()});
@@ -5933,7 +5933,7 @@
     const progress=attacking&&clock?Math.min(.999,elapsed/clock.duration):null;
     const skillIndex=attacking?clock?.skillIndex:null;
     const skillClip=skillIndex==null?null:classVisual?'skill':peer.classId==='sword'&&MareVisualCompletoRenderer.equipped(peer)?({'Corte de Maré':'specialTide','Arco do Horizonte':'specialHorizon'})[classes.sword.skills[skillIndex]?.name]:null;
-    const baseBody=(c,x,y)=>entry?drawPeerForm(c,x,y):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,upcoming:peer.nextAttack,clipStartedAt:clock?.startedAt,x,y});
+    const baseBody=(c,x,y)=>entry?drawPeerForm(c,x,y):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,walkPhase:action==='walk'?gait.phase:undefined,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,upcoming:peer.nextAttack,clipStartedAt:clock?.startedAt,x,y});
     const body=(c,x,y)=>globalThis.MarePeerFruitArt?MarePeerFruitArt.drawBody(c,peer.sampledFruit,peer,baseBody,x,y):baseBody(c,x,y);
     function drawPeerForm(c,x,y){
       const visual={action:attacking?(clock?.action||(key==='uma'&&clock?.special?'special':'attack')):action,direction,time,progress,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null};
@@ -5957,14 +5957,13 @@
     void lobby96.ready.then(()=>{
       if(!isDuelCombat()||ONLINE_GAME.data.online.battle.duelInstanceId!==instance)return;
       const full=globalThis.MareVisualCompletoRenderer?.equipped(peer);
-      const facing=MarePaperDoll96Lobby.directionOf(peer.world?.direction||peer.direction||'south');
+      const facing=MarePlayerVisual.directionOf(peer.world?.direction||peer.direction||'south');
       const directions=[facing,...['south','north','west','east'].filter(direction=>direction!==facing)];
       const variants=[{action:'attack'},...(peer.fruitId?[{action:'attack-unarmed',weaponless:true}]:[])];
       if(full)variants.push({action:'skill',skillIndex:0},{action:'skill',skillIndex:1});
       for(const variant of variants)for(const direction of directions){
         const options={...variant,direction,consumer:full?'shared-lobby':'world'};
-        if(full)void MareVisualCompletoRenderer.prepare(peer,options).catch(()=>{});
-        else lobby96.requestWorldVisual(peer,options,{publish:false,peer:true});
+        lobby96.requestWorldVisual(peer,options,{publish:false,peer:true});
       }
     });
   }
@@ -6583,10 +6582,10 @@ function applySceneHudLayout(){
     const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=false;
     const player={classId:selectedClass,factionId:selectedFaction,paperDollLook:creationLookDraft,equipment:{}};
     const drawn=lobby96.preview(c,player,{action:'idle',direction:creationDirection,time:0,appearance:creationAppearanceDraft,consumer:'character-creation'});
-    const nativeState=drawn?null:lobby96.snapshot().nativeHD;
+    const nativeState=drawn?null:lobby96.snapshot().runtime;
     const unavailable=nativeState?.state==='failed'||['failed','uncovered'].includes(nativeState?.last?.state);
     $('creationLookState').textContent=drawn?'Prévia atualizada · '+({north:'Norte',south:'Sul',east:'Leste',west:'Oeste'})[creationDirection]:
-      unavailable?'Prévia HD indisponível para esta aparência.':'Carregando personagem…';
+      unavailable?'Prévia indisponível para esta aparência.':'Carregando personagem…';
   }
   function appearanceControl(event){
     const creation=!!event.target.closest('#appearanceStep'),profile=!!event.target.closest('#profileAppearance');
@@ -6597,12 +6596,14 @@ function applySceneHudLayout(){
     const draft=creation?creationAppearanceDraft:(appearanceDraft||MareCharacterAppearance.read(game));
     const saved=creation?undefined:MareCharacterAppearance.read(game);
     if(MareCharacterAppearance.lockedGender(saved?.gender))return;
-    if(cycle){key=cycle.dataset.appearanceCycle;const ids=Object.keys(MareCharacterAppearance.choices[key]).filter(id=>key!=='gender'||MareCharacterAppearance.genderAvailable(id,saved?.gender)),i=ids.indexOf(draft[key]);value=ids[(i+Number(cycle.dataset.step)+ids.length)%ids.length];}
+    if(cycle){key=cycle.dataset.appearanceCycle;const ids=Object.keys(MareCharacterAppearance.choicesFor(key,draft)).filter(id=>key!=='gender'||MareCharacterAppearance.genderAvailable(id,saved?.gender)),i=ids.indexOf(draft[key]);value=ids[(i+Number(cycle.dataset.step)+ids.length)%ids.length];}
     if(swatch){key=swatch.dataset.appearanceColor;value=swatch.dataset.value;}
     if(!Object.hasOwn(MareCharacterAppearance.choices[key]||{},value))return;
     if(key==='gender'&&!MareCharacterAppearance.genderAvailable(value,saved?.gender)){event.target.value=draft.gender;return;}
     const next=MareCharacterAppearance.normalize({...draft,[key]:value});if(creation)creationAppearanceDraft=next;else appearanceDraft=next;
-    const fields=creation?$('creationAppearanceFields'):$('profileAppearanceFields');fields.querySelector('[data-appearance="'+key+'"]').value=value;
+    const fields=creation?$('creationAppearanceFields'):$('profileAppearanceFields');
+    if(key==='gender')fields.innerHTML=MareCharacterAppearance.fields(next,creation?'creation':'profile',saved?.gender);
+    else fields.querySelector('[data-appearance="'+key+'"]').value=value;
     for(const b of fields.querySelectorAll('[data-appearance-color="'+key+'"]'))b.setAttribute('aria-pressed',String(b.dataset.value===value));
     if(creation)$('creationLookState').textContent='Carregando personagem…';else $('profileAppearanceState').textContent='Carregando personagem…';
   }

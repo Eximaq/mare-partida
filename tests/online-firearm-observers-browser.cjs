@@ -1,7 +1,7 @@
 'use strict';
 
 // Real Chromium component integration. Two isolated contexts use the shipped
-// native compositor, signed archives, wardrobe selectors and gameplay/peer
+// V6 compositor, signed WebP resources, wardrobe selectors and gameplay/peer
 // clocks. Confirmed snapshots are fixtures: this is NOT authenticated E2E.
 // MARE_CHROMIUM_HELPER may point to an optional @sparticuz/chromium module.
 const assert = require('node:assert/strict');
@@ -12,6 +12,7 @@ const {createHash} = require('node:crypto');
 const {createServer} = require('node:http');
 const {pathToFileURL} = require('node:url');
 const {installFirearmFixture} = require('./helpers/online-firearm-fixture.cjs');
+const {playerV6Evidence,installPeerPixelProbe,armPeerComparison,comparePeerFrames,assertAppliedPeerPosition} = require('./helpers/peer-visual-pixels.cjs');
 const repo = path.resolve(__dirname, '..'), published = path.join(repo, 'dist');
 const output = path.resolve(process.env.MARE_QA_DIR || path.join(os.tmpdir(), 'mare-firearm-observers'));
 const weaponlessOnly = process.env.MARE_FIREARM_WEAPONLESS === '1';
@@ -30,7 +31,7 @@ const hash = value => createHash('sha256').update(Buffer.from(value.split(',')[1
 async function fixtureHTML(role, {install = true} = {}) {
   const index = await fs.readFile(path.join(repo, 'index.html'), 'utf8');
   const scripts = [...index.matchAll(/<script[^>]* src="([^"]+)"/g)].map(m => m[1]).filter(file =>
-    /^(?:player-rework-|paper-doll-96-lobby|character-appearance|headgear-visibility|native-head-compat|hd-position\.js|tools\/rework-accessories\/vendor|combat-animation\.js|(?:luffy|coby)-animation\.js|visual-completo)/.test(file));
+    /^(?:player-v6[\/.-]|player-visual\.js|character-appearance|headgear-visibility|cosmetics?(?:-art)?\.js|combat-animation\.js|(?:luffy|coby)-animation\.js|visual-completo)/.test(file));
   return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Atirador — comparação ' + role + '</title>' +
     '<link rel="icon" href="data:,"><style>body{margin:24px;background:#17202d;color:#e3e7ef;font:16px system-ui}canvas{width:512px;height:512px;image-rendering:pixelated;background:repeating-conic-gradient(#28364b 0% 25%,#233045 0% 50%) 50%/32px 32px}p{max-width:850px}</style>' +
     '<h1>Atirador · ' + role + '</h1><p>Compositor, recursos e relógios reais. Transporte confirmado por fixture.</p><p id="label">Preparando…</p><canvas id="worldCanvas" width="256" height="256"></canvas>' +
@@ -40,6 +41,7 @@ async function fixtureHTML(role, {install = true} = {}) {
 async function main() {
   await fs.mkdir(output, {recursive: true});
   const errors = [], missing = [], records = [], contexts = [], pages = [], races = [];
+  const approved = await playerV6Evidence();
   let server, browser;
   const writeReport = async (status, error) => fs.writeFile(path.join(output, 'report.json'), JSON.stringify({status,
     scope: 'Real Chromium, two isolated browser contexts, production compositor and original resources; fixture transport/state, not authenticated E2E',
@@ -75,6 +77,7 @@ async function main() {
     for (const role of ['owner', 'observer']) {
       const context = await browser.newContext({viewport});
       contexts.push(context);
+      await installPeerPixelProbe(context, {tracePreparation: true});
       await context.tracing.start({screenshots: true, snapshots: true, sources: true});
       const page = await context.newPage(); pages.push(page); page.setDefaultTimeout(90000);
       page.on('pageerror', e => errors.push({role, message: e.message}));
@@ -90,12 +93,13 @@ async function main() {
       for (const ready of results) {
         assert.equal(ready.state, 'ready', JSON.stringify({spec, action, ready}));
         if (!spec.skin) {
-          assert(ready.coverage.length, 'Native pose has real coverage');
-          assert(ready.coverage.every(c => c.frames > 0 && !c.omitted?.length && !c.unsupported?.length), JSON.stringify({spec, action, coverage: ready.coverage}));
-          const expectedSlots = {...spec.outfit, ...(!spec.weaponless ? {weapon: spec.weapon} : {})};
-          for (const row of ready.coverage) for (const [slot, def] of Object.entries(expectedSlots)) {
-            assert.equal(row.slotRoutes?.[slot]?.item, def, slot + ' preserves the equipped item');
-            assert.equal(row.slotRoutes?.[slot]?.quality, 'hd', slot + ' uses its approved native route');
+          assert(ready.drawn && ready.pixelCount > 100, 'The prepared V6 pose must paint real body pixels');
+          assert.equal(ready.visual.renderer, 'v6');
+          assert.equal(ready.visual.direction, spec.direction);
+          assert(ready.meta.frameCount >= 8, 'The V6 action has its authored motion clock');
+          const expectedSlots = {...spec.outfit, weapon: spec.weaponless ? 'none' : String(spec.weapon)};
+          for (const [slot, def] of Object.entries(expectedSlots)) {
+            assert.equal(ready.visual.selection[slot], String(def), slot + ' preserves the equipped item in the actual V6 draw');
           }
         }
       }
@@ -129,12 +133,17 @@ async function main() {
     }
     async function runCase(spec) {
       const prepared = await prepare(spec);
+      const probeKey = 'firearm-' + records.length;
+      if (!spec.skin) await armPeerComparison(owner, observer, {key: probeKey, name: 'Personagem observado',
+        action: spec.action || 'attack', direction: spec.direction, coat: spec.outfit.coat});
       const shots = await Promise.all(pages.map(page => page.evaluate(spec => firearmQA.shots(spec), spec)));
       assert.equal(shots[0].captures.length, 6); assert.equal(shots[1].captures.length, 6);
       const frames = shots[0].captures.map((capture, i) => compare(capture, shots[1].captures[i], JSON.stringify(spec) + '/frame' + i));
       for (let i = 0; i < 3; i++) assert.equal(frames[i].sha256, frames[i + 3].sha256, 'A repeated confirmed shot preserves each authored phase');
       assert(new Set(frames.slice(0, 3).map(f => f.sha256)).size >= 2, 'Attack visibly advances beyond a frozen frame');
-      records.push({spec, prepared, frames, clocks: shots.map(result => result.clocks)});
+      const peerPositions = spec.skin ? [] : (await comparePeerFrames(owner, observer, probeKey, {timeout: 5000}))
+        .map(frame => assertAppliedPeerPosition(frame, {name: 'Personagem observado', ...approved}));
+      records.push({spec, prepared, frames, clocks: shots.map(result => result.clocks), peerPositions});
       if (spec.skin || spec.weapon === 4 && spec.direction === 'north' && (spec.outfit === outfits[0] || spec.weaponless)) {
         await showContact(shots.map(shot => shot.captures));
       }
@@ -176,7 +185,7 @@ async function main() {
     if (process.env.MARE_FIREARM_SMOKE !== '1' && !weaponlessOnly && !zoroOnly) {
       if (!skinsOnly) for (const gender of genders) for (const direction of ['south', 'east', 'west']) await runCase({gender, weapon: 4, direction, outfit: outfits[0]});
       for (const skin of [246, 251]) for (const gender of skinSmoke ? ['masculino'] : genders) for (const direction of skinSmoke ? ['north'] : ['north', 'south', 'east', 'west']) await runCase({gender, weapon: 4, direction, outfit: outfits[1], skin});
-      // Withhold a real native bundle only after its actual images were decoded.
+      // Withhold a real V6 preparation only after its actual images were decoded.
       // This probes stale completion/publication. It is not a network-latency benchmark.
       if (!skinSmoke) {
       const old = {gender: 'masculino', weapon: 4, direction: 'north', outfit: outfits[0]};
@@ -184,7 +193,7 @@ async function main() {
       await owner.evaluate(spec => firearmQA.armRace(spec), old);
       await owner.waitForFunction(() => firearmQA.gate.hit);
       const replacement = await owner.evaluate(spec => firearmQA.prepare(spec), next);
-      assert.equal(replacement.state, 'ready', 'New owner loadout finishes while obsolete decoded bundle is held');
+      assert.equal(replacement.state, 'ready', 'New owner loadout finishes while obsolete decoded preparation is held');
       await observer.evaluate(spec => firearmQA.prepare(spec), next);
       const before = await Promise.all(pages.map(page => page.evaluate(spec => firearmQA.frame(spec, 'attack', .42), next)));
       compare(before[0], before[1], 'replacement before late completion');
@@ -192,7 +201,7 @@ async function main() {
       const after = await Promise.all(pages.map(page => page.evaluate(spec => firearmQA.frame(spec, 'attack', .42), next)));
       const proof = compare(after[0], after[1], 'replacement after late completion');
       assert.equal(hash(before[0].png), hash(after[0].png), 'Obsolete weapon/direction/wardrobe cannot overwrite current owner pixels');
-      races.push({kind: 'actual-native-bundle-completion-held', old, next, replacement, proof, stalePublication: false});
+      races.push({kind: 'actual-v6-preparation-completion-held', old, next, replacement, proof, stalePublication: false});
       for (const action of ['idle', 'walk', 'attack']) {
         await prepare(next, action);
         const result = await Promise.all(pages.map(page => page.evaluate(({spec, action}) => firearmQA.frame(spec, action, .42), {spec: next, action})));

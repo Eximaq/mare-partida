@@ -28,8 +28,8 @@ jobs:
         run: |
           python3 -m py_compile tools/codex_snapshot.py
           python3 tools/codex_snapshot.py --area game --compare HEAD > /dev/null
-      - name: Materializar índices do rework
-        run: python3 tools/materialize_native_indexes.py
+      - name: Validar recursos e versão do personagem V6
+        run: python3 tools/player_v6_release.py --check
       - name: Exportar o jogo com os registros de roupa e arma
         run: python3 tools/build_pages.py
       - name: Regressao de jogo
@@ -41,15 +41,12 @@ jobs:
               echo "SKIP $file (browser E2E; requires Playwright + test server)"
               continue
             fi
-            case "$file" in
-              tests/rework-*-world-bundle.test.cjs|tests/rework-eleventh-world.test.cjs|tests/rework-wardrobe-map-action.test.cjs|tests/rework-exact-boots-gloves.test.cjs) HD_PUBLISHED_ROOT="$GITHUB_WORKSPACE/dist" node "$file" || failed=1 ;;
-              *) node "$file" || failed=1 ;;
-            esac
+            node "$file" || failed=1
           done
           exit "$failed"
       - name: Verificar site estatico
         run: |
-          python3 tests/paper_doll_pages_test.py
+          python3 tests/player_v6_pages_test.py
           python3 tests/production_pages_test.py
           python3 tests/portal_build_test.py
           python3 tools/build_portal.py

@@ -328,7 +328,7 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   const portraitPixels=selector=>p.locator(selector).evaluate(canvas=>canvas.toDataURL());
   const expectPortrait=selector=>p.waitForFunction(selector=>{
     const canvas=document.querySelector(selector);
-    return canvas?.dataset.avatarRenderer==='native-hd'&&canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i)=>i%4===3&&v>0);
+    return canvas?.dataset.avatarRenderer==='player-v6'&&canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i)=>i%4===3&&v>0);
   },selector,{timeout:90000});
   await p.keyboard.press('i');
   await expectPortrait('#inventorySprite');

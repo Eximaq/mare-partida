@@ -215,7 +215,7 @@ test('transformed replay waits for the current Zoan sprite pack without requirin
   const battle=replay();
   for(const frame of battle.frames)for(const actor of frame.actors)Object.assign(actor,{transformed:true,fruitId:'akuma_uma_uma'});
   const h=controllerHarness({drawActor:null});
-  await withPresentation({MarePaperDoll96Lobby:null,
+  await withPresentation({MarePlayerVisual:null,
     MareSpriteCombatV2Data:{uma:{legacyHeight:44,worldHeight:44,world_scale:2}},
     MareSpriteCombatV2:{fruits:{akuma_uma_uma:'uma'},prepare:()=>ready,draw(ctx,key,x,y){if(!prepared)return false;ctx.fillRect(x-20,y-100,40,100);return true;}}},async()=>{
     const viewer=V.create(h.options),loaded=viewer.load(battle);loaded.catch(()=>{});
@@ -234,7 +234,7 @@ test('the recorded Zoan special uses the approved larger form and its facing whi
   for(const frame of battle.frames)for(const actor of frame.actors)Object.assign(actor,{transformed:true,fruitId:'akuma_uma_uma'});
   Object.assign(battle.frames[1].actors[0].pose,{special:true,action:'special',fruitId:'akuma_uma_uma',hitRatio:.6});
   const h=controllerHarness({drawActor:null});
-  await withPresentation({MarePaperDoll96Lobby:null,
+  await withPresentation({MarePlayerVisual:null,
     MareSpriteCombatV2Data:{uma:{legacyHeight:44,worldHeight:44,world_scale:2,world_header_height:136}},
     MareSpriteCombatV2:{fruits:{akuma_uma_uma:'uma'},prepare:async()=>true,draw(ctx,key,x,y,options){draws.push({key,options});ctx.fillRect(x-20,y-100,40,100);return true;}},
     MareFruitBodyAura:{draw(ctx,id,x,y,time,scale,body){auras.push({id,x,y,time,scale});return body(ctx,x,y);}}},async()=>{
@@ -268,7 +268,7 @@ test('stacked melee damage remains outside the fighters nameplates as it rises',
   ctx.strokeText=(text,x,y,...rest)=>{if(['Coruja','Aurora'].includes(text)||text.startsWith('−'))
     labels.push({text,x,y,width:Math.min(ctx.measureText(text).width,rest[0]??Infinity),height:Number(ctx.font.match(/([\d.]+)px/)[1])});stroke(text,x,y,...rest);};
   const battle=replay();battle.frames[1].events=[1,2,3].map(seq=>({seq,type:'damage',actorId:'a',targetId:'b',amount:100*seq,atMs:500}));
-  await withPresentation({MarePaperDoll96Lobby:{create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,drawPeer:()=>true})}},async()=>{
+  await withPresentation({MarePlayerVisual:{create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,drawPeer:()=>true})}},async()=>{
     const viewer=V.create(h.options);
     try{
       await viewer.load(battle);labels.length=0;viewer.seek(500);
@@ -311,9 +311,9 @@ test('Zoro prepares and plays his authored class special while a fruit punch tem
   Object.assign(battle.frames[1].actors[0].pose,{skillIndex:0});
   const h=controllerHarness({drawActor:null});
   const full={skinId:p=>p.equipment?.visual_completo?.def===187?'visual_completo_zoro':null,
-    equipped:p=>p.equipment?.visual_completo?.def===187,prepare:async(p,options)=>{prepared.push(options.action);return true;}};
+    equipped:p=>p.equipment?.visual_completo?.def===187};
   await withPresentation({MareVisualCompletoRenderer:full,
-    MarePaperDoll96Lobby:{create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,
+    MarePlayerVisual:{create:()=>({ready:Promise.resolve(),prepareVisual:async(_p,options)=>{prepared.push(options.action);return true;},
       drawPeer(ctx,p,options){drawn.push({id:p.id,options});ctx.fillRect(options.x,options.y-80,30,80);return true;}})}},async()=>{
     const viewer=V.create(h.options);
     try{
@@ -327,6 +327,46 @@ test('Zoro prepares and plays his authored class special while a fruit punch tem
       assert(drawn.some(call=>call.id==='duel-1:a'&&call.options.action==='idle'&&!call.options.weaponless),'the weapon returns with the original facing after the cast');
     }finally{viewer.dispose();}
   });
+});
+
+test('defeat presentation follows the recorded clock when seeking and holds the final fallen pose',async()=>{
+  const battle=replay(),drawn=[],prepared=[];
+  battle.frames[1].actors[1].hp=0;
+  const h=controllerHarness({drawActor:null});
+  await withPresentation({MarePlayerVisual:{create:()=>({ready:Promise.resolve(),
+    prepareVisual:async(_p,o)=>{prepared.push(o.action);return true;},
+    drawPeer(ctx,p,o){drawn.push({id:p.id,action:o.action,progress:o.progress});ctx.fillRect(o.x,o.y-20,10,20);return true;}})}},async()=>{
+    const viewer=V.create(h.options);
+    try{
+      await viewer.load(battle);assert(prepared.includes('death'));
+      drawn.length=0;viewer.seek(700);
+      assert.equal(drawn.findLast(p=>p.id==='duel-1:b').action,'death');
+      assert.equal(drawn.findLast(p=>p.id==='duel-1:b').progress,200/900);
+      drawn.length=0;viewer.seek(1000);
+      assert.equal(drawn.findLast(p=>p.id==='duel-1:b').progress,1);
+      drawn.length=0;viewer.seek(0);
+      assert.equal(drawn.findLast(p=>p.id==='duel-1:b').action,'walk');
+      drawn.length=0;viewer.seek(700);
+      assert.equal(drawn.findLast(p=>p.id==='duel-1:b').progress,200/900);
+    }finally{viewer.dispose();}
+  });
+});
+
+test('seeking derives each defeat from its own confirmed zero-health interval',()=>{
+  const battle=replay();
+  battle.frames=[0,100,300,500,1000].map((atMs,index)=>({atMs,events:[],actors:[
+    {...battle.frames[0].actors[0]},
+    {...battle.frames[0].actors[1],hp:[100,0,100,0,0][index]}
+  ]}));
+  const original=JSON.stringify(battle);
+  const sample=ms=>V.sampleReplay(battle,ms).actors[1];
+  assert.equal(sample(50).defeatProgress,null,'future defeat is not shown early');
+  assert.equal(sample(200).defeatProgress,100/900);
+  assert.equal(sample(450).defeatProgress,null,'revival ends the earlier fallen pose');
+  assert.equal(sample(700).defeatProgress,200/900,'a later defeat starts a fresh fall');
+  assert.equal(sample(1000).defeatProgress,1,'the completed replay holds the fallen frame');
+  assert.equal(sample(200).defeatProgress,100/900,'rewind does not retain the later defeat clock');
+  assert.equal(JSON.stringify(battle),original,'presentation never edits recorded health or timing');
 });
 
 test('Phoenix visual tails keep renderer identity after a job ends and cannot leak across a rewind',async()=>{

@@ -25,7 +25,9 @@
     return finite(base,1)*(entry.world_scale??1);
   }
   function actorAction(actor){
+    if(actor.hp<=0)return 'death';
     const pose=actor.pose;if(!pose)return actor.hero.moving?'walk':'idle';
+    if(pose.action==='hurt')return 'hurt';
     if(pose.weaponless)return 'attack-unarmed';
     if(pose.skillIndex!=null){
       if(actor.classId==='sword'&&root.MareVisualCompletoRenderer?.skinId?.(actor)==='visual_completo_zoro')
@@ -95,7 +97,16 @@
           pose={...state.pose,startedAt:start,progress:clamp(progress,0,.999)};
         }
       }
-      return {...identity,...state,hero,pose};
+      let defeatStartedAt=null,defeatProgress=null;
+      if(state.hp<=0){
+        // Derive the fall from the recorded zero-health interval so seeking or
+        // replaying cannot restart it, and a later revival starts a new interval.
+        let first=low;
+        while(first>0&&frames[first-1].actors.some(actor=>actor.id===state.id&&actor.hp<=0))first--;
+        defeatStartedAt=frames[first].atMs;
+        defeatProgress=time>=replay.durationMs?1:clamp((time-defeatStartedAt)/900,0,1);
+      }
+      return {...identity,...state,hero,pose,defeatStartedAt,defeatProgress};
     });
     const events=[];
     for(let index=low;index>=0&&frames[index].atMs>=time-1200;index--){
@@ -171,7 +182,9 @@
         // A transformed actor must never flash a human fallback while loading.
         if(actor.transformed)return false;
         return !!doll?.drawPeer(context,player,{scene:'hunt',action,direction:facing,time:sample.elapsedMs/1000,
-          progress:pose?progress:null,clipStartedAt:pose?.startedAt,weaponless:pose?.weaponless,freeHandPower:pose?.weaponless,
+          progress:action==='death'?actor.defeatProgress:pose?progress:null,
+          clipStartedAt:action==='death'?actor.defeatStartedAt:pose?.startedAt,
+          weaponless:pose?.weaponless,freeHandPower:pose?.weaponless,
           skillIndex:pose?.skillIndex,classId:actor.classId,x,y,upcoming});
       };
       ctx.save();
@@ -336,8 +349,8 @@
             if(disposed||generation!==token){stage.dispose?.();return false;}
           }
           if(battle.frames.some(frame=>frame.actors.some(actor=>!actor.transformed))){
-            if(!root.MarePaperDoll96Lobby?.create)throw Error('Aparências dos personagens indisponíveis.');
-            doll??=root.MarePaperDoll96Lobby.create({onChange:()=>{if(ready&&!playing)draw();}});
+            if(!root.MarePlayerVisual?.create)throw Error('Aparências dos personagens indisponíveis.');
+            doll??=root.MarePlayerVisual.create({onChange:()=>{if(ready&&!playing)draw();}});
             await doll.ready;
           }
           const preparations=[];
@@ -355,10 +368,8 @@
               const key=[options.action,options.direction,options.weaponless,options.skillIndex??''].join(':');
               if(!clips.has(key))clips.set(key,options);
             }
-            const fullVisual=root.MareVisualCompletoRenderer?.equipped(player);
             for(const clip of clips.values())preparations.push(async()=>{
-              const prepared=fullVisual?await root.MareVisualCompletoRenderer.prepare(player,{...clip,consumer:'shared-lobby'}):
-                await doll.prepareVisual?.(player,{...clip,consumer:'world'});
+              const prepared=await doll.prepareVisual?.(player,{...clip,consumer:'shared-lobby'});
               if(!prepared)throw Error('Não foi possível preparar a aparência de '+(actor.name||'um personagem')+'.');
             });
             const hit=root.MareCombatVfx?.classify({source:'class',classId:actor.classId});

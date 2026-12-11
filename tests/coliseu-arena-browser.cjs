@@ -10,7 +10,7 @@ const http=require('node:http');
 const {chromium}=require('playwright');
 const sourceRoot=path.resolve(__dirname,'..');
 const root=path.resolve(__dirname,process.env.COLISEU_DIST==='1'?'../dist':'..');
-const nativeAppearance=process.env.COLISEU_NATIVE==='1';
+const v6Appearance=process.env.COLISEU_V6==='1';
 const fruitAppearance=process.env.COLISEU_FRUIT==='1';
 const output=process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-coliseu-arena');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
@@ -24,7 +24,7 @@ async function replay(){
     equipment:{weapon:{def:0},visual_completo:{def:246}}},
     {id:'qa-marine',name:'Aurora',classId:'brawler',factionId:'marine',appearance96:{gender:'masculino'},
     equipment:{weapon:{def:2},visual_completo:{def:251}}}];
-  if(nativeAppearance){
+  if(v6Appearance){
     actors[0].appearance96=require('../character-appearance.js').normalize({});
     actors[0].equipment={weapon:{def:0},coat:{def:6},boots:{def:8}};
   }
@@ -55,22 +55,14 @@ async function replay(){
 }
 
 function html(battle){
-  let modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js','headgear-visibility.js','character-appearance.js',
-    'luffy-animation.js','visual-completo-luffy.js','coby-animation.js','visual-completo-coby.js','visual-completo-renderer.js',
-    'combat-vfx-data.js','combat-vfx.js','paper-doll-96-lobby.js','coliseu-arena.js'];
-  if(nativeAppearance){
-    // The readable entry declares the module list; the server below still
-    // executes the published module bytes when COLISEU_DIST=1.
-    const source=require('node:fs').readFileSync(path.join(sourceRoot,'index.html'),'utf8');
-    const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-    // Normal Pages omits these four review-only tools from both HTML and dist.
-    const reviewTools=new Set(['player-rework-test.js','player-rework-weapons.js','player-rework-accessory-pilot.js','player-rework-accessory-test.js']);
-    const avatar=scripts.slice(scripts.indexOf('headgear-visibility.js'),scripts.indexOf('paper-doll-96-lobby.js')+1)
-      .filter(file=>file!=='character-studio.js'&&!reviewTools.has(file));
-    assert(avatar.includes('player-rework-native-hd.js'),'native gate uses the current production NativeHD stack');
-    modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js','character-system.js','character-catalog.js',
-      'faction-sprites.js','faction-assets.js','combat-animation.js','combat-registry.js','combat-assets.js',...avatar,'combat-vfx-data.js','combat-vfx.js','coliseu-arena.js'];
-  }
+  // Resolve the same ordered V6/skin modules that production loads.
+  const source=require('node:fs').readFileSync(path.join(sourceRoot,'index.html'),'utf8');
+  const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
+  const avatar=scripts.slice(scripts.indexOf('headgear-visibility.js'),scripts.indexOf('player-visual.js')+1)
+    .filter(file=>file!=='character-studio.js');
+  assert(avatar.includes('player-v6-runtime.js')&&avatar.includes('player-visual.js'),'arena gate uses the production V6 stack');
+  let modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js','character-system.js','character-catalog.js',
+    'faction-sprites.js','faction-assets.js','combat-animation.js','combat-registry.js','combat-assets.js',...avatar,'combat-vfx-data.js','combat-vfx.js','coliseu-arena.js'];
   if(fruitAppearance){
     const source=require('node:fs').readFileSync(path.join(sourceRoot,'index.html'),'utf8');
     const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
@@ -90,7 +82,7 @@ function html(battle){
     const drawFruit=MareRankA.draw;MareRankA.draw=(ctx,state,time,enemies,layer,...rest)=>{const result=drawFruit(ctx,state,time,enemies,layer,...rest);qa.fruitLayers.push({layer,time,jobs:state.rankS?.jobs?.map(job=>job.kind)||[]});if(qa.fruitLayers.length>80)qa.fruitLayers.shift();return result;};
     const aura=MareFruitBodyAura;window.MareFruitBodyAura={...aura,draw(ctx,id,x,y,time,...rest){const drawn=aura.draw(ctx,id,x,y,time,...rest);if(drawn){qa.auras.push({id,time});if(qa.auras.length>80)qa.auras.shift();}return drawn;}};
   }
-  const createDoll=MarePaperDoll96Lobby.create;MarePaperDoll96Lobby.create=options=>{const doll=createDoll(options);qa.doll=doll;return doll;};
+  const createDoll=MarePlayerVisual.create;MarePlayerVisual.create=options=>{const doll=createDoll(options);qa.doll=doll;return doll;};
   const status=document.querySelector('#status');
   const viewer=qa.viewer=MareColiseuArena.create({canvas:document.querySelector('#arena'),onState(s){qa.state=s;status.textContent=s.error||(s.loading?'Preparando a arena…':s.complete?({win:'Vitória',loss:'Derrota',draw:'Empate'}[battle.result])+' · '+battle.pointDelta+' pontos':(s.elapsedMs/1000).toFixed(1)+' / '+(s.durationMs/1000).toFixed(1)+' s');},onEnded(){qa.ended++;}});
   viewer.load(battle).then(()=>qa.loaded=true).catch(e=>{qa.error=e.message;status.textContent=e.message;});
@@ -99,7 +91,7 @@ function html(battle){
   document.querySelector('#replay').onclick=()=>{viewer.seek(0);viewer.play();};</script></html>`;
 }
 
-async function nativePixels(page){
+async function v6Pixels(page){
   return page.evaluate(()=>{
     const sample=MareColiseuArena.sampleReplay(qa.battle,qa.viewer.snapshot().elapsedMs);
     const actor=sample.actors.find(a=>a.id==='qa-pirate'),pose=actor.pose;
@@ -132,7 +124,7 @@ async function main(){
   const url='http://127.0.0.1:'+server.address().port;let browser;
   try{
     browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:['--no-sandbox','--disable-dev-shm-usage']});
-    for(const viewport of nativeAppearance?[{width:1366,height:900}]:[{width:1366,height:900},{width:390,height:844}]){
+    for(const viewport of v6Appearance?[{width:1366,height:900}]:[{width:1366,height:900},{width:390,height:844}]){
       const context=await browser.newContext({viewport,deviceScaleFactor:1,serviceWorkers:'block'}),page=await context.newPage();
       page.on('pageerror',error=>errors.push(error.message));
       page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
@@ -155,12 +147,12 @@ async function main(){
       const paused=await page.evaluate(()=>qa.viewer.snapshot().elapsedMs);
       await page.waitForTimeout(180);
       assert.equal(await page.evaluate(()=>qa.viewer.snapshot().elapsedMs),paused);
-      if(nativeAppearance){
+      if(v6Appearance){
         await page.waitForFunction(()=>qa.doll.peerVisual().displayed.some(p=>p.id.endsWith(':qa-pirate')&&p.exact&&p.requested.action==='walk'),null,{timeout:15000}).catch(async error=>{
-          await fs.writeFile(path.join(output,'native-walk-state.json'),JSON.stringify(await page.evaluate(()=>({viewer:qa.viewer.snapshot(),peers:qa.doll.peerVisual(),renderer:qa.doll.snapshot()})),null,2));throw error;
+          await fs.writeFile(path.join(output,'v6-walk-state.json'),JSON.stringify(await page.evaluate(()=>({viewer:qa.viewer.snapshot(),peers:qa.doll.peerVisual(),renderer:qa.doll.snapshot()})),null,2));throw error;
         });
-        await page.screenshot({path:path.join(output,'native-walk-desktop.png')});
-        const walk=await nativePixels(page);
+        await page.screenshot({path:path.join(output,'v6-walk-desktop.png')});
+        const walk=await v6Pixels(page);
         assert(walk.drawn&&walk.pixels>200&&walk.peer.exact,'normal actor paints real opaque walking pixels');
         views.push({nativeWalk:walk});
       }
@@ -170,14 +162,14 @@ async function main(){
       },fruitAppearance);
       const poses=await page.evaluate(()=>({luffy:MareLuffyVisual.snapshot().last,coby:MareCobyVisual.snapshot().last}));
       assert(!poses.luffy?.held&&!poses.coby?.held,'recorded attack and walk clips must be prepared before playback');
-      if(nativeAppearance){
+      if(v6Appearance){
         await page.waitForFunction(()=>qa.doll.peerVisual().displayed.some(p=>p.id.endsWith(':qa-pirate')&&p.exact&&['attack','skill'].includes(p.requested.action)),null,{timeout:15000}).catch(async error=>{
-          await fs.writeFile(path.join(output,'native-attack-state.json'),JSON.stringify(await page.evaluate(()=>({viewer:qa.viewer.snapshot(),peers:qa.doll.peerVisual(),renderer:qa.doll.snapshot()})),null,2));throw error;
+          await fs.writeFile(path.join(output,'v6-attack-state.json'),JSON.stringify(await page.evaluate(()=>({viewer:qa.viewer.snapshot(),peers:qa.doll.peerVisual(),renderer:qa.doll.snapshot()})),null,2));throw error;
         });
-        const probe=await nativePixels(page),native=probe.peer;
+        const probe=await v6Pixels(page),native=probe.peer;
         assert(probe.drawn&&probe.pixels>200&&native.exact,'normal actor paints real opaque attack pixels');
-        assert(native.coverage.length>0,'native actor has approved HD render coverage');
-        assert(native.coverage.every(c=>!c.omitted.length&&!c.unsupported.length),'the tested normal equipment has complete approved coverage');
+        assert.equal(native.renderer,'player-v6','the V6 compositor owns the rendered actor');
+        assert.equal(native.state,'ready','the requested appearance was prepared before painting');
         views.push({nativeActor:native,pixels:probe.pixels,appearance:battle.actors[0].appearance96,equipment:battle.actors[0].equipment});
       }
       if(fruitAppearance){
@@ -209,8 +201,8 @@ async function main(){
       await context.close();
     }
     assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
-    const report={status:'passed',browser:'Chromium',scope:'Real Dressrosa renderer, '+(fruitAppearance?'current Phoenix sprite pack with body aura, advanced Phoenix/Mera effects and Coby free-hand cast':nativeAppearance?'approved NativeHD default appearance with weapon0/coat6/boots8 and existing Coby':'existing Luffy/Coby')+' via the production presentation stack, coliseu-combat simulation and projectColiseuActor; isolated character inputs; no account API session',
-      publishedBuild:process.env.COLISEU_DIST==='1',nativeAppearance,fruitAppearance,elapsedSeconds:(Date.now()-started)/1000,replay:{durationMs:battle.durationMs,frames:battle.frames.length,result:battle.result},views,errors,failures};
+    const report={status:'passed',browser:'Chromium',scope:'Real Dressrosa renderer, '+(fruitAppearance?'current Phoenix sprite pack with body aura, advanced Phoenix/Mera effects and Coby free-hand cast':v6Appearance?'approved V6 default appearance with weapon0/coat6/boots8 and existing Coby':'existing Luffy/Coby')+' via the production presentation stack, coliseu-combat simulation and projectColiseuActor; isolated character inputs; no account API session',
+      publishedBuild:process.env.COLISEU_DIST==='1',v6Appearance,fruitAppearance,elapsedSeconds:(Date.now()-started)/1000,replay:{durationMs:battle.durationMs,frames:battle.frames.length,result:battle.result},views,errors,failures};
     await fs.writeFile(path.join(output,'browser-verification.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
   }catch(error){await fs.writeFile(path.join(output,'failure.json'),JSON.stringify({error:String(error),errors,failures},null,2));throw error;}
   finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

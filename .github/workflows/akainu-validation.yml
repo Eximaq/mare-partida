@@ -35,8 +35,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build && npm run typecheck
-      - name: Materialize native rework indexes
-        run: python3 tools/materialize_native_indexes.py
+      - name: Validate the V6 release
+        run: python3 tools/player_v6_release.py --check
       - name: Build the game used by the world-rendering tests
         run: python tools/build_pages.py
       - name: Full unit and legacy suite

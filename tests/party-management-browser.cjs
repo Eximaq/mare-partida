@@ -46,7 +46,7 @@ const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="
    };
   });
   const game=fs.readFileSync(path.join(root,'game.js'),'utf8');
-  const functions=game.slice(game.indexOf('  const partyDestination='),game.indexOf('  const lobby96=MarePaperDoll96Lobby.create('));
+  const functions=game.slice(game.indexOf('  const partyDestination='),game.indexOf('  const lobby96=MarePlayerVisual.create('));
   const click=game.split('\n').find(line=>line.includes("document.addEventListener('click',e=>{if(!socialAnchor.contains"));
   const change=game.split('\n').find(line=>line.includes("document.addEventListener('change',e=>{const control=e.target.closest('[data-party-setting]')"));
   assert.ok(click&&change,'real game event adapters must be present');

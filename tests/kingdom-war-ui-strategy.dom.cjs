@@ -55,7 +55,7 @@ async function boot(initial = snapshot()) {
   w.MareKingdomWarPresentation = { create: () => ({
     name: () => 'Bastião dos Reinos', state: () => 'ready', prepare: async () => true, pause() {}
   }) };
-  w.MarePaperDoll96Lobby = { create: () => ({ draw() {} }), portraitPlayer: p => p };
+  w.MarePlayerVisual = { create: () => ({ draw() {} }), portraitPlayer: p => p };
   w.MareSocialUI = { createPortraits: () => (surface, p) => { painted.push(p.id); surface.dataset.ready = 'true'; } };
   w.MareGameSession = {
     controlled: true, data: { character: { id: 'captain' } },

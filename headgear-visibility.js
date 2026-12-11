@@ -4,10 +4,8 @@
   const modes={18:'partial',19:'full',129:'partial',136:'full',143:'partial',150:'partial',157:'full',164:'none',171:'partial',178:'none'};
   const policies=Object.freeze(Object.fromEntries(Object.entries(modes).map(([id,hairHideMode])=>[id,Object.freeze({hairHideMode,hairOcclusion:hairHideMode==='full'?'all':hairHideMode==='partial'?'crown':'none'})])));
   const equippedHead=player=>root.MareCosmeticArt?.selection(player)?.head??player?.equipment?.head;
-  function alwaysHidden(player){
-    const head=equippedHead(player),id=head?.def??head,look=player?.appearance96;
-    return player?.__femaleSharedReceiver!==true&&!['female','feminino'].includes(look?.gender??look?.body)&&(id===18||id===19);
-  }
+  // The V6 head mounts support both bodies; visibility belongs to the user.
+  const alwaysHidden=()=>false;
   const hidden=player=>alwaysHidden(player)||(player?.preferences?.hideHeadgear??player?.hideHeadgear)===true;
   function resolve(item,{hidden=false,model=null}={}){
     const id=typeof item==='object'?item?.def:item,equipped=id!==null&&id!==undefined&&id!=='original'&&id!=='none';

@@ -40,7 +40,7 @@ function coliseuHarness(){
   const layout=Object.freeze({width:3072,height:2304});
   const stage={prepare:async()=>{},ground(){h.order.push('ground');},props:()=>[{base:1100}],
     prop(){h.order.push('prop');},foreground(){h.order.push('foreground');},dispose(){}};
-  h.scope.MarePaperDoll96Lobby={create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,
+  h.scope.MarePlayerVisual={create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,
     drawPeer(c,actor,pose){h.order.push('actor:'+actor.id.split(':').at(-1));c.fillRect(pose.x,pose.y-80,24,80);return true;}})};
   h.scope.MareRankA={has:()=>true,preload:async()=>true,draw(c,state,seconds,enemies,layer){h.order.push(layer);}};
   const stroke=ctx.strokeText.bind(ctx);

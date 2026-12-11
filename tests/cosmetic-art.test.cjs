@@ -6,7 +6,7 @@ global.MareCosmetics=require('../cosmetics.js');
 require('../character-appearance.js');
 require('../headgear-visibility.js');
 const art=require('../cosmetic-art.js');
-const {selectWorldHDOnly}=require('../paper-doll-96-lobby.js');
+const {projectState}=require('../player-v6-runtime.js');
 
 const chosen=Object.fromEntries(MareCosmetics.demoIds.map(id=>[MareCosmetics.get(id).slot,id]));
 const equipment={head:{def:150},coat:{def:151},legs:{def:133},boots:{def:148},gloves:{def:25},weapon:{def:0}};
@@ -27,18 +27,16 @@ test('cosmetics alter only the HD projection and respect explicit hiding and tra
  const helmet18={...player,equipment:{...player.equipment,head:{def:18}}};
  assert.equal(MareHeadgear.hidden(helmet18),false);
  assert.equal(art.project(helmet18,art.selection(helmet18)).shown.head,chosen.head);
- assert.equal(MareHeadgear.hidden({...helmet18,cosmetics:null}),true);
+ assert.equal(MareHeadgear.hidden({...helmet18,cosmetics:null}),false);
  assert.equal(MareHeadgear.hidden({...helmet18,preferences:{hideHeadgear:true}}),true);
 });
 
-test('female actors retain the original HD selection with this kit equipped in old data',()=>{
- const source={id:'female-base',direction:'south',action:'idle'};
+test('female actors keep their V6 equipment when the male-only cosmetic kit is present in old data',()=>{
  const actor={equipment,cosmetics:{equipped:chosen},appearance96:{gender:'feminino'}};
- const options={direction:'south',action:'idle',consumer:'world'};
- const nativeHD={selectVisual(player){assert.equal(player,actor);return source;}};
- assert.equal(art.selection(actor),null);
- assert.equal(selectWorldHDOnly(nativeHD,null,actor,options),source);
- assert.equal(actor.equipment,equipment);
+ const before=JSON.stringify(actor);assert.equal(art.selection(actor),null);
+ const projected=projectState(actor,{direction:'south',action:'idle'});
+ assert.equal(projected.selection.body,'female');assert.equal(projected.selection.coat,'151');assert.equal(projected.selection.head,'150');
+ assert.equal(JSON.stringify(actor),before);
 });
 
 function fixture(body){
