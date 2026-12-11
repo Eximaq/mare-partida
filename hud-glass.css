@@ -4564,10 +4564,10 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 #app #floatingChat .port-chat-message { color:#f7f5f1; overflow-wrap:anywhere; }
 #app #floatingChat .port-chat-sender { padding:0; background:none; border:0; color:var(--faction-label-color,#f5f2ec); font:inherit; font-weight:800; text-align:left; overflow-wrap:anywhere; }
 #app.hud-nautical #floatingChat button.port-chat-sender:hover,#app.hud-nautical #floatingChat button.port-chat-sender:focus-visible { color:var(--faction-label-color,#f5f2ec); text-decoration:underline; outline:1px solid #c8a965; outline-offset:1px; }
-[data-faction="pirate"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#ff9999; }
-[data-faction="revolutionary"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#90e3a4; }
-[data-faction="government"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#f9f9f9; }
-[data-faction="marine"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#9bcaff; }
+.faction-label[data-faction-label="pirate"], [data-faction="pirate"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#ff9999; }
+.faction-label[data-faction-label="revolutionary"], [data-faction="revolutionary"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#90e3a4; }
+.faction-label[data-faction-label="government"], [data-faction="government"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#f9f9f9; }
+.faction-label[data-faction-label="marine"], [data-faction="marine"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#9bcaff; }
 #app #floatingChat .port-chat-tag { color:#e6ca8b; }
 #app #floatingChat .port-chat-status { padding:2px 5px; color:#e7cf9b; font-size:10px; }
 #app :is(.faction-emblem,.captain-faction-seal,.profile-faction-icon), #app img[src*="/faction-emblems/"] {

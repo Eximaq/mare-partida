@@ -24,6 +24,7 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH}),out=process.env.MARE_QA_DIR||'tmp/talents-online';fs.mkdirSync(out,{recursive:true});
  const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage(),errors=[],sent=[],receipts=new Set();let lost=false,reloaded=false;
+ await p.addLocatorHandler(p.locator('[data-kaizoku-guide=skip]'),button=>button.click());
  const tree=async()=>{await p.locator('.bottom-nav [data-panel=character]').click();await p.locator('[data-character-section=talents]').click();await p.waitForSelector('[data-talent-select]');};
  const stage=async()=>{await node().click();assert.equal(await p.locator('.confirmation-overlay').count(),0);};
  const confirm=async()=>{await p.locator('[data-talent-confirm]').click();};

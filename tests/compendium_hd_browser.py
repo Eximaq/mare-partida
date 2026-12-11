@@ -237,7 +237,9 @@ with sync_playwright() as p:
  # Touch opens the actual details panel rather than depending on hover.
  c=b.new_context(viewport=dict(width=393,height=852),is_mobile=True,has_touch=True)
  c.add_init_script("localStorage.setItem("+json.dumps(KEY)+","+json.dumps(json.dumps(seed))+")")
- q=c.new_page();q.on('pageerror',lambda e:errors.append(str(e)));q.clock.install();q.goto(os.environ.get('MARE_TEST_URL','http://127.0.0.1:8123/'));q.wait_for_load_state('networkidle');open_comp(q);ready(q)
+ q=c.new_page()
+ q.add_locator_handler(q.locator('[data-kaizoku-guide=skip]'),lambda button:button.click())
+ q.on('pageerror',lambda e:errors.append(str(e)));q.clock.install();q.goto(os.environ.get('MARE_TEST_URL','http://127.0.0.1:8123/'));q.wait_for_load_state('networkidle');open_comp(q);ready(q)
  assert len(catalog_pages(q)[0])==30,'Touch catalog must expose every page'
  q.locator('[data-compendium-rank=S]').tap()
  select(q,'akuma_gura_gura',touch=True)
@@ -254,7 +256,9 @@ with sync_playwright() as p:
  c=b.new_context(viewport=dict(width=1366,height=768))
  c.add_init_script("localStorage.setItem("+json.dumps(KEY)+","+json.dumps(json.dumps(seed))+")")
  c.route('**/items-hd/akuma_tori_phoenix.png*',lambda route:route.abort())
- q=c.new_page();q.on('pageerror',lambda e:errors.append(str(e)));q.clock.install();q.goto(os.environ.get('MARE_TEST_URL','http://127.0.0.1:8123/'));q.wait_for_load_state('networkidle');open_comp(q)
+ q=c.new_page()
+ q.add_locator_handler(q.locator('[data-kaizoku-guide=skip]'),lambda button:button.click())
+ q.on('pageerror',lambda e:errors.append(str(e)));q.clock.install();q.goto(os.environ.get('MARE_TEST_URL','http://127.0.0.1:8123/'));q.wait_for_load_state('networkidle');open_comp(q)
  find_card(q,'akuma_tori_phoenix')
  q.wait_for_function("document.querySelector('[data-compendium-art=akuma_tori_phoenix]').dataset.artError==='true'")
  select(q,'akuma_tori_phoenix')

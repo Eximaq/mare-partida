@@ -59,6 +59,11 @@ test(`Impel HD promotion from ${release} keeps saved positions, active encounter
  const before=await rows(f.pool,'character_world'),saved=await preserved(f.pool);
  // Migration 0118 adds empty storage without changing any prior inventory field.
  for(const row of saved.game_inventory)row.warehouse=[];
+ // 0136 derives each claim's day from the corresponding historical floor clear.
+ const days=(await f.pool.query(`SELECT character_id,floor,to_char(completed_at AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') AS day FROM mare_game.prison_floors`)).rows;
+ for(const row of [...saved.prison_floors,...saved.prison_milestones]){
+  row.cycle_day=days.find((d:any)=>d.character_id===row.character_id&&d.floor===row.floor).day;
+ }
  await applyMigrations(f.pool);
  const after=await rows(f.pool,'character_world');
  for(const old of before){
@@ -88,6 +93,11 @@ test(`Impel HD promotes ${release} weekly return snapshots without changing thei
  }
  const before=await rows(f.pool,'weekly_boss_members'),saved=await preserved(f.pool),events=await rows(f.pool,'weekly_boss_events');
  for(const row of saved.game_inventory)row.warehouse=[];
+ // 0136 derives each claim's day from the corresponding historical floor clear.
+ const days=(await f.pool.query(`SELECT character_id,floor,to_char(completed_at AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') AS day FROM mare_game.prison_floors`)).rows;
+ for(const row of [...saved.prison_floors,...saved.prison_milestones]){
+  row.cycle_day=days.find((d:any)=>d.character_id===row.character_id&&d.floor===row.floor).day;
+ }
  await applyMigrations(f.pool);
  const after=await rows(f.pool,'weekly_boss_members');
  for(const old of before)assert.deepEqual(after.find((r:any)=>r.character_id===old.character_id),old.return_world.rulesHash===priorWorld?{...old,return_world:{...old.return_world,rulesHash:W.rulesHash}}:old);

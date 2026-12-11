@@ -16,8 +16,8 @@ const hook='  window.__creationQA={get game(){return game},classes,factions,crea
  await p.locator('#characterName').fill('Navegante');
  for(const id of factions){
   await p.locator('#factionStep [data-faction="'+id+'"]').click();
-  const result=await p.evaluate(id=>{const f=__creationQA.factions[id],card=document.querySelector('#factionStep [data-faction="'+id+'"]'),summary=document.querySelector('#creationFactionSummary');return {name:f.name,bonus:f.bonus,card:card.innerText,summary:summary.innerText,selected:card.getAttribute('aria-pressed')};},id);
-  assert(result.card.includes(result.name)&&result.summary.includes(result.name));assert(result.card.includes(result.bonus)&&result.summary.includes(result.bonus));assert.equal(result.selected,'true');
+  const result=await p.evaluate(id=>{const f=__creationQA.factions[id],card=document.querySelector('#factionStep [data-faction="'+id+'"]'),summary=document.querySelector('#creationFactionSummary');return {label:MareUI.factionText(id),bonus:f.bonus,card:card.innerText,summary:summary.innerText,selected:card.getAttribute('aria-pressed')};},id);
+  assert(result.card.includes(result.label)&&result.summary.includes(result.label),JSON.stringify(result));assert(result.card.includes(result.bonus)&&result.summary.includes(result.bonus));assert.equal(result.selected,'true');
  }
  await p.locator('#factionStep [data-faction="pirate"]').click();
  await p.locator('#factionStep img').evaluateAll(es=>Promise.all(es.map(e=>e.decode())));
@@ -71,7 +71,7 @@ const hook='  window.__creationQA={get game(){return game},classes,factions,crea
  await p.reload();await p.waitForFunction(()=>__creationQA.game);assert.equal(await p.evaluate(()=>__creationQA.game.name),'Navegante');
  // Editing preview must keep the original save intact until final confirmation.
  const original=await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1'));
- await p.evaluate(()=>__creationQA.create(true));await p.locator('[data-faction="marine"]').click();await p.locator('#nextToClass').click();await p.locator('[data-class="healer"]').click();
+ await p.evaluate(()=>__creationQA.create());await p.locator('#characterName').fill('Curandeira');await p.locator('[data-faction="marine"]').click();await p.locator('#nextToClass').click();await p.locator('[data-class="healer"]').click();
  assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),original);
  await p.locator('#nextToAppearance').click();
  await p.locator('#creation-gender').selectOption('feminino');

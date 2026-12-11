@@ -16,7 +16,7 @@ const previousBattle='5fa0fe9ceb9c07af9b4b3510e97b31edcb816034683ee0eb8f2af4da7b
 
 async function actor(service:any){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'Enies',classId:'sword',factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'Enies '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
  const lease=await service.acquireControl(login.token,c.id);
  const read=()=>service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});

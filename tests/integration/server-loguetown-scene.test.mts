@@ -59,12 +59,16 @@ test('Loguetown migration reanchors only recognized city saves and preserves pro
      direction='left',started_at='2026-11-01T12:00:00Z',motion_until='2026-11-01T12:00:30Z' WHERE character_id=$1`,[a.c.id,i===2?'f'.repeat(64):priorWorld,i===1?'enies-lobby-01':'loguetown',area]);
    }
    const before=await snapshot(f.pool),expected=structuredClone(before);
+   // The historical XP migrations fence commands recorded before the curve changed.
+   for(const row of expected.characters)row.state_version=(BigInt(row.state_version)+2n).toString();
+   // Migration 0081 appends these defaults without changing earned progress.
+   for(const row of expected.character_progression)Object.assign(row,{drop_boost_until:null,xp_boost_percent:100});
+   // Migration 0118 adds an empty warehouse; every prior inventory field stays intact.
+   for(const row of expected.game_inventory)row.warehouse=[];
    for(const a of people.slice(0,2))expected.character_world.find((r:any)=>r.character_id===a.c.id).rules_hash=W.rulesHash;
    const city=expected.character_world.find((r:any)=>r.character_id===people[0]!.c.id);Object.assign(city,{x:2048,y:2736,path:[],speed:0,motion_until:city.started_at});
-   const pending=[sceneMigration,'0068_arlong_park_hd_map.sql','0069_baratie_hd_map.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql'];
-   for(const name of pending)await copyFile(new URL(name,source),join(directory,name));
-   assert.deepEqual(await applyMigrations(f.pool,directory),pending);assert.deepEqual(await snapshot(f.pool),expected);
-   assert.deepEqual(await applyMigrations(f.pool,directory),[]);await f.pool.query(await readFile(new URL(sceneMigration,source),'utf8'));assert.deepEqual(await snapshot(f.pool),expected);
+   assert.deepEqual(await applyMigrations(f.pool),(await readdir(source)).filter(name=>/^\d{4}_.+\.sql$/.test(name)&&name>=sceneMigration).sort());assert.deepEqual(await snapshot(f.pool),expected);
+   assert.deepEqual(await applyMigrations(f.pool),[]);await f.pool.query(await readFile(new URL(sceneMigration,source),'utf8'));assert.deepEqual(await snapshot(f.pool),expected);
    const resumed=await people[0]!.read();assert.deepEqual(resumed.world.position,{x:2048,y:2736});assert.equal(resumed.battle.rulesHash,E.rulesHash);
    for(const key of ['hp','energy','cooldowns','hunts'])assert.deepEqual(resumed.battle[key],originals[0][key],key);
    preservedMobs(resumed.battle.mobs,originals[0].mobs);assert.equal(resumed.battle.pending,null);assert.deepEqual(resumed.battle.projectiles,[]);

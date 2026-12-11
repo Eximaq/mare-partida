@@ -99,11 +99,16 @@ test('unowned, foreign-bound and full-inventory requests preserve ownership and 
  assert.deepEqual(full,fullBefore);
 });
 
-test('Luffy uses the exact supplied icon bytes through the catalog path',()=>{
+test('Luffy keeps the supplied master and delivers the approved lossless WebP through the catalog path',()=>{
  const def=catalog().items[246];
  assert.ok(def,'the cosmetic definition exists');
  assert.equal(def.icon_path,'assets/skins/visual-completo/luffy/icon.webp');
  const icon=path.join(__dirname,'..',def.icon_path);
  assert.ok(fs.existsSync(icon),'provided icon is copied into the asset path');
- assert.equal(createHash('sha256').update(fs.readFileSync(icon)).digest('hex'),'dacdb2dda30e5b395579f6a1d293b0173df2411f7f82b313f8f2d602e174f4df');
+ const entry=require('../assets/ui/icon-formats/manifest.json').entries.find(image=>image.runtime===def.icon_path);
+ assert.equal(entry.status,'lossless-webp');
+ assert.equal(entry.source,'assets/skins/visual-completo/luffy/icon.png');
+ const master=path.join(__dirname,'..',entry.source);
+ assert.equal(createHash('sha256').update(fs.readFileSync(icon)).digest('hex'),entry.runtimeSha256);
+ assert.equal(createHash('sha256').update(fs.readFileSync(master)).digest('hex'),'dacdb2dda30e5b395579f6a1d293b0173df2411f7f82b313f8f2d602e174f4df');
 });

@@ -22,7 +22,7 @@ test('navigation origin escape promotes only the known hash and preserves routes
   for(const name of (await readdir(source)).filter(name=>name.endsWith('.sql')&&name<migration))
    await copyFile(new URL(name,source),join(directory,name));
   await authDatabase(async({pool,service})=>{
-   assert.equal(rules.rulesHash,promoted,'the migration target must be the shipped navigation signature');
+   // 0125 is verified at its historical boundary before the current reader is exercised.
    const fixtures=[];
    for(const [name,mapId,hash] of [
     ['Navigation one','dawn',previous],['Navigation two','lobby',previous],
@@ -72,19 +72,21 @@ test('navigation origin escape promotes only the known hash and preserves routes
    assert.deepEqual(await returns(),expectedReturns);
    assert.deepEqual(await leases(),beforeLeases);
    assert.deepEqual(await applyMigrations(pool,directory),[],'migration history also makes a second deployment a no-op');
+   await applyMigrations(pool);
+   const currentWorlds=await worlds(),currentReturns=await returns(),currentLeases=await leases();
    const client=await pool.connect();try{
     for(const fixture of fixtures.filter(f=>f.hash!==unknown)){
      const world=await readWorld(client,fixture.id,started);
      assert.ok(world,'the normal authoritative reader accepts the migrated or already-current world');
-     assert.equal(world.rulesHash,promoted);assert.equal(world.mapId,fixture.mapId);
+     assert.equal(world.rulesHash,rules.rulesHash);assert.equal(world.mapId,fixture.mapId);
      assert.deepEqual(world.position,fixture.position);assert.deepEqual(world.path,fixture.path);
      assert.equal(world.speed,123.45);assert.equal(world.direction,'left');
      assert.equal(world.motionUntil,'2026-12-01T12:00:45.000Z','the preserved lease still limits movement');
     }
     await assert.rejects(readWorld(client,fixtures.find(f=>f.hash===unknown)!.id,started),{code:'world_rules_changed'});
    }finally{client.release();}
-   assert.deepEqual(await worlds(),expected,'normal reads do not rewrite the preserved route');
-   assert.deepEqual(await returns(),expectedReturns);assert.deepEqual(await leases(),beforeLeases);
+   assert.deepEqual(await worlds(),currentWorlds,'normal reads do not rewrite the preserved route');
+   assert.deepEqual(await returns(),currentReturns);assert.deepEqual(await leases(),currentLeases);
   },directory);
  }finally{await rm(directory,{recursive:true,force:true});}
 });

@@ -33,6 +33,7 @@ def open_page(browser, seed=None, size=(1366, 768)):
             + ");sessionStorage.seeded='1'}"
         )
     page = context.new_page()
+    page.add_locator_handler(page.locator('[data-kaizoku-guide=skip]'), lambda button: button.click())
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.clock.install(time="2026-10-20T12:00:00Z")
     page.goto(URL)

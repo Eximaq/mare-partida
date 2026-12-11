@@ -178,7 +178,7 @@ jobs:
           assert.equal(getGameCatalog().slots.length, 13);
           assert(getGameCatalog().slots.includes('visual_completo'));
           assert.equal(getGameCatalog().capacity, 250);
-          assert.equal(getGameCatalog().rulesHash, 'fd54bb777e856052ec7882f99cfd69d46fa770fe8979201871ad6895fb7f6351');
+          assert.equal(getGameCatalog().rulesHash, '21925e08e57863dd6d98d7e0436ff57198c7d2e3b5e3281ca50bc0f1c59aff3a');
           assert.notEqual(process.getuid(), 0);
           for (const path of ['/app/.env', '/app/.git', '/app/game.js', '/app/node_modules/typescript']) {
             assert.equal(existsSync(path), false, path);

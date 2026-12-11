@@ -46,7 +46,7 @@ from player_v6_release import MODULES as PLAYER_V6_MODULES
 tree=ast.parse(Path(${JSON.stringify(path.join(ROOT, 'tools/build_pages.py'))}).read_text())
 scope={'ROOT':Path(${JSON.stringify(source)}),'OUT':Path(${JSON.stringify(out)}),
        'Path':Path,'shutil':shutil,'hashlib':hashlib,'re':re,'json':json,'PLAYER_V6_MODULES':PLAYER_V6_MODULES,
-       'include_reviews':False,'args':SimpleNamespace(static_demo=False)}
+       'retired_ui_icon_inputs':set(),'retired_runtime_inputs':set(),'include_reviews':False,'args':SimpleNamespace(static_demo=False)}
 def assigned(node,names):
     targets=node.targets if isinstance(node,ast.Assign) else [node.target] if isinstance(node,ast.AugAssign) else []
     return any(isinstance(target,ast.Name) and target.id in names for target in targets)
@@ -92,7 +92,7 @@ print(json.dumps(sorted(p.relative_to(scope['OUT']).as_posix() for p in scope['O
       const [unit, offset, size, mime] = catalog.files[relative];
       const [resource, unitSize, hash] = catalog.units[unit];
       const published = fs.readFileSync(path.join(out, resource));
-      assert.equal(mime, 'image/png');
+      assert.equal(mime, (relative.endsWith('.webp')?'image/webp':'image/png'));
       assert.equal(published.length, unitSize);
       assert.equal(digest(published), hash, `${relative} installation hash`);
       assert.deepEqual(published.subarray(offset, offset + size), fs.readFileSync(path.join(ROOT, relative)),
@@ -156,7 +156,7 @@ write_catalog(Path(${JSON.stringify(out)}),set(),[],pages_asset_ref=${JSON.strin
       const bytes = fs.readFileSync(path.join(ROOT, relative));
       const [unit, offset, size, mime] = catalog.files[relative];
       assert.deepEqual(catalog.units[unit], [relative, bytes.length, digest(bytes), true]);
-      assert.deepEqual([offset, size, mime], [0, bytes.length, 'image/png']);
+      assert.deepEqual([offset, size, mime], [0, bytes.length, (relative.endsWith('.webp')?'image/webp':'image/png')]);
       assert.equal(fs.existsSync(path.join(out, relative)), false, `${relative} must leave the compact local payload`);
     }
     for (const relative of [...runtime, metadata]) {
@@ -211,7 +211,7 @@ write_catalog(Path(${JSON.stringify(out)}),set(),[],pages_asset_ref=${JSON.strin
       assert.ok(pending, 'the original same-origin Image URL is handled by the bound worker');
       const response = await pending;
       assert.equal(response.status, 200);
-      assert.equal(response.headers.get('Content-Type'), 'image/png');
+      assert.equal(response.headers.get('Content-Type'), (relative.endsWith('.webp')?'image/webp':'image/png'));
       assert.deepEqual(Buffer.from(await response.arrayBuffer()), fs.readFileSync(path.join(ROOT, relative)));
     }
     for (const relative of sheets) await imageResponse(relative);

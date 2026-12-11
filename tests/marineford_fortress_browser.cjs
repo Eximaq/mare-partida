@@ -137,7 +137,9 @@ function assertWalk(w,label){
  let page,phase='boot';const errors=[],missing=[],results={viewports:[],destinations:[],journeys:[],playerFrames:[]};
  try{
   const preparePage=async context=>{
-   const next=await context.newPage();next.setDefaultTimeout(30000);next.on('pageerror',e=>errors.push(e.message));
+   const next=await context.newPage();
+   await next.addLocatorHandler(next.locator('[data-kaizoku-guide=skip]'),button=>button.click());
+   next.setDefaultTimeout(30000);next.on('pageerror',e=>errors.push(e.message));
    next.on('response',r=>{if(r.status()>=400&&/marineford|map-depth\/objects|squard|onigumo|little-oars-jr|izo|vista|jozu/.test(r.url()))missing.push({status:r.status(),url:r.url()});});
    // Read the actual served build; a stale dist must fail without borrowing checkout code.
    await next.route('**/game.js*',async route=>{const response=await route.fetch();await route.fulfill({response,body:instrument(await response.text())});});

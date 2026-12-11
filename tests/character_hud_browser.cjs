@@ -56,7 +56,7 @@ const hook="  window.__hudQA={get game(){return game},get world(){return world},
   if(i===0||i===4)await p.screenshot({path:path.join(out,'hud-'+faction+'-tier-'+(i+1)+'.png')});
   assert(await p.locator('#hudHierarchyTitle').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'title fits '+titles[i]);
   await p.waitForFunction(()=>document.getElementById('hudRankArt').complete&&document.getElementById('hudRankArt').naturalWidth>0);
-  assert.match(await p.locator('#hudFactionEmblem').getAttribute('src'),new RegExp('/'+faction+'.png$'));
+  assert.match(await p.locator('#hudFactionEmblem').getAttribute('src'),new RegExp('/'+faction+'\\.webp$'));
  }
  await p.evaluate(async()=>{__hudQA.game.factionId='pirate';__hudQA.game.hierarchyFaction='pirate';__hudQA.game.hierarchyTier=3;__hudQA.game.level=75;await __hudQA.promote();__hudQA.refresh()});
  assert.equal(await p.locator('#hudHierarchyTitle').textContent(),'Supernova','existing promotion immediately updates HUD');

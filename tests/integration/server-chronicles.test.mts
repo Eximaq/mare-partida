@@ -143,8 +143,11 @@ test('A mixed-level Party admits a member below the guardian level and credits t
  await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{auto}','false') WHERE character_id=$1",[leader.id]);
  await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',speed=0 WHERE character_id=$1",[member.id,boss.x-20,boss.y]);
  await f.pool.query("UPDATE mare_game.chronicles_encounters SET simulation=jsonb_set(simulation,'{mobs,0,hp}',to_jsonb(1)) WHERE id=$1",[room.id]);
- let status='active';for(let n=0;n<8&&status==='active';n++){
-  await f.pool.query("UPDATE mare_game.chronicles_encounters SET tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[room.id]);await tickChroniclesBattles(f.pool);
+ // Allow the real attack windup to elapse before polling for settlement.
+ const deadline=Date.now()+12000;
+ let status='active';while(status==='active'&&Date.now()<deadline){
+  await new Promise(resolve=>setTimeout(resolve,150));
+  await tickChroniclesBattles(f.pool);
   status=(await f.pool.query('SELECT status FROM mare_game.chronicles_encounters WHERE id=$1',[room.id])).rows[0].status;
  }
  assert.equal(status,'won');

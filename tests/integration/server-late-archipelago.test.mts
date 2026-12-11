@@ -20,7 +20,7 @@ const newIslands=[
 
 async function actor(service:any){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'GrandLine',classId:'sword',factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'GrandLine '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
  const lease=await service.acquireControl(login.token,c.id),read=()=>service.onlineState(login.token,c.id);
  const doit=async(action:string,payload:any={})=>service.command(login.token,c.id,{
   requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,
@@ -67,21 +67,27 @@ test('migrations 0063–0078 preserve active saves and receipts while admitting 
    await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{rulesHash}',to_jsonb($2::text)) WHERE character_id=$1",[unknown.c.id,'e'.repeat(64)]);
    await f.pool.query('DROP TABLE mare_game.sword_collections');
    const before=await persisted(f.pool),expected=structuredClone(before);
-   expected.character_world.find((r:any)=>r.character_id===a.c.id).rules_hash=world.rulesHash;
+   expected.character_world.find((r:any)=>r.character_id===a.c.id).rules_hash='a24fd0cc9dd735b8be11a4103dc358877599de95a45c8c0036b841c254e5f6c8';
    expected.character_battles.find((r:any)=>r.character_id===a.c.id).simulation.rulesHash=lateBattle;
-   const pending=['0063_late_archipelago.sql','0064_sword_compendium.sql','0065_skypiea_celestial_map.sql','0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0068_arlong_park_hd_map.sql','0069_baratie_hd_map.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql'];
+   const pending=(await readdir(source)).filter(name=>/^\d{4}_.+\.sql$/.test(name)&&name>='0063'&&name<'0080').sort();
+   for(const row of expected.characters)row.state_version=(BigInt(row.state_version)+2n).toString();
    for(const name of pending)await copyFile(new URL(name,source),join(directory,name));
    assert.deepEqual(await applyMigrations(f.pool,directory),pending);
    assert.deepEqual(await persisted(f.pool),expected);
    assert.deepEqual(await applyMigrations(f.pool,directory),[]);
    await f.pool.query(await readFile(new URL('0063_late_archipelago.sql',source),'utf8'));
    assert.deepEqual(await persisted(f.pool),expected);
+   // Read the historical save through today's API only after all later migrations.
+   await applyMigrations(f.pool);
+   const upgraded=await persisted(f.pool);
+   for(const table of ['character_commands','world_battle_rewards','dungeon_victories','dungeon_claims'])
+    assert.deepEqual(upgraded[table],before[table],table+' receipts survive the full upgrade');
    const resumed=await a.read();
    assert.deepEqual(resumed.battle.mobs,battle.mobs);assert.deepEqual(resumed.battle.pending,battle.pending);
    assert.deepEqual(resumed.battle.cooldowns,battle.cooldowns);assert.equal(resumed.battle.hp,battle.hp);
    for(const [id,ledger] of Object.entries(battle.hunts.areas))assert.deepEqual(resumed.battle.hunts.areas[id],ledger);
    for(const id of newIslands)assert.deepEqual(resumed.battle.hunts.areas[id],{kills:0,bosses:0,firstRewardClaimed:false,bossReadyAt:0,respawns:{}});
-   assert.deepEqual(resumed.originalInventory,active.originalInventory);
+   assert.deepEqual(resumed.originalInventory,{...active.originalInventory,warehouse:[]});
    await assert.rejects(unknown.read(),{code:'world_rules_changed'});
    // Exercise the real SQL constraints, then load the complete public snapshot.
    // Combat victory/reward behavior is already covered by the dungeon suite.
