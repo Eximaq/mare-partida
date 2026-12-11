@@ -24,7 +24,7 @@ function fixture({auto=true,scene='hunt',online=false,prison=false}={}){
   MareHunt:{get:area=>area==='beach'?{}:null},
   navigator:()=>nav,toast:text=>notices.push(text),updateUI:()=>{},onlineWorldCommand:(action,payload)=>sent.push({action,payload}),
   travelPath:[],lobbyAction:null,lobbyDestination:null,conchasRouteReplans:0,keys:new Set(['arrowright']),
-  session:{},cobyDialog:{open:false},cobyTrigger:null,guide:{minimized:()=>false},document:{activeElement:{tagName:'DIV',closest:()=>null}},
+  session:{},cobyDialog:{open:false},cobyTrigger:null,guide:{minimized:()=>false},document:{querySelector:()=>null,activeElement:{tagName:'DIV',closest:()=>null}},
   currentPanel:null,hoyaActive:()=>false,ryuSkillActive:()=>false,wolfSkillActive:()=>false,bisonSkillActive:()=>false,
   nekoSkillActive:()=>false,ushiSkillActive:()=>false,actionLocked:()=>false,betaEquipped:()=>false,getDerived:()=>({moveSpeed:100}),
   $:()=>({classList:{contains:()=>true}}),returnLobby:()=>sent.push({action:'world.return'})

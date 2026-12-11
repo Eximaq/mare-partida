@@ -14,17 +14,17 @@ function block(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);
 // Only the HTTP boundary waits: the real session creates/version-checks intents.
 const declarations=[
  block('  let onlineWorldFrame=','\n  let onlineUI='),
- block('  function walkTo(','  function navigateEntity('),
+ block('  function previewOnlineWalk(','  function navigateEntity('),
  block('  function enterOnlineCombat(','  function applyOnlineEquipment('),
  block('  function isGodValleyCombat(','  function manualDuelAttack('),
  block('  function syncOnlineGame(','  function tickOnline('),
 ].join('\n');
 
-async function fixture({duel=true,valley=false,locked=false,prediction=false}={}){
+async function fixture({duel=true,valley=false,locked=false,prediction=false,area='beach'}={}){
  if(valley)duel=false;
  const character={id:SELF,name:'Navegante',classId:'sword',factionId:'pirate'},saved=new Map(),commands=[],waiting=[],frames=[],errors=[];
  let seq=0,failRead=false,clock=1000;
- const mapId=duel?'dressrosa-colosseum':valley?'good-valley':'beach';
+ const mapId=duel?'dressrosa-colosseum':valley?'good-valley':area;
  const world={mapId,area:mapId,position:{x:400,y:500},path:[],speed:100,direction:'right',serverNow:AT,motionUntil:AT};
  const peer={id:OTHER,name:'Rival',classId:'sword',factionId:'marine',level:50,hp:100,maxHp:100,connected:true,instanceId:ROOM,world:{...world,position:{x:600,y:500}}};
  const online={state:{characterId:SELF,version:7,level:50,gold:'0',experience:'0'},sync:{protocol:2},party:{group:null,invites:[]},lobby:null,world,battle:{hp:100,duelInstanceId:duel?ROOM:null,godValleyInstanceId:valley?ROOM:null},
@@ -50,9 +50,9 @@ async function fixture({duel=true,valley=false,locked=false,prediction=false}={}
  const presentation=UI.createWorldPresentation(prediction?{walk:true,predict:true,route:(_from,to)=>[{...to}]}:{});presentation.update(world,1000);
  const scope={ONLINE_GAME:client,MareOnlineGameUI:UI,GameDuel,game:null,session:{},keys:new Set(),currentPanel:null,autoPlay:false,
   onlineUI:{error(error){errors.push(error.code);}},onlineAttackWorking:false,onlineEncounterId:null,onlineProjectionSnapshot:null,
-  world:{hero:{...world.position},time:1,target:null,mobs:[{id:OTHER,x:600,y:500,alive:true,hp:100},{id:NEXT,x:650,y:500,alive:true,hp:100}]},scene:duel||valley?'battlefield':'hunt',lobbyAction:null,lobbyDestination:null,
+  world:{hero:{...world.position},time:1,target:null,mobs:[{id:OTHER,x:600,y:500,alive:true,hp:100},{id:NEXT,x:650,y:500,alive:true,hp:100}]},scene:duel||valley?'battlefield':area==='lobby'?'lobby':'hunt',lobbyAction:null,lobbyDestination:null,
   document:{hidden:false},performance:{now:()=>clock},actionLocked:()=>locked,mapKey:()=>client.data?.online.world?.mapId,
-  getDerived:()=>({moveSpeed:100,range:60}),navigator:()=>({move(target,dx,dy){target.x+=dx;target.y+=dy;}}),
+  getDerived:()=>({moveSpeed:100,range:60}),navigator:()=>({clear:()=>true,move(target,dx,dy){target.x+=dx;target.y+=dy;}}),
   frame:{snapshot:world,received:1000,presentation},closePanel(){},distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)};
  vm.createContext(scope);vm.runInContext(declarations+'\nonlineWorldFrame=frame;',scope);
  client.subscribe(()=>scope.syncOnlineGame());
@@ -65,7 +65,7 @@ async function fixture({duel=true,valley=false,locked=false,prediction=false}={}
   online.state.version=version;pending.resolve(reply({error:code},code==='command_rate_limited'?429:409));await turn();
  }
  async function finishFrame(index=0,change=()=>{}){const frame=frames[index];assert.ok(frame);change(frame.body);frame.resolve(reply(frame.body));await turn();}
- return {scope,client,commands,online,character,finish,reject,finishFrame,errors,advance(ms){clock+=ms;scope.tickOnlineWorld();},failRead(value){failRead=value;}};
+ return {scope,client,commands,online,character,finish,reject,finishFrame,errors,elapse(ms){clock+=ms;},advance(ms){clock+=ms;scope.tickOnlineWorld();},failRead(value){failRead=value;}};
 }
 
 test('duel arrow input still submits movement while an attack pose is active',async()=>{
@@ -138,6 +138,40 @@ test('busy ordinary world clicks keep their existing rejection instead of joinin
  const f=await fixture({duel:false});const pending=f.client.command('battle.target',{targetId:OTHER});await turn();
  assert.equal(f.scope.walkTo({x:600,y:550}),false);await f.finish();await pending;assert.equal(f.commands.length,1);
 });
+
+test('an old queued click cannot restart walking after releasing a direction key',async()=>{
+ const f=await fixture({duel:false});
+ f.scope.keys.add('arrowright');f.advance(0);await turn();
+ f.elapse(45);await f.finish();f.elapse(15);f.scope.walkTo({x:250,y:500});
+ f.scope.keys.clear();f.advance(70);await turn();f.elapse(45);await f.finish(1);
+ f.advance(92);await turn();
+ assert.deepEqual(f.commands.map(c=>c.action),['world.move','world.stop']);
+});
+
+for(const area of ['lobby','dawn']){
+ test(area+': a fresh click between the send deadline and the next frame replaces the waiting destination',async()=>{
+  const f=await fixture({duel:false,area});
+  const a={x:750,y:500},b={x:180,y:500},c={x:500,y:750};
+  f.scope.walkTo(a);await turn();f.elapse(45);await f.finish();
+  f.elapse(15);f.scope.walkTo(b);await turn();
+  assert.equal(f.commands.length,1,'B must wait during the movement send interval');
+  // Input can arrive after 125 ms but before requestAnimationFrame drains B.
+  f.elapse(70);f.scope.walkTo(c);await turn();f.elapse(45);await f.finish(1);
+  f.advance(92);await turn();
+  assert.deepEqual(f.commands.map(cmd=>cmd.payload),[a,c],'a late frame must never send B after C');
+ });
+ test(area+': rapid clicks during a slow movement receipt send only the last destination',async()=>{
+  const f=await fixture({duel:false,area});
+  const a={x:750,y:500},c={x:500,y:750};
+  f.scope.walkTo(a);await turn();
+  for(let i=0;i<8;i++){f.elapse(20);f.scope.walkTo({x:200+i,y:500});}
+  f.scope.walkTo(c);await turn();assert.equal(f.commands.length,1);
+  f.elapse(60);await f.finish();await turn();
+  assert.deepEqual(f.commands.map(cmd=>cmd.payload),[a,c]);
+  assert.equal(f.commands[1].expectedVersion,8);
+  await f.finish(1);
+ });
+}
 
 test('a delayed frame cannot restore a previous duel or its queued movement after a newer snapshot',async()=>{
  const f=await fixture(),frame=f.client.readFrame();await turn();

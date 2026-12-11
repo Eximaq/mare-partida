@@ -19,7 +19,8 @@
   } else {
     void loading?.prepare();
   }
-  let onlineWorldFrame=null,onlineMoveKeys='',onlineNextMove=0,onlineMoveWorking=false,onlinePvpMovement=null,onlinePvpInputSeq=0,onlinePvpSelection=null;
+  let onlineWorldFrame=null,onlineMoveKeys='',onlineNextMove=0,onlineMoveWorking=null,onlinePvpMovement=null,onlinePvpInputSeq=0,onlinePvpSelection=null;
+  let queuedOnlineWalk=null,onlineMoveSendAt=0;
   let onlineUI=null,onlineAttackWorking=false,onlineEncounterId=null,onlineInventoryStamp=null,inventoryProjection=null,inventoryViewKey=null;
   const classCombat=MareCombatRegistry.create({sprites:MareFactionSprites,animation:MareCombatAnimation,loadVisuals:false});
   const DEV_ACTIVE=!ONLINE_GAME&&MareDev.active(location.search);
@@ -404,25 +405,90 @@
     const offset=phoneMenuInset?Math.max(0,phoneMenuInset+combatVisualHeight(world.hero)+60-H/2):0;
     return offset?{x:focus.x,y:focus.y-offset}:focus;
   }
+  function previewOnlineWalk(point,stop=false){
+    const presentation=onlineWorldFrame?.presentation;
+    if(!presentation?.predict||onlineWorldFrame.special||!ONLINE_GAME.controlled||!ONLINE_GAME.available||actionLocked()||game.hp<=0||session.respawn>0)return null;
+    const id=presentation.predict(point,performance.now(),{speed:getDerived().moveSpeed,stop});
+    return id===null?null:{presentation,id};
+  }
+  function deferOnlineWalk(){
+    return onlineMoveWorking==='world.move'||onlineMoveWorking==='world.stop'||
+      (!onlineMoveWorking&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending&&performance.now()<onlineMoveSendAt);
+  }
   function isArchipelagoHunt(){
     const battle=ONLINE_GAME?.data?.online.battle;
     return scene==='hunt'&&!impelRun&&!dungeonRun&&!!MareHunt.get(game?.area)&&!battle?.weeklyBossInstanceId&&!battle?.godValleyInstanceId&&!battle?.chroniclesInstanceId&&!battle?.duelInstanceId&&!battle?.crewExpeditionInstanceId;
   }
-  function walkTo(point,action=null){
+  function walkTo(point,action=null,preview=null){
     if(autoPlay&&isArchipelagoHunt()){
       if(action?.kind==='return'){returnLobby();return true;}
       toast('Desative a caçada automática para caminhar.');return false;
     }
     if(ONLINE_GAME?.data?.online.world){
-      if(!ONLINE_GAME.controlled||(ONLINE_GAME.busy||ONLINE_GAME.pending)&&!onlinePvpMovementContext())return false;
-      if(onlinePvpMovementContext()){onlineMoveKeys='';onlineNextMove=0;}
-      lobbyAction=action;lobbyDestination=point;void onlineWorldCommand('world.move',{x:point.x,y:point.y});return true;
+      if(!ONLINE_GAME.controlled||!ONLINE_GAME.available)return false;
+      if(onlinePvpMovementContext()){
+        onlineMoveKeys='';onlineNextMove=0;lobbyAction=action;lobbyDestination=point;
+        void onlineWorldCommand('world.move',{x:point.x,y:point.y});return true;
+      }
+      if(deferOnlineWalk()){
+        const {character,online}=ONLINE_GAME.data;
+        queuedOnlineWalk={point,action,characterId:character.id,mapId:online.world.mapId,preview:preview||previewOnlineWalk(point)};
+        lobbyAction=null;
+        return true;
+      }
+      if(onlineMoveWorking||ONLINE_GAME.busy||ONLINE_GAME.pending)return false;
+      lobbyAction=action;lobbyDestination=point;void onlineWorldCommand('world.move',{x:point.x,y:point.y},false,preview||previewOnlineWalk(point));return true;
     }
     const path=navigator().path(world.hero,point);
     if(!path.length){toast('Nao ha caminho livre ate esse ponto.');return false;}
     travelPath=path;lobbyDestination={...path[path.length-1]};lobbyAction=action;conchasRouteReplans=0;
     if(scene==='hunt'){autoPlay=false;world.target=null;updateUI();}
     return true;
+  }
+  // Keyboard intent has no click destination or NPC arrival action. It only
+  // shares the bounded transport/acknowledgement queue with pointer movement.
+  function moveOnlineKeyboard(dx,dy,preview=null){
+    if(!ONLINE_GAME.controlled||!ONLINE_GAME.available)return false;
+    const now=performance.now(),actor=onlineWorldFrame.presentation.sample(now),target={x:actor.x,y:actor.y};
+    const length=Math.hypot(dx,dy);if(!length)return stopOnlineWalk(preview);
+    const nav=navigator(),distance=getDerived().moveSpeed*2.5,point=n=>({x:actor.x+dx/length*n,y:actor.y+dy/length*n});
+    let reach=distance;
+    // A keyboard direction is a clear corridor, not a far click destination.
+    // Sliding a 2.5s target around a corner invokes A* and may turn before contact.
+    if(!nav.clear(actor,point(reach))){let blocked=reach;reach=0;while(blocked-reach>.5){const middle=(reach+blocked)/2;if(nav.clear(actor,point(middle)))reach=middle;else blocked=middle;}}
+    Object.assign(target,point(reach));
+    if(Math.hypot(target.x-actor.x,target.y-actor.y)<=1)return stopOnlineWalk();
+    lobbyAction=null;lobbyDestination=null;
+    if(deferOnlineWalk()){
+      const {character,online}=ONLINE_GAME.data;
+      queuedOnlineWalk={keyboard:{dx,dy},point:target,characterId:character.id,mapId:online.world.mapId,preview:preview||previewOnlineWalk(target)};
+      return true;
+    }
+    if(onlineMoveWorking||ONLINE_GAME.busy||ONLINE_GAME.pending)return false;
+    void onlineWorldCommand('world.move',target,false,preview||previewOnlineWalk(target));return true;
+  }
+  function stopOnlineWalk(preview=null){
+    if(!ONLINE_GAME.controlled||!ONLINE_GAME.available)return false;
+    if(deferOnlineWalk()){
+      const {character,online}=ONLINE_GAME.data;
+      queuedOnlineWalk={stop:true,characterId:character.id,mapId:online.world.mapId,preview:preview||previewOnlineWalk(null,true)};
+    }else{
+      if(onlineMoveWorking||ONLINE_GAME.busy||ONLINE_GAME.pending)return false;
+      void onlineWorldCommand('world.stop',{},false,preview||previewOnlineWalk(null,true));
+    }
+    lobbyAction=null;lobbyDestination=null;return true;
+  }
+  function flushOnlineWalk(){
+    if(!queuedOnlineWalk||onlineMoveWorking||ONLINE_GAME.busy||ONLINE_GAME.pending)return;
+    const walk=queuedOnlineWalk,current=ONLINE_GAME.data;
+    if(!ONLINE_GAME.controlled||!ONLINE_GAME.available||game?.hp<=0||session.respawn>0||actionLocked()||current?.character?.id!==walk.characterId||current.online.world?.mapId!==walk.mapId||!walk.stop&&currentPanel){
+      queuedOnlineWalk=null;walk.preview?.presentation.cancel(performance.now());return;
+    }
+    if(performance.now()<onlineMoveSendAt)return;
+    queuedOnlineWalk=null;
+    if(walk.stop)stopOnlineWalk(walk.preview);
+    else if(walk.keyboard)moveOnlineKeyboard(walk.keyboard.dx,walk.keyboard.dy,walk.preview);
+    else walkTo(walk.point,walk.action,walk.preview);
   }
   function navigateEntity(entity,goal,speed,dt,range=0){
     if(entity===world.hero&&actionLocked())return true;
@@ -2505,7 +2571,7 @@
     }
     return sendOnlineWorldCommand(intent.action,intent.payload,intent.close,intent);
   }
-  async function onlineWorldCommand(action,payload={},close=false){
+  async function onlineWorldCommand(action,payload={},close=false,preview=null){
     if(isOnlinePvpCombat()&&(['world.move','world.stop','battle.target'].includes(action)||action==='duel.execute'&&payload.op==='attack')){
       const context=onlinePvpMovementContext();if(!context){onlinePvpMovement=null;return;}
       if(!onlinePvpTargetValid(action,payload))return;
@@ -2528,7 +2594,25 @@
       return flushOnlinePvpMovement();
     }
     if(onlineMoveWorking||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)return;
-    return sendOnlineWorldCommand(action,payload,close);
+    if(action==='world.move'||action==='world.stop')onlineMoveSendAt=performance.now()+125;
+    // The send window may reopen between frames. A fresh dispatch supersedes
+    // the unsent walk even if the frame loop has not had a chance to flush it.
+    // A new preview already owns the presentation and must not be cancelled.
+    if(queuedOnlineWalk){
+      if(!preview)queuedOnlineWalk.preview?.presentation.cancel(performance.now());
+      queuedOnlineWalk=null;
+    }
+    onlineMoveWorking=action;
+    let accepted=false;
+    try{await ONLINE_GAME.command(action,payload);accepted=true;if(close)closePanel();}
+    catch(error){lobbyAction=null;lobbyDestination=null;onlineUI?.error(error);}
+    finally{
+      preview?.presentation.settle(preview.id,performance.now(),{accepted});
+      onlineMoveWorking=null;
+      void flushOnlinePvpMovement();
+      if(accepted)flushOnlineWalk();
+      else{queuedOnlineWalk?.preview?.presentation.cancel(performance.now());queuedOnlineWalk=null;}
+    }
   }
   async function sendOnlineWorldCommand(action,payload,close,intent=null){
     onlineMoveWorking=true;
@@ -2579,6 +2663,7 @@
   function tickOnlineWorld(){
     if(!onlineWorldFrame)return;
     if(!onlinePvpMovementContext())onlineWorldFrame.presentation.cancelPrediction?.(performance.now());
+    if(!ONLINE_GAME.controlled||!ONLINE_GAME.available||game?.hp<=0||session.respawn>0){onlineWorldFrame.presentation.cancel?.(performance.now());queuedOnlineWalk=null;}
     const pose=MareOnlineGameUI.worldPosition(onlineWorldFrame.snapshot,performance.now()-onlineWorldFrame.received);
     const sampledAt=performance.now(),visual=onlineWorldFrame.presentation.sample(sampledAt);
     Object.assign(world.hero,{x:visual.x,y:visual.y,direction:visual.direction,walking:visual.moving?.2:0,onlineSampledAt:sampledAt});
@@ -2590,12 +2675,30 @@
     const dx=walkingBlocked?0:Number(keys.has('arrowright'))-Number(keys.has('arrowleft'));
     const dy=walkingBlocked?0:Number(keys.has('arrowdown'))-Number(keys.has('arrowup'));
     const signature=dx+','+dy,now=performance.now();
-    if((pvpMovement||!ONLINE_GAME.busy&&!ONLINE_GAME.pending&&!onlineMoveWorking)&&(signature!==onlineMoveKeys||(dx||dy)&&now>=onlineNextMove)){
+    const queueable=!session.genie&&(onlineMoveWorking==='world.move'||onlineMoveWorking==='world.stop');
+    if(ONLINE_GAME.available&&(pvpMovement||queueable||!ONLINE_GAME.busy&&!ONLINE_GAME.pending&&!onlineMoveWorking)&&(signature!==onlineMoveKeys||(dx||dy)&&now>=onlineNextMove)){
       const previous=onlineMoveKeys;onlineMoveKeys=signature;onlineNextMove=now+2200;
-      if(dx||dy){lobbyAction=null;lobbyDestination=null;const actor=session.genie||pose,target={x:actor.x,y:actor.y},length=Math.hypot(dx,dy),distance=getDerived().moveSpeed*2.5;
-        navigator().move(target,dx/length*distance,dy/length*distance);if(Math.hypot(target.x-actor.x,target.y-actor.y)>1)void onlineWorldCommand(session.genie?'fruit.move':'world.move',target);
-      }else if(previous&&previous!=='0,0')void onlineWorldCommand(session.genie?'fruit.move':'world.stop',session.genie?{x:session.genie.x,y:session.genie.y}:{});
+      if(dx||dy){
+        if(pvpMovement){
+          lobbyAction=null;lobbyDestination=null;
+          const target={x:pose.x,y:pose.y},length=Math.hypot(dx,dy),distance=getDerived().moveSpeed*2.5;
+          navigator().move(target,dx/length*distance,dy/length*distance);
+          if(Math.hypot(target.x-pose.x,target.y-pose.y)>1)void onlineWorldCommand('world.move',target);
+        }else if(session.genie){
+          lobbyAction=null;lobbyDestination=null;const actor=session.genie,target={x:actor.x,y:actor.y},length=Math.hypot(dx,dy),distance=getDerived().moveSpeed*2.5;
+          navigator().move(target,dx/length*distance,dy/length*distance);
+          if(Math.hypot(target.x-actor.x,target.y-actor.y)>1)void onlineWorldCommand('fruit.move',target);
+        }else moveOnlineKeyboard(dx,dy);
+      }else if(previous&&previous!=='0,0'){
+        if(pvpMovement)void onlineWorldCommand('world.stop');else if(session.genie)void onlineWorldCommand('fruit.move',{x:session.genie.x,y:session.genie.y});else stopOnlineWalk();
+      }
+      // Publish the new keyboard pose in this frame, including turns with no
+      // displacement yet. Rendering the earlier sample adds a stale-facing frame.
+      const inputAt=performance.now(),inputPose=onlineWorldFrame.presentation.sample(inputAt);
+      Object.assign(world.hero,{x:inputPose.x,y:inputPose.y,direction:inputPose.direction,walking:inputPose.moving?.2:0,onlineSampledAt:inputAt});
+      if(inputPose.direction==='left')world.hero.facing=-1;if(inputPose.direction==='right')world.hero.facing=1;
     }
+    flushOnlineWalk();
     void flushOnlinePvpMovement();
     if(pose.moving||!lobbyAction||!lobbyDestination)return;
     const action=lobbyAction,destination=lobbyDestination;
