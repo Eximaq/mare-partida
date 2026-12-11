@@ -43,6 +43,8 @@ if awakening_path.exists():
             aliases[str(catalog_id)] = aliases[f'item-{catalog_id}'] = aliases[key] = key
             paths[key] = entry['path']
             legacy[entry['path']] = key
+            for legacy_path in entry.get('legacyPaths', []):
+                legacy[legacy_path] = key
 data = {'keys': keys, 'aliases': aliases, 'legacy': legacy, 'paths': paths}
 encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 (ROOT / 'item-art-data.js').write_text(

@@ -1,11 +1,109 @@
 {
   "approved": true,
   "productionEnabled": true,
-  "items": [{
-    "id": "awakening-essence",
-    "catalogId": 276,
-    "path": "assets/ui/awakening/essence.svg",
+  "items": [
+    {
+      "id": "awakening-essence",
+      "catalogId": 276,
+      "path": "assets/ui/awakening/essence.webp",
+      "legacyPaths": [
+        "assets/ui/awakening/essence.svg"
+      ],
+      "width": 96,
+      "height": 96
+    }
+  ],
+  "navigation": [{
+    "id": "awakening-tab",
+    "path": "assets/ui/awakening/awakening-tab.webp",
     "width": 96,
-    "height": 96
-  }]
+    "height": 96,
+    "sourceKind": "original-generated-game-icon",
+    "description": "Violet spiral fruit with golden awakening energy; distinct from the Essence crystal."
+  }],
+  "hudIcons": [
+    {
+      "id": "berry",
+      "path": "assets/ui/awakening/berry.webp",
+      "source": "assets/ui/inventory-final/berry.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "healing",
+      "path": "assets/ui/awakening/attributes/healing.webp",
+      "source": "assets/ui/icon-refresh-20261205/talent-healing.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "evasion",
+      "path": "assets/ui/awakening/attributes/evasion.webp",
+      "source": "assets/ui/icon-refresh-20261205/talent-evasion.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "mitigation",
+      "path": "assets/ui/awakening/attributes/mitigation.webp",
+      "source": "assets/ui/icon-refresh-20261205/talent-mitigation.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "crit",
+      "path": "assets/ui/awakening/attributes/crit.webp",
+      "source": "assets/ui/icon-refresh-20261205/talent-crit.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "crit-damage",
+      "path": "assets/ui/awakening/attributes/crit-damage.webp",
+      "source": "assets/ui/icon-refresh-20261205/talent-critDamage.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "penetration",
+      "path": "assets/ui/awakening/attributes/penetration.webp",
+      "source": "assets/ui/icon-refresh-20261205/talent-penetration.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "attack-speed",
+      "path": "assets/ui/awakening/attributes/attack-speed.webp",
+      "source": "assets/ui/icon-refresh-20261205/talent-attackSpeed.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "lifesteal",
+      "path": "assets/ui/awakening/attributes/lifesteal.webp",
+      "source": "assets/ui/icon-refresh-20261205/talent-lifesteal.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "move-speed",
+      "path": "assets/ui/awakening/attributes/move-speed.webp",
+      "source": "assets/ui/talents/cutouts/talent_boots.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "special-attack",
+      "path": "assets/ui/awakening/attributes/special-attack.webp",
+      "source": "assets/ui/talents/cutouts/talent_flame.png",
+      "width": 96,
+      "height": 96
+    }
+  ],
+  "rasterization": {
+    "format": "WebP lossless",
+    "filter": "Point",
+    "canvas": "96x96 transparent",
+    "note": "HUD-sized exports of the existing approved artwork; original assets remain unchanged."
+  }
 }

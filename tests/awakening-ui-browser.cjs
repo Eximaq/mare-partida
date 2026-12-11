@@ -51,7 +51,7 @@ const server=http.createServer((req,res)=>{
   await page.screenshot({path:path.join(screenshots,'awakening_collection_desktop.png')});
   await page.locator('[data-compendium-awaken]').click();
   assert.equal(await page.locator('[data-awakening-panel]').count(),1);
-  assert.equal(await page.locator('#dialogBody').evaluate(el=>getComputedStyle(el).overflowY),'auto','The actual HUD cascade permits vertical scrolling in the new panel');
+  assert.equal(await page.locator('#dialogBody').evaluate(el=>el.scrollHeight<=el.clientHeight+1),true,'The main awakening window fits without vertical scrolling or clipped content');
   assert.match(await page.locator('[data-awakening-missing]').innerText(),/Faltam 2 cópias extras de Supa Supa no Mi/);
   assert.equal(await page.locator('[data-awakening-evolve]').isDisabled(),true);
   const desktopBody=await page.locator('#dialogBody').boundingBox();
@@ -60,7 +60,7 @@ const server=http.createServer((req,res)=>{
    const box=await page.locator(selector).boundingBox();
    assert.ok(box.y>=desktopBody.y&&box.y+box.height<=desktopBody.y+desktopBody.height,selector+' is visible before scrolling on desktop '+JSON.stringify({box,body:desktopBody}));
   }
-  assert.equal(await page.locator('#dialogBody').evaluate(el=>el.scrollHeight>el.clientHeight),true,'Long comparisons remain reachable through a real scroll container');
+  assert.equal(await page.locator('#dialogBody').evaluate(el=>el.scrollHeight<=el.clientHeight+1),true,'Gain pagination replaces a scrolling comparison');
   await page.locator('[data-awakening-fruit="akuma_jiki_jiki"]').click();
   assert.match(await page.locator('[data-awakening-comparison]').innerText(),/275%/);
   await page.locator('[data-awakening-tier="5"]').click();assert.equal(await page.locator('[data-awakening-evolve]').isDisabled(),true);
@@ -94,10 +94,11 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('[data-awakening-badge]').isHidden(),true);
   await page.evaluate(()=>{fixtureGame.fruitAwakening.tiers.akuma_supa_supa=2;MareCompendium.refresh();});
   assert.match(await page.locator('[data-compendium-details]').innerText(),/Tier 2 \/ 5/);
-  await page.locator('.comp-own-effects summary').click();
+  await page.locator('[data-compendium-tab="passives"]').click();
   assert.match(await page.locator('.comp-own-effects dl').innerText(),/18,9/,'Own effects show the current Tier with readable decimals');
   await page.evaluate(()=>{fixtureGame.gold='1';MareCompendium.refresh();});
-  assert.equal(await page.locator('.comp-own-effects').evaluate(el=>el.open),true,'A live wallet update preserves the expanded own-effects detail');
+  assert.equal(await page.locator('[data-compendium-tab="passives"]').getAttribute('aria-selected'),'true','A live wallet update preserves the selected own-effects tab');
+  assert.equal(await page.locator('.comp-own-effects').isVisible(),true);
   // A server without the migration remains consultation-only.
   await page.evaluate(({game})=>{fixtureGame=game;fixtureGame.fruitAwakening.available=false;fixtureState.view='awakening';fixtureState.awakening=MareAwakeningUI.createState();fixtureState.awakening.selected='akuma_jiki_jiki';fixtureMount();},{game:fixture()});
   assert.equal(await page.locator('[data-awakening-evolve]').isDisabled(),true);
@@ -107,7 +108,9 @@ const server=http.createServer((req,res)=>{
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(({game})=>{fixtureGame=game;fixtureState.awakening=MareAwakeningUI.createState();fixtureState.awakening.selected='akuma_jiki_jiki';fixtureMount();},{game:fixture()});
   await page.evaluate(()=>{fixtureGame.fruitAwakeningBerry='9007199254740993';MareCompendium.refresh();});
-  assert.match(await page.locator('.resource-berry').innerText(),/Você tem 9\.007\.199\.254\.740\.993/,'An online balance beyond Number precision is displayed exactly');
+  await page.locator('.resource-berry').click();
+  assert.match(await page.locator('[data-awakening-help-dialog]').innerText(),/Você tem\s*9\.007\.199\.254\.740\.993/,'The contextual resource view preserves an exact online balance beyond Number precision');
+  await page.locator('[data-awakening-help-close]').click();
   await page.evaluate(()=>{fixtureGame.fruitAwakeningBerry='100000';MareCompendium.refresh();});
   assert.equal(await page.locator('[data-awakening-picker-body]').isVisible(),false);
   await page.locator('[data-awakening-picker]').click();
@@ -123,7 +126,9 @@ const server=http.createServer((req,res)=>{
   const mobileBody=await page.locator('#dialogBody').boundingBox(),mobileAction=await page.locator('[data-awakening-evolve]').boundingBox();
   assert.ok(mobileAction.y>=mobileBody.y&&mobileAction.y+mobileAction.height<=mobileBody.y+mobileBody.height,'Mobile shows the evolve action alongside the first resource view');
   await page.screenshot({path:path.join(screenshots,'awakening_panel_mobile.png')});
-  assert.ok(await page.locator('#dialogBody').evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop;})>0,'The comparison can be reached by scrolling the actual mobile window');
+  assert.equal(await page.locator('#dialogBody').evaluate(el=>el.scrollHeight<=el.clientHeight+1),true,'The mobile window fits without scrolling');
+  await page.locator('[data-awakening-page="gain:next"]').click();
+  assert.match(await page.locator('[data-awakening-gains]').innerText(),/Punho Foguete[\s\S]*275%/,'The next skill is reached by an explicit page control');
   await page.locator('[data-awakening-evolve]').click();
   const confirmation=await page.locator('[data-awakening-confirm]').boundingBox();
   assert.ok(confirmation.x>=0&&confirmation.y>=0&&confirmation.x+confirmation.width<=390&&confirmation.y+confirmation.height<=844,'Confirmation fits the mobile viewport');

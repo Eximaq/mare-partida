@@ -7,8 +7,9 @@ const notifications=require('../notification-system.js');
 let C;try{C=require('../awakening-client.js');}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e;}
 const defs=[{type:'akuma_no_mi',fruitId:'akuma_supa_supa'},{id:'awakening-essence',kind:'awakening-essence',stackLimit:9999}];
 const fixture=()=>({characterId:'p',gold:25000,equipment:{},inventory:[0,1,2].map(n=>({id:'fruit-'+n,def:0,fruitId:'akuma_supa_supa'})).concat({id:'essence',def:1,qty:1}),fruitAwakening:{version:1,tiers:{}}});
-test('official item art resolves the essence by catalog index and identity',()=>{
- assert.equal(art.path(276),'assets/ui/awakening/essence.svg');assert.equal(art.path('awakening-essence'),'assets/ui/awakening/essence.svg');assert.equal(art.isApprovedPath(art.path(276)),true);
+test('official item art resolves the WebP essence by catalog index, identity and legacy URL',()=>{
+ assert.equal(art.path(276),'assets/ui/awakening/essence.webp');assert.equal(art.path('awakening-essence'),'assets/ui/awakening/essence.webp');assert.equal(art.isApprovedPath(art.path(276)),true);
+ assert.equal(art.pathForLegacy('assets/ui/awakening/essence.svg'),'assets/ui/awakening/essence.webp');
 });
 test('online projection replaces stale local progress and preserves precise Berry and reservations',()=>{
  const base={...fixture(),stats:{},fruitAwakening:{version:1,tiers:{akuma_supa_supa:5}}};

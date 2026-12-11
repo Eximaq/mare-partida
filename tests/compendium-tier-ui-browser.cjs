@@ -15,6 +15,14 @@ const server=http.createServer((req,res)=>{
  if(!filename.startsWith(root+path.sep)||!fs.existsSync(filename)||!fs.statSync(filename).isFile()){res.writeHead(404);res.end();return;}
  res.setHeader('Content-Type',({'.css':'text/css','.js':'text/javascript','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2'})[path.extname(filename)]||'application/octet-stream');fs.createReadStream(filename).pipe(res);
 });
+async function assertCompactView(page){
+ const overflow=await page.evaluate(()=>['#dialogBody','.compendium-hd','.comp-workspace','.comp-fruit-grid','.comp-details','.comp-detail-panel:not([hidden])','.comp-detail-tabs button'].flatMap(selector=>Array.from(document.querySelectorAll(selector)).filter(el=>el.getClientRects().length).filter(el=>el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2).map(el=>({selector,width:[el.clientWidth,el.scrollWidth],height:[el.clientHeight,el.scrollHeight]}))));
+ if(overflow.length){await page.screenshot({path:path.join(screenshots,'compendium_overflow.png')});console.error(await page.evaluate(()=>({viewport:[innerWidth,innerHeight],tab:document.querySelector('[data-compendium-tab][aria-selected=true]')?.dataset.compendiumTab,layout:Array.from(document.querySelectorAll('.comp-details,.comp-details>*')).map(e=>({class:e.className,height:e.getBoundingClientRect().height,padding:getComputedStyle(e).padding,margin:getComputedStyle(e).margin}))})));}
+ assert.deepEqual(overflow,[],'The collection uses pages and tabs without a scrolling or clipped content container');
+ assert.equal(await page.locator('[data-compendium-fruit]:visible').evaluateAll(cards=>cards.every(card=>card.getBoundingClientRect().height>=100)),true,'Visible cards keep at least 100 rendered pixels for art and labels');
+ const actions=await page.locator('[data-fruit-register]:visible,[data-compendium-next]:visible,[data-compendium-back]:visible').evaluateAll(elements=>elements.map(el=>{const r=el.getBoundingClientRect(),body=document.querySelector('#dialogBody').getBoundingClientRect();return {label:el.textContent,inside:r.top>=body.top-1&&r.bottom<=body.bottom+1&&r.left>=body.left-1&&r.right<=body.right+1};}));
+ assert.ok(actions.every(a=>a.inside),'Primary and page actions stay in the visible panel: '+JSON.stringify(actions));
+}
 (async()=>{
  const build=await esbuild.build({entryPoints:[path.join(root,'compendium-ui.js')],bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent'});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -30,6 +38,7 @@ const server=http.createServer((req,res)=>{
     fixtureGame=MareAkuma.register(fixtureGame,id).state;return true;
    },awaken:async()=>false});fixtureMount();
   },{game:fixture(),defs,fruit});
+  await assertCompactView(page);
   assert.match(await page.locator('[data-compendium-results]').innerText(),/2\s*\/\s*110/,'Progress includes both the base and recorded Tier 2');
   assert.equal(await page.locator('[data-compendium-milestone]').count(),5);
   assert.equal(await page.locator('[data-compendium-milestone].is-recorded').count(),2);
@@ -39,16 +48,27 @@ const server=http.createServer((req,res)=>{
   assert.match(await page.locator('[data-compendium-strength]').innerText(),/^\+0,1%$/);
   assert.equal(await page.locator('[data-fruit-register]').isDisabled(),false);
   assert.match(await page.locator('[data-fruit-register]').innerText(),/TIER 5/);
+  const seen=new Set();
+  do{
+   for(const id of await page.locator('[data-compendium-fruit]').evaluateAll(items=>items.map(el=>el.dataset.compendiumFruit)))seen.add(id);
+   await assertCompactView(page);
+   if(await page.locator('[data-compendium-next]').isDisabled())break;
+   await page.locator('[data-compendium-next]').click();
+  }while(true);
+  assert.equal(seen.size,30,'Every fruit remains reachable through collection pages');
+  await page.locator('[data-compendium-query]').fill('supa');
   assert.match(await page.locator('[data-compendium-fruit="'+fruit+'"]').innerText(),/2\s*\/\s*5/);
+  await page.locator('[data-compendium-fruit="'+fruit+'"]').click();
+  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.compendiumFruit),fruit,'Desktop selection restores keyboard focus to the replacement card');
   await page.screenshot({path:path.join(screenshots,'compendium_tiers_desktop.png')});
   // A server snapshot can change only the permanent records. The collection
   // must refresh without depending on an unrelated wallet or awakening write.
   await page.locator('[data-compendium-query]').fill('supa');
-  await page.locator('.comp-own-effects summary').click();
+  await page.locator('[data-compendium-tab="passives"]').click();
   await page.evaluate(()=>{fixtureGame.akumaCompendiumTiers.akuma_supa_supa=3;MareCompendium.refresh();});
   assert.equal(await page.locator('[data-compendium-query]').inputValue(),'supa');
   assert.equal(await page.evaluate(()=>fixtureState.selected),'akuma_supa_supa');
-  assert.equal(await page.locator('.comp-own-effects').evaluate(el=>el.open),true);
+  assert.equal(await page.locator('[data-compendium-tab="passives"]').getAttribute('aria-selected'),'true');
   assert.match(await page.locator('[data-compendium-results]').innerText(),/3\s*\/\s*110/);
   assert.match(await page.locator('[data-compendium-hp]').innerText(),/\+0,4%[\s\S]*\+1,1%/);
   await page.evaluate(()=>{fixtureGame.akumaCompendium.push('akuma_kuku_kuku');MareCompendium.refresh();});
@@ -65,7 +85,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('[data-fruit-register]').isDisabled(),true);
   assert.match(await page.locator('[data-compendium-hp]').innerText(),/^\+1,2%$/);
   assert.equal(await page.locator('[data-compendium-query]').inputValue(),'supa');
-  assert.equal(await page.locator('.comp-own-effects').evaluate(el=>el.open),true);
+  assert.equal(await page.locator('[data-compendium-tab="passives"]').getAttribute('aria-selected'),'true');
   // Availability-only snapshots invalidate the disabled state.
   await page.evaluate(()=>{fixtureGame.akumaCompendiumTiers.akuma_supa_supa=2;fixtureGame.akumaCompendiumTiersAvailable=false;MareCompendium.refresh();});
   assert.equal(await page.locator('[data-fruit-register]').isDisabled(),true);
@@ -80,17 +100,67 @@ const server=http.createServer((req,res)=>{
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(({game})=>{fixtureGame=game;fixtureState={...MareCompendium.createState(),selected:'akuma_supa_supa',query:'supa'};fixtureMount();},{game:fixture()});
   assert.equal(await page.locator('.comp-registered-mark').evaluateAll(labels=>labels.every(label=>label.getBoundingClientRect().right<=label.closest('.comp-card-copy').getBoundingClientRect().right)),true,'Recorded milestone counts remain visible in narrow mobile fruit cards');
-  await page.locator('[data-compendium-details]').scrollIntoViewIfNeeded();
+  await assertCompactView(page);
+  await page.locator('[data-compendium-fruit="'+fruit+'"]').click();
+  await assertCompactView(page);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.equal(await page.locator('[data-compendium-details]').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Tier details do not overflow the mobile panel');
   const milestones=await page.locator('.comp-codex-milestones').boundingBox();
   assert.ok(milestones.x>=0&&milestones.x+milestones.width<=390);
   const mobileBody=await page.locator('#dialogBody').boundingBox(),primaryAction=await page.locator('[data-fruit-register]').boundingBox();
-  assert.ok(primaryAction.y>=mobileBody.y&&primaryAction.y+primaryAction.height<=mobileBody.y+mobileBody.height,'Mobile shows the registration action with its milestone and bonus preview before the long fruit reference');
+  assert.ok(primaryAction.y>=mobileBody.y&&primaryAction.y+primaryAction.height<=mobileBody.y+mobileBody.height,'Mobile shows the registration action with its milestone and bonus preview without scrolling');
   await page.screenshot({path:path.join(screenshots,'compendium_tiers_mobile.png')});
-  await page.locator('[data-fruit-register]').scrollIntoViewIfNeeded();
-  const action=await page.locator('[data-fruit-register]').boundingBox();assert.ok(action.y>=0&&action.y+action.height<=844,'Registration stays reachable in the mobile scroll container');
+  for(const viewport of [{width:390,height:844},{width:320,height:700},{width:320,height:568},{width:844,height:390}]){
+   await page.setViewportSize(viewport);
+   await page.locator('[data-compendium-back]').click();
+   await assertCompactView(page);
+   if(viewport.height<600&&viewport.width>760){
+    assert.equal(await page.locator('[data-compendium-rank-select]').isVisible(),true,'A short landscape keeps every rank filter reachable');
+    await page.locator('[data-compendium-query]').fill('');
+    await page.locator('[data-compendium-rank-select]').selectOption('E');
+    assert.match(await page.locator('[data-compendium-results]').innerText(),/^5 frutas/);
+    await page.locator('[data-compendium-rank-select]').selectOption('all');
+    await page.locator('[data-compendium-query]').fill('supa');
+   }else assert.equal(await page.locator('[data-compendium-rank="E"]').isVisible(),true,'Narrow portrait keeps the rank controls');
+   await page.locator('[data-compendium-fruit="'+fruit+'"]').click();
+   for(const tab of ['codex','skills','passives','about']){
+    await page.locator('[data-compendium-tab="'+tab+'"]').click();
+    for(let n=0;n<12;n++){
+     await assertCompactView(page);
+     const next=page.locator('[data-compendium-tab-panel]:not([hidden]) [data-compendium-detail-step="1"]');
+     if(!await next.count()||await next.isDisabled())break;
+     await next.click();
+    }
+   }
+   await page.locator('[data-compendium-tab="codex"]').click();
+   await page.screenshot({path:path.join(screenshots,'compendium_compact_'+viewport.width+'.png')});
+  }
+  await page.locator('[data-compendium-back]').click();
+  await assertCompactView(page);
+  assert.equal(await page.locator('[data-compendium-query]').inputValue(),'supa','Returning from the detail preserves collection filters');
   assert.equal(await page.locator('[data-compendium-awaken]').count(),1);
+  // Long fruit names, passive labels and skill descriptions must also fit.
+  // Walk every real detail page; only the viewport fixture is synthetic.
+  for(const viewport of [{width:1366,height:768},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+   await page.setViewportSize(viewport);
+   const failure=await page.evaluate(()=>{
+    for(const fruit of MareAkuma.catalog){
+     fixtureState={...MareCompendium.createState(),selected:fruit.id,mobileView:'detail'};fixtureMount();
+     for(const tab of ['codex','skills','passives','about']){
+      document.querySelector('[data-compendium-tab="'+tab+'"]').click();
+      for(let n=0;n<20;n++){
+       const overflow=['#dialogBody','.compendium-hd','.comp-workspace','.comp-fruit-grid','.comp-details','.comp-detail-panel:not([hidden])','.comp-detail-tabs button'].flatMap(selector=>Array.from(document.querySelectorAll(selector)).filter(el=>el.getClientRects().length).filter(el=>el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2).map(el=>({selector,width:[el.clientWidth,el.scrollWidth],height:[el.clientHeight,el.scrollHeight]})));
+       if(overflow.length)return {fruit:fruit.id,tab,page:n,viewport:[innerWidth,innerHeight],overflow};
+       const next=document.querySelector('[data-compendium-tab-panel]:not([hidden]) [data-compendium-detail-step="1"]');
+       if(!next||next.disabled)break;next.click();
+      }
+     }
+    }
+    return null;
+   });
+   if(failure)await page.screenshot({path:path.join(screenshots,'compendium_catalog_overflow.png')});
+   assert.equal(failure,null,'Every fruit and detail page fits without clipping: '+JSON.stringify(failure));
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS: real Códice tiers and permanent totals, separate life/strength preview, record-only snapshot refresh, preserved filters/selection, single pending registration, unavailable gate and mobile layout.');
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

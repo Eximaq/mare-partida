@@ -22,7 +22,7 @@ const visualIcons = {
   246:'assets/skins/visual-completo/luffy/icon.png',
   251:'assets/skins/visual-completo/coby/icon.png',
 };
-const awakeningIcons = {276:'assets/ui/awakening/essence.svg'};
+const awakeningIcons = {276:'assets/ui/awakening/essence.webp'};
 function gameRenderer(registry) {
   const game = fs.readFileSync(require.resolve('../game.js'),'utf8');
   const start = game.indexOf('  function itemIcon(');

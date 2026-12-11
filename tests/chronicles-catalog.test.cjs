@@ -87,7 +87,7 @@ test('all fourteen numeric and named identities resolve to their approved transp
 test('the 286 previous approved identities and legacy fallbacks keep their original paths',()=>{
   assert.deepEqual(art.keys.slice(0,286),oldArt.entries.map(entry=>entry.key));
   assert.equal(art.keys.length,301);
-  assert.equal(art.path(276),'assets/ui/awakening/essence.svg');
+  assert.equal(art.path(276),'assets/ui/awakening/essence.webp');
   for(const entry of oldArt.entries)assert.equal(art.path(entry.key),'assets/ui/items-approved/'+entry.file);
   const legacy=new Map();
   for(const entry of oldArt.entries)for(const retired of entry.legacyPaths)if(!legacy.has(retired))legacy.set(retired,'assets/ui/items-approved/'+entry.file);
