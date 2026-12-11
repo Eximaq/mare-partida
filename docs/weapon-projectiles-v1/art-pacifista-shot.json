@@ -1,0 +1,622 @@
+{
+  "style": "pacifista-shot",
+  "weaponId": 118,
+  "weaponName": "Canh\u00e3o de Luz Pacifista",
+  "mode": "beam",
+  "generator": "image_gen.imagegen built-in",
+  "generationSource": "/workspace/scratch/c11e9c06eaa9/generated_images/exec-f241c592-32b8-4592-bcf4-f2b4830ac8ac.png",
+  "source": "docs/weapon-projectiles-v1/art-sources/pacifista-shot.png",
+  "sourceSha256": "a482497272b232ba9b13e8c38e5b1d7a0dfa65bcb32621d802c9432dfe939396",
+  "sourceBytes": 866378,
+  "runtime": "assets/effects/weapon-projectiles-v1/pacifista-shot.webp",
+  "runtimeSha256": "bc9e091f2813b20b7ab15f602c2d53360b762ee13872cc4bc5141c3f3d133c35",
+  "runtimeBytes": 604882,
+  "sheet": [
+    1774,
+    887
+  ],
+  "canvas": [
+    218,
+    77
+  ],
+  "anchor": [
+    0,
+    38.5
+  ],
+  "frameCount": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "rgbaIdentical": true,
+  "edgeAlphaMax": 5,
+  "minimumVisiblePadding": 2,
+  "visiblePaddingThreshold": 5,
+  "cellCrop": [
+    2,
+    73,
+    220,
+    150
+  ],
+  "checks": [
+    {
+      "frame": 0,
+      "bboxAlphaAbove5": [
+        5,
+        8,
+        214,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        8,
+        4,
+        10
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 11454
+    },
+    {
+      "frame": 1,
+      "bboxAlphaAbove5": [
+        5,
+        8,
+        214,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        8,
+        4,
+        10
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 11443
+    },
+    {
+      "frame": 2,
+      "bboxAlphaAbove5": [
+        5,
+        8,
+        214,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        8,
+        4,
+        10
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 11532
+    },
+    {
+      "frame": 3,
+      "bboxAlphaAbove5": [
+        5,
+        8,
+        215,
+        68
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        8,
+        3,
+        9
+      ],
+      "edgeAlphaMax": 4,
+      "visiblePixels": 11453
+    },
+    {
+      "frame": 4,
+      "bboxAlphaAbove5": [
+        5,
+        8,
+        213,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        8,
+        5,
+        10
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11502
+    },
+    {
+      "frame": 5,
+      "bboxAlphaAbove5": [
+        4,
+        8,
+        214,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        4,
+        8,
+        4,
+        10
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 11497
+    },
+    {
+      "frame": 6,
+      "bboxAlphaAbove5": [
+        5,
+        8,
+        215,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        8,
+        3,
+        10
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 11579
+    },
+    {
+      "frame": 7,
+      "bboxAlphaAbove5": [
+        6,
+        8,
+        215,
+        68
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        8,
+        3,
+        9
+      ],
+      "edgeAlphaMax": 4,
+      "visiblePixels": 11531
+    },
+    {
+      "frame": 8,
+      "bboxAlphaAbove5": [
+        5,
+        9,
+        214,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        9,
+        4,
+        10
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11321
+    },
+    {
+      "frame": 9,
+      "bboxAlphaAbove5": [
+        5,
+        9,
+        214,
+        66
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        9,
+        4,
+        11
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11237
+    },
+    {
+      "frame": 10,
+      "bboxAlphaAbove5": [
+        5,
+        9,
+        214,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        9,
+        4,
+        10
+      ],
+      "edgeAlphaMax": 4,
+      "visiblePixels": 11304
+    },
+    {
+      "frame": 11,
+      "bboxAlphaAbove5": [
+        4,
+        9,
+        216,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        4,
+        9,
+        2,
+        10
+      ],
+      "edgeAlphaMax": 5,
+      "visiblePixels": 11269
+    },
+    {
+      "frame": 12,
+      "bboxAlphaAbove5": [
+        4,
+        9,
+        213,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        4,
+        9,
+        5,
+        10
+      ],
+      "edgeAlphaMax": 4,
+      "visiblePixels": 11281
+    },
+    {
+      "frame": 13,
+      "bboxAlphaAbove5": [
+        5,
+        8,
+        213,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        8,
+        5,
+        10
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11349
+    },
+    {
+      "frame": 14,
+      "bboxAlphaAbove5": [
+        5,
+        9,
+        215,
+        66
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        9,
+        3,
+        11
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11382
+    },
+    {
+      "frame": 15,
+      "bboxAlphaAbove5": [
+        5,
+        9,
+        216,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        9,
+        2,
+        10
+      ],
+      "edgeAlphaMax": 5,
+      "visiblePixels": 11375
+    },
+    {
+      "frame": 16,
+      "bboxAlphaAbove5": [
+        5,
+        9,
+        213,
+        66
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        9,
+        5,
+        11
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 11207
+    },
+    {
+      "frame": 17,
+      "bboxAlphaAbove5": [
+        5,
+        10,
+        214,
+        66
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        10,
+        4,
+        11
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11271
+    },
+    {
+      "frame": 18,
+      "bboxAlphaAbove5": [
+        4,
+        9,
+        214,
+        66
+      ],
+      "paddingAlphaAbove5": [
+        4,
+        9,
+        4,
+        11
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11297
+    },
+    {
+      "frame": 19,
+      "bboxAlphaAbove5": [
+        5,
+        10,
+        215,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        10,
+        3,
+        10
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11243
+    },
+    {
+      "frame": 20,
+      "bboxAlphaAbove5": [
+        4,
+        9,
+        214,
+        67
+      ],
+      "paddingAlphaAbove5": [
+        4,
+        9,
+        4,
+        10
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11279
+    },
+    {
+      "frame": 21,
+      "bboxAlphaAbove5": [
+        5,
+        9,
+        214,
+        66
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        9,
+        4,
+        11
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11291
+    },
+    {
+      "frame": 22,
+      "bboxAlphaAbove5": [
+        4,
+        8,
+        215,
+        66
+      ],
+      "paddingAlphaAbove5": [
+        4,
+        8,
+        3,
+        11
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11414
+    },
+    {
+      "frame": 23,
+      "bboxAlphaAbove5": [
+        5,
+        9,
+        215,
+        66
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        9,
+        3,
+        11
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11270
+    },
+    {
+      "frame": 24,
+      "bboxAlphaAbove5": [
+        5,
+        10,
+        213,
+        69
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        10,
+        5,
+        8
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11461
+    },
+    {
+      "frame": 25,
+      "bboxAlphaAbove5": [
+        5,
+        11,
+        214,
+        69
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        11,
+        4,
+        8
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 11465
+    },
+    {
+      "frame": 26,
+      "bboxAlphaAbove5": [
+        5,
+        11,
+        214,
+        69
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        11,
+        4,
+        8
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 11452
+    },
+    {
+      "frame": 27,
+      "bboxAlphaAbove5": [
+        6,
+        11,
+        214,
+        69
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        11,
+        4,
+        8
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11367
+    },
+    {
+      "frame": 28,
+      "bboxAlphaAbove5": [
+        5,
+        11,
+        213,
+        69
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        11,
+        5,
+        8
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 11423
+    },
+    {
+      "frame": 29,
+      "bboxAlphaAbove5": [
+        5,
+        11,
+        213,
+        69
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        11,
+        5,
+        8
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 11430
+    },
+    {
+      "frame": 30,
+      "bboxAlphaAbove5": [
+        5,
+        11,
+        215,
+        69
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        11,
+        3,
+        8
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 11520
+    },
+    {
+      "frame": 31,
+      "bboxAlphaAbove5": [
+        5,
+        11,
+        214,
+        69
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        11,
+        4,
+        8
+      ],
+      "edgeAlphaMax": 4,
+      "visiblePixels": 11350
+    }
+  ],
+  "frameHashes": [
+    "032b60002d7ef6920a4f4fbc68c7c839be1fbeee55fcb118b01c8712ea3802b8",
+    "ac981656fade742e161e8ef6aae99b1ce3ef818b7a370320db00c78d97b2bf77",
+    "380d5dbf7f0fe824c59b5fbf2d1c2f87723c4325c94bcaa0a9b61596105677f1",
+    "7f60dca435b885aee5ea74f9c4ea175291abd81df917b8615e8d7e353dfa8a00",
+    "788615668c0df4aba76a6a04b4e25f0c63a78ab88175453c155fae0974bf8163",
+    "1819d9e9e29a658362d10ecabc61ee9550f32b0cf96ad787e845b4861fdfec9f",
+    "331f1ad929e8711f21013237c198d1219b6adf7627d3d5748432af50488ec7c7",
+    "f1fd0ac5d4338e7f82ebf13663042645477b7419267b7ae8fa418947e3e829b1",
+    "aca555cf60091eddcb2fcea0f0f66d5392efeb14758749fb646d604cac893801",
+    "a268df25b995794968672a52fbdf17daa595a0744f988580123a2cbf823c329d",
+    "60835d21c5787cc0c09ae7282b751620a51edc9c4f019d87f635a88b4838b9a9",
+    "7c135055b5e477b5091f9e554c824033b8123e04ae6039308d03a98de63dc186",
+    "bb1bc6893e24dfdf2b240f19c1e2fad9ea67fc292066e844814dc6b916eaa1b0",
+    "b3d483af22fb9901f0ce2319dfc6430f13df4a0a65f84ec53bb8877e146901ce",
+    "0911ecc1c66a3a884bcc0538a1ba03cd97b95e99edd4fec81cea269b2f418eac",
+    "850f1228ce6af3ed070b3717bb814c0743a84aa6730efc15b7d1276a82ffda7a",
+    "a1139823ba5b079c6ded1d167c182e35c872d43e0d035e6522a6a6520985636b",
+    "7085b54b320398f51e875b5842ce754f0cbee91fae3a062f3986fd3971856633",
+    "9be1edeaa868996f11d5a2696fd3351558a7ef4c0ff955c340d144f21e9564f1",
+    "37e4da254b0d09d8698efb4bcb58c766b5c813bc94fed73072fd1c9dede4431e",
+    "58ef20f134ad7d13a9a898c9905e17396bec8f4c9794d7f14c9bf977e4c7b0f6",
+    "5073dd04908f59c2d0d7b300cb4fd65c3f19f235f079fbb47a9ccaad8aee58eb",
+    "53640af6aeae8a80e94b0a4b019053210a97661019843c01cea71cfb1754079b",
+    "9d6e9d6cd48cc483196691f6890cf8e5c08612904e68223eaa92a347bde3fe17",
+    "0d15c57fa1ceeff21a3d2e8439f389b9dcadf4a1038c3b789edc5ae6e73ebf94",
+    "eedbf6c0ea34b1ee3a0abf6fdf1013f2a0c955ac1eaf15a061ff38c85ae3c96b",
+    "e001ad6e9d25f2846972b29157fedd24f40f505032d62b1f87422bfc385d8cf1",
+    "e0411e2163bdf5346f73684069e5c3ccd0534170adb273e2eb36f76b91fc49c2",
+    "c65dce0ded06a6dec5f94a2f971afc5474c933826acf2759794937f1b09add76",
+    "73dc2c6ac5e3291610474e6b30f1afd1c8ca0b747f878e3cf447508451307ab8",
+    "b45a8029a2bec61b6d3aae369d9a5e4d396a6a8464f139c93239f66c0d13002a",
+    "cdb20282082ed3548d38d4d0d87263dbd59248483a8d00ec02cc57ce5ca9f1ba"
+  ],
+  "status": "generated-packaged",
+  "reference": null,
+  "prompt": "Use case: stylized-concept. Kaizoku Idle 2D HD pixel-art game asset. Create ONE transparent spritesheet of a CONTINUOUS HORIZONTAL CONNECTING BEAM animation for Canh\u00e3o de Luz Pacifista (pacifista-shot). Exactly 32 distinct consecutive frames arranged in exactly 8 equal columns and 4 equal rows, sheet aspect ratio 2:1, ideally 1536x768. All cells equal square size. In EACH CELL draw a continuous narrow bright CYAN LIGHT LASER, palette #8cf7ff, luminous near-white core, layered turquoise and pale cyan outer rails. A straight connected band of laser energy with subtle traveling ion ripples. Both ends are flat soft-edged cross-sections of the same continuous band; neither end has a bullet head, point, bulb, explosion or fist. Each band stretches horizontally from x=16 to x=176 inside its 192x192 cell and is centered exactly at y=96, with a maximum thickness of about 36 pixels including the glow. Empty transparent space surrounds it. This texture will be stretched by the game BETWEEN the source and the target, so it must be a uniform continuous energy strip, never a traveling object or a comet. HD pixel art, crisp deliberate pixel clusters, sophisticated glowing material, clean silhouette, limited palette. Animate cyan interference lines, internal pulsing rails and small ion glints propagate from LEFT to RIGHT through the stable uninterrupted laser band; constant length and thickness, with fluid inner energy redrawn over 32 phases in a seamless loop. Exactly 32 genuinely different consecutive drawings of internal motion, not identical cells, no global rotation, no scale animation, no head moving through the cell. The same length, position and horizontal angle in every frame. Fully transparent RGBA background with true alpha=0 empty areas. Keep all visible pixels inside each cell with transparent padding. No white, black or checkerboard background; no text, labels, numbers, grid, borders, shadow, ground, character, weapon, fist, impact or explosion.",
+  "processing": "Source PNG byte-for-byte copied. Whole source RGBA serialized as exact lossless WebP. No alpha cleanup, resizing, or redrawing. Grid frame rectangles and optional shared integer beam crop are metadata only."
+}
