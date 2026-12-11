@@ -3259,7 +3259,7 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
   const asset=key=>images.get('tools/rework-combat-wardrobe/assets/'+key+'.png');
   const cloth=asset(track.cloth[phase]),hands=asset(track.hands[phase]);
   if(cloth?.width!==768||cloth.height!==768||hands?.width!==size||hands.height!==size)throw Error('Invalid signed sword coat dimensions');
-  const blade=makeCanvas(size,size),bx=blade.getContext('2d'),tile=makeCanvas(size,size),tx=tile.getContext('2d');
+  const blade=makeCanvas(size,size),bx=blade.getContext('2d',{willReadFrequently:true}),tile=makeCanvas(size,size),tx=tile.getContext('2d');
   try{
    bx.imageSmoothingEnabled=false;bx.save();bx.transform(...at.matrix);
    if(at.mirrorX){bx.translate(at.size[0],0);bx.scale(-1,1);}
