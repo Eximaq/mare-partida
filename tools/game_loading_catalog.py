@@ -206,7 +206,8 @@ def split_pages_assets(root, manifest, revision):
     print(f'Pages: {total - removed:,} local bytes; {removed:,} original bytes on demand')
 
 
-def write_catalog(root, compatibility_files, extra_files, renderer_fixture=False, pages_asset_ref=None):
+def write_catalog(root, compatibility_files, extra_files, renderer_fixture=False, pages_asset_ref=None,
+                  *, lossless_images=False):
     # Renderer suites intercept individual asset requests to exercise missing art and
     # fallback behavior. Run the same installer with a small, real fixture catalog.
     roots = ('assets/ui/loading',) if renderer_fixture else ROOTS
@@ -214,7 +215,22 @@ def write_catalog(root, compatibility_files, extra_files, renderer_fixture=False
                              roots, PAGES_EXTERNAL_ROOTS if pages_asset_ref else ())
     if pages_asset_ref:
         split_pages_assets(root, manifest, pages_asset_ref)
+    if lossless_images:
+        from lossless_image_delivery import build_image_variants
+        budget = None
+        if pages_asset_ref:
+            local_bytes = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+            index_bytes = len(json.dumps(manifest, separators=(',', ':')).encode())
+            budget = max(0, PAGES_BUDGET - local_bytes - index_bytes - 4096)
+        variants = build_image_variants(root, root, manifest, byte_budget=budget)
+        if variants:
+            manifest['imageVariants'] = variants
+        print(f'{len(variants)} lossless WebP variants for on-demand image requests')
     data = json.dumps(manifest, separators=(',', ':'), ensure_ascii=True).encode()
+    if pages_asset_ref and lossless_images:
+        total = len(data) + sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+        if total > PAGES_BUDGET:
+            raise ValueError(f'Compact Pages site with WebP variants exceeds {PAGES_BUDGET} bytes: {total}')
     filename = 'game-content-' + hashlib.sha256(data).hexdigest()[:24] + '.json'
     (root / filename).write_bytes(data)
     fixture_attribute = ' data-renderer-fixture' if renderer_fixture else ''
@@ -228,4 +244,3 @@ def write_catalog(root, compatibility_files, extra_files, renderer_fixture=False
         html = root / name
         html.write_text(html.read_text(encoding='utf-8').replace(
             '<html ', f'<html{fixture_attribute}{pages_attribute}{result_attribute} data-game-content="{filename}" ', 1), encoding='utf-8')
-

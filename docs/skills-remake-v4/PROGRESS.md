@@ -2,6 +2,14 @@
 
 PR incremental solicitado pelo usuário. Não integrar este checkpoint parcial.
 
+## Checkpoint 6 — retomada, ancoragem e integração com main
+
+- Integra `main` em `0603c31254dbf5bace9635706a8b0269584abe3a`, preservando entrega lossless e os três módulos do remake no build. Os atlas opcionais continuam fora dos pacotes de ícones iniciais.
+- Corrige Hoya (aura do invocador e fortalecimento do gênio) e bandeiras Kobu: os adaptadores convertem o centro legado para o pivô dos pés, inclusive em outros jogadores e com escala do gênio. O fallback e os projéteis de Bomu mantêm seu contrato.
+- Dez regressões novas de pixels: sete falhas de ancoragem reproduzidas antes da correção; dez testes aprovados depois. As seis suítes do remake somam 102 testes aprovados, além de 2 contratos de publicação e 2 de entrega lossless.
+- O checkpoint remoto anterior contém 143 atlas / 5.176 quadros animados / 162 vínculos. Os 28 efeitos das Crônicas mencionados na sessão interrompida não estavam no PR nem nos arquivos salvos acessíveis; estão sendo regenerados, sem contar recursos ausentes como entregues.
+- Build integral, conferência visual com todos os atlas reais e combate online continuam pendentes. Este commit preserva o avanço; não constitui liberação final.
+
 ## Checkpoint 5 — Maré, Armamento e chefes
 
 - 143 atlas WebP, 5.176 quadros animados e três ícones estáticos, com 162 de 190 vínculos entregues. Os 28 vínculos restantes pertencem às Crônicas e estão em produção.
