@@ -5,12 +5,12 @@
   const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const number=value=>{try{return BigInt(value??0).toLocaleString('pt-BR');}catch{return '0';}};
   const date=value=>value&&Number.isFinite(new Date(value).getTime())?new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(value)):'—';
-  const icon='<img src="assets/ui/inventory-final/icons/anchor.png" alt="" draggable="false">';
+  const icon='<img src="assets/ui/interface-icons/anchor.svg" alt="" draggable="false">';
   const rewardDot='<span class="reward-pending-dot" role="img" aria-label="Recompensa disponível" title="Recompensa disponível"></span>';
   const roles={captain:'Capitão',officer:'Oficial',member:'Membro'};
   const classes=globalThis.MareCharacterCatalog?.classNames||(typeof module!=='undefined'?require('./character-catalog.js').classNames:{});
   const professions={doctor:'Médico',command:'Oficial de Comando',commander:'Oficial de Comando',cook:'Cozinheiro',carpenter:'Carpinteiro',navigator:'Navegador'};
-  const iconArt=id=>'<img class="crew-glyph" src="assets/ui/icon-refresh-20261205/'+id+'.png" width="96" height="96" alt="" draggable="false">';
+  const iconArt=id=>'<img class="crew-glyph" src="assets/ui/icon-refresh-20261205/'+id+'.webp" width="96" height="96" alt="" draggable="false">';
   const facilities={
     hull:['Casco e alojamentos','Capacidade de membros',iconArt('facility-hull')],
     infirmary:['Enfermaria','Potência das poções de cura',iconArt('facility-infirmary'),'doctor'],
@@ -36,7 +36,7 @@
   const empty=label=>'<p class="crew-muted">'+escape(label)+'</p>';
   const row=(title,sub,right='')=>'<div class="crew-row"><div><strong>'+escape(title)+'</strong><small>'+escape(sub)+'</small></div>'+right+'</div>';
   const asset=(path,alt='')=>'<img src="'+escape(path)+'" alt="'+escape(alt)+'" draggable="false">';
-  const berryAmount=(value,sign='')=>'<span class="crew-berry-amount">'+asset('assets/ui/inventory-final/berry.png')+'<span>'+sign+number(value)+' Berry</span></span>';
+  const berryAmount=(value,sign='')=>'<span class="crew-berry-amount">'+asset('assets/ui/inventory-final/berry.webp')+'<span>'+sign+number(value)+' Berry</span></span>';
 
   function flag(value,name=''){
     const url=flags?.dataUrl(value);
@@ -54,7 +54,7 @@
   }
   function eloBadge(group){
     const elo=crewElo(group);
-    return '<span class="crew-elo" data-elo="'+elo.id+'"><img src="assets/ui/crew/elos/'+elo.id+'.png" width="28" height="28" alt="" draggable="false">'+
+    return '<span class="crew-elo" data-elo="'+elo.id+'"><img src="assets/ui/crew/elos/'+elo.id+'.webp" width="28" height="28" alt="" draggable="false">'+
       '<span class="crew-visually-hidden">Elo da tripulação: </span><span class="crew-elo-name">'+eloNames[elo.id]+'</span><span class="crew-elo-points">'+number(eloValue(elo.points))+' pontos</span></span>';
   }
   function eloDetail(group){
@@ -101,7 +101,7 @@
       progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'<small class="crew-profession-next">'+(data.nextLevelXp===null?'Nível máximo alcançado':'<b>'+number(Math.max(0,data.nextLevelXp-data.experience))+' XP</b> para o próximo nível')+'</small>'+
       (showExplanations?(choice?.benefit?'<p class="crew-profession-potential">'+escape(choice.benefit)+'</p>':'')+'<small class="crew-profession-personal">'+professionPersonalNote+'</small>':'')+'</section>';
   }
-  const objectiveArt={donation:'assets/ui/inventory-final/berry.png',hunt:'assets/ui/icon-refresh-20261205/objective-hunt.png',prison:'assets/ui/modes/impel-down.svg',boss:'assets/ui/icon-refresh-20261205/objective-boss.png',war:'assets/ui/icon-refresh-20261205/objective-war.png','kingdom-war':'assets/ui/icon-refresh-20261205/objective-war.png'};
+  const objectiveArt={donation:'assets/ui/inventory-final/berry.webp',hunt:'assets/ui/icon-refresh-20261205/objective-hunt.webp',prison:'assets/ui/modes/impel-down.svg',boss:'assets/ui/icon-refresh-20261205/objective-boss.webp',war:'assets/ui/icon-refresh-20261205/objective-war.webp','kingdom-war':'assets/ui/icon-refresh-20261205/objective-war.webp'};
   function contracts(data,{showSummary=true,selectedId,group=null,selection=null,canWrite=true,panel='contracts',benefitHelp=false}={}){
     if(!data)return empty('Profissão indisponível.');
     if(!data.profession)return renderProfessionSelection(data,canWrite,selection);
@@ -184,7 +184,7 @@
     donations:'Contribua com Berry (doações dos membros à tesouraria da tripulação).',
     'kingdom-war':'Participe da Guerra dos Reinos (cause dano, apoie aliados ou dispute e defenda território; cada edição conta uma vez por tripulação).',
   };
-  const missionArt={kills:'assets/ui/icon-refresh-20261205/objective-hunt.png',bosses:'assets/ui/icon-refresh-20261205/objective-boss.png',donations:'assets/ui/inventory-final/berry.png','kingdom-war':'assets/ui/icon-refresh-20261205/objective-war.png'};
+  const missionArt={kills:'assets/ui/icon-refresh-20261205/objective-hunt.webp',bosses:'assets/ui/icon-refresh-20261205/objective-boss.webp',donations:'assets/ui/inventory-final/berry.webp','kingdom-war':'assets/ui/icon-refresh-20261205/objective-war.webp'};
   function missionList(group,filter='active'){
     return (group.missions||[]).filter(mission=>filter==='all'||(filter==='completed'?!!mission.completedAt:!mission.completedAt));
   }

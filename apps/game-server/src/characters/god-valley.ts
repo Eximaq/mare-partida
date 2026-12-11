@@ -243,6 +243,7 @@ async function projectActors(c:PoolClient,room:any,now:Date,onlyId?:string){
   FROM jsonb_to_recordset($1::jsonb) AS v(id uuid,battle jsonb,world jsonb) WHERE w.character_id=v.id`,[JSON.stringify(rows),now]);
 }
 async function returnLobby(c:PoolClient,id:string,actor:any,now:Date){
+ if(actor?.battle)E.flushRecovery(actor.battle,now.getTime(),{force:true});
  const rule=maps(),nav=rule.navigation('lobby');
  let b=await readBattle(c,id);
  if(b){

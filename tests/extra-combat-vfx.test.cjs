@@ -26,7 +26,7 @@ function colors(ctx){const set=new Set(),data=ctx.getImageData(0,0,ctx.canvas.wi
 function coloredPixels(ctx){const data=ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;let n=0;for(let i=3;i<data.length;i+=4)if(data[i])n++;return n;}
 function gameFunction(name){const start=gameSource.indexOf('  function '+name+'(');assert.ok(start>=0,'Missing game consumer '+name);const end=gameSource.indexOf('\n  function ',start+1);return gameSource.slice(start,end<0?undefined:end);}
 function gameHarness(extra={}){
- const env=vm.createContext({world:{hero:{x:100,y:220},mobs:[{id:'target',x:300,y:220}],fx:[],time:10},session:{talents:{ultimate:{fields:[],delayed:[]}}},scene:'hunt',ONLINE_GAME:null,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),reducedFX:false,...extra});
+ const env=vm.createContext({spawnCombatFeedback:()=>{},world:{hero:{x:100,y:220},mobs:[{id:'target',x:300,y:220}],fx:[],time:10},session:{talents:{ultimate:{fields:[],delayed:[]}}},scene:'hunt',ONLINE_GAME:null,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),reducedFX:false,...extra});
  const start=gameSource.indexOf('  function presentTalentEffect(');
  if(start>=0)vm.runInContext(gameFunction('presentTalentEffect'),env);
  vm.runInContext(gameFunction('isFreeClassAreaEffect'),env);
@@ -208,10 +208,10 @@ test('defensive activation branches dispatch short visuals without replacing the
   await f.renderer.preload(kinds.slice(3,7).map(kind=>'talent:'+kind));
   const source=gameFunction('takeDamage');
   for(const kind of ['emp','guardianAngel','immortal','energyShield']){
-   const ctx=context(),texts=[],env=gameHarness({ctx,MareExtraCombatVfx:f.api,game:{talentCooldowns:{}},reaction:kind==='energyShield'?{shieldTriggered:true}:{trigger:kind},d:{maxHP:500,maxEnergy:100},MareUltimates:{internalCooldown:(_g,n)=>n},saveGame:()=>{},spawnVisual:(...args)=>texts.push(args),onScreenMobs:()=>[]});
-   const branch=kind==='energyShield'?source.split('\n').find(line=>line.trim().startsWith('if(reaction.shieldTriggered)')):source.slice(source.indexOf('    if(reaction.trigger){'),source.indexOf('    if(!direct&&dmg>0)'));
+   const ctx=context(),texts=[],env=gameHarness({ctx,MareExtraCombatVfx:f.api,game:{talentCooldowns:{}},reaction:kind==='energyShield'?{shieldTriggered:true}:{trigger:kind},d:{maxHP:500,maxEnergy:100},MareUltimates:{internalCooldown:(_g,n)=>n},saveGame:()=>{},spawnCombatFeedback:(actor,type,amount,text)=>{if(text)texts.push(text)},onScreenMobs:()=>[]});
+   const branch=kind==='energyShield'?source.split('\n').find(line=>line.trim().startsWith('if(reaction.shieldTriggered)')):source.slice(source.indexOf('    if(reaction.trigger){'),source.indexOf('    if(appliedDamage>0)'));
    vm.runInContext(branch,env);
-   assert.equal(env.world.fx.length,1,kind+' must emit one activation visual.');assert.equal(env.world.fx[0].max,.5);assert.equal(texts.length,1,'Existing activation text must remain.');
+   assert.equal(env.world.fx.length,1,kind+' must emit one activation visual.');assert.equal(env.world.fx[0].max,.5);assert.deepEqual(texts,[{energyShield:'ESCUDO DE ENERGIA',immortal:'IMORTAL',guardianAngel:'ANJO GUARDI\u00c3O',emp:'PULSO EMP'}[kind]]);
    env.world.fx[0].life=.35;paintGameFx(env);assert.ok(colors(ctx).has(`${(kinds.indexOf(kind)+1)*20},80,120`));
   }
  }finally{f.renderer.dispose();}

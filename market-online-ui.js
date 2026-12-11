@@ -108,7 +108,7 @@
   const feePercent = bps => count.format(Number(bps) / 100) + '%';
   const validAmount = value => /^[1-9]\d{0,14}$/.test(String(value ?? '')) && Number(value) <= maxBerry;
   const exists = value => value !== null && value !== undefined && value !== '';
-  const menu = () => '<button type="button" role="menuitem" data-market-open><img src="assets/ui/boss-dungeons/berry-reward.png" alt="" draggable="false"><span><b>Mercado dos Mares</b></span><span class="social-badge" data-market-badge hidden></span></button>';
+  const menu = () => '<button type="button" role="menuitem" data-market-open><img src="assets/ui/boss-dungeons/berry-reward.webp" alt="" draggable="false"><span><b>Mercado dos Mares</b></span><span class="social-badge" data-market-badge hidden></span></button>';
   const defaultFilters = () => ({market:{sort:'newest'}, inventory:{sort:'newest'}, sales:{},exchange:{exchangeMode:'buy',exchangeSort:'rate'}});
   const modeOptions = {...modes, auction:'Leilões'};
   const rankOptions = Object.fromEntries(['E','D','C','B','A','S'].map(rank => [rank, 'Rank ' + rank]));
@@ -152,7 +152,7 @@
     const statePill=(text,tone='quiet')=>'<span class="market-operation-state" data-tone="'+tone+'">'+escape(text)+'</span>';
     const operationHelp=(text)=>'<details class="market-operation-help"><summary aria-label="Ajuda desta seção">?</summary><p>'+escape(text)+'</p></details>';
     const bankIcon=(kind)=>{
-      const paths={balance:'assets/ui/rebrand-v4/requirement-chest.webp',growth:'assets/ui/inventory-final/icons/up.png',pending:'assets/ui/inventory-final/icons/lock.png',cycle:'assets/ui/contracts-hd/weekly.png',deposit:'assets/ui/character-hud/hd/kairoseki.webp',withdraw:'assets/ui/inventory-final/icons/down.png'};
+      const paths={balance:'assets/ui/rebrand-v4/requirement-chest.webp',growth:'assets/ui/interface-icons/up.svg',pending:'assets/ui/interface-icons/lock.svg',cycle:'assets/ui/contracts-hd/weekly.webp',deposit:'assets/ui/character-hud/hd/kairoseki.webp',withdraw:'assets/ui/interface-icons/down.svg'};
       return '<img class="market-bank-icon" src="'+paths[kind]+'" width="20" height="20" alt="" aria-hidden="true">';
     };
     const operationDetails=(key,content,label='Detalhes')=>'<details class="market-operation-details" data-market-details="'+escape(key)+'"><summary>'+escape(label)+'</summary><div>'+content+'</div></details>';
@@ -284,7 +284,7 @@
     const otherCurrency=currency=>currency==='berry'?'kairoseki':'berry';
     const coin=(amount,currency)=>{
       currency=currency==='kairoseki'?'kairoseki':'berry';
-      const icon=currency==='berry'?'assets/ui/boss-dungeons/berry-reward.png':'assets/ui/character-hud/hd/kairoseki.webp';
+      const icon=currency==='berry'?'assets/ui/boss-dungeons/berry-reward.webp':'assets/ui/character-hud/hd/kairoseki.webp';
       return '<span class="market-coin" data-market-currency="'+escape(currency)+'"><img width="16" height="16" alt="" src="'+icon+'"><b>'+count.format(BigInt(amount))+' '+currencyNames[currency]+'</b></span>';
     };
     const exchangeQuote=(berry,kairoseki)=>'1 Kairoseki = '+new Intl.NumberFormat('pt-BR',{maximumSignificantDigits:10}).format(Number(berry)/Number(kairoseki))+' Berry';

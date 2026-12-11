@@ -8,6 +8,8 @@
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   const finite=(value,fallback=0)=>Number.isFinite(value)?value:fallback;
   const direction=value=>({left:'west',right:'east',back:'north',front:'south'})[value]||value||'south';
+  const feedback=root.MareCombatFeedback||(typeof module==='object'&&module.exports?require('./combat-feedback.js'):null);
+  const talentNotices={energyShield:['shield','ESCUDO DE ENERGIA'],immortal:['status','IMORTAL'],guardianAngel:['status','ANJO GUARDIÃO'],emp:['status','PULSO EMP']};
   const MAP_ID='dressrosa-colosseum';
 
   function formFor(actor){
@@ -109,10 +111,11 @@
       return {...identity,...state,hero,pose,defeatStartedAt,defeatProgress};
     });
     const events=[];
-    for(let index=low;index>=0&&frames[index].atMs>=time-1200;index--){
+    // Keep the full critical fade (1.35s); individual effects own their expiry.
+    for(let index=low;index>=0&&frames[index].atMs>=time-1500;index--){
       for(const event of frames[index].events||[]){
         const atMs=relativeTime(replay,event.atMs??event.at,frames[index].atMs);
-        if(atMs<=time&&atMs>=time-1100)events.push({...event,atMs,ageMs:time-atMs});
+        if(atMs<=time&&atMs>=time-1400)events.push({...event,atMs,frameAtMs:frames[index].atMs,ageMs:time-atMs});
       }
     }
     const complete=time>=replay.durationMs;
@@ -197,52 +200,78 @@
       ctx.restore();
       actorLabels.push({actor,drawn,height});return drawn;
     }
-    function paintActorLabel({actor,drawn,height},sample){
+    function paintActorLabel({actor,drawn,height},sample,cam,viewport){
       const hero=actor.hero;
+      const scale=cam.scale/viewport.pixelRatio;
       const color=({pirate:'#ff7979',marine:'#7abbff',revolutionary:'#78dca2',government:'#e9e7dc'})[actor.factionId]||'#e4ce96';
       const other=sample.actors.find(a=>a.id!==actor.id),distance=other?Math.abs(hero.x-other.hero.x):Infinity;
       const side=other&&(hero.x!==other.hero.x?hero.x<other.hero.x:sample.actors[0].id===actor.id)?-1:1;
-      const labelX=hero.x+(other&&Math.abs(hero.y-other.hero.y)<160?side*Math.max(0,(160-distance)/2):0);
-      const barY=hero.y-Math.max(110,height)-24;
-      ctx.save();ctx.fillStyle='#141619';ctx.fillRect(labelX-43,barY,86,7);
-      ctx.fillStyle=actor.hp>0?color:'#737984';ctx.fillRect(labelX-42,barY+1,84*clamp(actor.hp/actor.maxHP,0,1),5);
-      ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#101115';ctx.lineWidth=3;
-      ctx.fillStyle=color;ctx.strokeText(actor.name||'Gladiador',labelX,barY-9,140);ctx.fillText(actor.name||'Gladiador',labelX,barY-9,140);
+      const labelX=clamp(hero.x+(other&&Math.abs(hero.y-other.hero.y)<160?side*Math.max(0,(160/scale-distance)/2):0),
+        -cam.tx/cam.scale+80/scale,(viewport.width-cam.tx)/cam.scale-80/scale);
+      const nameY=hero.y-Math.max(110,height)-28;
+      // The two authoritative health meters live in the DOM header; duplicating
+      // them above sprites obscured the damage and made a close duel unreadable.
+      ctx.save();ctx.font='700 '+14/scale+'px "Kaizoku Inter", sans-serif';ctx.textAlign='center';ctx.strokeStyle='#101115';ctx.lineWidth=3/scale;
+      ctx.fillStyle=color;ctx.strokeText(actor.name||'Gladiador',labelX,nameY,140/scale);ctx.fillText(actor.name||'Gladiador',labelX,nameY,140/scale);
       if(!drawn||actor.hp<=0){const label=actor.hp<=0?'K.O.':'Carregando aparência';
-        ctx.font='bold 14px sans-serif';ctx.strokeText(label,hero.x,hero.y-30);ctx.fillText(label,hero.x,hero.y-30);}
+        ctx.font='700 '+14/scale+'px "Kaizoku Inter", sans-serif';ctx.strokeText(label,hero.x,hero.y-30);ctx.fillText(label,hero.x,hero.y-30);}
       ctx.restore();
     }
-    function paintImpacts(sample,scale=1){
-      const lanes=new Map();
-      for(const event of sample.events){
+    function paintImpacts(sample,cam,viewport){
+      const scale=cam.scale/viewport.pixelRatio,labels=[],outcomes=new Map(),paired=new Set(),amounts=new Map();
+      const events=sample.events.slice().sort((a,b)=>a.atMs-b.atMs);
+      const key=(event,id)=>String(event.frameAtMs??event.atMs)+':'+id;
+      for(const event of events)if(['hurt','block'].includes(event.type)){
+        const k=key(event,event.targetId||event.id||event.actorId),queue=outcomes.get(k)||[];
+        queue.push(event);outcomes.set(k,queue);
+      }
+      // A hit is recorded by its source and, usually, as hurt by its recipient.
+      // Recipient health loss includes defense and the remaining HP at a KO.
+      // Pair in order within each captured frame; an unmatched hurt stays visible.
+      for(const event of events)if(['damage','hit'].includes(event.type)){
+        const received=outcomes.get(key(event,event.targetId||event.id))?.shift();
+        if(received){paired.add(received);amounts.set(event,received.type==='block'?0:received.amount);}
+      }
+      for(const event of events){
         const target=sample.actors.find(a=>a.id===(event.targetId||event.id));
         const origin=sample.actors.find(a=>a.id===event.actorId);
-        const location=target?.hero||origin?.hero;
+        const recipient=target||origin,location=recipient?.hero;
         if(!location)continue;
         const age=event.ageMs/1000,fade=clamp(1-age/1.1,0,1);
+        let type=null;
+        if(['damage','hit','hurt'].includes(event.type)){
+          if(!paired.has(event))type=recipient.id===sample.actors[0].id?'incoming':event.critical?'critical':'normal';
+        }else type=({heal:'heal',energy:'energy',miss:target?'dodge':'miss',dodge:'dodge',block:'block',shield:'shield',status:'status'})[event.type];
+        const notice=event.type==='talent'&&Object.hasOwn(talentNotices,event.kind)?talentNotices[event.kind]:null;
+        if(notice)type=notice[0];
+        if(type&&feedback){
+          const descriptor={type,critical:event.critical,amount:amounts.has(event)?amounts.get(event):event.amount,text:notice?.[1]||event.text||event.name,
+            x:location.x,y:location.y+14/scale,targetId:recipient.id,continuous:event.continuous,
+            eventId:event.seq==null?null:event.actorId+':'+event.seq};
+          const label=feedback.enqueue(labels,descriptor);
+          if(label)label.life=Math.min(label.life,label.max-age);
+        }
         ctx.save();ctx.globalAlpha=fade;ctx.textAlign='center';
-        if(['damage','hit','heal','miss'].includes(event.type)){
-          const healing=event.type==='heal',value=Number.isFinite(event.amount)?Math.round(event.amount):null;
-          const label=event.type==='miss'?'Esquivou':value!=null?(healing?'+':'−')+value:'';
-          const other=target&&sample.actors.find(a=>a.id!==target.id),side=other&&(location.x<other.hero.x||location.x===other.hero.x&&target===sample.actors[0])?-1:1;
-          if(label){
-            const laneKey=target?.id||origin?.id,lane=lanes.get(laneKey)||0;lanes.set(laneKey,lane+1);
-            const fontSize=clamp((event.critical?18:15)/scale,16,28),textY=location.y-70-age*35-lane*(fontSize+5);
-            ctx.font='bold '+fontSize+'px sans-serif';ctx.fillStyle=healing?'#99edb5':event.critical?'#ffd37c':'#fff0da';
-            const nameOffset=other&&Math.abs(location.y-other.hero.y)<160?Math.max(0,(160-Math.abs(location.x-other.hero.x))/2):0;
-            const textX=location.x+(other?side*(nameOffset+82+ctx.measureText(label).width/2):0);
-            ctx.strokeStyle='#192022';ctx.lineWidth=2;ctx.strokeText(label,textX,textY);ctx.fillText(label,textX,textY);
-          }
-          if(!healing&&value>0&&origin){
-            const vfx=root.MareCombatVfx,kind=vfx?.classify({source:event.source==='fruit'?'fruit':'class',classId:origin.classId,
-              fruitId:event.fruitId||origin.fruitId,skillKey:event.skillKey,category:event.category,damageType:event.damageType});
-            if(kind)vfx.draw(ctx,kind,location.x,location.y-50,event.ageMs,{width:70});
-          }
+        if(['damage','hit'].includes(event.type)&&event.amount>0&&origin){
+          const vfx=root.MareCombatVfx,kind=vfx?.classify({source:event.source==='fruit'?'fruit':'class',classId:origin.classId,
+            fruitId:event.fruitId||origin.fruitId,skillKey:event.skillKey,category:event.category,damageType:event.damageType});
+          if(kind)vfx.draw(ctx,kind,location.x,location.y-50,event.ageMs,{width:70});
         }
         if(event.type==='fruit'&&origin?.transformed&&['akuma_tori_albatroz','akuma_uma_uma','akuma_inu_dachshund'].includes(origin.fruitId))
           root.MareZoanArt?.drawVfx?.(ctx,origin.fruitId,location.x,location.y,
           {time:age,scale:1.6,direction:event.direction||origin.hero.direction});
         ctx.restore();
+      }
+      const width=viewport.width/viewport.pixelRatio,maxWidth=Math.min(176,(width-36)/2);
+      const reducedMotion=!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      for(const label of labels){
+        const actor=sample.actors.find(a=>a.id===label.targetId),other=sample.actors.find(a=>a.id!==label.targetId);
+        const left=actor.hero.x<other.hero.x||actor.hero.x===other.hero.x&&actor===sample.actors[0];
+        const middle=(viewport.width/2-cam.tx)/cam.scale,half=(maxWidth+3)/2/scale;
+        const minimum=left?-cam.tx/cam.scale+8/scale:middle+6/scale;
+        const maximum=left?middle-6/scale:(viewport.width-cam.tx)/cam.scale-8/scale;
+        label.x=clamp(actor.hero.x+(left?-84:84)/scale,minimum+half,maximum-half);
+        feedback.draw(ctx,label,{scale,maxWidth,reducedMotion});
       }
     }
     function fruitState(actor,now){
@@ -309,9 +338,9 @@
       renderer.foreground?.(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);
       living?.lighting(ctx,environmentMap,cam,cam.width,cam.height);
       living?.foreground(ctx,environmentMap,cam,cam.width,cam.height);
-      for(const label of actorLabels)paintActorLabel(label,sample);
+      for(const label of actorLabels)paintActorLabel(label,sample,cam,viewport);
       paintFruitEffects(sample,'front');paintTalentEffects(sample,'front',effectQuality);
-      paintImpacts(sample,cam.scale);
+      paintImpacts(sample,cam,viewport);
       ctx.restore();living?.presented();
       return sample;
     }

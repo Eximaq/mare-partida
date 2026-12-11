@@ -119,7 +119,7 @@
 #app .parchment-profile :is(#miniLevel,#miniPower){position:static;display:block;width:100%;height:auto;padding:0;border:0;background:none;text-align:center;color:#ffe6b7;font:700 15px/1 var(--rpg-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app .parchment-profile .profile-berry{position:absolute;left:9%;top:85%;width:84%;height:10%;display:flex;align-items:center;gap:5px;padding:0 5px;border:1px solid #b28a4b;border-radius:3px;background:#20110dd9;box-shadow:inset 0 0 0 1px #51351e;color:#e6c78b;font:600 10px/1 var(--rpg-font)}
 /* One original 362px cell, displayed without resampling the source file. */
-.berry-coin{flex:none;width:20px;height:20px;background:url('assets/ui/character-hud/hd/berry-coins.png') 0 -9px/120px 40px no-repeat}
+.berry-coin{flex:none;width:20px;height:20px;background:url('assets/ui/character-hud/hd/berry-coins.webp') 0 -9px/120px 40px no-repeat}
 #app .parchment-profile #miniGold{position:static;display:block;flex:1;min-width:0;width:auto;height:auto;margin:0;padding:0;text-align:right;color:#f7d17d;background:none;font:700 12px/1 var(--rpg-font);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app .parchment-profile #miniGold::before{content:none}
 #app .parchment-profile .parchment-tools{display:flex;justify-content:flex-end;margin:0 7px;min-height:22px}

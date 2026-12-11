@@ -62,7 +62,7 @@ function html(battle){
     .filter(file=>file!=='character-studio.js');
   assert(avatar.includes('player-v6-runtime.js')&&avatar.includes('player-visual.js'),'arena gate uses the production V6 stack');
   let modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js','character-system.js','character-catalog.js',
-    'faction-sprites.js','faction-assets.js','combat-animation.js','combat-registry.js','combat-assets.js',...avatar,'combat-vfx-data.js','combat-vfx.js','coliseu-arena.js'];
+    'faction-sprites.js','faction-assets.js','combat-animation.js','combat-registry.js','combat-assets.js',...avatar,'combat-vfx-data.js','combat-vfx.js','combat-feedback.js','coliseu-arena.js'];
   if(fruitAppearance){
     const source=require('node:fs').readFileSync(path.join(sourceRoot,'index.html'),'utf8');
     const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
