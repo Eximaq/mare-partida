@@ -38,7 +38,6 @@
   const facing=({front:'south',back:'north',left:'west',right:'west',east:'west'})[direction]||direction;
   return ['back','front'].map(layer=>'tide:'+(['south','north','west'].includes(facing)?facing:'south')+'-'+layer);
  }
- const allTideBindings=['south','north','west'].flatMap(tideBindings);
  function hasTide(direction){return tideBindings(direction).every(id=>root.MareSkillRemake?.has(id)&&!root.MareSkillRemake.shouldFallback(id));}
  function drawTide(c,actor,elapsedMs,{height=107,layer='all'}={}){
   if(!actor||!hasTide(actor.direction))return false;
@@ -49,14 +48,14 @@
  }
  // Replace queued work when the loadout or the visible peers change. In-flight
  // files can still be reused by later draws of the same atlas.
- function preload(kinds=Object.keys(data.effects)){
+ function preload(kinds=Object.keys(data.effects),direction='south'){
   warmQueue=[];
   return Promise.all([...new Set(kinds)].filter(kind=>data.effects[kind]).map(kind=>{
    const legacy=()=>{if(typeof Image!=='undefined'&&!images.has(data.effects[kind].image)){warmQueue.push(kind);scheduleWarm();}return false;};
-   return root.MareSkillRemake?.preloadFallback(kind==='mareRestauradora'?allTideBindings:'combat:'+kind,legacy)??legacy();
+   return root.MareSkillRemake?.preloadFallback(kind==='mareRestauradora'?tideBindings(direction):'combat:'+kind,legacy)??legacy();
   }));
  }
- function ready(kind){if(kind==='mareRestauradora'&&allTideBindings.every(id=>root.MareSkillRemake?.has(id)&&!root.MareSkillRemake.shouldFallback(id))){void root.MareSkillRemake.preload(allTideBindings);return allTideBindings.every(root.MareSkillRemake.ready);}const binding='combat:'+kind;if(root.MareSkillRemake?.has(binding)&&!root.MareSkillRemake.shouldFallback(binding)){void root.MareSkillRemake.preload([binding]);return root.MareSkillRemake.ready(binding);}const im=image(kind);return !!(im?.complete&&im.naturalWidth);}
+ function ready(kind,direction='south'){const tide=tideBindings(direction);if(kind==='mareRestauradora'&&tide.every(id=>root.MareSkillRemake?.has(id)&&!root.MareSkillRemake.shouldFallback(id))){void root.MareSkillRemake.preload(tide);return tide.every(root.MareSkillRemake.ready);}const binding='combat:'+kind;if(root.MareSkillRemake?.has(binding)&&!root.MareSkillRemake.shouldFallback(binding)){void root.MareSkillRemake.preload([binding]);return root.MareSkillRemake.ready(binding);}const im=image(kind);return !!(im?.complete&&im.naturalWidth);}
  function duration(kind,start=0,end=null){
   const times=ends[kind];
   if(!times)return 0;

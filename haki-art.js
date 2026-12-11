@@ -9,7 +9,7 @@
     return images[group];
   }
   const ids={armament:['armament-south','armament-west','armament-north'],observation:['focus-south','focus-west','dodge-north-back','dodge-south-back','dodge-south-front','dodge-west-back','dodge-west-front'],conqueror:['conqueror']};
-  function preload(active){return Promise.all((ids[active]||[]).map(id=>root.MareSkillRemake?.preloadFallback('haki:'+id,()=>active==='conqueror'?true:legacy(active))??(active==='conqueror'?true:legacy(active))));}
+  function preload(active,direction='south'){const d=clipDir(facing({direction}));return Promise.all((ids[active]||[]).filter(id=>active==='conqueror'||id.includes('-'+d)).map(id=>root.MareSkillRemake?.preloadFallback('haki:'+id,()=>active==='conqueror'?true:legacy(active))??(active==='conqueror'?true:legacy(active))));}
   if(!root.MareSkillRemake){legacy('armament');legacy('observation');}
 
   const clamp=v=>Math.max(0,Math.min(1,v)),tau=Math.PI*2;

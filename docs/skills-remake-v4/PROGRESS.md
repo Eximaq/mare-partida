@@ -2,6 +2,17 @@
 
 PR incremental solicitado pelo usuário. Não integrar este checkpoint parcial.
 
+## Checkpoint 5 — Maré, Armamento e chefes
+
+- 143 atlas WebP, 5.176 quadros animados e três ícones estáticos, com 162 de 190 vínculos entregues. Os 28 vínculos restantes pertencem às Crônicas e estão em produção.
+- Maré: seis camadas/direções de 48 quadros; Armamento: três direções de 72; todas as dez fases das Sete Lâminas e sete fontes dos almirantes (o vapor atende dois vínculos). Incluído o rastro de velocidade do lobo.
+- 179.101.602 bytes de fontes PNG → 114.521.558 bytes de WebP lossless, com igualdade RGBA exata.
+- Maré e Haki agora aquecem somente a direção necessária. Maré aguarda somente suas duas camadas atuais, evitando exigir seis atlas simultâneos acima do orçamento móvel.
+- Os efeitos dos almirantes mantêm o deslocamento vertical de origem após a rotação; a nova animação não muda o evento autoritativo.
+- 93/93 testes Node focados; Chromium com 143 clips e 49 consumidores em desktop e móvel, sem erros, requisições PNG ou overflow. As 16 combinações de Maré/Armamento foram inspecionadas sobre o corpo nativo real em quatro direções.
+- Limites de atlas decodificados observados: desktop 63.080.896/67.108.864 bytes; móvel 31.618.216/33.554.432. Estes números pertencem ao renderer, não à memória global ou ao FPS do jogo.
+- A implantação automática do portal recebeu sucesso, mas sua URL devolve HTML de encaminhamento para caminhos do jogo; não é prova de publicação dos VFX. Build completo e combate online continuam sendo gates separados.
+
 ## Checkpoint 4 — continuação após o limite
 
 - 121 atlas WebP lossless, 4.256 quadros animados e três ícones estáticos preservados, com 139 vínculos.

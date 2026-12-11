@@ -1,9 +1,15 @@
 'use strict';
 // Real Chromium / Canvas / WebP smoke coverage. This fixture does not log in,
 // step combat, or claim a device FPS benchmark.
-const assert=require('node:assert/strict'),fs=require('node:fs'),fsp=fs.promises,http=require('node:http'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
+const assert=require('node:assert/strict'),fs=require('node:fs'),fsp=fs.promises,http=require('node:http'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),vm=require('node:vm');
 const {chromium}=require('playwright'),root=path.resolve(__dirname,'..');
 const output=path.resolve(process.env.MARE_VFX_QA_DIR||path.join(os.tmpdir(),'kaizoku-skill-remake-qa'));
+const sourceScope={};vm.runInNewContext(fs.readFileSync(path.join(root,'skill-remake-manifest.js'),'utf8'),sourceScope);
+const sourceCounts=Object.fromEntries(Object.entries(sourceScope.MARE_SKILL_REMAKE_MANIFEST.clips).map(([id,clip])=>{
+ const file=path.join(root,'docs/skills-remake-v4/sources',path.basename(clip.image).replace(/\.webp$/,'.json'));
+ const source=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{};
+ return [id,{generatedFrames:source.generatedFrames||0,preservedFrames:source.preservedFrames||0,unclassifiedFrames:clip.frames.length-(source.generatedFrames||0)-(source.preservedFrames||0)}];
+}));
 const modules=['skill-remake-manifest.js','skill-remake-runtime.js','skill-remake-scene.js','fruit-art-cache.js','combat-animation.js','doru-data.js','doru-system.js','wolf-data.js','wolf-system.js','rank-c-data.js','rank-c-system.js','rank-c-expansion-data.js','rank-c-expansion.js','rank-b-data.js','rank-b-system.js','hoya-data.js','hoya-system.js','jiki-data.js','jiki-assembly-art.js','jiki-system.js','rank-s-data.js','rank-s-rework-data.js','rank-s-rework.js','rank-s-system.js','rank-a-data.js','rank-a-expansion.js','paramecia-rework-manifest.js','paramecia-rework-data.js','rank-a-system.js','supa-art.js','zoan-art.js','combat-vfx-data.js','combat-vfx.js'];
 modules.push('haki-art.js','zoan-transition-data.js','zoan-transition.js','daily-sword-boss-art-data.js','daily-sword-boss-combat.js','sword-event-art.js','weekly-admirals.js','weekly-admiral-art.js','chronicles-art.js');
 const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaizoku Idle · conferência VFX</title><style>body{margin:0;background:#111820;color:#e7edf4;font:15px system-ui}header{padding:20px 24px;border-bottom:1px solid #344554}h1{font-size:22px;margin:0 0 6px}p{margin:0;color:#9fafbf}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:16px}article{background:#182630;border:1px solid #344554;border-radius:8px;overflow:hidden}h2{font-size:12px;padding:10px;margin:0;color:#e2c38a;overflow-wrap:anywhere}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}#probe{display:none}</style></head><body><header><h1>Kaizoku Idle · habilidades</h1><p>Conferência do renderer com WebP real · amostras no mesmo instante</p></header><canvas id="probe" width="360" height="300"></canvas><main></main>'+modules.map(s=>'<script src="/'+s+'"></script>').join('')+'</body></html>';
@@ -24,7 +30,7 @@ const served=[],server=http.createServer(async(req,res)=>{try{
    const page=await browser.newPage({viewport,deviceScaleFactor:1});const errors=[],requests=[];
    page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+': '+r.status());});
    page.on('request',r=>requests.push(r.url()));await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
-   const result=await page.evaluate(async()=>{
+   const result=await page.evaluate(async sourceCounts=>{
     const api=MareSkillRemake,manifest=MARE_SKILL_REMAKE_MANIFEST,ctx=document.querySelector('#probe').getContext('2d'),failures=[],samples=[];
     const count=()=>{const a=ctx.getImageData(0,0,360,300).data;let pixels=0,hash=2166136261,minX=360,minY=300,maxX=-1,maxY=-1;for(let i=0;i<a.length;i++){if(i%4===3&&a[i]){pixels++;if(a[i]>16){const p=(i-3)/4,x=p%360,y=Math.floor(p/360);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}}hash=Math.imul(hash^a[i],16777619)>>>0;}return {pixels,hash,coreBounds:maxX<0?null:{minX,minY,maxX,maxY}};};
     const quality=innerWidth<720?'mobile':'desktop';
@@ -37,7 +43,7 @@ const served=[],server=http.createServer(async(req,res)=>{try{
      }
      const memory=api.stats();if(memory.decodedBytes+memory.reservedBytes>memory.maxDecodedBytes)failures.push(id+': memory budget');
      if(!painted)failures.push(id+': empty');if(clip.frames.length>1&&hashes.size<2)failures.push(id+': frozen samples');
-     samples.push({id,frames:clip.frames.length,paintedPixels:painted,distinctSamples:hashes.size});
+     samples.push({id,runtimeFrames:clip.frames.length,...sourceCounts[id],paintedPixels:painted,distinctSamples:hashes.size});
     }
     const cases=[
      ['rank-c:heal',()=>MareRankC.draw(ctx,'heal',180,180,240,{width:128,loop:false})],
@@ -58,6 +64,7 @@ const served=[],server=http.createServer(async(req,res)=>{try{
      if(!painted.pixels)failures.push(label+': consumer empty');
      if(state&&JSON.stringify(state)!==before)failures.push(label+': changed confirmed state');
      const memory=api.stats();if(memory.decodedBytes+memory.reservedBytes>memory.maxDecodedBytes)failures.push(label+': memory budget');
+     if(!memory.draws)failures.push(label+': replacement did not paint');
      consumers.push({binding:label,paintedPixels:painted.pixels,coreBounds:painted.coreBounds});return painted;
     }
     function checkBounds(label,painted,box){
@@ -68,11 +75,15 @@ const served=[],server=http.createServer(async(req,res)=>{try{
      const angle={south:Math.PI/2,north:-Math.PI/2,west:Math.PI,east:0}[direction],cos=Math.cos(angle),sin=Math.sin(angle),points=[[rect[0],rect[1]],[rect[2],rect[1]],[rect[2],rect[3]],[rect[0],rect[3]]].map(([x,y])=>[180+x*cos-y*sin,150+x*sin+y*cos]);
      return [Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))];
     }
+    function bodyBounds(rect,direction){const x0=rect[0]-64,x1=rect[2]-64;return [180+(direction==='east'?-x1:x0),220+rect[1]-112,180+(direction==='east'?-x0:x1),220+rect[3]-112];}
+    const tideBounds={south:[24.5,23.5,106.5,122.75],north:[24.5,23.5,106.25,122.75],west:[18,22.5,111,122.75]},armamentBounds={south:[39.69,30.5,91.06,110.25],north:[44.15,29.75,86.1,109.5],west:[42.65,30.5,87.85,107.5]};
     for(const direction of ['south','north','west','east']){
      const facing=direction==='east'?'west':direction,hero={x:180,y:220,direction};
-     await consume('tide:'+direction,MareCombatVfx.tideBindings(direction),()=>MareCombatVfx.drawTide(ctx,hero,400),hero);
+     const tide=await consume('tide:'+direction,MareCombatVfx.tideBindings(direction),()=>MareCombatVfx.drawTide(ctx,hero,400),hero);
+     checkBounds('tide:'+direction,tide,bodyBounds(tideBounds[facing],direction));
      const armament={active:'armament'};
-     await consume('haki:armament:'+direction,['haki:armament-'+facing],()=>MareHakiArt.draw(ctx,armament,hero,.4,false),armament);
+     const coating=await consume('haki:armament:'+direction,['haki:armament-'+facing],()=>MareHakiArt.draw(ctx,armament,hero,.4,false),armament);
+     checkBounds('haki:armament:'+direction,coating,bodyBounds(armamentBounds[facing],direction));
      const dodge={active:'observation',dodgeFX:.2},bindings=['haki:dodge-'+facing+'-back',...(direction==='north'?[]:['haki:dodge-'+facing+'-front'])];
      await consume('haki:dodge:'+direction,bindings,()=>{MareHakiArt.drawBack(ctx,dodge,hero,false);MareHakiArt.draw(ctx,dodge,hero,.15,false);},dodge);
      const wind=await consume('zoan:wind:'+direction,['zoan:wind'],()=>MareZoanArt.drawVfx(ctx,'akuma_tori_albatroz',180,150,{time:.4,direction}));
@@ -84,6 +95,8 @@ const served=[],server=http.createServer(async(req,res)=>{try{
      const status={icons:[kind],cc:[]};
      await consume('status:'+kind,['combat:'+kind],()=>MareCombatVfx.drawStatuses(ctx,{iconX:180,iconY:160,x:180,ccY:140},status,.4),status);
     }
+    const king={kingFX:.6,kingOrigin:{x:180,y:150,radius:80}},nav={map:{width:360,height:300,colliders:[]}};
+    await consume('haki:conqueror',['haki:conqueror'],()=>MareHakiArt.drawKing(ctx,king,nav,()=>true,false),king);
     const transition={effect:{started:0,from:'human',to:'akuma_neko_leopard',width:100,height:100}};
     const cover=await consume('zoan-transition:cover',['zoan-transition:cover'],()=>MareZoanTransition.draw(ctx,transition,180,220,.2),transition),coverSize=100*MareZoanTransition.data.padding;
     checkBounds('zoan-transition:cover',cover,[180-coverSize/2,228-coverSize,180+coverSize/2,228]);
@@ -123,14 +136,14 @@ const served=[],server=http.createServer(async(req,res)=>{try{
      const left=Math.min(...frames.map(f=>f.offsetX||0)),top=Math.min(...frames.map(f=>f.offsetY||0)),right=Math.max(...frames.map(f=>(f.offsetX||0)+(f.drawW||f.w))),bottom=Math.max(...frames.map(f=>(f.offsetY||0)+(f.drawH||f.h))),scale=Math.min(280/(right-left),220/(bottom-top));
      api.draw(c,binding,{x:160-((left+right)/2-clip.anchor[0])*scale,y:130-((top+bottom)/2-clip.anchor[1])*scale,width:ref[0]*scale,height:ref[1]*scale,fit:'stretch',elapsedMs:400,mode:'loop'});article.append(title,canvas);document.querySelector('main').append(article);
     }
-    const memory=api.stats();return {quality,clipCount:samples.length,authoredFrames:samples.reduce((n,s)=>n+s.frames,0),samples,consumers,failures,memory,overflow:document.documentElement.scrollWidth>innerWidth};
-   });
+    const memory=api.stats(),counts=Object.fromEntries(['runtimeFrames','generatedFrames','preservedFrames','unclassifiedFrames'].map(key=>[key,samples.reduce((n,s)=>n+s[key],0)]));return {quality,clipCount:samples.length,...counts,samples,consumers,failures,memory,overflow:document.documentElement.scrollWidth>innerWidth};
+   },sourceCounts);
    result.viewport=viewport;result.browserErrors=errors;result.pngRequests=requests.filter(p=>/\.png(?:[?#]|$)/i.test(p));
    await page.screenshot({path:path.join(output,'skills-'+viewport.width+'.png'),fullPage:true});report.viewports.push(result);
    assert.deepEqual(result.failures,[]);assert.deepEqual(errors,[]);assert.deepEqual(result.pngRequests,[]);assert.equal(result.overflow,false);await page.close();
   }
   report.status='passed';await fsp.writeFile(path.join(output,'browser-validation.json'),JSON.stringify(report,null,2));
-  console.log(JSON.stringify({status:report.status,manifestSha256:report.manifestSha256,viewports:report.viewports.map(v=>({viewport:v.viewport,quality:v.quality,clips:v.clipCount,authoredFrames:v.authoredFrames,consumers:v.consumers.length,decodedBytes:v.memory.decodedBytes,budget:v.memory.maxDecodedBytes,browserErrors:v.browserErrors.length,pngRequests:v.pngRequests.length})),output},null,2));
+  console.log(JSON.stringify({status:report.status,manifestSha256:report.manifestSha256,viewports:report.viewports.map(v=>({viewport:v.viewport,quality:v.quality,clips:v.clipCount,runtimeFrames:v.runtimeFrames,generatedFrames:v.generatedFrames,preservedFrames:v.preservedFrames,unclassifiedFrames:v.unclassifiedFrames,consumers:v.consumers.length,decodedBytes:v.memory.decodedBytes,budget:v.memory.maxDecodedBytes,browserErrors:v.browserErrors.length,pngRequests:v.pngRequests.length})),output},null,2));
  }catch(error){report.status='failed';report.error=String(error);await fsp.writeFile(path.join(output,'browser-validation.json'),JSON.stringify(report,null,2));throw error;}
  finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});

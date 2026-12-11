@@ -36,7 +36,8 @@
  const xy=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
  function art(ctx,key,p,w,h,alpha=1,angle=0,bias=.5,presentation=null){
   const binding=presentation&&'weekly:'+presentation.boss+':'+key,remake=globalThis.MareSkillRemake;
-  if(binding&&(remake?.draw(ctx,binding,{x:p.x,y:p.y,width:w,height:h,opacity:clamp(alpha),angle,mode:'once',...presentation})||remake?.shouldFallback(binding)===false))return;
+  const offset=h*(.5-bias),x=p.x-Math.sin(angle)*offset,y=p.y+Math.cos(angle)*offset;
+  if(binding&&(remake?.draw(ctx,binding,{x,y,width:w,height:h,opacity:clamp(alpha),angle,mode:'once',...presentation})||remake?.shouldFallback(binding)===false))return;
   const i=img('vfx/'+key+'.webp');if(!i.complete||!i.naturalWidth||alpha<=0)return;
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.globalAlpha*=clamp(alpha);ctx.imageSmoothingEnabled=true;
   ctx.drawImage(i,-w/2,-h*bias,w,h);ctx.restore();

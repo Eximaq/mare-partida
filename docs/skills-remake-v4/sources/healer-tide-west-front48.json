@@ -1,0 +1,1459 @@
+{
+  "version": 2,
+  "id": "healer_tide_west_front48",
+  "sequenceId": "seq-cd21818d031f",
+  "canonicalAbilityIds": [
+    "class:healer:0"
+  ],
+  "image": "healer-tide-west-front48.png",
+  "width": 1448,
+  "height": 1086,
+  "bytes": 1396402,
+  "sha256": "fddccb24af2a09e2e32619c1c09c9363f9a961e3452f692d19948caf89a6cd57",
+  "grid": {
+    "columns": 8,
+    "rows": 6,
+    "xBounds": [
+      0,
+      181,
+      362,
+      543,
+      724,
+      905,
+      1086,
+      1267,
+      1448
+    ],
+    "yBounds": [
+      0,
+      181,
+      362,
+      543,
+      724,
+      905,
+      1086
+    ],
+    "sourceRects": "explicit; no inferred cuts"
+  },
+  "frameCount": 48,
+  "generatedFrames": 48,
+  "uniqueVisibleFrameHashes": 48,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 40,
+        "y": 132,
+        "w": 113,
+        "h": 37
+      },
+      "logicalOffsetX": -5.751879699248121,
+      "logicalOffsetY": 5.847744360902269,
+      "referenceDrawRect": {
+        "x": -5.751879699248121,
+        "y": 5.847744360902269,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 0,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 1,
+      "x": 181,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 37,
+        "y": 131,
+        "w": 114,
+        "h": 38
+      },
+      "logicalOffsetX": -4.022556390977442,
+      "logicalOffsetY": 5.847744360902269,
+      "referenceDrawRect": {
+        "x": -4.022556390977442,
+        "y": 5.847744360902269,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 1,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 2,
+      "x": 362,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 35,
+        "y": 128,
+        "w": 115,
+        "h": 42
+      },
+      "logicalOffsetX": -2.609962406015036,
+      "logicalOffsetY": 5.156015037593988,
+      "referenceDrawRect": {
+        "x": -2.609962406015036,
+        "y": 5.156015037593988,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 2,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 3,
+      "x": 543,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 31,
+        "y": 126,
+        "w": 116,
+        "h": 44
+      },
+      "logicalOffsetX": 0.3110902255639161,
+      "logicalOffsetY": 5.156015037593988,
+      "referenceDrawRect": {
+        "x": 0.3110902255639161,
+        "y": 5.156015037593988,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 3,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 4,
+      "x": 724,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 28,
+        "y": 123,
+        "w": 118,
+        "h": 49
+      },
+      "logicalOffsetX": 2.319548872180455,
+      "logicalOffsetY": 3.7725563909774564,
+      "referenceDrawRect": {
+        "x": 2.319548872180455,
+        "y": 3.7725563909774564,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 4,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 5,
+      "x": 905,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 25,
+        "y": 121,
+        "w": 119,
+        "h": 52
+      },
+      "logicalOffsetX": 4.673872180451134,
+      "logicalOffsetY": 3.0808270676691905,
+      "referenceDrawRect": {
+        "x": 4.673872180451134,
+        "y": 3.0808270676691905,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 5,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 6,
+      "x": 1086,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 23,
+        "y": 119,
+        "w": 121,
+        "h": 54
+      },
+      "logicalOffsetX": 5.8656015037594,
+      "logicalOffsetY": 3.0808270676691762,
+      "referenceDrawRect": {
+        "x": 5.8656015037594,
+        "y": 3.0808270676691762,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 6,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 7,
+      "x": 1267,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 20,
+        "y": 117,
+        "w": 125,
+        "h": 56
+      },
+      "logicalOffsetX": 7.182330827067673,
+      "logicalOffsetY": 3.0808270676691762,
+      "referenceDrawRect": {
+        "x": 7.182330827067673,
+        "y": 3.0808270676691762,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 7,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 8,
+      "x": 0,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 34,
+        "y": 109,
+        "w": 126,
+        "h": 63
+      },
+      "logicalOffsetX": -2.4727443609022544,
+      "logicalOffsetY": 3.7725563909774564,
+      "referenceDrawRect": {
+        "x": -2.4727443609022544,
+        "y": 3.7725563909774564,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 8,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 9,
+      "x": 181,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 32,
+        "y": 107,
+        "w": 127,
+        "h": 65
+      },
+      "logicalOffsetX": -1.1851503759398412,
+      "logicalOffsetY": 3.772556390977442,
+      "referenceDrawRect": {
+        "x": -1.1851503759398412,
+        "y": 3.772556390977442,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 9,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 10,
+      "x": 362,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 105,
+        "w": 128,
+        "h": 67
+      },
+      "logicalOffsetX": -0.02255639097744222,
+      "logicalOffsetY": 3.7725563909774564,
+      "referenceDrawRect": {
+        "x": -0.02255639097744222,
+        "y": 3.7725563909774564,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 10,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 11,
+      "x": 543,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 28,
+        "y": 102,
+        "w": 128,
+        "h": 69
+      },
+      "logicalOffsetX": 1.360902255639104,
+      "logicalOffsetY": 4.464285714285722,
+      "referenceDrawRect": {
+        "x": 1.360902255639104,
+        "y": 4.464285714285722,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 11,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 12,
+      "x": 724,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 25,
+        "y": 100,
+        "w": 130,
+        "h": 72
+      },
+      "logicalOffsetX": 2.494360902255643,
+      "logicalOffsetY": 3.772556390977442,
+      "referenceDrawRect": {
+        "x": 2.494360902255643,
+        "y": 3.772556390977442,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 12,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 13,
+      "x": 905,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 23,
+        "y": 97,
+        "w": 131,
+        "h": 73
+      },
+      "logicalOffsetX": 3.406954887218049,
+      "logicalOffsetY": 5.156015037593988,
+      "referenceDrawRect": {
+        "x": 3.406954887218049,
+        "y": 5.156015037593988,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 13,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 14,
+      "x": 1086,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 22,
+        "y": 95,
+        "w": 130,
+        "h": 73
+      },
+      "logicalOffsetX": 4.069548872180455,
+      "logicalOffsetY": 6.5394736842105345,
+      "referenceDrawRect": {
+        "x": 4.069548872180455,
+        "y": 6.5394736842105345,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 14,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 15,
+      "x": 1267,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 20,
+        "y": 94,
+        "w": 129,
+        "h": 71
+      },
+      "logicalOffsetX": 5.548872180451134,
+      "logicalOffsetY": 8.17105263157896,
+      "referenceDrawRect": {
+        "x": 5.548872180451134,
+        "y": 8.17105263157896,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 15,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 90,
+        "w": 129,
+        "h": 68
+      },
+      "logicalOffsetX": -3.9436090225563873,
+      "logicalOffsetY": 11.850563909774436,
+      "referenceDrawRect": {
+        "x": -3.9436090225563873,
+        "y": 11.850563909774436,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 16,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 17,
+      "x": 181,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 31,
+        "y": 73,
+        "w": 128,
+        "h": 84
+      },
+      "logicalOffsetX": -2.464285714285708,
+      "logicalOffsetY": 14.148496240601503,
+      "referenceDrawRect": {
+        "x": -2.464285714285708,
+        "y": 14.148496240601503,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 17,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 18,
+      "x": 362,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 29,
+        "y": 71,
+        "w": 129,
+        "h": 86
+      },
+      "logicalOffsetX": -1.0516917293233092,
+      "logicalOffsetY": 13.392857142857153,
+      "referenceDrawRect": {
+        "x": -1.0516917293233092,
+        "y": 13.392857142857153,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 18,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 19,
+      "x": 543,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 27,
+        "y": 70,
+        "w": 129,
+        "h": 86
+      },
+      "logicalOffsetX": 0.7067669172932369,
+      "logicalOffsetY": 13.334586466165419,
+      "referenceDrawRect": {
+        "x": 0.7067669172932369,
+        "y": 13.334586466165419,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 19,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 20,
+      "x": 724,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 25,
+        "y": 68,
+        "w": 129,
+        "h": 87
+      },
+      "logicalOffsetX": 2.090225563909776,
+      "logicalOffsetY": 11.497180451127818,
+      "referenceDrawRect": {
+        "x": 2.090225563909776,
+        "y": 11.497180451127818,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 20,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 21,
+      "x": 905,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 23,
+        "y": 67,
+        "w": 129,
+        "h": 88
+      },
+      "logicalOffsetX": 3.348684210526322,
+      "logicalOffsetY": 8.718045112781965,
+      "referenceDrawRect": {
+        "x": 3.348684210526322,
+        "y": 8.718045112781965,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 21,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 22,
+      "x": 1086,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 21,
+        "y": 64,
+        "w": 129,
+        "h": 90
+      },
+      "logicalOffsetX": 4.857142857142861,
+      "logicalOffsetY": 9.351503759398497,
+      "referenceDrawRect": {
+        "x": 4.857142857142861,
+        "y": 9.351503759398497,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 22,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 23,
+      "x": 1267,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 19,
+        "y": 63,
+        "w": 129,
+        "h": 90
+      },
+      "logicalOffsetX": 6.1156015037594,
+      "logicalOffsetY": 6.668233082706777,
+      "referenceDrawRect": {
+        "x": 6.1156015037594,
+        "y": 6.668233082706777,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 23,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 24,
+      "x": 0,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 32,
+        "y": 48,
+        "w": 131,
+        "h": 91
+      },
+      "logicalOffsetX": -3.5686090225563873,
+      "logicalOffsetY": 13.69830827067669,
+      "referenceDrawRect": {
+        "x": -3.5686090225563873,
+        "y": 13.69830827067669,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 24,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 25,
+      "x": 181,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 47,
+        "w": 132,
+        "h": 93
+      },
+      "logicalOffsetX": -2.6560150375939884,
+      "logicalOffsetY": 12.57330827067669,
+      "referenceDrawRect": {
+        "x": -2.6560150375939884,
+        "y": 12.57330827067669,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 25,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 26,
+      "x": 362,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 27,
+        "y": 45,
+        "w": 133,
+        "h": 95
+      },
+      "logicalOffsetX": -0.6766917293233092,
+      "logicalOffsetY": 9.890037593984964,
+      "referenceDrawRect": {
+        "x": -0.6766917293233092,
+        "y": 9.890037593984964,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 26,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 27,
+      "x": 543,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 27,
+        "y": 44,
+        "w": 131,
+        "h": 96
+      },
+      "logicalOffsetX": -0.6766917293233092,
+      "logicalOffsetY": 7.110902255639104,
+      "referenceDrawRect": {
+        "x": -0.6766917293233092,
+        "y": 7.110902255639104,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 27,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 28,
+      "x": 724,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 25,
+        "y": 43,
+        "w": 131,
+        "h": 97
+      },
+      "logicalOffsetX": 0.7067669172932369,
+      "logicalOffsetY": 4.505639097744364,
+      "referenceDrawRect": {
+        "x": 0.7067669172932369,
+        "y": 4.505639097744364,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 28,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 29,
+      "x": 905,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 25,
+        "y": 42,
+        "w": 130,
+        "h": 97
+      },
+      "logicalOffsetX": 0.7067669172932369,
+      "logicalOffsetY": 5.197368421052637,
+      "referenceDrawRect": {
+        "x": 0.7067669172932369,
+        "y": 5.197368421052637,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 29,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 30,
+      "x": 1086,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 23,
+        "y": 41,
+        "w": 130,
+        "h": 97
+      },
+      "logicalOffsetX": 2.090225563909776,
+      "logicalOffsetY": 5.889097744360903,
+      "referenceDrawRect": {
+        "x": 2.090225563909776,
+        "y": 5.889097744360903,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 30,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 31,
+      "x": 1267,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 22,
+        "y": 41,
+        "w": 129,
+        "h": 96
+      },
+      "logicalOffsetX": 2.781954887218042,
+      "logicalOffsetY": 5.88909774436091,
+      "referenceDrawRect": {
+        "x": 2.781954887218042,
+        "y": 5.88909774436091,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 31,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 32,
+      "x": 0,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 34,
+        "y": 30,
+        "w": 130,
+        "h": 90
+      },
+      "logicalOffsetX": -5.518796992481192,
+      "logicalOffsetY": 13.498120300751886,
+      "referenceDrawRect": {
+        "x": -5.518796992481192,
+        "y": 13.498120300751886,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 32,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 33,
+      "x": 181,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 31,
+        "y": 30,
+        "w": 131,
+        "h": 89
+      },
+      "logicalOffsetX": -3.4436090225563945,
+      "logicalOffsetY": 13.498120300751872,
+      "referenceDrawRect": {
+        "x": -3.4436090225563945,
+        "y": 13.498120300751872,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 33,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 34,
+      "x": 362,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 31,
+        "w": 130,
+        "h": 88
+      },
+      "logicalOffsetX": -2.7518796992481143,
+      "logicalOffsetY": 12.806390977443606,
+      "referenceDrawRect": {
+        "x": -2.7518796992481143,
+        "y": 12.806390977443606,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 34,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 35,
+      "x": 543,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 29,
+        "y": 32,
+        "w": 129,
+        "h": 87
+      },
+      "logicalOffsetX": -2.0601503759398554,
+      "logicalOffsetY": 12.114661654135332,
+      "referenceDrawRect": {
+        "x": -2.0601503759398554,
+        "y": 12.114661654135332,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 35,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 36,
+      "x": 724,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 28,
+        "y": 32,
+        "w": 128,
+        "h": 87
+      },
+      "logicalOffsetX": -1.3684210526315752,
+      "logicalOffsetY": 12.114661654135332,
+      "referenceDrawRect": {
+        "x": -1.3684210526315752,
+        "y": 12.114661654135332,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 36,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 37,
+      "x": 905,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 28,
+        "y": 31,
+        "w": 127,
+        "h": 87
+      },
+      "logicalOffsetX": -1.3684210526315752,
+      "logicalOffsetY": 12.806390977443606,
+      "referenceDrawRect": {
+        "x": -1.3684210526315752,
+        "y": 12.806390977443606,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 37,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 38,
+      "x": 1086,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 27,
+        "y": 15,
+        "w": 126,
+        "h": 102
+      },
+      "logicalOffsetX": -0.6766917293233092,
+      "logicalOffsetY": 23.874060150375932,
+      "referenceDrawRect": {
+        "x": -0.6766917293233092,
+        "y": 23.874060150375932,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 38,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 39,
+      "x": 1267,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 25,
+        "y": 15,
+        "w": 126,
+        "h": 102
+      },
+      "logicalOffsetX": 0.7067669172932298,
+      "logicalOffsetY": 23.874060150375932,
+      "referenceDrawRect": {
+        "x": 0.7067669172932298,
+        "y": 23.874060150375932,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 39,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 40,
+      "x": 0,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 43,
+        "y": 5,
+        "w": 121,
+        "h": 97
+      },
+      "logicalOffsetX": -10.968984962406012,
+      "logicalOffsetY": 30.79135338345865,
+      "referenceDrawRect": {
+        "x": -10.968984962406012,
+        "y": 30.79135338345865,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 40,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 41,
+      "x": 181,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 44,
+        "y": 7,
+        "w": 117,
+        "h": 94
+      },
+      "logicalOffsetX": -10.152255639097746,
+      "logicalOffsetY": 29.407894736842117,
+      "referenceDrawRect": {
+        "x": -10.152255639097746,
+        "y": 29.407894736842117,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 41,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 42,
+      "x": 362,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 43,
+        "y": 8,
+        "w": 116,
+        "h": 92
+      },
+      "logicalOffsetX": -8.989661654135332,
+      "logicalOffsetY": 28.716165413533837,
+      "referenceDrawRect": {
+        "x": -8.989661654135332,
+        "y": 28.716165413533837,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 42,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 43,
+      "x": 543,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 41,
+        "y": 9,
+        "w": 114,
+        "h": 90
+      },
+      "logicalOffsetX": -6.91447368421052,
+      "logicalOffsetY": 28.02443609022557,
+      "referenceDrawRect": {
+        "x": -6.91447368421052,
+        "y": 28.02443609022557,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 43,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 44,
+      "x": 724,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 40,
+        "y": 10,
+        "w": 111,
+        "h": 89
+      },
+      "logicalOffsetX": -5.060150375939841,
+      "logicalOffsetY": 27.332706766917283,
+      "referenceDrawRect": {
+        "x": -5.060150375939841,
+        "y": 27.332706766917283,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 44,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 45,
+      "x": 905,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 39,
+        "y": 10,
+        "w": 110,
+        "h": 89
+      },
+      "logicalOffsetX": -4.147556390977442,
+      "logicalOffsetY": 27.332706766917283,
+      "referenceDrawRect": {
+        "x": -4.147556390977442,
+        "y": 27.332706766917283,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 45,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 46,
+      "x": 1086,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 39,
+        "y": 12,
+        "w": 105,
+        "h": 86
+      },
+      "logicalOffsetX": -2.293233082706763,
+      "logicalOffsetY": 25.94924812030075,
+      "referenceDrawRect": {
+        "x": -2.293233082706763,
+        "y": 25.94924812030075,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 46,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    },
+    {
+      "index": 47,
+      "x": 1267,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.5,
+      "pivotY": 158.375,
+      "durationMs": 16.666666666666668,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 40,
+        "y": 39,
+        "w": 104,
+        "h": 59
+      },
+      "logicalOffsetX": -4.764097744360896,
+      "logicalOffsetY": 7.272556390977449,
+      "referenceDrawRect": {
+        "x": -4.764097744360896,
+        "y": 7.272556390977449,
+        "w": 125.20300751879698,
+        "h": 125.20300751879698
+      },
+      "placementSourceFrame": 47,
+      "drawW": 125.20300751879698,
+      "drawH": 125.20300751879698
+    }
+  ],
+  "logicalCanvas": {
+    "width": 128,
+    "height": 128,
+    "pivotX": 64,
+    "pivotY": 112,
+    "basis": "fixed native96 actor reference; sprite atlas pixels unchanged"
+  },
+  "authoringDurationMs": 800.0,
+  "phases": {
+    "once": {
+      "start": 0,
+      "endExclusive": 48
+    }
+  },
+  "loop": false,
+  "fit": "contain",
+  "constraints": {
+    "id": "directional_body_healing_tide",
+    "material": "healing_water",
+    "description": "Maré de cura envolvendo o corpo em camadas traseira/frontal, com direção e âncora atuais; ofensiva de apoio separada."
+  },
+  "origin": {
+    "tool": "image_gen.imagegen",
+    "newArtwork": true,
+    "promptFile": "healer-tide-west-front48-prompts.json"
+  },
+  "validation": {
+    "maxBoundaryAlpha": 2,
+    "coreCutByFrameBoundary": false,
+    "badBoundaries": [],
+    "visibleHashesDistinct": true,
+    "playbackInGameTested": false,
+    "bodyReferencePlacementReviewedInGame": false,
+    "referenceGeometryMeasured": true
+  },
+  "combatTiming": "authoring preview only; runtime uses authoritative original combat clocks",
+  "referenceCanvas": [
+    128,
+    128
+  ],
+  "referenceAnchor": [
+    64,
+    112
+  ],
+  "sourceToReferenceScale": 0.6917293233082706,
+  "referenceCoreUnion": [
+    17.999999999999993,
+    34.249999999999986,
+    109.99999999999999,
+    122.75000000000001
+  ],
+  "originalReferenceROI": [
+    18.0,
+    34.25,
+    92.5,
+    88.5
+  ],
+  "anchorMethod": "one uniform atlas scale; pose centers follow the existing 48-frame water-rise trajectory, constrained to the existing overall water footprint",
+  "placementSource": "assets/combat-vfx/tide-v3/clips.json",
+  "integrationNotes": [
+    "Keep source rectangles and pixels intact. Map referenceDrawRect to runtime offsets/drawW/drawH.",
+    "Use referenceCanvas [128,128], anchor [64,112]. The reference rectangle already carries body placement; do not fit the cropped effect bounds to a full actor.",
+    "EAST mirrors WEST through the existing consumer; no new direction or gameplay state.",
+    "No resampling, per-frame resizing, synthetic interpolation or duplicated frames were used."
+  ],
+  "runtimeImage": "assets/skills-remake-v4/healer-tide-west-front48.webp",
+  "runtimeBytes": 750060,
+  "runtimeSha256": "b9e928ffe94b138b83f9bfa0a68d6a74c5fd4689e07421ce427dcae47b983839",
+  "encoding": "WebP lossless exact RGBA",
+  "rgbaRoundtripExact": true
+}

@@ -627,7 +627,7 @@
     const data=MareCombatVfx.data;
     const kinds=new Set(['heal','stun','bind','armorDown','armorUp','buff']);
     const forms=new Set();
-    for(const fighter of [{classId:game?.classId,fruitId:fruit?.id,haki:session?.haki},...peers]){
+    for(const fighter of [{classId:game?.classId,fruitId:fruit?.id,haki:session?.haki,direction:world.hero.direction},...peers]){
       const form=MareSpriteCombatV2.fruits[fighter.fruitId];
       if(form)forms.add(form);
       if(fighter.fruitId&&MareRankA.has(fighter.fruitId))void MareRankA.preload(fighter.fruitId);
@@ -635,15 +635,15 @@
       const kind=data.classHits[fighter.classId];
       kinds.add(kind);kinds.add(data.beamEffects?.[kind]);
       for(const skill of data.classSkills[fighter.classId]||[]){kinds.add(skill);if(skill!=='mareRestauradora')void globalThis.MareSkillRemake?.preloadFallback('class:'+skill,()=>preloadLegacyClassSkill(skill));}
-      if(fighter.classId==='healer')void globalThis.MareSkillRemake?.preloadFallback(['tide:south-back','tide:south-front','tide:west-back','tide:west-front'],preloadLegacyTide);
+      if(fighter.classId==='healer')void globalThis.MareSkillRemake?.preloadFallback(MareCombatVfx.tideBindings(fighter.direction||fighter.hero?.direction),preloadLegacyTide);
       if(fighter.fruitId&&MareAkuma.isZoan(MareAkuma.byId(fighter.fruitId)))void MareZoanTransition.preload(fighter.fruitId);
-      if(fighter.haki?.active)void MareHakiArt.preload?.(fighter.haki.active);
+      if(fighter.haki?.active)void MareHakiArt.preload?.(fighter.haki.active,fighter.direction||fighter.hero?.direction);
       if(fighter.fruitId)for(const skill of MareAkuma.activeSkills(fighter.fruitId)){
         kinds.add(MareCombatVfx.classify({fruitId:fighter.fruitId,skillKey:skill.key,name:skill.name}));
       }
     }
     for(const form of forms)MareSpriteCombatV2.preload(form);
-    MareCombatVfx.preload(kinds);
+    MareCombatVfx.preload(kinds,world.hero.direction);
   }
   function syncFruitVfx(){
     warmCombatImpactArt();
@@ -1848,7 +1848,7 @@
     session.combatHits.push({
       kind,actor,zoanRework:isNekoForm()&&actor!==world.hero&&session.nekoAction?'leopard':null,
       radius:effect.rangeBound?getDerived().range+125:undefined,x:point.x,y:point.y,
-      queuedAt:world.time,started:MareCombatVfx.ready(kind)?world.time:null,
+      queuedAt:world.time,started:MareCombatVfx.ready(kind,actor.direction)?world.time:null,
       start,weaponStyle,rate,clipMs,lifeMs
     });
     if(session.combatHits.length>96)session.combatHits.shift();
@@ -1875,7 +1875,7 @@
     session.combatHits=(session.combatHits||[]).filter(f=>{
       if(f.started===null){
         if(world.time-f.queuedAt>.6)return false;
-        if(MareCombatVfx.ready(f.kind))f.started=world.time;
+        if(MareCombatVfx.ready(f.kind,f.actor?.direction))f.started=world.time;
         return true;
       }
       return (world.time-f.started)*1000<f.lifeMs;

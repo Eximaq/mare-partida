@@ -30,6 +30,26 @@ test('weekly admiral VFX uses continuous WebP frames without modifying authorita
  env.MareWeeklyAdmiralArt.vfx(ctx,actor,'front',60,false);assert.ok(colors(ctx).length>0);assert.deepEqual(env.paths,[]);assert.equal(JSON.stringify(actor),before);r.dispose();
 });
 
+test('weekly replacement keeps the legacy attachment bias after horizontal and vertical rotation',async()=>{
+ const image=createCanvas(2,2);image.getContext('2d').fillStyle='#b4508c';image.getContext('2d').fillRect(0,0,2,2);
+ image.complete=true;image.naturalWidth=2;
+ const clip={image:'ice.webp',sheet:[2,2],canvas:[2,2],anchor:[1,1],frames:[{x:0,y:0,w:2,h:2,durationMs:530}]};
+ const r=Remake.createRenderer({manifest:{version:1,clips:{clip},bindings:{'weekly:aokiji:ice_lance':'clip'}},loadImage:async()=>image});await r.preload(['weekly:aokiji:ice_lance']);
+ const legacy=environment({MareWeeklyAdmirals:require('../weekly-admirals.js'),Image:class{constructor(){return image;}}}),next=environment({MareWeeklyAdmirals:require('../weekly-admirals.js'),MareSkillRemake:r});
+ load('weekly-admiral-art.js',legacy);load('weekly-admiral-art.js',next);
+ const center=ctx=>{const data=ctx.getImageData(0,0,400,400).data;let x=0,y=0,n=0;for(let i=0;i<data.length;i+=4)if(data[i+3]>100&&Math.abs(data[i]-180)<3&&Math.abs(data[i+1]-80)<3&&Math.abs(data[i+2]-140)<3){x+=(i/4)%400;y+=Math.floor(i/1600);n++;}assert.ok(n>0);return [x/n,y/n];};
+ try{
+  for(const to of [{x:280,y:180},{x:140,y:320}]){
+   const actor={id:'aokiji',source:'weekly-boss',weeklyAdmiralVersion:1,weeklyBossId:'aokiji',alive:true,x:140,y:180,action:{startedAt:-500,impactAt:0,origin:{x:140,y:180},geometry:{kind:'capsule',from:{x:140,y:180},to,radius:20}}},before=JSON.stringify(actor);
+   const oldCtx=createCanvas(400,400).getContext('2d'),newCtx=createCanvas(400,400).getContext('2d');
+   legacy.MareWeeklyAdmiralArt.vfx(oldCtx,actor,'front',200,false);next.MareWeeklyAdmiralArt.vfx(newCtx,actor,'front',200,false);
+   const expected=center(oldCtx),actual=center(newCtx);
+   for(let i=0;i<2;i++)assert.ok(Math.abs(actual[i]-expected[i])<1.5,'The new artwork must retain its old rotated attachment point.');
+   assert.equal(JSON.stringify(actor),before);
+  }
+ }finally{r.dispose();}
+});
+
 test('chronicles chooses the specific confirmed skill and preserves pulse state',async()=>{
  const r=await renderer(['chronicles:franky:weapons-left']),env=environment({MareSkillRemake:r}),ctx=createCanvas(256,256).getContext('2d');load('chronicles-art.js',env);env.MareChroniclesArt.sync(1100);
  const actor={id:'franky',type:'franky',x:70,y:160,chroniclesAction:{id:'cast',skillId:'weapons-left',phase:'impact',impactAt:1000,startedAt:900,direction:'east'},action:{pulses:[{at:1000,impacted:true,shapes:[{shape:'line',origin:{x:70,y:160},range:140,width:30,angle:0}]},{at:1300,impacted:false}]}},before=JSON.stringify(actor);

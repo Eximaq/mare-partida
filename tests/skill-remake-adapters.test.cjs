@@ -118,6 +118,49 @@ test('generic combat readiness and preload request WebP without warming a parall
  assert.equal(api.ready('punch'),false);await api.preload(['punch']);assert.equal(api.ready('punch'),true);assert.deepEqual(paths,[]);renderer.dispose();
 });
 
+test('healing tide becomes ready with only the two facing layers inside its image budget',async()=>{
+ const api=require('../combat-vfx.js'),paths=[],clips={},bindings={},image=createCanvas(2,2);
+ image.getContext('2d').fillRect(0,0,2,2);
+ for(const direction of ['south','north','west'])for(const layer of ['back','front']){
+  const id='tide:'+direction+'-'+layer;bindings[id]=id;
+  clips[id]={image:id+'.webp',sheet:[2,2],canvas:[2,2],anchor:[1,1],frames:[{x:0,y:0,w:2,h:2,durationMs:800}]};
+ }
+ const renderer=remake.createRenderer({maxDecodedBytes:32,manifest:{version:1,clips,bindings},loadImage:async path=>{paths.push(path);return image;}});
+ global.MareSkillRemake=renderer;
+ try{
+  for(const direction of ['right','north','south']){
+   renderer.beginFrame();assert.equal(api.ready('mareRestauradora',direction),false);
+   await api.preload(['mareRestauradora'],direction);
+   assert.equal(api.ready('mareRestauradora',direction),true,'Unseen facings must not prevent the visible cast from starting.');
+   const expected=api.tideBindings(direction).map(id=>id+'.webp');
+   assert.deepEqual(paths.splice(0),expected,'A direction change loads only its visible back and front.');
+   const c=createCanvas(32,32).getContext('2d');assert.equal(api.drawTide(c,{x:16,y:16,direction},200),true);assert.ok(pixelCount(c)>0);
+   assert.equal(renderer.stats().decodedBytes,32);
+  }
+ }finally{renderer.dispose();}
+});
+
+test('Haki preload keeps only the active facing in a one-atlas budget',async()=>{
+ const vm=require('node:vm'),fs=require('node:fs'),paths=[],legacy=[],clips={},bindings={},image=createCanvas(2,2);
+ image.getContext('2d').fillRect(0,0,2,2);
+ for(const direction of ['south','north','west']){
+  const id='haki:armament-'+direction;bindings[id]=id;
+  clips[id]={image:id+'.webp',sheet:[2,2],canvas:[2,2],anchor:[1,1],frames:[{x:0,y:0,w:2,h:2,durationMs:1200}]};
+ }
+ const renderer=remake.createRenderer({maxDecodedBytes:16,manifest:{version:1,clips,bindings},loadImage:async path=>{paths.push(path);return image;}});
+ const env=vm.createContext({MareSkillRemake:renderer,fetch:async()=>({ok:true,json:async()=>({})}),Image:class{set src(path){legacy.push(path);}}});
+ vm.runInContext(fs.readFileSync(require.resolve('../haki-art.js'),'utf8'),env);
+ try{
+  for(const [direction,clipDirection]of [['right','west'],['north','north'],['front','south']]){
+   renderer.beginFrame();await env.MareHakiArt.preload('armament',direction);
+   assert.deepEqual(paths.splice(0),['haki:armament-'+clipDirection+'.webp']);
+   assert.equal(renderer.ready('haki:armament-'+clipDirection),true);
+   const c=createCanvas(32,32).getContext('2d');env.MareHakiArt.draw(c,{active:'armament'},{x:16,y:16,direction},.4,false);assert.ok(pixelCount(c)>0);
+   assert.equal(renderer.stats().decodedBytes,16);assert.deepEqual(legacy,[]);
+  }
+ }finally{renderer.dispose();}
+});
+
 test('a frozen combat pose preserves the requested frame instead of jumping to the final dissolve',async()=>{
  const api=require('../combat-vfx.js'),oldFrames=api.data.effects.punch.frames,count=oldFrames.length*2;
  const image=createCanvas(count*2,2),paint=image.getContext('2d');
@@ -140,6 +183,24 @@ function gameFunction(name,scope){
  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('../game.js'),'utf8');
  const start=source.indexOf('  function '+name+'('),end=source.indexOf('\n  }',start)+4;assert.ok(start>=0&&end>start);vm.runInNewContext(source.slice(start,end),scope);return scope[name];
 }
+
+test('local tide presentation starts and resumes using the actor facing without changing its cast lifetime',async()=>{
+ const api=require('../combat-vfx.js'),clips={},bindings={},image=createCanvas(2,2),hero={x:128,y:200,direction:'right',hp:100};
+ for(const direction of ['south','north','west'])for(const layer of ['back','front']){
+  const id='tide:'+direction+'-'+layer;bindings[id]=id;
+  clips[id]={image:id+'.webp',sheet:[2,2],canvas:[2,2],anchor:[1,1],frames:[{x:0,y:0,w:2,h:2,durationMs:800}]};
+ }
+ const renderer=remake.createRenderer({maxDecodedBytes:32,manifest:{version:1,clips,bindings},loadImage:async()=>image});global.MareSkillRemake=renderer;
+ const scope={MareCombatVfx:api,world:{time:12,hero},session:{},game:{zoanTransformed:true},isNekoForm:()=>false,combatChest:actor=>({x:actor.x,y:actor.y-32})};
+ const emit=gameFunction('emitCombatVfx',scope),step=gameFunction('stepCombatVfx',scope),before=JSON.stringify(hero);
+ try{
+  await api.preload(['mareRestauradora'],'right');emit('mareRestauradora',hero);
+  const cast=scope.session.combatHits[0];assert.equal(cast.started,12);assert.equal(cast.lifeMs,800);
+  cast.started=null;hero.direction='north';renderer.beginFrame();await api.preload(['mareRestauradora'],'north');scope.world.time=12.1;step(0);
+  assert.equal(cast.started,12.1,'A waiting presentation must use the actor current direction too.');assert.equal(cast.lifeMs,800);
+  assert.equal(JSON.stringify({...hero,direction:'right'}),before);
+ }finally{renderer.dispose();}
+});
 
 test('class rebrand samples the remake before touching legacy atlases and respects its existing cast rate',async()=>{
  const renderer=await paintedRenderer(['class:corteMare']);const scope={MareSkillRemake:renderer,MareCombatVfx:require('../combat-vfx.js'),classSkillArtImages:new Map(),classSkillArtClips:new Map()};
