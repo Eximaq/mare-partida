@@ -1,5 +1,20 @@
 # Cache de arte e controles de itens
 
+## Imagens da versão online
+
+O build do cliente completo (`npm run build:client`) requer Pillow com suporte a WebP.
+O argumento `--lossless-images` de `tools/build_pages.py` gera imagens de entrega em
+`dist/loading-packs/images/`. Publique essa pasta antes de ativar o catálogo e o
+HTML da versão. Preserve os arquivos das versões em uso durante a troca.
+
+O navegador pode receber WebP quando pede uma imagem PNG individual do catálogo.
+O build compara os quatro canais de todos os pixels, inclusive o RGB transparente.
+Animações, imagens de 16 bits, cores que dependem de perfil e imagens com alfa
+parcial usam o original. A última restrição preserva as bordas no Canvas, onde
+os decodificadores podem arredondar a cor de maneiras diferentes. Downloads em
+bloco, leituras dos bytes por JavaScript e requisições de intervalo usam o arquivo
+original. Uma variante ausente ou com hash divergente aciona o retorno ao PNG.
+
 ## O que muda
 
 - Na mochila, clique direito, toque prolongado ou Shift + F10 abrem as ações do item. Ctrl ou Cmd alterna a marcação. Shift seleciona um intervalo da página visível. Arraste um equipamento para o espaço compatível ou uma pilha para outra compatível.

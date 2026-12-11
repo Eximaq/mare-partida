@@ -73,6 +73,7 @@ async function cleanup(version, clientId) {
   if (windows.some(client => client.id !== clientId)) return;
   const release = await readManifest(version);
   const keep = new Set(release.units.map(unit => byteKey(unit[2])));
+  for (const variant of Object.values(release.imageVariants || {})) keep.add(byteKey(variant[2]));
   const bytes = await caches.open(storage);
   for (const key of await bytes.keys()) if (!keep.has(key.url)) await bytes.delete(key);
   for (const key of await meta.keys()) {
@@ -233,6 +234,19 @@ async function serve(request, clientId, path) {
     const unit = manifest.units[index];
     const cache = await caches.open(storage).catch(() => null);
     let stored = await storedUnit(cache, unit[2]);
+    // Keep original bytes for callers that read or verify the file. Only an
+    // actual image load in a WebP-capable browser can use a lossless variant.
+    const variant = manifest.imageVariants?.[unit[2]];
+    if (!stored && variant && binding.onDemand && type === 'image/png'
+        && request.destination === 'image' && !request.integrity && !request.headers.has('Range')
+        && /(?:^|,)\s*image\/webp\s*(?:,|$)/i.test(request.headers.get('Accept') || '')) {
+      try {
+        const encoded = await storedUnit(cache, variant[2]) || new Response(await requestUnit(manifest, variant, cache));
+        return new Response(encoded.body, {headers: {'Content-Type': 'image/webp', 'Content-Length': String(variant[1]), 'Vary': 'Accept'}});
+      } catch {
+        // A partially rolled out variant must never prevent drawing the PNG.
+      }
+    }
     if (!stored && !binding.onDemand) stored = await legacyUnit(clientId, unit[2]);
     if (!stored) stored = new Response(await requestUnit(manifest, unit, cache));
 

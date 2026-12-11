@@ -10,7 +10,7 @@
     "packages/shared"
   ],
   "scripts": {
-    "build:client": "python3 tools/build_pages.py --optimize",
+    "build:client": "python3 tools/build_pages.py --optimize --lossless-images",
     "build": "npm run build -w @mare/shared && npm run build -w @mare/game-server",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "npm run test:foundation && npm run test:legacy",

@@ -15,6 +15,8 @@ parser.add_argument("--include-reviews", action="store_true", help="Also export 
 parser.add_argument('--static-demo', action='store_true', help='Build the standalone demo without optional development APIs')
 parser.add_argument('--renderer-fixture', action='store_true', help='Use a small install catalog for isolated renderer tests that intercept asset requests')
 parser.add_argument('--pages-asset-ref', help='Publish a compact Pages demo with exact HD assets read from this Git revision')
+parser.add_argument('--lossless-images', action='store_true',
+                    help='Generate pixel-verified WebP delivery for standalone PNGs (requires Pillow with WebP)')
 optimization = parser.add_mutually_exclusive_group()
 optimization.add_argument('--optimize', action='store_true', help='Require minified runtime bundles (run npm ci first)')
 optimization.add_argument('--unoptimized', action='store_true', help='Keep individual readable scripts for profiling the baseline')
@@ -403,5 +405,5 @@ if not args.unoptimized and (args.optimize or not args.renderer_fixture):
     else:
         print('Runtime kept readable: run npm ci, then rebuild with --optimize for publication.')
 write_catalog(OUT, {'player-pack.json', *PLAYER96_DATA, *PLAYER96_MODULES, *player96_release['resources']},
-              art_paths, args.renderer_fixture, args.pages_asset_ref)
+              art_paths, args.renderer_fixture, args.pages_asset_ref, lossless_images=args.lossless_images)
 
