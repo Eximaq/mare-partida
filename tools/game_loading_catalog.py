@@ -23,7 +23,6 @@ ROOTS = ('assets', 'icones_menu_pirata', 'tools/paper-doll-96-v3', 'tools/rework
 
 
 PAGES_EXTERNAL_ROOTS = (
-    'assets/thriller-bark/', 'assets/alubarna-city/',
     'assets/ui/items-hd/medalha-de-transferencia.png',
     'assets/ui/boss-dungeons/portraits/',
     'assets/ui/profession-daily/scenes/',

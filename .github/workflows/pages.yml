@@ -30,7 +30,7 @@ jobs:
       - name: Preparar a demonstração local
         env:
           ASSET_REF: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: python3 tools/build_pages.py --optimize --lossless-images --static-demo --pages-asset-ref "$ASSET_REF"
+        run: python3 tools/build_pages.py --optimize --static-demo --pages-asset-ref "$ASSET_REF"
       - name: Verificar os arquivos publicados
         run: |
           python3 tests/production_pages_test.py
