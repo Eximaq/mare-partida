@@ -59,14 +59,20 @@ test('activity receipts, profile purchases and stacked pearl boxes persist in th
  await pool.query(await readFile(new URL('../../apps/game-server/migrations/0091_stack_pearl_boxes.sql',import.meta.url),'utf8'));
  const boxes=(await read()).originalInventory!.inventory.filter(i=>i.def===box.def);
  assert.equal(boxes.length,1);assert.equal(boxes[0]?.qty,3);
+ // Equal pearls may share a stack. Count individual units before and after
+ // the replay so neither a double credit nor a lost pearl can pass.
+ const pearls=(items:ReadonlyArray<(typeof boxes)[number]>)=>items.filter(it=>catalog[it.def]?.kind==='pearl').reduce((n,it)=>n+(it.qty??1),0);
+ const initialPearls=pearls((await read()).originalInventory!.inventory);
  const opened=await prepare('items.open-box',{itemId:box.id,quantity:2});
  assert.deepEqual(await send(opened),await send(opened));
  const stock=(await read()).originalInventory!.inventory;
  assert.equal(stock.find(it=>it.id===box.id)?.qty,1);
- assert.equal(stock.filter(it=>catalog[it.def]?.kind==='pearl').length,2);
+ assert.equal(pearls(stock),initialPearls+2);
  await assert.rejects(act('items.open-box',{itemId:box.id,quantity:2}),{code:'box_unavailable'});
  await act('items.open-box',{itemId:box.id});
- assert.equal((await read()).originalInventory!.inventory.find(it=>it.id===box.id),undefined);
+ const finalStock=(await read()).originalInventory!.inventory;
+ assert.equal(finalStock.find(it=>it.id===box.id),undefined);
+ assert.equal(pearls(finalStock),initialPearls+3);
 }));
 
 test('the recipient sees real pending invitations in the shared social badge',()=>authDatabase(async({service})=>{

@@ -62,7 +62,11 @@ test('dungeon potion commands persist fifteen seconds and replay cannot consume 
  await assert.rejects(a.doit('potions.use',{kind:'mana'}),{code:'potion_cooldown'});
 }));
 test('only a nearby chest sends official mail and grants XP and Berry once',async()=>authDatabase(async f=>{
- const a=await actor(f.service);await level(f,a);await a.doit('dungeon.enter',{dungeonId:'alvida'});const before=await a.read();await kill(f,a);let o=await a.read();assert.equal(o.dungeons.records.alvida.phase,'pending');assert.deepEqual(o.state,before.state.version===o.state.version?before.state:{...before.state,version:before.state.version+1});assert.deepEqual(o.originalInventory,before.originalInventory);assert.equal(o.achievements.kills,before.achievements.kills);assert.deepEqual(o.contracts.daily,before.contracts.daily);assert.equal(o.contracts.weekly.objectives[0].current,before.contracts.weekly.objectives[0].current+1);
+ const a=await actor(f.service);await level(f,a);await a.doit('dungeon.enter',{dungeonId:'alvida'});const before=await a.read();await kill(f,a);let o=await a.read();assert.equal(o.dungeons.records.alvida.phase,'pending');assert.deepEqual(o.state,before.state.version===o.state.version?before.state:{...before.state,version:before.state.version+1});assert.deepEqual(o.originalInventory,before.originalInventory);assert.equal(o.achievements.kills,before.achievements.kills);
+ const daily=structuredClone(before.contracts.daily),mission=daily.missions.find((m:any)=>m.id==='daily-mission-dungeon');
+ assert.equal(mission.current,0);assert.equal(mission.target,1);
+ mission.current=1;
+ assert.deepEqual(o.contracts.daily,daily);assert.equal(o.contracts.weekly.objectives[0].current,before.contracts.weekly.objectives[0].current+1);
  await assert.rejects(a.doit('dungeon.claim',{dungeonId:'alvida'}),{code:'dungeon_chest_out_of_range'});await a.doit('world.return');await a.doit('dungeon.enter',{dungeonId:'alvida'});assert.equal((await a.read()).battle.mobs.length,0);await near(f,a);const input=await a.input('dungeon.claim',{dungeonId:'alvida'});assert.deepEqual(...await Promise.all([a.send(input),a.send(input)]));o=await a.read();assert.equal(o.dungeons.records.alvida.phase,'claimed');assert.equal(o.world.mapId,'lobby');assert.equal(o.world.area,null);assert(o.battle.dungeon==null);assert.deepEqual(o.world.position,{...maps.maps.lobby.spawn});assert.deepEqual(o.originalInventory,before.originalInventory);const letter=(await inbox(f,a)).letters[0]!;assert.equal(o.dungeons.records.alvida.mailId,letter.id);assert.equal(letter.attachments[0]?.quantity,5);assert.equal(letter.attachments[0]?.boundToCharacter,a.c.id);assert.equal(BigInt(o.state.gold)-BigInt(before.state.gold),100n);assert(BigInt(o.state.experience)>BigInt(before.state.experience));assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.dungeon_claims')).rows[0].n,1);await assert.rejects(a.doit('dungeon.claim',{dungeonId:'alvida'}),{code:'dungeon_reward_unavailable'});
  const claim=await a.input('mail.claim',{mailId:letter.id});assert.deepEqual(...await Promise.all([a.send(claim),a.send(claim)]));const after=await a.read();
  assert.deepEqual(after.originalInventory.inventory.find((i:any)=>i.id===letter.attachments[0]?.id),letter.attachments[0]);assert(after.dungeons.records.alvida.mailClaimedAt);assert.equal(after.state.experience,o.state.experience);assert.equal(after.state.gold,o.state.gold);
@@ -75,7 +79,22 @@ test('a full bag permits sending mail; separate exact fragment stacks still craf
  assert.equal((await a.read()).world.mapId,'lobby');assert.equal((await redeem(a,'alvida')).mail.reason,'inventory_full');assert.equal((await inbox(f,a)).pending,1);
  await a.doit('items.sell',{itemId:'fixture-0'});await redeem(a,'alvida');
  await a.doit('dungeon.enter',{dungeonId:'morgan'});await kill(f,a);await near(f,a);await a.doit('dungeon.claim',{dungeonId:'morgan'});
- assert.equal((await redeem(a,'morgan')).mail.reason,'inventory_full');await a.doit('items.sell',{itemId:'fixture-1'});await redeem(a,'morgan');
+
+ // A matching, unlocked stack can receive the second reward without a free slot.
+ const stacked=await a.read(),first=stacked.originalInventory.inventory.filter((i:any)=>i.materialId==='akuma_fragment_e');
+ assert.equal(stacked.originalInventory.inventory.length,250);assert.equal(first.length,1);assert.equal(first[0].quantity,5);
+ const morgan=await redeem(a,'morgan');assert.equal(morgan.mail.reason,undefined);
+ assert.deepEqual(morgan.mail.claimed,[stacked.dungeons.records.morgan.mailId]);
+ assert.equal((await inbox(f,a)).pending,0);
+ await redeem(a,'morgan');
+ const packed=(await a.read()).originalInventory.inventory,merged=packed.filter((i:any)=>i.materialId==='akuma_fragment_e');
+ assert.equal(packed.length,250);assert.equal(merged.length,1);assert.equal(merged[0].quantity,10);
+ assert.equal(merged[0].boundToCharacter,a.c.id);assert.equal(merged[0].id,first[0].id);
+ // Replay a legacy save with two separate five-unit stacks for the crafting check.
+ await a.doit('items.sell',{itemId:'fixture-1'});
+ const split=(await a.read()).originalInventory.inventory.map((i:any)=>i.id===merged[0].id?{...i,quantity:5}:i);
+ split.push({...merged[0],id:randomUUID(),quantity:5});
+ await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(split)]);
  let o=await a.read(),fragments=o.originalInventory.inventory.filter((i:any)=>i.materialId==='akuma_fragment_e'),fragment=fragments[0];assert.equal(fragments.length,2);assert(fragments.every((item:any)=>item.quantity===5&&item.boundToCharacter===a.c.id));assert.equal(o.originalInventory.inventory.length,250);
  await assert.rejects(a.doit('items.sell',{itemId:fragment.id}),{code:'item_protected'});await a.doit('items.lock',{itemId:fragment.id,locked:true});await assert.rejects(a.doit('dungeon.craft',{expectedSeq:(await a.read()).dungeons.seq}),{code:'dungeon_craft_unavailable'});await a.doit('items.lock',{itemId:fragment.id,locked:false});
  const craft=await a.input('dungeon.craft',{expectedSeq:(await a.read()).dungeons.seq});assert.deepEqual(...await Promise.all([a.send(craft),a.send(craft)]));o=await a.read();assert.equal(o.originalInventory.inventory.length,249);assert(!o.originalInventory.inventory.some((i:any)=>i.materialId==='akuma_fragment_e'));const fruit=o.originalInventory.inventory.find((i:any)=>i.type==='akuma_no_mi');assert(fruit);assert.equal(fruit.rank,'E');assert.equal(fruit.boundToCharacter,a.c.id);assert.equal(o.dungeons.reveal.itemId,fruit.id);assert.equal(require('../../akuma-system.js').byId(fruit.fruitId).rank,'E');

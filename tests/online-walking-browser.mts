@@ -66,7 +66,7 @@ await authDatabase(async f=>{
    }
    assert(target);
    await p.route('**/v1/**',async(r:any)=>{try{await new Promise(resolve=>setTimeout(resolve,250));await r.continue();}catch{errors.push('delayed_request_failed');}});
-   await p.evaluate(`window.motion=[];window.captureMotion=true;function capture(t){if(!window.captureMotion)return;const d=__mareDiagnostics(),s=MareGameSession.data.online;window.motion.push({t:d.onlineSampledAt,x:d.hero.x,y:d.hero.y,world:s.world,auto:s.battle.auto,stats:{manual:d.stats.moveSpeed,auto:d.stats.huntSpeed}});requestAnimationFrame(capture)}requestAnimationFrame(capture);`);
+   await p.evaluate(`window.clickAt=null;window.addEventListener('pointerdown',()=>window.clickAt=performance.now(),{capture:true,once:true});window.motion=[];window.captureMotion=true;function capture(t){if(!window.captureMotion)return;const d=__mareDiagnostics(),s=MareGameSession.data.online;window.motion.push({clickAt:window.clickAt,t:d.onlineSampledAt,x:d.hero.x,y:d.hero.y,world:s.world,auto:s.battle.auto,stats:{manual:d.stats.moveSpeed,auto:d.stats.huntSpeed}});requestAnimationFrame(capture)}requestAnimationFrame(capture);`);
    const canvas=await p.locator('#worldCanvas').boundingBox();
    await p.mouse.click(canvas.x+(target.x-Math.round(screen.camera.x))*canvas.width/screen.camera.width,canvas.y+(target.y-Math.round(screen.camera.y))*canvas.height/screen.camera.height);
    // Sample the full speed window even on browsers that reach the goal early.
@@ -108,14 +108,22 @@ await authDatabase(async f=>{
   }
   await pursuitCommand('battle.auto',{enabled:false});
   for(const run of captures){
-   const frames=run.frames;let travel=0,maxWindowSpeed=0,windows=0;
+   const frames=run.frames;
+   // While the click request is in flight the client predicts the first 750 ms
+   // with the actor's manual speed. An idle frame still reports server speed 0.
+   function stepSpeed(a:any,b:any){
+    const serverSpeed=Math.max(a.world.speed,b.world.speed);
+    if(run.kind!=='click'||serverSpeed>0||b.clickAt==null||b.t<b.clickAt||a.t>=b.clickAt+750)return serverSpeed;
+    return Math.max(a.stats.manual,b.stats.manual);
+   }
+   let travel=0,maxWindowSpeed=0,windows=0;
    for(let i=1;i<frames.length;i++){
-    const a=frames[i-1],b=frames[i],dt=b.t-a.t,d=Math.hypot(b.x-a.x,b.y-a.y),speed=Math.max(a.world.speed,b.world.speed);
+    const a=frames[i-1],b=frames[i],dt=b.t-a.t,d=Math.hypot(b.x-a.x,b.y-a.y),speed=stepSpeed(a,b);
     // Snapshot callbacks may advance presentation between RAF probes. Individual deltas use
     // the existing 100ms resumed-frame cap; sustained velocity is checked below at 300ms.
     travel+=d;assert.ok(d<=speed*Math.max(dt,100)/1000+3,run.kind+' must not teleport beyond a bounded render step');
     let distance=0,limit=0;
-    for(let j=i;j>0&&b.t-frames[j-1].t<=350;j--){const x=frames[j-1],y=frames[j];distance+=Math.hypot(y.x-x.x,y.y-x.y);limit+=Math.max(x.world.speed,y.world.speed)*(y.t-x.t)/1000;if(b.t-x.t>=300){windows++;assert.ok(distance<=limit+3,run.kind+' must not sprint to catch up');maxWindowSpeed=Math.max(maxWindowSpeed,distance*1000/(b.t-x.t));break;}}
+    for(let j=i;j>0&&b.t-frames[j-1].t<=350;j--){const x=frames[j-1],y=frames[j];distance+=Math.hypot(y.x-x.x,y.y-x.y);limit+=stepSpeed(x,y)*(y.t-x.t)/1000;if(b.t-x.t>=300){windows++;assert.ok(distance<=limit+3,run.kind+' must not sprint to catch up');maxWindowSpeed=Math.max(maxWindowSpeed,distance*1000/(b.t-x.t));break;}}
    }
    assert.ok(travel>50,run.kind+' must actually move');assert.ok(windows>20,'enough measured windows for a speed assertion');
    if(run.kind==='click'){const end=frames.at(-1);assert.ok(Math.hypot(end.x-run.target.x,end.y-run.target.y)<2,'distant click must eventually arrive by walking');}

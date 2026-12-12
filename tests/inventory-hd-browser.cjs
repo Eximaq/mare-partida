@@ -20,15 +20,15 @@ await p.screenshot({path:out+'/'+(process.env.QA_STAGE||'before')+'.png'});asser
 // Batch selection must describe the actual selection across search results.
 const batch=action=>p.locator('[data-batch="'+action+'"]');
 const summary=p.locator('.inventory-batch-toolbar [role=status]');
-await batch('toggle').click();
-assert.match(await summary.innerText(),/Marque os itens/);
+if(await p.locator('#kaizokuGuide').isVisible()) await p.locator('[data-kaizoku-guide=skip]').click(); await batch('toggle').click();
+assert.match(await summary.innerText(),/^Nenhum selecionado$/i);
 assert.equal(await batch('details').count(),0);
 const eligible=p.locator('.op-grid button[data-item]:has(.batch-marker)');
 await eligible.first().click();
-assert.match(await summary.innerText(),/1 item/);
+assert.match(await summary.innerText(),/^1 selecionado\b/i);
 assert.equal(await eligible.first().getAttribute('aria-pressed'),'true');
 await p.locator('#invSearch').fill('naoexistezz');
-assert.match(await summary.innerText(),/1 fora desta página/);
+assert.match(await summary.innerText(),/1 fora da página/i);
 assert(await batch('page').isDisabled());
 await p.locator('#invSearch').fill('');
 await batch('page').click();
@@ -38,7 +38,7 @@ assert.equal(await p.locator('.op-grid .batch-selected').count(),0);
 await eligible.first().click();
 const chosen=await eligible.first().getAttribute('data-item');
 await p.evaluate(id=>{const item=__invQA.game.inventory.find(i=>i.id===id);item.locked=true;__invQA.renderPanel()},chosen);
-assert.match(await p.locator('.inventory-batch-toolbar').innerText(),/Item bloqueado/i);
+assert.match(await batch('sell').getAttribute('title'),/Item bloqueado/i);
 assert(await batch('sell').isDisabled());
 await p.evaluate(id=>{__invQA.game.inventory.find(i=>i.id===id).locked=false;__invQA.renderPanel()},chosen);
 await batch('clear').click();
@@ -54,13 +54,13 @@ const sale=await p.evaluate(()=>{
   return {id,price:(3*MareInventoryBatch.price(item)).toLocaleString('pt-BR'),gold:q.game.gold};
 });
 await p.locator('[data-item="'+sale.id+'"]').click();
-assert.match(await summary.innerText(),/3 unidades/);
+assert.match(await summary.innerText(),/3 un\./i);
 assert(await p.locator('#gameTooltip').isHidden(),'Batch picking keeps the grid unobstructed');
-assert.equal(await batch('sell').innerText(),'Vender · '+sale.price+' Berry');
+assert.equal(await batch('sell').getAttribute('title'),'Vender por '+sale.price+' Berry');
 await batch('sell').click();
 await p.locator('[data-confirm-cancel]').click();
 assert.equal(await p.evaluate(()=>__invQA.game.gold),sale.gold);
-assert.match(await summary.innerText(),/1 item marcado/);
+assert.match(await summary.innerText(),/^1 selecionado\b/i);
 const initialViewport=p.viewportSize();
 for(const width of [320,390,768,1672]){
   await p.setViewportSize({width,height:width<400?844:941});
@@ -77,11 +77,12 @@ await p.evaluate(()=>__invQA.select(__invQA.game.equipment.akuma_no_mi.id));
 const slots=await p.locator('[data-inv-slot]').evaluateAll(xs=>xs.map(x=>x.dataset.invSlot));assert(slots.includes('belt'));assert(slots.includes('akuma_no_mi'));
 await p.evaluate(()=>window.__gridNode=document.querySelector('.op-grid'));
 await p.locator('[data-item]').first().click();assert(await p.evaluate(()=>window.__gridNode===document.querySelector('.op-grid')),'Selection preserves grid DOM');
-for(const tab of ['visual','style','equipment']){await p.locator('[data-inv-tab="'+tab+'"]').click();assert(await p.locator('[data-inv-tab="'+tab+'"]').evaluate(e=>e.classList.contains('active')));}
+assert.deepEqual(await p.locator('[data-inv-tab]').evaluateAll(tabs=>tabs.map(t=>t.dataset.invTab)),['equipment','visual']);
+for(const tab of ['visual','equipment']){await p.locator('[data-inv-tab="'+tab+'"]').click();assert(await p.locator('[data-inv-tab="'+tab+'"]').evaluate(e=>e.classList.contains('active')));}
 await p.locator('#invSearch').fill('naoexistezz');assert.equal(await p.locator('[data-item]').count(),0);
 const compact=await p.locator('.op-inventory-shell').evaluate(shell=>{
   const rect=selector=>shell.querySelector(selector).getBoundingClientRect();
-  const frame=shell.getBoundingClientRect(),title=rect('.op-title-banner img');
+  const frame=shell.getBoundingClientRect(),title=rect('.op-title-banner h2');
   const tray=rect('.op-grid-wrap'),grid=rect('.op-grid'),character=rect('.op-character-panel'),privacy=rect('.op-hide-check');
   const tab=shell.querySelector('[data-inv-tab=equipment]');
   const button=tab.getBoundingClientRect();
@@ -91,12 +92,11 @@ const compact=await p.locator('.op-inventory-shell').evaluate(shell=>{
   return {slots:shell.querySelector('.op-grid').children.length,pageSize:__invQA.ui.pageSize,
     equipmentFits:parts.every(part=>part.left>=button.left+2&&part.right<=button.right-2&&part.top>=button.top&&part.bottom<=button.bottom),
     trayGap:tray.height-grid.height,profileGap:character.bottom-privacy.bottom,
-    crestOverlaps:title.top<frame.top&&title.bottom>frame.top,
-    crestOffset:Math.abs(title.left+title.width/2-frame.left-frame.width/2)};
+    titleFits:title.width>0&&title.height>0&&title.top>=frame.top&&title.bottom<=frame.bottom&&title.left>=frame.left&&title.right<=rect('.op-top-actions').left};
 });
 assert.deepEqual({slots:compact.slots,equipmentFits:compact.equipmentFits},{slots:compact.pageSize,equipmentFits:true},'Empty results fill a complete page and the Equipment tab contains its label and icon');
 assert(compact.trayGap<28&&compact.profileGap<32,JSON.stringify(compact));
-assert(compact.crestOverlaps&&compact.crestOffset<3,JSON.stringify(compact));
+assert(compact.titleFits,JSON.stringify(compact));
 async function verifySlotSpace(){
   await p.evaluate(()=>document.fonts.ready);
   await settleGrid();
@@ -150,7 +150,7 @@ await p.locator('[data-equip="'+actionItem.id+'"]').click();assert(await p.locat
 await p.locator('[data-unequip="weapon"]').click();await p.locator('[data-sell="'+actionItem.id+'"]').click();assert.equal(await p.evaluate(id=>__invQA.game.inventory.some(i=>i.id===id),actionItem.id),false);assert.equal(await p.evaluate(()=>__invQA.game.gold),lockedGold+actionItem.price);
 assert.equal(await p.evaluate(()=>__invQA.defs.filter((d,i)=>!MareItemArt.path(i,d)).length),0,'Every catalog item resolves to HD art');
 await p.locator('[data-inv-slot="head"]').click();
-assert(await p.locator('[data-headgear-visibility]').isDisabled(),'starter helmet is automatically hidden');
+assert(await p.locator('[data-headgear-visibility]').isEnabled(),'V6 lets players choose the visibility of the starter helmet');
 const manualHead=await p.evaluate(()=>{const q=__invQA,i=q.newItem(q.defs[129],25);q.game.inventory.push(i);q.select(i.id);return i.id;});
 await p.locator('[data-equip="'+manualHead+'"]').click();
 await p.locator('[data-inv-slot="head"]').click();
@@ -172,6 +172,8 @@ await p.evaluate(()=>{const q=__invQA;q.game.inventory=Array.from({length:250},(
 // ResizeObserver finishes pagination on a later animation frame. Wait for the
 // measured grid and rendered page to agree before capturing a resize anchor.
 async function settleGrid(){
+  const bagTab=p.locator('[data-inv-section=bag]');
+  if(await bagTab.isVisible()&&!await p.locator('.op-grid').isVisible())await bagTab.click();
   await p.waitForFunction(()=>{
     const grid=document.querySelector('.op-grid'),rect=grid.getBoundingClientRect();
     const measured=MareUI.inventoryGrid(innerWidth,{width:grid.clientWidth,height:grid.clientHeight,gap:parseFloat(getComputedStyle(grid).columnGap)||0});
@@ -203,10 +205,10 @@ for(const [width,height] of [[1920,1080],[1672,941],[1366,768],[1280,720],[1024,
 await p.evaluate(()=>__invQA.renderPanel());
 await p.mouse.move(0,0);const overflow=await p.locator('.op-body-grid').evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth}));assert(overflow.scroll<=overflow.width+1,'horizontal overflow '+width+': '+JSON.stringify(overflow));const close=await p.locator('.op-close').boundingBox();assert(close.y>=0&&close.y+close.height<=height,'close remains visible');
 await p.waitForFunction(()=>{
-  const img=document.querySelector('.op-title-banner img');
+  const img=document.querySelector('.op-title-banner h2');
   const r=img.getBoundingClientRect(),frame=img.closest('.op-inventory-shell').getBoundingClientRect();
-  return r.top>=0&&r.top<frame.top&&r.bottom>frame.top&&document.elementFromPoint(r.left+r.width/2,frame.top-3)===img;
-},null,{timeout:5000}).catch(e=>{throw new Error('Crest clipped at '+width,{cause:e});});
+  return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=frame.left&&r.right<=frame.right&&r.right<=document.querySelector('.op-top-actions').getBoundingClientRect().left;
+},null,{timeout:5000}).catch(e=>{throw new Error('Heading clipped at '+width,{cause:e});});
 await p.screenshot({path:out+'/inventory-'+width+'.png'});}
 await p.setViewportSize({width:393,height:852});
 await p.evaluate(()=>__invQA.renderPanel());

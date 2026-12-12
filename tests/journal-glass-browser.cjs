@@ -11,12 +11,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await p.route('**/journal-feed.json',r=>r.fulfill({json:feed}));
   await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.__journalQA);
   await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
+  await p.locator('[data-kaizoku-guide=skip]').click();
   for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
    await p.setViewportSize({width,height});await p.evaluate(()=>__journalQA.open('inventory'));
    const inventory=await(await p.waitForFunction(()=>{const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();return r?.width&&r?.height?r.toJSON():false;})).jsonValue();
    await p.evaluate(()=>__journalQA.open('journal'));await p.waitForSelector('.captain-news-item');await p.evaluate(()=>document.fonts.ready);
    const panel=p.locator('#panelOverlay > .dialog'),r=await panel.boundingBox();
-   assert(Math.abs(r.width-inventory.width)<2&&Math.abs(r.height-inventory.height)<2,'Journal matches inventory at '+width);
+   const frameHeight=await p.locator('#panelOverlay > .dialog').evaluate(e=>{
+     const ruler=document.createElement('div');
+     ruler.style.cssText='position:absolute;visibility:hidden;height:calc(var(--glass-window-limit) - 18px)';
+     e.append(ruler);try{return ruler.getBoundingClientRect().height;}finally{ruler.remove();}
+   });
+   assert(Math.abs(r.width-inventory.width)<2&&Math.abs(r.height-frameHeight)<2,'Journal matches the glass layout at '+width);
    assert(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1);
    assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderImageSource),'none');
    assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1),'Only news scrolls at '+width);
@@ -33,6 +39,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await p.locator('.captain-news').evaluate(e=>{e.scrollTop=0;});await p.mouse.move(1,1);
    await p.screenshot({path:path.join(out,'journal-'+width+'.png')});
   }
-  assert.deepEqual(errors,[]);console.log('PASS journal glass: inventory dimensions, eight viewports, original art, all filters and contained news scrolling.');
+  assert.deepEqual(errors,[]);console.log('PASS journal glass: inventory width and glass height, eight viewports, original art, all filters and contained news scrolling.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
