@@ -34,7 +34,7 @@ async function markup(){
   assert(start>=0&&end>start,'the gate uses the current production fruit stack');
   const modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js',...require('./helpers/player-v6-scripts.cjs')(sourceRoot),
     'combat-vfx-data.js','combat-vfx.js','social-ui.js',...scripts.slice(start,end+1),
-    'fruit-body-aura.js','combat-feedback.js','coliseu-arena.js','pvp-result.js','coliseu-ui.js'];
+    'fruit-body-aura-material.js','fruit-body-aura.js','combat-feedback.js','coliseu-arena.js','pvp-result.js','coliseu-ui.js'];
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>Coliseu — integração local</title><link rel="icon" href="data:,">'+
     ['ui-tokens.css','hud-event-theme.css','god-valley-war-ui.css','coliseu.css','hud-heading-theme.css','hud-scale.css','pvp-result.css'].map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')+

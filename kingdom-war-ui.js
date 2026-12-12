@@ -445,6 +445,7 @@
             warmedForms.add(effectKey);
             if(root.MareRankA?.has(actor.fruitId))void root.MareRankA.preload(actor.fruitId);
             void root.MarePeerFruitArt?.preload(actor.fruitId);
+            if(root.MareFruitBodyAura?.has?.(actor.fruitId))void root.MareFruitBodyAura.preload?.(actor.fruitId);
           }
         }
         render();

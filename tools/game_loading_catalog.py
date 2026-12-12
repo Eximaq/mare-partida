@@ -83,6 +83,7 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
         # icon or a packed atlas must not pull cold legacy creature sheets into
         # its transfer simply because both files are small.
         if relative.startswith(('assets/world-living/', 'assets/ui/items-approved/',
+                                'assets/akuma/body-aura-v2/',
                                 'assets/sprites-combat-v2/')) or relative in independent_images or external_asset(relative, external_roots):
             continue
         size = f.stat().st_size

@@ -368,11 +368,14 @@
         if(disposed||generation!==token)return false;
         stage=bundle.createRenderer();await stage.prepare();
         if(disposed||generation!==token){stage.dispose?.();return false;}
-        const effectFruits=new Set(),lowerFruits=new Set();
+        const effectFruits=new Set(),lowerFruits=new Set(),bodyAuras=new Set(battle.actors.map(actor=>actor.fruitId));
         for(const frame of battle.frames)for(const actor of frame.actors)if(actor.fruitId){
           if(actor.fruitVisual?.advanced)effectFruits.add(actor.fruitId);
           if(actor.fruitVisual?.effects)lowerFruits.add(actor.fruitId);
+          bodyAuras.add(actor.fruitId);
         }
+        // Cosmetic material loading never delays the replay; the renderer keeps its fallback.
+        for(const fruitId of bodyAuras)if(root.MareFruitBodyAura?.has?.(fruitId))void root.MareFruitBodyAura.preload?.(fruitId);
         for(const fruitId of effectFruits){
           if(!root.MareRankA?.has?.(fruitId)||!await root.MareRankA.preload(fruitId))
             throw Error('Não foi possível preparar os efeitos da Akuma no Mi.');

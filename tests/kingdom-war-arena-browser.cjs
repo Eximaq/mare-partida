@@ -36,7 +36,7 @@ function fixtureState() {
 
 function fixtureHTML() {
   const data = JSON.stringify(fixtureState()).replace(/</g, '\\u003c');
-  const modules = ['apps/account-client/game-ui.js', 'fruit-body-aura.js', 'rank-s-data.js', 'rank-s-rework-data.js', 'rank-s-rework.js', 'rank-s-system.js',
+  const modules = ['apps/account-client/game-ui.js', 'fruit-body-aura-material.js','fruit-body-aura.js', 'rank-s-data.js', 'rank-s-rework-data.js', 'rank-s-rework.js', 'rank-s-system.js',
     'rank-a-data.js', 'rank-a-expansion.js', 'paramecia-rework-manifest.js', 'paramecia-rework-data.js', 'rank-a-system.js',
     'world-ambient-motion.js', 'kingdom-war.js', 'kingdom-war-map-data.js', 'kingdom-war-art-data.js',
     'kingdom-war-terrain.js', 'kingdom-war-arena.js', 'kingdom-war-presentation.js'];
