@@ -27,7 +27,7 @@
   let sharedLobbyFrame=null;
   const noSharedPlayers=new Set();
   let socialUI=null,socialPortraitRenderer=null,marketUI=null;
-  const kairosekiIcon='assets/ui/character-hud/hd/kairoseki.webp',vipIcon='assets/ui/character-hud/hd/vip-crown.webp';
+  const kairosekiIcon='assets/ui/hud-icons/kairoseki.webp',vipIcon='assets/ui/hud-icons/vip-crown.webp';
   let premiumClock=null,premiumClockAt=0,kairosekiPanelStamp=null,nicknameDraft=null,nicknameBusy=false;
   function kairosekiStatus(){
     const online=ONLINE_GAME?.data?.online,shop=online?.kairosekiShop;
@@ -2548,7 +2548,7 @@
     return 'Restaura '+potionRules.restorePercent+'% de '+potion.resource.toLowerCase()+' máxima. Recarga compartilhada de '+potionRules.cooldownMs/1000+'s; '+potionRules.dungeonCooldownMs/1000+'s na Masmorra de Chefes.';
   }
   function compactHudHelp(id,title,copy){
-    return `<button type="button" class="hud-help-trigger" data-hud-help="${id}" aria-label="Sobre ${escapeHTML(title)}" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="${id}" data-hud-help-title="${escapeHTML(title)}"><p>${escapeHTML(copy)}</p></template>`;
+    return `<button type="button" class="hud-help-trigger" data-hud-help="${id}" aria-label="Sobre ${escapeHTML(title)}" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true"><img src="assets/ui/hud-icons/help.webp" width="14" height="14" alt="" draggable="false"></span></button><template id="${id}" data-hud-help-title="${escapeHTML(title)}"><p>${escapeHTML(copy)}</p></template>`;
   }
   function renderMerchantShop(body){
     const onlineReady=!ONLINE_GAME||ONLINE_GAME.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending;
@@ -4035,7 +4035,7 @@
 
   function inventoryTopbar(visual=false){
     return `<div class="op-topbar">
-      <div class="op-title-banner"><h2><img src="assets/ui/interface-icons/inventory.svg" alt=""> Inventário</h2></div>
+      <div class="op-title-banner"><h2><img src="assets/ui/hud-icons/inventory.webp" alt=""> Inventário</h2></div>
       <div class="op-top-actions"><kbd>[I]</kbd><button type="button" class="op-close" data-close-panel aria-label="Fechar inventário">${inventoryIcon('close')}</button></div>
       <nav class="op-section-nav" aria-label="Seções do inventário"><a href="#inventory-equipment" data-inv-section="equipment">${visual?'Visual':'Equipamentos'}</a><a href="#inventory-bag" data-inv-section="bag">${visual?'Coleção':'Mochila'}</a><a href="#inventory-detail" data-inv-section="detail">Detalhes</a></nav>
     </div>`;
@@ -4053,7 +4053,7 @@
     const faction=factions[game.factionId]||factions.pirate;
     const factionId=factions[game.factionId]?game.factionId:'pirate';
     return `<div class="op-avatar-stage"><canvas id="inventorySprite" width="180" height="220" aria-label="Visual atual do personagem"></canvas>${MareHeadgear.button(game)}</div>
-      <div class="op-avatar-meta"><strong><img src="assets/ui/faction-emblems/${escapeHTML(factionId)}.webp" alt="${escapeHTML(faction.name)}"> ${escapeHTML(game.name)}</strong><span>Nível ${game.level}</span><span>Classe: ${escapeHTML(classes[game.classId].name.replace(' / ',' · '))}</span></div>`;
+      <div class="op-avatar-meta"><strong><img src="assets/ui/hud-icons/faction-${escapeHTML(factionId)}.webp" alt="${escapeHTML(faction.name)}"> ${escapeHTML(game.name)}</strong><span>Nível ${game.level}</span><span>Classe: ${escapeHTML(classes[game.classId].name.replace(' / ',' · '))}</span></div>`;
   }
 
   const visualSlotNames={head:'Cabeça',coat:'Peitoral',legs:'Calça',gloves:'Luva',boots:'Bota',weapon:'Arma',visual_completo:'Visual Completo'};
@@ -4317,7 +4317,7 @@
   function inventoryIcon(name){
     if(!/^[a-z-]+$/.test(name))return '';
     const symbols={close:'close',previous:'previous',next:'next',equipment:'equipment',eye:'eye',shirt:'shirt',bag:'inventory',lock:'lock',unlock:'unlock',equip:'equip',remove:'remove',anchor:'anchor',search:'search',forge:'forge',berry:'berry',up:'up',down:'down',equal:'equal'};
-    if(Object.hasOwn(symbols,name))return '<img class="inv-ui-icon inv-ui-'+name+'" src="assets/ui/interface-icons/'+symbols[name]+'.svg" alt="" draggable="false">';
+    if(Object.hasOwn(symbols,name))return '<img class="inv-ui-icon inv-ui-'+name+'" src="assets/ui/hud-icons/'+symbols[name]+'.webp" alt="" draggable="false">';
     const attributes=['strength','dexterity','vitality','intelligence','spirit'];
     const combat={energy:'energy',crit:'crit','attack-speed':'attackSpeed','crit-damage':'critDamage',accuracy:'accuracy',evasion:'evasion'};
     const dedicated=attributes.includes(name)?'assets/ui/character-studio/attributes/'+name+'.webp?v=icon-identity-20261205':combat[name]?name==='accuracy'?'assets/ui/character-studio/summary/precision.webp':'assets/ui/icon-refresh-20261205/talent-'+combat[name]+'.webp':null;
@@ -4641,7 +4641,7 @@
     const header=$('dialogTitle').parentElement.parentElement;header.querySelector('small').textContent='KAIZOKU IDLE — MENU';
     $('honorsHeaderNote')?.remove();
     if(kind==='achievements'){
-      if(!$('achievementContextHelp'))$('closePanel').insertAdjacentHTML('afterend','<span id="achievementContextHelp"><button type="button" class="hud-help-trigger" data-hud-help="achievement-help" aria-label="Ajuda: Conquistas e resgates" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="achievement-help" data-hud-help-title="Conquistas e resgates"><p>Conquistas permanentes, recompensas únicas e pontos de talento. Cada recompensa só pode ser resgatada uma vez.</p></template></span>');
+      if(!$('achievementContextHelp'))$('closePanel').insertAdjacentHTML('afterend','<span id="achievementContextHelp"><button type="button" class="hud-help-trigger" data-hud-help="achievement-help" aria-label="Ajuda: Conquistas e resgates" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true"><img src="assets/ui/hud-icons/help.webp" width="14" height="14" alt="" draggable="false"></span></button><template id="achievement-help" data-hud-help-title="Conquistas e resgates"><p>Conquistas permanentes, recompensas únicas e pontos de talento. Cada recompensa só pode ser resgatada uma vez.</p></template></span>');
     }else{clearAchievementHelp();header.insertAdjacentHTML('beforeend','<p id="honorsHeaderNote">Consulte as quatro facções, conheça seus patamares e acompanhe o ranking dos mares.</p>');}
   }
   let swordRank='E';
@@ -4970,7 +4970,7 @@
         const item=game.equipment?.[key],def=item?itemBase(item):null,rarity=item?itemRarity(item):null;
         return {key,slot:slotNames[key]||key,item:!!item,name:item?MareForge.gearName(item,itemDefs):'Vazio',gear:item&&MareForge.isGear(item,itemDefs),icon:item?(MareItemArt.path(item.def,def)||def.icon_path):null,rarity,rarityName:rarityNames[rarity],level:item?.level,plus:item?.plus};
       });
-      body.innerHTML=MarePlayerHub.render(currentPanel,{online:!!ONLINE_GAME,crewIdentity,game:g,stats:s,bounty:playerBounty(),className,factionName:factions[g.factionId]?.name,title:selectedDisplayTitle(g)?.label||MareHierarchy.title(g.factionId,g.hierarchyTier),classIcon:profileClassIcon(g.classId),factionIcon:'assets/ui/faction-emblems/'+(factions[g.factionId]?g.factionId:'pirate')+'.webp',equipment});
+      body.innerHTML=MarePlayerHub.render(currentPanel,{online:!!ONLINE_GAME,crewIdentity,game:g,stats:s,bounty:playerBounty(),className,factionName:factions[g.factionId]?.name,title:selectedDisplayTitle(g)?.label||MareHierarchy.title(g.factionId,g.hierarchyTier),classIcon:profileClassIcon(g.classId),factionIcon:'assets/ui/hud-icons/faction-'+(factions[g.factionId]?g.factionId:'pirate')+'.webp',equipment});
       MarePlayerHub.hydrate(currentPanel);
     }
     if(currentPanel==='haki'){$('characterTabs')?.remove();body.innerHTML=MareHakiUI.render(game,session.haki,{inHunt:scene==='hunt',alive:game.hp>0&&session.respawn<=0,defs:itemDefs,selected:hakiSelected});MareHakiUI.refresh(body,game,session.haki,{inHunt:scene==='hunt',alive:game.hp>0&&session.respawn<=0,defs:itemDefs});}
@@ -6410,7 +6410,7 @@ $('gameFrame').appendChild(targetHud);
   const journal=document.querySelector('.journal-block');
   const chatWindow=document.createElement('section');chatWindow.className='floating-chat';chatWindow.id='floatingChat';
   chatWindow.setAttribute('aria-label','Chat');
-  chatWindow.innerHTML='<div class="floating-title"><span aria-hidden="true"></span><button type="button" data-close-window="chat" aria-label="Fechar chat">×</button></div>';
+  chatWindow.innerHTML='<div class="floating-title"><span aria-hidden="true"></span><button type="button" data-close-window="chat" aria-label="Fechar chat"><img src="assets/ui/hud-icons/close.webp" width="20" height="20" alt="" aria-hidden="true" draggable="false"></button></div>';
   journal.parentNode.removeChild(journal);chatWindow.appendChild(journal);
   document.querySelector('.dashboard').appendChild(chatWindow);floating.chat=chatWindow;
   if(!ONLINE_GAME){

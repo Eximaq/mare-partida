@@ -274,7 +274,7 @@
     const doc=root.document,menu=doc.getElementById('modesQuickMenu');
     if(!menu)return;
     const entry=doc.createElement('button');entry.type='button';entry.id='coliseuMenu';entry.setAttribute('role','menuitem');
-    entry.innerHTML='<img src="assets/ui/crew/elos/ouro.webp" alt="" width="28" height="28"><span>Liga do Coliseu</span>'+rewardDot.replace('class="','hidden class="');menu.append(entry);
+    entry.innerHTML='<img src="assets/ui/hud-icons/coliseum.webp" alt="" width="28" height="28"><span>Liga do Coliseu</span>'+rewardDot.replace('class="','hidden class="');menu.append(entry);
     const dialog=doc.createElement('dialog');dialog.className='coliseu-dialog';dialog.id='coliseuDialog';dialog.setAttribute('aria-labelledby','coliseuTitle');
     dialog.innerHTML='<header class="coliseu-header"><span>Kaizoku Idle</span><h2 id="coliseuTitle">Liga do Coliseu</h2><button type="button" data-coliseu-close aria-label="Fechar Liga do Coliseu">×</button></header>'+
       '<nav class="coliseu-tabs" role="tablist" aria-label="Seções do Coliseu">'+[['arena','Arena'],['ranking','Ranking'],['history','Histórico'],['rewards','Recompensas']].map(([id,label],i)=>'<button type="button" role="tab" id="coliseuTab-'+id+'" data-coliseu-tab="'+id+'" aria-selected="'+!i+'" aria-controls="coliseuContent" tabindex="'+(i?-1:0)+'">'+label+(id==='rewards'?rewardDot.replace('class="','hidden class="'):'')+'</button>').join('')+'</nav>'+

@@ -432,11 +432,11 @@
     },
     {
       "source": "icones_menu_pirata/png/48/configuracoes.png",
-      "runtime": "assets/ui/interface-icons/settings.svg",
+      "runtime": "assets/ui/hud-icons/settings.webp",
       "sourceSha256": "27e39647d12dcd74aa58d0d9d825b687ab06ce53206e8dd2b13b81f87a7c56bd",
       "sourceBytes": 913,
-      "runtimeSha256": "90a3f6858dd9d4bead7937afbe11699973f2594235d8249d78737b31a343c244",
-      "runtimeBytes": 443
+      "runtimeSha256": "2b1c2ade73cc95b3d67f59119fed03d9fed974004487dbbf4570a4b382dcb9bf",
+      "runtimeBytes": 11294
     }
   ],
   "compatibilityAliases": [

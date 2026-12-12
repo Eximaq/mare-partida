@@ -73,7 +73,7 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
         if(width===390)await page.locator('#chatCornerToggle').click();
         await page.locator('#characterPosterToggle').click();
         const poster=page.locator('#characterPoster'),close=page.locator('#characterPosterClose');
-        assert.equal((await close.innerText()).trim(),'×','compact close control');
+        assert.equal(await close.locator('img').getAttribute('src'),'assets/ui/hud-icons/close.webp','compact close artwork');
         const frame=await poster.boundingBox(),button=await close.boundingBox();
         assert(button.y<frame.y+10 && button.x>=frame.x+frame.width/2,'close at the upper right');
         assert.equal(await poster.locator('.wanted-paper').evaluate(img=>img.complete && img.naturalWidth>0),true);

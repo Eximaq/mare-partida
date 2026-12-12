@@ -25,7 +25,7 @@
   height: 27px;
   margin-right: 8px;
   vertical-align: -.12em;
-  background: url('assets/ui/interface-icons/anchor.svg') center/contain no-repeat;
+  background: url('assets/ui/hud-icons/anchor.webp') center/contain no-repeat;
 }
 #app .crew-mode #dialogBody {
   min-height: 0;

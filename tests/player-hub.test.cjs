@@ -8,11 +8,10 @@ const index=read('index.html'),game=read('game.js'),audio=read('audio-system.js'
 for(const file of ['game.js','audio-system.js','player-hub.js','ui-system.js'])new vm.Script(read(file),{filename:file});
 for(const id of ['journal','myprofile','settings'])assert.ok(index.includes('data-captain-section="'+id+'"'),id);
 assert.ok(index.includes('id="captainMenuTrigger"')&&index.includes('aria-haspopup="menu"'));
-assert.ok(index.includes('assets/ui/interface-icons/settings.svg'));
-const settingsIcon=read('assets/ui/interface-icons/settings.svg');
-assert.match(settingsIcon,/<svg\b[^>]*viewBox="0 0 32 32"/);
-assert.match(settingsIcon,/<title>Configurações<\/title>/);
-assert.doesNotMatch(settingsIcon,/<image\b|data:image/,'settings remains a geometric vector');
+assert.ok(index.includes('assets/ui/hud-icons/settings.webp'));
+const settingsIcon=fs.readFileSync(path.join(__dirname,'../assets/ui/hud-icons/settings.webp'));
+assert.equal(settingsIcon.toString('ascii',0,4),'RIFF');
+assert.equal(settingsIcon.toString('ascii',8,12),'WEBP');
 assert.match(game,/function toggleCaptainMenu\(\)/);
 assert.match(game,/closeCaptainMenu\(true\)/);
 assert.match(game,/if\(captainSection\)\{[\s\S]*?const section=captainSection\.dataset\.captainSection;[\s\S]*?openPanel\(section\)/);
@@ -55,5 +54,5 @@ const settings=api.render('settings',{game:{}});assert.ok(settings.includes('dat
 listeners.click({target:{closest:s=>s==='[data-settings-card]'?{dataset:{settingsCard:'interface'}}:null}});
 assert.ok(api.render('settings',{game:{}}).includes('aria-label="Densidade da HUD"'),'preference must have a readable Portuguese label');
 assert.ok(css.includes('@media(max-width:760px)'));
-console.log('Central do Navegante: navegação, SVG, save local, perfil verdadeiro, configurações e publicação OK');
+console.log('Central do Navegante: navegação, WebP, save local, perfil verdadeiro, configurações e publicação OK');
 

@@ -41,7 +41,7 @@
     if(!menu)return;
     const entry=doc.createElement('button');entry.type='button';entry.setAttribute('role','menuitem');entry.className='war-entry';
     entry.dataset.notification='kingdomWar';
-    entry.innerHTML='<img class="war-menu-icon" src="assets/ui/crew/command-2.png" alt=""><span>Guerra dos Reinos</span>';
+    entry.innerHTML='<img class="war-menu-icon" src="assets/ui/hud-icons/kingdom-war.webp" alt=""><span>Guerra dos Reinos</span>';
     menu.append(entry);
     const dialog=doc.createElement('dialog');dialog.className='event-dialog kingdom-war';dialog.setAttribute('aria-labelledby','kingdomWarTitle');
     dialog.innerHTML='<header class="war-header"><div class="war-title"><p>Guerra dos Reinos</p><h2 id="kingdomWarTitle">East Blue</h2></div><div class="war-header-tools">'+
@@ -98,7 +98,7 @@
         const faces=guards.length?'<span class="war-island-garrison">'+guards.slice(0,3).map(p=>'<span class="war-island-defender" title="'+esc(p.name)+'">'+avatar(p)+'<span>'+esc(p.name)+'</span></span>').join('')+
           (guards.length>3?'<b class="war-garrison-more">+'+(guards.length-3)+'</b>':'')+'</span>':'';
         node.innerHTML=(owner?'<span class="war-owner" title="'+esc(crewName)+'"><span class="war-owner-identity">'+flag(owner.flag)+'<b class="war-owner-name">'+esc(crewName)+'</b></span>'+
-          '<span class="war-owner-faction"><img src="assets/ui/faction-emblems/'+faction+'.webp" alt="" width="16" height="16" decoding="async">'+esc(factions[faction]??'Tripulação')+'</span></span>':'<span class="war-owner war-owner-free">Ilha livre</span>')+
+          '<span class="war-owner-faction"><img src="assets/ui/hud-icons/faction-'+faction+'.webp" alt="" width="16" height="16" decoding="async">'+esc(factions[faction]??'Tripulação')+'</span></span>':'<span class="war-owner war-owner-free">Ilha livre</span>')+
           faces+'<span class="war-pin" aria-hidden="true"><span class="war-island-name">'+esc(name)+'</span><span class="war-island-perk"><img alt="" src="'+perkIcon+'" decoding="async">'+esc(perk)+'</span>'+
           (stage==='contestada'||stage==='garrison'?'<span class="war-island-state">'+esc(phase)+'</span>':'')+'</span>';
       }

@@ -242,7 +242,7 @@
 #app #panelOverlay.inventory-mode.pirate-hd .op-stats-list .inv-ui-icon{width:27px;height:27px}
 #app #panelOverlay.inventory-mode.pirate-hd .op-power-banner>.inv-ui-icon{width:32px;height:32px}
 #app #panelOverlay.inventory-mode.pirate-hd .op-power-banner label{white-space:normal}
-#app #panelOverlay.inventory-mode.pirate-hd .op-item-lock{background:url('assets/ui/interface-icons/lock.svg') center/contain no-repeat;width:18px;height:18px;pointer-events:none}
+#app #panelOverlay.inventory-mode.pirate-hd .op-item-lock{background:url('assets/ui/hud-icons/lock.webp') center/contain no-repeat;width:18px;height:18px;pointer-events:none}
 #app #panelOverlay.inventory-mode.pirate-hd .op-item-lock::before,#app #panelOverlay.inventory-mode.pirate-hd .op-item-lock::after{content:none}
 #app #panelOverlay.inventory-mode.pirate-hd .op-item-stats{display:flex;flex-direction:column;gap:6px;margin:13px 0}
 #app #panelOverlay.inventory-mode.pirate-hd .op-stat-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:42px;padding:5px 10px;border:1px solid #a780465c;background:#fff5d777;box-shadow:inset 0 1px #fff9df90;border-radius:2px;font:500 18px/1.2 var(--rpg-font)}

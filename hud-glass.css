@@ -340,14 +340,14 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 #app.hud-nautical .nautical-profile .hud-attributes { top: calc(50% + 7px); left: -12px; }
 #app.hud-nautical .nautical-profile #attributePointsHud { text-decoration: none; }
 #app.hud-nautical .nautical-profile #attributePointsHud::after {
-  content: '+';
+  content: '';
   display: grid;
   place-items: center;
   width: 23px;
   height: 23px;
   border: 1px solid #cdb778aa;
   border-radius: 50%;
-  background: #242930;
+  background: #242930 url('assets/ui/hud-icons/attribute-plus.webp') center / 22px 22px no-repeat;
   color: #f6f3ea;
   font: 500 22px/1 var(--glass-type);
   filter: none;
@@ -523,7 +523,7 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   font: 600 13px/1.2 var(--glass-type); color: #edece8; text-transform: none;
 }
 #app.hud-nautical .world-command #returnLobby:not(.hidden) { display: inline-flex; }
-#app.hud-nautical #returnLobby svg { flex: none; color: var(--glass-gold); }
+#app.hud-nautical #returnLobby img { flex: none; }
 #app.hud-nautical .world-command #returnLobby::before,
 #app.hud-nautical .world-command #returnLobby::after { content: none; }
 @media (hover: hover) {
@@ -542,20 +542,20 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   color: #fff; background: none; text-decoration: none; border-radius: 6px;
   touch-action: manipulation;
 }
-#app.hud-nautical .chat-discord-link svg {
+#app.hud-nautical .chat-discord-link img {
   box-sizing: border-box; width: 28px; height: 28px; padding: 5px;
   border-radius: 7px; background: #5865f2;
 }
 #app.hud-nautical .chat-discord-link:focus-visible { outline: 2px solid #e1e3ff; outline-offset: 1px; }
 @media (hover: hover) {
-  #app.hud-nautical .chat-discord-link:hover svg { background: #4752c4; }
+  #app.hud-nautical .chat-discord-link:hover img { background: #4752c4; }
 }
 #app.hud-nautical .location-heading .location-plaque {
   display: inline-grid; grid-template-columns: auto minmax(0,1fr);
   align-items: center; gap: 7px; max-width: 100%; padding: 4px 10px 4px 8px;
   font: 600 13px/18px var(--glass-type); text-align: left;
 }
-#app.hud-nautical .location-heading svg { color: var(--glass-gold); }
+#app.hud-nautical .location-heading img { object-fit: contain; }
 #app.hud-nautical .location-heading #locationName {
   min-width: 0; white-space: normal; overflow-wrap: anywhere;
 }
@@ -4741,6 +4741,7 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
   color: var(--glass-gold); font: 20px/1 system-ui, sans-serif;
 }
 #app.hud-nautical .potion-auto-enabled button.potion-settings-toggle { color: #bcf4d1; }
+#app.hud-nautical .potion-auto-enabled button.potion-settings-toggle img { filter: drop-shadow(0 0 2px #bcf4d1); }
 #app.hud-nautical .potion-settings-form:not([hidden]) {
   position: absolute; inset: auto 0 calc(100% + 8px) auto; width: 242px; max-width: calc(100vw - 24px); display: grid; gap: 8px; padding: 10px;
   border: 1px solid var(--glass-line); border-radius: 9px; background: #14171aef; box-shadow: 0 9px 30px #000a;

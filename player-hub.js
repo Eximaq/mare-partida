@@ -18,10 +18,10 @@
  const clock=s=>s!==null&&s!==undefined&&Number.isFinite(Number(s))?Math.floor(Math.max(0,s)/3600)+' h '+Math.floor(Math.max(0,s)%3600/60)+' min':'Não registrado';
  const art={
   compass:'assets/ui/contracts-hd/monthly.webp',calendar:'assets/ui/contracts-hd/weekly.webp',
-  gear:'assets/ui/interface-icons/equipment.svg',eye:'assets/ui/character-studio/controls/eyeStyle.webp?v=alpha-native-v1',
+  gear:'assets/ui/hud-icons/equipment.webp',eye:'assets/ui/hud-icons/eye.webp',
   power:'assets/ui/inventory-final/icons/power.webp',attack:'assets/ui/inventory-final/icons/attack.webp',
-  shirt:'assets/ui/interface-icons/shirt.svg',anchor:'assets/ui/interface-icons/anchor.svg',
-  bag:'assets/ui/interface-icons/inventory.svg',strength:'assets/ui/character-studio/attributes/strength.webp'
+  shirt:'assets/ui/hud-icons/shirt.webp',anchor:'assets/ui/hud-icons/anchor.webp',
+  bag:'assets/ui/hud-icons/inventory.webp',strength:'assets/ui/character-studio/attributes/strength.webp'
  };
  const cell={flag:0,music:1,star:2,swords:3,news:4,hourglass:5,crown:6,bubble:7};
  function icon(name){return art[name]?'<img class="captain-icon" src="'+art[name]+'" alt="" draggable="false">':'<span class="captain-icon captain-gold-icon" style="--ci-x:'+((cell[name]||0)%4)+';--ci-y:'+Math.floor((cell[name]||0)/4)+'" aria-hidden="true"></span>';}
@@ -283,7 +283,7 @@
    accessibility:'Animações reduzidas diminuem movimentos da interface. Textos maiores ampliam os painéis. As preferências ficam salvas neste navegador.',
    discord:'A comunidade do Kaizoku Idle reúne jogadores, avisos e novidades. O link abre em outra aba.'
   };
-  return '<button type="button" class="hud-help-trigger" data-hud-help="settings-help-'+id+'" aria-label="Sobre '+E(title)+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="settings-help-'+id+'" data-hud-help-title="'+E(title)+'"><p>'+E(copy[id]||'')+'</p></template>';
+  return '<button type="button" class="hud-help-trigger" data-hud-help="settings-help-'+id+'" aria-label="Sobre '+E(title)+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true"><img src="assets/ui/hud-icons/help.webp" width="14" height="14" alt="" draggable="false"></span></button><template id="settings-help-'+id+'" data-hud-help-title="'+E(title)+'"><p>'+E(copy[id]||'')+'</p></template>';
  }
  function settingDetail(id,a){
   if(id==='general')return '<div class="captain-settings-detail">'+settingFact('Idioma','Português (Brasil)','language')+settingFact('Sessão',ctx.online?'Online':'Neste navegador','connection')+(ctx.online?'<button type="button" data-online-action="logout">Sair da conta</button>':'<div class="captain-save-actions"><button type="button" data-export>Exportar save</button><button type="button" data-import>Importar save</button></div>')+'</div>';

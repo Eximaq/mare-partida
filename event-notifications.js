@@ -26,7 +26,7 @@
  let app,region,main,more,overflow,live,layoutObserver;
  const observed=new Set(),combatHuds=['weeklyBossHUD','weeklyDamageHUD','godValleyWarHUD'];
  const now=()=>serverAt===null?NaN:serverAt+(root.performance.now()-receivedAt);
- const icon='<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 36c4-4 8-4 12-1h20c3 0 5-3 5-5 0-4-3-6-7-5M35 29V17m7 10V16M35 17l-3-5m10 4 2-6"/><circle cx="31" cy="10" r="3"/><circle cx="44" cy="8" r="3"/><path d="M18 35C4 33 5 10 20 10c15 0 18 22 4 24-11 2-15-14-5-17 8-2 12 9 5 11-4 1-6-3-3-5M12 39h28"/></svg>';
+ const icon='<img src="assets/ui/hud-icons/communication.webp" alt="" aria-hidden="true" draggable="false">';
  function mount(){
   if(region?.isConnected)return true;
   app=doc.getElementById('app');
@@ -73,7 +73,7 @@
    const label=doc.createElement('span');label.className='event-announcement-label';copy.append(title,label);
    const action=doc.createElement('button');action.type='button';action.className='event-announcement-action';
    const caption=doc.createElement('span');caption.className='event-announcement-action-label';
-   const arrow=doc.createElement('span');arrow.className='event-announcement-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
+   const arrow=doc.createElement('span');arrow.className='event-announcement-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<img src="assets/ui/hud-icons/next.webp" width="14" height="14" alt="" draggable="false">';
    action.append(caption,arrow);
    action.addEventListener('click',()=>{
     const current=model(payload,now()).find(candidate=>candidate.id===item.id);

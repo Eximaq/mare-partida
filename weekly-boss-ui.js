@@ -111,7 +111,7 @@
  }
 
  function help(id,title,copy) {
-  return '<button type="button" class="hud-help-trigger" data-hud-help="'+id+'" aria-label="'+title+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="'+id+'" data-hud-help-title="'+title+'">'+copy+'</template>';
+  return '<button type="button" class="hud-help-trigger" data-hud-help="'+id+'" aria-label="'+title+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true"><img src="assets/ui/hud-icons/help.webp" width="14" height="14" alt="" draggable="false"></span></button><template id="'+id+'" data-hud-help-title="'+title+'">'+copy+'</template>';
  }
  function header(title,id,close,icon,guidance='') {
   return '<header class="event-header"><h2 id="'+id+'">'+(icon?'<img src="'+icon+'" alt="" width="36" height="36">':'')+title+'</h2><div class="event-header-tools">'+guidance+'<button class="event-close" type="button" '+close+' aria-label="Fechar">×</button></div></header>';
@@ -159,7 +159,7 @@
  function render(data,state,selected,now=Date.now()) {
   const m=weeklyModel(data,state,selected,now),c=m.card;
   const facts=escape(c.active?(c.window||c.schedule):(c.next||c.schedule))+' · Brasília';
-  return header('BOSS SEMANAL','weeklyBossTitle','data-weekly-close','assets/ui/modes/weekly-boss.svg',help('weekly-boss-help','Como participar do Boss Semanal','<p>Entre pelo Porto das Correntes quando o encontro estiver disponível. Os horários seguem Brasília.</p><p>Sorteio individual por participante elegível. Entrega pelo Correio.</p>'))
+  return header('BOSS SEMANAL','weeklyBossTitle','data-weekly-close','assets/ui/hud-icons/weekly-boss.webp',help('weekly-boss-help','Como participar do Boss Semanal','<p>Entre pelo Porto das Correntes quando o encontro estiver disponível. Os horários seguem Brasília.</p><p>Sorteio individual por participante elegível. Entrega pelo Correio.</p>'))
    +'<div class="event-layout">'+cardsMarkup(m.cards,c.id,'data-weekly-preview')
    +'<section class="event-details" data-accent="'+c.accent+'">'+hero(c,c.id==='akainu'?'Marineford':'')
    +'<div class="event-details-content"><div class="event-summary">'+info(c,c.minLevel,c.event?.members,c.event?.maxPlayers)
@@ -171,7 +171,7 @@
  }
  function renderDaily(data,state,selected,now=Date.now(),rules=root.MareSwordCompendium) {
   const m=dailyModel(data,state,selected,now,rules),c=m.card;
-  const title=header('Desafio das Sete Lâminas','swordEventTitle','data-sword-event-close','assets/ui/modes/seven-blades.svg',help('sword-event-help','Como participar das Sete Lâminas','<p>Selecione um espadachim para consultar sua abertura. Entre pelo Porto das Correntes quando a arena estiver disponível.</p><p>Cause dano ou cure um aliado. Após a vitória, resgate os fragmentos pelo Correio. Os horários seguem Brasília.</p>'));
+  const title=header('Desafio das Sete Lâminas','swordEventTitle','data-sword-event-close','assets/ui/hud-icons/seven-blades.webp',help('sword-event-help','Como participar das Sete Lâminas','<p>Selecione um espadachim para consultar sua abertura. Entre pelo Porto das Correntes quando a arena estiver disponível.</p><p>Cause dano ou cure um aliado. Após a vitória, resgate os fragmentos pelo Correio. Os horários seguem Brasília.</p>'));
   if(!c)return title+'<p class="event-empty">A agenda está indisponível.</p>';
   const daily=data?.daily;
   const schedule=(c.next||c.schedule)+' · Brasília';
@@ -247,7 +247,7 @@
   adminButton.type='button';
   adminButton.hidden=true;
   adminButton.setAttribute('role','menuitem');
-  adminButton.innerHTML='<span class="character-section-glyph" aria-hidden="true">⚓</span><span>Operação de eventos</span>';
+  adminButton.innerHTML='<span class="character-section-glyph" aria-hidden="true"><img src="assets/ui/hud-icons/anchor.webp" width="20" height="20" alt="" draggable="false"></span><span>Operação de eventos</span>';
   captain?.append(adminButton);
   const hud=doc.createElement('aside');
   hud.id='weeklyBossHUD';

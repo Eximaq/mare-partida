@@ -53,7 +53,7 @@ test('regional Poneglyph and material icons are approved registry paths and reje
  assert.equal(art.isApprovedPath('https://example.test/assets/ui/items-approved/item-0.webp'),false);
 });
 
-test('forge dismantle and pearl removal render their existing actions with available SVG icons',()=>{
+test('forge dismantle and pearl removal render their existing actions with available illustrated WebP icons',()=>{
  const forge=require('../forge-system.js');
  const context=vm.createContext({MareForge:forge,MareItemArt:art,MareTooltips:require('../game-tooltips.js'),innerWidth:1280,innerHeight:900});
  vm.runInContext(fs.readFileSync(path.join(repo,'forge-ui.js'),'utf8'),context);
@@ -68,8 +68,23 @@ test('forge dismantle and pearl removal render their existing actions with avail
   assert.ok(button,action+': action is reachable in the real forge view');
   assert.doesNotMatch(button[1],/\bdisabled\b/,action+': valid fixture enables the action');
   const source=button[2].match(/<img\b[^>]*\bsrc="([^"]+)"/)?.[1];
-  assert.equal(source,'assets/ui/interface-icons/'+symbol+'.svg',action+': geometric action icon');
-  assert.ok(fs.existsSync(path.join(repo,source)),action+': delivered SVG exists');
-  if(tab==='dismantle')assert.match(html,/<button\b[^>]*data-forge-tab="dismantle"[^>]*>\s*<img\b[^>]*src="assets\/ui\/interface-icons\/inventory\.svg"/);
+  assert.equal(source,'assets/ui/hud-icons/'+symbol+'.webp',action+': reviewed action artwork');
+  assert.ok(fs.existsSync(path.join(repo,source)),action+': delivered WebP exists');
+  if(tab==='dismantle')assert.match(html,/<button\b[^>]*data-forge-tab="dismantle"[^>]*>\s*<img\b[^>]*src="assets\/ui\/hud-icons\/inventory\.webp"/);
+ }
+});
+
+test('class skill artwork resolves both slots for all seven classes without accepting invalid actions',()=>{
+ const context=vm.createContext({});
+ vm.runInContext(fs.readFileSync(path.join(repo,'character-studio.js'),'utf8'),context);
+ const studio=context.MareCharacterStudio;
+ const classes=['sword','brawler','gunner','rogue','cyborg','strategist','healer'];
+ for(const classId of classes)for(const slot of [0,1]){
+  const source=studio.skillIcon(classId,slot);
+  assert.equal(source,`assets/ui/hud-icons/skill-${classId}-${slot+1}.webp`);
+  assert.ok(fs.existsSync(path.join(repo,source)),classId+': delivered skill artwork');
+ }
+ for(const [classId,slot] of [['unknown',0],['sword',-1],['sword',2],['sword','0']]){
+  assert.equal(studio.skillIcon(classId,slot),'','invalid actions never request invented artwork');
  }
 });
