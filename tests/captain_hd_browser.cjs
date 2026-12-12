@@ -105,10 +105,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.waitForFunction(()=>document.querySelector('.captain-private'));
  assert.equal(await page.locator('[data-profile-slot]').count(),0);assert(await page.locator('#gameTooltip').evaluate(e=>e.classList.contains('hidden')),'a visible old tooltip must close when privacy changes');
  assert(!(await page.locator('#dialogBody').textContent()).includes(privateName));
- assert.equal(await page.locator('#dialogBody img[src*="items-hd"]').count(),0);
+ assert.equal(await page.locator('#dialogBody img[src*="items-approved"]').count(),0);
  await page.waitForFunction(()=>document.querySelector('#captainPortraitState')?.hidden);await shot('profile-private');
  await page.evaluate(()=>{__captainQA.game.preferences.hideItems=false;__captainQA.update();});await page.waitForFunction(()=>document.querySelector('[data-profile-slot=weapon]'));
- for(const tab of ['wall','custom']){await page.locator('[data-profile-tab='+tab+']').click();assert((await page.locator('.captain-empty').textContent()).includes('em desenvolvimento'));}
+ await page.locator('[data-profile-tab=wall]').click();
+ assert((await page.locator('.captain-empty').textContent()).includes('Mural público em desenvolvimento'));
+ await page.locator('[data-profile-tab=custom]').click();
+ assert.equal(await page.locator('#profile-banner-heading').innerText(),'Banner do perfil');
  await open('journal');await page.waitForFunction(()=>document.querySelector('.captain-news-item'));
  assert.equal(await page.locator('#dialogTitle').textContent(),'Jornal do Morgan');
  const feed=JSON.parse(fs.readFileSync(path.join(__dirname,'../journal-feed.json'),'utf8'));
