@@ -24,6 +24,7 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH}),out=process.env.MARE_QA_DIR||'tmp/talents-online';fs.mkdirSync(out,{recursive:true});
  const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage(),errors=[],sent=[],receipts=new Set();let lost=false,reloaded=false;
+ await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(context);
  const tree=async()=>{await p.locator('.bottom-nav [data-panel=character]').click();await p.locator('[data-character-section=talents]').click();await p.waitForSelector('[data-talent-select]');};
  const stage=async()=>{await node().click();assert.equal(await p.locator('.confirmation-overlay').count(),0);};
  const confirm=async()=>{await p.locator('[data-talent-confirm]').click();};
@@ -71,7 +72,13 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
   assert.equal(await p.locator('[data-talent-points]').textContent(),'0 PT');
   assert.equal(await p.locator('[data-talent-berry-cost]').textContent(),'21.500 Berry');
   await p.locator('.talent-preview-changes summary').click();await p.screenshot({path:path.join(out,'talents-online-preview-desktop.png')});
-  await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'talents-online-preview-mobile.png')});await p.setViewportSize({width:1366,height:900});
+  for(const width of [393,320]){
+   await p.setViewportSize({width,height:852});await p.locator('[data-talent-berry-cost]').scrollIntoViewIfNeeded();
+   const quote=await p.locator('[data-talent-berry-cost]').boundingBox();assert(quote&&quote.x>=0&&quote.x+quote.width<=width&&quote.y>=0&&quote.y+quote.height<=852);
+   assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   await p.screenshot({path:path.join(out,'talents-online-preview-'+width+'.png')});
+  }
+  await p.setViewportSize({width:1366,height:900});
   await confirm();await p.waitForFunction(()=>MareGameSession.pending&&!MareGameSession.busy);assert.equal(receipts.size,1);
   const requestId=sent.at(-1).requestId;await p.reload();await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await tree();
   // The current session automatically replays a saved request after a reconnect.

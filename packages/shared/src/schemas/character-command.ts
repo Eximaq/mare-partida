@@ -16,7 +16,7 @@ import { z } from "zod";
 import {marketPayloadSchema,marketReceiptSchema} from "./market.js";
 import {ORIGINAL_INVENTORY_CAPACITY,akumaRankSchema,originalActionSchema,instanceIdSchema,originalSlotSchema,forgeOperationSchema} from './original-inventory.js';
 import { renewControlSchema,characterIdentitySchema,characterCreateSchema } from "./auth.js";
-import { characterStateSchema } from "./character-state.js";
+import { characterStateSchema,progressionAmountSchema } from "./character-state.js";
 import { combatSnapshotSchema } from "./combat.js";
 
 import {attributeAllocationSchema,attributeSnapshotSchema,attributeBuildProfileSchema,attributeGoldBudgetSchema} from "./attributes.js";
@@ -175,6 +175,8 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
 export const characterCommandResultSchema = z.strictObject({
   requestId: z.uuid(),
   action: z.enum(["chronicles.execute","duel.execute",...professionDailyActions,"dailyLogin.claim", "coliseu.execute", "profile.title", "lobby.channel", "kairoseki.buy", "referral.claim", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "war.execute", "war.reward", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "attributes.reset", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.rename','profile.change-class','profile.change-faction']),
+  // Optional for historical receipts; these are gross flows, not wallet deltas.
+  berryReceipt:z.strictObject({minted:progressionAmountSchema,burned:progressionAmountSchema}).optional(),
   duel:duelReceiptSchema.optional(),
   // Server acknowledgement of one active arena input. Older immutable receipts
   // omit it and continue through full reconciliation.

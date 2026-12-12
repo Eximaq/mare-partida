@@ -103,6 +103,7 @@ test('hierarchy migration preserves existing state, inventory and battle without
    assert.deepEqual(await applyMigrations(f.pool,dir),[migration]);assert.deepEqual(await applyMigrations(f.pool,dir),[]);assert.deepEqual(await snapshot(),before);
    const remaining=(await readdir(source)).filter(n=>n>migration&&n.endsWith('.sql')).sort();assert.deepEqual(await applyMigrations(f.pool),remaining);assert.deepEqual(await applyMigrations(f.pool),[]);
    const login=await f.service.login(legacy.email,'fixture'),after=await f.service.onlineState(login.token,legacy.id);
+   assert(after.originalInventory&&after.hierarchy);
    assert.equal(after.state.gold,'120');assert.equal(after.state.level,20);assert.equal(after.state.experience,'0');assert.equal(after.hierarchy.tier,2);
    assert.deepEqual(after.originalInventory.inventory,original.inventory.inventory);assert.deepEqual(after.originalInventory.equipment,{...original.inventory.equipment,visual_completo:null});assert.deepEqual(after.battle,before.battle);
    assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.hierarchy_promotions')).rows[0].n,1);

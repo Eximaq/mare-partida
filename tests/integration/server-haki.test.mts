@@ -123,6 +123,7 @@ test('Haki upgrade preserves original stock and character state while only upgra
    const remaining=(await readdir(source)).filter(n=>n>migration&&n.endsWith('.sql')).sort();
    assert.deepEqual(await applyMigrations(f.pool),remaining);assert.deepEqual(await applyMigrations(f.pool),[]);
    const login=await f.service.login(legacy.email,'fixture'),after=await f.service.onlineState(login.token,legacy.id);
+   assert(after.originalInventory&&after.haki);
    assert.equal(after.state.gold,'120');assert.equal(after.state.level,1);assert.equal(after.state.experience,'0');
    assert.deepEqual(after.originalInventory.inventory,original.inventory.inventory);assert.deepEqual(after.originalInventory.equipment,{...original.inventory.equipment,visual_completo:null});
    assert.equal(after.originalInventory.materials,original.inventory.materials);assert.equal(after.originalInventory.potions,original.inventory.potions);assert.equal(after.originalInventory.manaPotions,0);

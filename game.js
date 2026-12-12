@@ -2774,16 +2774,17 @@
   }
   async function onlineItemCommand(action,payload){
     const previous=ONLINE_GAME.data?.online,priorGold=previous?.state.gold,priorIds=new Set(previous?.originalInventory?.inventory.map(i=>i.id)||[]);
-    try{await ONLINE_GAME.command(action,payload);syncOnlineGame();
-      const confirmed=ONLINE_GAME.data.online,eventId='online:'+ONLINE_GAME.data.character.id+':'+confirmed.state.version+':'+action;
+    try{const receipt=await ONLINE_GAME.command(action,payload);syncOnlineGame();
+      const confirmed=ONLINE_GAME.data.online,eventId='online:'+ONLINE_GAME.data.character.id+':'+confirmed.state.version+':'+action,issued=Number(receipt?.berryReceipt?.minted??0);
       if(action==='dungeon.claim'&&confirmed.dungeons?.records?.[payload.dungeonId]?.mailId&&!previous?.dungeons?.records?.[payload.dungeonId]?.mailId){toast('Itens enviados ao Correio.','good');log('Recompensa disponível no Correio.','gold');void socialUI?.refreshBadge();}
       if(action==='items.buy-transfer-medal'){const received=confirmed.originalInventory?.inventory.find(i=>itemDefs[i.def]?.id===MareForge.transferMedal.itemId);if(received)rewardNotice({item:received,quantity:1,eventId});}
       else if(action==='potions.buy')potionReceipt(potions[payload.kind||'health'],payload.quantity??1,eventId);
-      else if(action==='contract.claim'){const q=questDefs.find(q=>q.id===payload.contractId);if(q&&confirmed.contracts?.claimed.includes(q.id)&&!previous.contracts?.claimed.includes(q.id))rewardNotice({gold:Math.max(0,Number(BigInt(confirmed.state.gold)-BigInt(priorGold))),xp:Number(BigInt(confirmed.state.experience)-BigInt(previous.state.experience)),eventId});else if(payload.contractId.includes('-mission-')){const xp=Number(BigInt(confirmed.state.experience)-BigInt(previous.state.experience));if(xp>0)rewardNotice({xp,eventId});}else if(payload.contractId==='daily-reward'||payload.contractId==='weekly-reward'){
+      else if(action==='contract.claim'){const q=questDefs.find(q=>q.id===payload.contractId);if(q&&confirmed.contracts?.claimed.includes(q.id)&&!previous.contracts?.claimed.includes(q.id))rewardNotice({gold:issued,xp:Number(BigInt(confirmed.state.experience)-BigInt(previous.state.experience)),eventId});else if(payload.contractId.includes('-mission-')){const xp=Number(BigInt(confirmed.state.experience)-BigInt(previous.state.experience));if(xp>0)rewardNotice({xp,eventId});}else if(payload.contractId==='daily-reward'||payload.contractId==='weekly-reward'){
         const count=payload.contractId==='weekly-reward'?MareContracts.dailyRules.weeklyBoosts:MareContracts.dailyRules.dailyBoosts;
         const def=itemDefs.indexOf(MareContracts.boost),item=confirmed.originalInventory?.inventory.find(i=>i.def===def);
         if(item)rewardNotice({item,quantity:count,eventId});
       }}
+      else if(action==='dungeon.claim')rewardNotice({gold:issued,xp:Number(BigInt(confirmed.state.experience)-BigInt(previous.state.experience)),eventId});
       else if(action==='items.open-box'){const received=confirmed.originalInventory?.inventory.filter(i=>!priorIds.has(i.id));if(received?.length)noticeBoxLoot(received,eventId);const gain=BigInt(confirmed.state.gold)-BigInt(priorGold);if(gain>0n)rewardNotice({gold:Number(gain),eventId});}
       else if(action==='items.sell'){const gain=BigInt(confirmed.state.gold)-BigInt(priorGold);if(gain>0n)rewardNotice({gold:Number(gain),eventId});}
       else if(action==='forge.execute'&&['fuse','fuseEquipment','formEpicWeapon','formLegendaryWeapon'].includes(payload.operation.type)&&confirmed.originalInventory.forgeHistory.at(-1)?.success){const received=confirmed.originalInventory.inventory.find(i=>!priorIds.has(i.id));if(received)rewardNotice({item:received,eventId});}
@@ -3057,7 +3058,8 @@
     }
     const revision=focused&&inventoryViewKey!=null?inventoryViewKey:ONLINE_GAME.data.online.state.version;
     const potionState=currentPanel==='inventory'&&selectedItem?.startsWith('virtual-')?getDerived():null;
-    return JSON.stringify([currentPanel,repairCondition,potionState&&game.hp>=potionState.maxHP,potionState&&game.energy>=potionState.maxEnergy,ONLINE_GAME.busy,!!ONLINE_GAME.pending,ONLINE_GAME.controlled,ONLINE_GAME.available])+revision;
+    const location=ONLINE_GAME.data.online.world;
+    return JSON.stringify([currentPanel,scene,location?.mapId,location?.area,repairCondition,potionState&&game.hp>=potionState.maxHP,potionState&&game.energy>=potionState.maxEnergy,ONLINE_GAME.busy,!!ONLINE_GAME.pending,ONLINE_GAME.controlled,ONLINE_GAME.available])+revision;
   }
   function syncOnlineGame(){
     syncOnlinePvpSelection();
@@ -3919,7 +3921,12 @@
     }
   });
   function batchPlan(){return MareInventoryBatch.preview(game,[...inventorySelection.ids],itemDefs);}
-  function batchSummary(){const p=batchPlan();return {...p,fingerprint:JSON.stringify([p.fingerprint,ONLINE_GAME?.data?.online.state.version]),costs:p.rows.map(r=>({name:r.name,needed:r.quantity,available:r.quantity,remaining:0,detail:r.unitPrice+' Berry/unidade · '+r.total+' Berry'})),result:p.total+' Berry serão creditados.',notice:'A seleção de uma pilha vende todas as unidades indicadas.'};}
+  function batchSummary(){
+    const p=batchPlan(),factor=ONLINE_GAME?.data?.online.berryEconomy?.factor,quoted=Number.isFinite(factor)&&factor>=.1&&factor<=1;
+    const result=ONLINE_GAME?(quoted?'Crédito estimado: '+fmt(Math.floor(p.total*factor))+' Berry · valor-base: '+fmt(p.total)+' Berry.':'Valor-base: '+fmt(p.total)+' Berry. O crédito será calculado pelo servidor.'):fmt(p.total)+' Berry serão creditados.';
+    const estimate=ONLINE_GAME?(quoted?' A estimativa usa a taxa de emissão atual de '+(factor*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%.':'')+' A cotação final pode variar até a confirmação.':'';
+    return {...p,fingerprint:JSON.stringify([p.fingerprint,ONLINE_GAME?.data?.online.state.version,factor]),costs:p.rows.map(r=>({name:r.name,needed:r.quantity,available:r.quantity,remaining:0,detail:'Valor-base: '+fmt(r.unitPrice)+' Berry/unidade · '+fmt(r.total)+' Berry'})),result,notice:'A seleção de uma pilha vende todas as unidades indicadas.'+estimate};
+  }
   async function runBatch(action){const ids=[...inventorySelection.ids],plan=batchPlan();if(!ids.length)return false;
     if(action==='sell'&&plan.error){toast(plan.error,'danger');return false;}
     if(ONLINE_GAME){const ok=await onlineItemCommand(action==='sell'?'items.sell-batch':'items.lock-batch',action==='sell'?{items:plan.items}:{itemIds:ids,locked:action==='lock'});if(!ok)return false;}
@@ -3966,7 +3973,7 @@
       (items.some(item=>!item.locked)?batchButton('lock','Bloquear'):'')+
       (items.some(item=>item.locked)?batchButton('unlock','Desbloquear'):'')+
       (items.length&&items.every(i=>MareForge.dismantleReturn(i,game,itemDefs)>0)?batchButton('dismantle','Forja',false,'Revisar os selecionados na forja'):'')+
-      batchButton('sell','Vender',!!plan.error,plan.error?'Venda indisponível: '+plan.error:'Vender por '+plan.total.toLocaleString('pt-BR')+' Berry')+'</div>':'';
+      batchButton('sell','Vender',!!plan.error,plan.error?'Venda indisponível: '+plan.error:(ONLINE_GAME?'Revisar venda · valor-base: ':'Vender por ')+plan.total.toLocaleString('pt-BR')+' Berry')+'</div>':'';
     return '<section class="inventory-batch-toolbar is-active" aria-label="Seleção de itens">'+
       '<div class="batch-heading"><span role="status" aria-live="polite">'+status+'</span><span class="batch-heading-actions">'+compactHudHelp('inventoryBatchHelp',ids.size&&plan.error?'Seleção e venda indisponível':'Seleção de itens',help)+batchButton('toggle','Sair')+'</span></div>'+
       '<div class="batch-tools">'+batchButton('page','Página',marked===page.length,'Adicionar os '+page.length+' itens desta página')+
@@ -4317,7 +4324,7 @@
     const def=itemBase(item),eq=hasEquipped(item),classCompatible=def.slot!=='weapon'||def.type===game.classId,levelAllowed=MareForge.meetsLevelRequirement(item,itemDefs,game.level),requiredLevel=MareForge.requiredLevel(item,itemDefs),compatible=classCompatible&&levelAllowed,id=escapeHTML(item.id),saleDisabled=eq||item.locked||!!MareInventoryBatch.reason(item,itemDefs,game.equipment);
     const blockedReason=!levelAllowed?'Requer nível '+requiredLevel+'.':'Essa arma não pertence ao seu estilo de combate.';
     const primary=eq?'<button type="button" class="op-action primary" data-unequip="'+def.slot+'" '+(game.inventory.length>=BAG_CAPACITY?'disabled title="Mochila cheia"':'')+'>'+inventoryIcon('remove')+'<span class="op-action-copy">RETIRAR</span></button>':'<button type="button" class="op-action primary" data-equip="'+id+'" '+(compatible?'':'disabled title="'+escapeHTML(blockedReason)+'"')+'>'+inventoryIcon('equip')+'<span class="op-action-copy">'+(compatible?'EQUIPAR':!levelAllowed?'REQUER NV. '+requiredLevel:'INCOMPATÍVEL')+'</span></button>';
-    return (eq&&!levelAllowed?'<p class="op-level-requirement" role="status">Inativo até o nível '+requiredLevel+'.</p>':'')+'<div class="op-item-actions">'+primary+'<button type="button" class="op-action secondary" data-inv-lock="'+id+'" aria-pressed="'+Boolean(item.locked)+'">'+inventoryIcon(item.locked?'unlock':'lock')+'<span class="op-action-copy">'+(item.locked?'DESBLOQUEAR':'BLOQUEAR')+'</span></button><button type="button" class="op-action secondary" data-sell="'+id+'" '+(saleDisabled?'disabled title="'+escapeHTML(MareInventoryBatch.reason(item,itemDefs,game.equipment))+'"':'')+'>'+inventoryIcon('berry')+'<span class="op-action-copy"><strong>VENDER</strong><small>'+fmt(sellPrice(item))+' Berry</small></span></button><button type="button" class="op-action secondary" data-inventory-forge="'+id+'">'+inventoryIcon('forge')+'<span class="op-action-copy">FORJA</span></button></div>';
+    return (eq&&!levelAllowed?'<p class="op-level-requirement" role="status">Inativo até o nível '+requiredLevel+'.</p>':'')+'<div class="op-item-actions">'+primary+'<button type="button" class="op-action secondary" data-inv-lock="'+id+'" aria-pressed="'+Boolean(item.locked)+'">'+inventoryIcon(item.locked?'unlock':'lock')+'<span class="op-action-copy">'+(item.locked?'DESBLOQUEAR':'BLOQUEAR')+'</span></button><button type="button" class="op-action secondary" data-sell="'+id+'" '+(saleDisabled?'disabled title="'+escapeHTML(MareInventoryBatch.reason(item,itemDefs,game.equipment))+'"':'')+'>'+inventoryIcon('berry')+'<span class="op-action-copy"><strong>VENDER</strong><small>'+(ONLINE_GAME?'Base: ':'')+fmt(sellPrice(item))+' Berry</small></span></button><button type="button" class="op-action secondary" data-inventory-forge="'+id+'">'+inventoryIcon('forge')+'<span class="op-action-copy">FORJA</span></button></div>';
   }
   function visualItemDetail(item){
     const def=itemBase(item),eq=hasEquipped(item),id=escapeHTML(item.id),classLabel=['visual_completo_luffy','visual_completo_coby'].includes(def.id)?'Todas as classes':'Exclusivo de Espadachim';
@@ -4426,7 +4433,7 @@
     const item=sel.item,def=itemBase(item),a=itemStats(item),eq=hasEquipped(item),price=sellPrice(item),compatible=isWeaponCompatible(item);
     const category = ({weapon:'Arma',head:'Armadura',necklace:'Acessório',coat:'Armadura',legs:'Armadura',boots:'Armadura',cloak:'Visual',gloves:'Armadura',ring:'Acessório',belt:'Acessório',charm:'Acessório'})[def.slot]||'Item';
     const comparison='<section id="invPowerComparison" class="op-comparison" role="status" aria-live="polite" aria-atomic="true"></section>';
-    const information=`<details class="op-secondary-details"><summary>Pérolas, refino e origem</summary><div class="op-secondary-content">${MareTooltips.pearlsHTML(item)}${forgeItemDetails(item)}<div class="op-origin-row"><div><span>Valor de venda</span><b>${fmt(price)} Berry</b></div><div><span>Origem</span><b>${escapeHTML(item.origin||'Espólio de aventura')}</b></div></div></div></details>`;
+    const information=`<details class="op-secondary-details"><summary>Pérolas, refino e origem</summary><div class="op-secondary-content">${MareTooltips.pearlsHTML(item)}${forgeItemDetails(item)}<div class="op-origin-row"><div><span>${ONLINE_GAME?'Valor-base da venda':'Valor de venda'}</span><b>${fmt(price)} Berry</b></div><div><span>Origem</span><b>${escapeHTML(item.origin||'Espólio de aventura')}</b></div></div></div></details>`;
     const setDetails=window.MareEquipmentSetsUI?.itemHTML(item,MareForge.equipmentForLevel(game.equipment,itemDefs,game.level),itemDefs)||'';
     return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${itemRarity(item)}">${itemIcon(item.def,def.name)}</div><div><h3>${escapeHTML(MareForge.gearName(item,itemDefs))}</h3><small>${rarityNames[itemRarity(item)]} · ${category}${item.generation?.family==='basic'?' · Básico':''} · <span class="op-quantity">Quantidade: 1</span></small></div></div>${MareTooltips.potentialHTML({...item,gear:true})}<div class="op-detail-box">${inventoryItemStatRows(item)}</div>${setDetails}${comparison}${inventoryGearActions(item)}${information}</div>`;
   }

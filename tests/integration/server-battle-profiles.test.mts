@@ -52,6 +52,8 @@ async function fixture(service: any, pool: any, classId = "sword") {
 test("combat snapshots allocated attributes and keeps the active fighter immutable after another allocation", async () =>
   authDatabase(async ({ service, pool }) => {
     const f = await fixture(service, pool);
+    const beforeTraining=await service.characterState(f.session.token,f.character.id);
+    await pool.query("UPDATE mare_game.character_progression SET gold=gold+5000 WHERE character_id=$1",[f.character.id]);
     await f.send("attributes.allocate", {
       allocation: { ...zero, strength: 3 },
     });
@@ -69,6 +71,7 @@ test("combat snapshots allocated attributes and keeps the active fighter immutab
     await f.send("attributes.allocate", {
       allocation: { ...zero, vitality: 2 },
     });
+    assert.equal((await service.characterState(f.session.token,f.character.id)).gold,beforeTraining.gold);
     const view: any = await service.onlineState(
       f.session.token,
       f.character.id,

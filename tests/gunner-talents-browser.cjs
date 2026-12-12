@@ -34,7 +34,7 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
   await page.locator('[data-talent-add="gunner-2-5"]').click();let state=await page.evaluate(()=>fixture.snapshot());
   assert.deepEqual(state.draft.nodes,{'gunner-2-5':1});assert.deepEqual(state.game.talentBuilds.gunner.nodes,{});assert.equal(state.commands.length,0);
   assert.match(await page.locator('[data-talent-bonus]').textContent(),/0[.,]5%/);
-  for(const [name,width,height] of [['desktop',1366,900],['mobile',390,844],['small',320,640]]){
+  for(const [name,width,height] of [['desktop',1366,900],['mobile',390,844],['mobile-393',393,852],['small',320,640]]){
    await page.setViewportSize({width,height});await page.locator('#panelOverlay > .dialog').screenshot({path:path.join(out,'gunner-talents-'+name+'.png')});
    assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));const rect=await page.locator('[data-talent-confirm]').boundingBox();
    assert(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=width&&rect.y+rect.height<=height);
@@ -42,6 +42,6 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
   await page.locator('[data-talent-confirm]').click();await page.waitForFunction(()=>fixture.snapshot().commands.length===1);
   state=await page.evaluate(()=>fixture.snapshot());assert.deepEqual(state.game.talentBuilds.gunner.nodes,{'gunner-2-5':1});assert.equal(state.commands[0].action,'talents.commit');
   assert.equal(state.game.gold,0);
-  assert.deepEqual(errors,[]);console.log('Gunner talents: new icon visible; one-point preview and single confirmation; desktop, 390px and 320px passed. '+out);
+  assert.deepEqual(errors,[]);console.log('Gunner talents: new icon visible; one-point preview and single confirmation; desktop, 390px, 393px and 320px passed. '+out);
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

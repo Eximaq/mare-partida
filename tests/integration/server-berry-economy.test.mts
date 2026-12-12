@@ -180,6 +180,7 @@ test('Berry expenditure is audited once in the debit transaction and failed comm
  const a=await actor(f.service),requestId=randomUUID(),client=await f.pool.connect();
  try{
   await client.query('BEGIN');
+  await client.query('INSERT INTO mare_game.berry_economy_balances(character_id,remainder) VALUES($1,0.5)',[a.character.id]);
   await client.query('UPDATE mare_game.character_progression SET gold=20000 WHERE character_id=$1',[a.character.id]);
   await client.query('UPDATE mare_game.character_progression SET gold=gold-10000 WHERE character_id=$1',[a.character.id]);
   await recordBerrySpend(client,a.character.id,requestId,'fixture.talent',10000);
@@ -187,8 +188,8 @@ test('Berry expenditure is audited once in the debit transaction and failed comm
   await client.query('INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4)',[a.character.id,requestId,'0'.repeat(64),JSON.stringify({action:'fixture.talent'})]);
   await client.query('COMMIT');
   const present=(await client.query("SELECT to_regclass('mare_game.berry_economy_events') present")).rows[0].present;
-  const events=present?(await client.query('SELECT kind,amount::text FROM mare_game.berry_economy_events WHERE request_id=$1',[requestId])).rows:[];
-  assert.deepEqual(events,[{kind:'burn',amount:'10000'}]);
+  const events=present?(await client.query('SELECT kind,amount::text,remainder_before::text,remainder_after::text FROM mare_game.berry_economy_events WHERE request_id=$1',[requestId])).rows:[];
+  assert.deepEqual(events,[{kind:'burn',amount:'10000',remainder_before:'0.5',remainder_after:'0.5'}]);
   const rejected=randomUUID();await client.query('BEGIN');
   await client.query('UPDATE mare_game.character_progression SET gold=gold-10000 WHERE character_id=$1',[a.character.id]);
   await recordBerrySpend(client,a.character.id,rejected,'fixture.talent',10000);
@@ -196,6 +197,27 @@ test('Berry expenditure is audited once in the debit transaction and failed comm
   assert.equal((await client.query('SELECT gold::text FROM mare_game.character_progression WHERE character_id=$1',[a.character.id])).rows[0].gold,'10000');
   assert.equal((await client.query('SELECT count(*)::int n FROM mare_game.berry_economy_events WHERE request_id=$1',[rejected])).rows[0].n,0);
  }finally{client.release();}
+}));
+
+test('issuance records the effective multiplier used for payout and its durable remainder',async()=>authDatabase(async f=>{
+ const a=await actor(f.service);await f.pool.query('UPDATE mare_game.character_progression SET gold=250000000 WHERE character_id=$1',[a.character.id]);await refreshSnapshot(f.pool);
+ const policy=(await a.read()).berryEconomy,requestId=randomUUID();
+ await grant(f.pool,a.character.id,[kill(300)],requestId);
+ const row=(await f.pool.query('SELECT factor::text,eligible::text,amount::text,remainder_after::text FROM mare_game.berry_economy_events WHERE request_id=$1',[requestId])).rows[0];
+ assert.equal(row.factor,String(policy.factor));
+ assert.ok(Math.abs(Number(row.eligible)*policy.factor-Number(row.amount)-Number(row.remainder_after))<1e-9);
+}));
+
+test('command receipts separate minted rewards from automatic attribute spending and replay the gross amounts',async()=>authDatabase(async f=>{
+ const a=await actor(f.service);
+ await f.pool.query('UPDATE mare_game.character_progression SET gold=10000 WHERE character_id=$1',[a.character.id]);
+ await a.send(await a.command('attributes.build',{profile:'sword',automatic:true,goldBudget:5000}));
+ await f.pool.query('INSERT INTO mare_game.contract_progress(character_id,contract_id,progress) VALUES($1,$2,$3)',[a.character.id,'rare-patrol',20]);
+ const input=await a.command('contract.claim',{contractId:'rare-patrol'}),result=await a.send(input);
+ assert.equal(result.state.gold,'6200');
+ assert.deepEqual(result.berryReceipt,{minted:'1200',burned:'5000'});
+ assert.deepEqual(await a.send(input),result);
+ assert.deepEqual((await f.pool.query("SELECT result->'berryReceipt' receipt FROM mare_game.character_commands WHERE character_id=$1 AND request_id=$2",[a.character.id,input.requestId])).rows[0].receipt,result.berryReceipt);
 }));
 
 test('fractional rewards survive committed reloads without a one-Berry minimum, and failed receipts roll back',async()=>authDatabase(async f=>{

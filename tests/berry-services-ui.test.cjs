@@ -12,6 +12,19 @@ test('Haki and hierarchy previews display the exact Berry cost and block insuffi
  assert.match(page,/25\.000 Berry/);assert.match(page,/Berry insuficientes/);assert.match(page,/data-hierarchy-promote disabled/);
 });
 
+test('the Haki confirmation quotes both resources and refreshes the remaining Berry when the wallet changes',()=>{
+ const context=load('operation-summary.js',{MareHakiProgression:P}),summary=context.MareOperationSummary;
+ const defs=[H.book,...P.fragments];let g=H.migrate({level:50,gold:25000,inventory:[{id:'book',def:0}],equipment:{}});
+ g=H.unlock(g,'book',defs).state;g.inventory.push({id:'fragment',def:1,qty:5});
+ const before=structuredClone(g),quote=summary.haki(g,'coating',0,defs),berry=quote.costs.find(row=>row.name==='Berry');
+ assert(berry,'the confirmation must disclose the paid Berry cost');assert.equal(quote.error,'');assert.equal(berry.needed,20000);assert.equal(berry.available,25000);assert.equal(berry.remaining,5000);
+ assert.equal(quote.costs[0].needed,1);assert.match(quote.success,/Berry/);assert.deepEqual(g,before,'quoting never spends resources');
+ const invested=P.invest(g,'coating',0,defs,()=>true);assert(invested.ok);assert.equal(invested.state.gold,berry.remaining);
+ const changed=summary.haki({...g,gold:25001},'coating',0,defs);assert.notEqual(changed.fingerprint,quote.fingerprint);
+ const poor=summary.haki({...g,gold:19999},'coating',0,defs);assert.match(poor.error,/Berry insuficientes/);
+ assert.match(summary.haki(g,'coating',1,defs).error,/progresso mudou/);
+});
+
 test('the profession panel confirms an explicit price before sending a promotion intent',async()=>{
  const calls=[],listeners={},reset={textContent:''},host={innerHTML:'',addEventListener:(key,fn)=>listeners[key]=fn,removeEventListener(){},querySelector:()=>reset};
  const data={profession:'cook',level:1,experience:400,levelStartXp:0,nextLevelXp:400,promotion:{targetLevel:2,requiredXp:400,goldCost:5000,state:'ready'},choices:[{id:'cook',name:'Cozinheiro'}],daily:null};

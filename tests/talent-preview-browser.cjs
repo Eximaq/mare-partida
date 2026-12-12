@@ -56,7 +56,7 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
   await page.evaluate(()=>fixture.setGold(100000));assert.equal(await page.locator('[data-talent-confirm]').isDisabled(),false);
   await page.locator('[data-talent-remove="sword-1-0"]').click();assert.equal((await page.evaluate(()=>fixture.snapshot())).commands.length,0);
   await stage('sword-1-0');await page.locator('.talent-preview-changes summary').click();await page.waitForFunction(()=>document.querySelector('.talent-tree-surface')?.dataset.iconsReady==='true');
-  for(const [name,width,height] of [['desktop',1366,900],['mobile',390,844],['small',320,640]]){
+  for(const [name,width,height] of [['desktop',1366,900],['mobile',390,844],['mobile-393',393,852],['small',320,640]]){
    await page.setViewportSize({width,height});
    const dialog=page.locator('#panelOverlay > .dialog'),rect=await dialog.boundingBox();
    await dialog.screenshot({path:path.join(out,'talent-preview-'+name+'.png')});
@@ -78,6 +78,6 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
   assert.deepEqual(Object.keys(state.commands[0].payload),['build']);assert.deepEqual(state.game.talentBuilds.sword.nodes,{'sword-0-0':3,'sword-1-0':1});
   assert.equal(state.game.gold,76700,'one confirmed batch burns exactly its quoted Berry');
   assert(await page.locator('[data-talent-confirm]').isDisabled());assert.equal(await page.locator('[data-talent-remove]').count(),0);
-  assert.deepEqual(errors,[]);console.log('Talent preview browser passed: real handlers, staged and applied ranks, remove/discard, one batch command, desktop/390/320 layouts. Screenshots: '+out);
+  assert.deepEqual(errors,[]);console.log('Talent preview browser passed: real handlers, staged and applied ranks, remove/discard, one batch command, desktop/390/393/320 layouts. Screenshots: '+out);
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

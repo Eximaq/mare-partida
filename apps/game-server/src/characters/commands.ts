@@ -29,6 +29,7 @@ import {claimAchievement,observeServerAchievements,permanentAchievementPower} fr
 import {mutateTalents} from './talents.js';
 import {isWorldAction,mutateWorld} from './world.js';
 import {claimContract} from './contracts.js';
+import {readBerryReceipt} from './berry-economy.js';
 import {claimDailyLogin} from './daily-login.js';
 import {isBattleAction,mutateBattle,readBattle} from './battle.js';
 import {buyCobyVisual,isOriginalAction,mutateOriginalInventory} from '../gameplay/inventory.js';
@@ -221,7 +222,8 @@ export async function executeCharacterCommand(
       [characterId,roomId,duelHandled?'duelInstanceId':'godValleyInstanceId'])).rows[0];
     if(projection?.active===true)realtime={mode:duelHandled?'duel':'god-valley',roomId};
   }
-  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(realtime ? {realtime} : {}), ...(chronicles ? {chronicles} : {}), ...(duel ? {duel} : {}), ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
+  const berryReceipt=await readBerryReceipt(client,characterId,input.requestId);
+  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(berryReceipt?{berryReceipt}:{}), ...(realtime ? {realtime} : {}), ...(chronicles ? {chronicles} : {}), ...(duel ? {duel} : {}), ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
   await client.query(
     "INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4::jsonb)",
     [characterId, input.requestId, hash, JSON.stringify(result)],

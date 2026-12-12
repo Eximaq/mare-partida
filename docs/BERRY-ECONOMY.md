@@ -176,6 +176,13 @@ antes/depois, snapshot e política. Repetição de comando não concede um segun
 pagamento; falha de transação desfaz dinheiro, fração, itens e recibo juntos.
 Recibos históricos das rotas antigas conservam seu `gold_after`.
 
+O resultado persistido do comando inclui `berryReceipt.minted` e
+`berryReceipt.burned` quando há lançamentos econômicos, como inteiros em texto.
+Assim, um contrato que emite 1.200 BR e financia 5.000 BR de atributos
+automáticos informa ambos os fluxos, mesmo que a carteira diminua. Repetir o
+comando devolve os mesmos valores brutos; recibos antigos sem esses campos
+continuam válidos.
+
 O ledger de Berry registra a emissão controlada e os gastos instrumentados de
 inventário, Forja, serviços e progressão. As comissões do mercado continuam
 auditadas em `market_commissions`. Para um relatório de destruição total,
@@ -188,6 +195,10 @@ mostra a taxa de emissão e o teto esperado. As prévias dos serviços mostram
 preço e saldo; o resultado de ganho online usa o valor confirmado. O modo
 offline mantém o teto de 300 e os mesmos preços, mas não simula um estoque
 multijogador fictício.
+
+As confirmações de venda a NPC identificam o valor-base e, quando há snapshot,
+uma estimativa com o fator vigente. O crédito final pode incluir uma fração
+acumulada ou usar o snapshot seguinte; o recibo do servidor define o pagamento.
 
 ## Limites de escopo da proposta
 

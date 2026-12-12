@@ -118,6 +118,7 @@ test('versioned migration backfills only existing server kills and upgrades only
    assert.deepEqual(await applyMigrations(pool),(await readdir(source)).filter(n=>n.endsWith('.sql')&&n>='0020').sort());assert.deepEqual(await applyMigrations(pool),[]);
    const loginA=await service.login(a.email,'fixture'),loginB=await service.login(b.email,'fixture');
    const after=await service.onlineState(loginA.token,a.id),other=await service.onlineState(loginB.token,b.id);
+   assert(after.contracts&&other.contracts);
    assert.deepEqual((await pool.query('SELECT state_version,level,gold::text,experience::text FROM mare_game.characters c JOIN mare_game.character_progression p ON p.character_id=c.id WHERE c.id=$1',[a.id])).rows[0],before);
    assert.equal(after.contracts.progress.crab,6);assert.equal(after.contracts.progress['dawn-patrol'],8);assert.deepEqual(after.contracts.claimed,[]);
    assert.deepEqual(after.battle,{...sim,rulesHash:engine.rulesHash});assert.equal(other.battle.rulesHash,'unknown');assert.equal(other.contracts.progress.crab,0);

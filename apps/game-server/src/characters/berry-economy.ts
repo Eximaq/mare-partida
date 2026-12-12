@@ -31,6 +31,17 @@ function integral(value:bigint|number):number{
  if(!Number.isSafeInteger(n)||n<0)throw new AuthFault(503,'berry_amount_invalid');return n;
 }
 
+// Preserve gross flows in the immutable command result. A reward may also pay
+// for an explicitly enabled automatic attribute build in the same transaction.
+export async function readBerryReceipt(client:PoolClient,id:string,requestId:string){
+ if(!await hasBerryEconomy(client))return undefined;
+ const row=(await client.query<{minted:string;burned:string;count:number}>(`SELECT
+  coalesce(sum(amount) FILTER (WHERE kind='mint'),0)::text AS minted,
+  coalesce(sum(amount) FILTER (WHERE kind='burn'),0)::text AS burned,count(*)::int AS count
+  FROM mare_game.berry_economy_events WHERE character_id=$1 AND request_id=$2`,[id,requestId])).rows[0]!;
+ return row.count?{minted:row.minted,burned:row.burned}:undefined;
+}
+
 // Caller owns the character lock and credits amount in this same transaction.
 // Every source shares one durable fractional balance; a small reward may issue 0.
 export async function issueBerry(client:PoolClient,id:string,requestId:string,source:string,raw:bigint|number,
@@ -56,7 +67,7 @@ export async function issueBerry(client:PoolClient,id:string,requestId:string,so
  await client.query('UPDATE mare_game.berry_economy_balances SET remainder=$2 WHERE character_id=$1',[id,String(result.remainder)]);
  await client.query(`INSERT INTO mare_game.berry_economy_events(character_id,request_id,source,event_key,kind,raw,eligible,amount,factor,remainder_before,remainder_after,cap_key,snapshot_bucket,policy_version)
   VALUES($1,$2,$3,$4,'mint',$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
-  [id,requestId,source,eventKey,String(requested),String(eligible),String(result.amount),s.factor,balance.remainder,String(result.remainder),capKey,s.bucket,s.policy_version]);
+  [id,requestId,source,eventKey,String(requested),String(eligible),String(result.amount),String(result.factor),balance.remainder,String(result.remainder),capKey,s.bucket,s.policy_version]);
  return {amount:BigInt(result.amount),eligible,enabled:true};
 }
 
@@ -65,7 +76,8 @@ export async function issueBerry(client:PoolClient,id:string,requestId:string,so
 export async function recordBerrySpend(client:PoolClient,id:string,requestId:string,source:string,amount:bigint|number):Promise<void>{
  const spent=integral(amount);if(!spent||!await hasBerryEconomy(client))return;
  await client.query(`INSERT INTO mare_game.berry_economy_events(character_id,request_id,source,kind,raw,eligible,amount,factor,remainder_before,remainder_after,policy_version)
-  SELECT $1,$2,$3,'burn',$4::bigint,$4::bigint,$4::bigint,1,0,0,policy_version FROM mare_game.berry_economy_policy WHERE singleton
+  SELECT $1,$2,$3,'burn',$4::bigint,$4::bigint,$4::bigint,1,coalesce(b.remainder,0),coalesce(b.remainder,0),p.policy_version
+  FROM mare_game.berry_economy_policy p LEFT JOIN mare_game.berry_economy_balances b ON b.character_id=$1 WHERE p.singleton
   ON CONFLICT(character_id,request_id,source,event_key) DO NOTHING`,[id,requestId,source,String(spent)]);
  const row=(await client.query('SELECT kind,amount::text FROM mare_game.berry_economy_events WHERE character_id=$1 AND request_id=$2 AND source=$3 AND event_key=\'\'',[id,requestId,source])).rows[0];
  if(!row||row.kind!=='burn'||row.amount!==String(spent))throw new AuthFault(409,'berry_receipt_conflict');

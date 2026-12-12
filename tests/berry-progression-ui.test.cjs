@@ -61,3 +61,15 @@ test('reset confirmation presents both the item and non-refundable Berry fee',()
   assert.equal(fee.needed,100000);assert.equal(fee.available,175000);assert.equal(fee.remaining,75000);
   assert.match(box.quote.notice,/Berry.*não.*devolvid/i);
 });
+
+test('reset availability refreshes when leaving the port without rebuilding on ordinary movement',()=>{
+  const data={online:{state:{version:7},world:{mapId:'lobby',area:null,position:{x:10,y:20}}}};
+  const box={game:{inventory:[],equipment:{},gold:100000},currentPanel:'inventory',selectedItem:'reset-token',scene:'lobby',
+    inventoryProjection:null,inventoryViewKey:null,ONLINE_GAME:{data,controlled:true,available:true,busy:false,pending:null},MareInventoryControls:require('../inventory-controls.js')};
+  vm.runInNewContext(extract('currentInventoryStamp')+';globalThis.stamp=currentInventoryStamp;',box);
+  const lobby=box.stamp();
+  box.ONLINE_GAME.data={online:{...data.online,world:{mapId:'dawn',area:'beach',position:{x:10,y:20}}}};box.scene='hunt';
+  const hunt=box.stamp();assert.notEqual(hunt,lobby,'a reset button must reflect the current port restriction');
+  box.ONLINE_GAME.data={online:{...box.ONLINE_GAME.data.online,world:{mapId:'dawn',area:'beach',position:{x:50,y:60}}}};
+  assert.equal(box.stamp(),hunt,'position updates cannot repeatedly rebuild the inventory');
+});

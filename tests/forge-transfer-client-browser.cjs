@@ -103,7 +103,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('[data-forge-item="transfer-source"]').count(),0,'Source cannot be its own destination');
   await page.locator('[data-forge-item="transfer-target"]').click();
   console.log('Tabs, 32-item pagination and same-family selection passed.');
-  assert.match(await page.locator('.forge-transfer-costs').innerText(),/7\.000/);
+  assert.match(await page.locator('.forge-transfer-costs').innerText(),/14\.000/);
   assert.match(await page.locator('.forge-transfer-medal').innerText(),/1 Medalha de Transferência/);
   await page.waitForFunction(()=>document.querySelector('.forge-transfer-medal>img')?.naturalWidth>0);
   for(const [width,height] of [[1366,768],[390,844],[844,390]]){
@@ -126,7 +126,7 @@ const server=http.createServer((req,res)=>{
   await page.setViewportSize({width:1366,height:768});
   const transfer=page.locator('[data-forge-action="transfer"]'),accept=page.locator('[data-confirm-accept]'),cancel=page.locator('[data-confirm-cancel]');
   await transfer.click();
-  assert.match(await page.locator('.confirmation-card').innerText(),/7\.000/);
+  assert.match(await page.locator('.confirmation-card').innerText(),/14\.000/);
   assert.match(await page.locator('.confirmation-card').innerText(),/Medalha de Transferência/);
   const beforeCancel=JSON.stringify(wire);await cancel.click();
   assert.equal(JSON.stringify(wire),beforeCancel);assert.equal(commands.length,0,'Cancel preserves Berry, medal and both items');

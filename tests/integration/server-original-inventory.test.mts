@@ -1147,13 +1147,14 @@ test("valid session and control for another owned character cannot equip or forg
 test("a full potion stock refuses purchase as a conflict and preserves the wallet", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
+    await f.pool.query("UPDATE mare_game.character_progression SET gold=100 WHERE character_id=$1", [f.c.id]);
     await f.pool.query(
       "UPDATE mare_game.game_inventory SET potions=1000000000 WHERE character_id=$1",
       [f.c.id],
     );
     await placeAtMerchant(f.pool, f.c.id);
-    assert.equal((await f.send(f.body("potions.buy", {}, 1))).status, 409);
-    assert.equal((await f.read()).state.gold, "0");
+    assert.deepEqual(await f.send(f.body("potions.buy", {}, 1)), {status:409,body:{error:"inventory_stock_full"}});
+    assert.equal((await f.read()).state.gold, "100");
   }));
 
 test("original forge dismantles owned gear once with a stable balance across retries", async () =>
