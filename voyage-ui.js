@@ -13,7 +13,7 @@
  const hunts=root.MareHunt||(typeof module!=='undefined'?require('./hunt-system.js'):null);
  const fragmentRules=(root.MareForge||(typeof module!=='undefined'?require('./forge-system.js'):null))?.mapFragmentRules;
  const lootControls=root.MareLootAutomationUI||(typeof module!=='undefined'?require('./loot-automation-ui.js'):null);
- const icon=(id,cls='')=>`<img class="expedition-icon ${cls}" src="assets/ui/interface-icons/${id}.svg" alt="">`;
+ const icon=(id,cls='')=>`<img class="expedition-icon ${cls}" src="assets/ui/hud-icons/${id}.webp" alt="">`;
  const range=r=>r[0]===r[1]?String(r[0]):r.join('–');
  const coords={
   'east-blue':[[24,27],[70,27],[29,47],[74,47],[24,67],[69,67],[31,87],[75,87]],

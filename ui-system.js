@@ -81,11 +81,8 @@
     dock.id='mareMusicDock';
     dock.innerHTML=`
       <summary aria-label="Controles de música" title="Controles de música">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 9h4l5-4v14l-5-4H3z"/>
-          <path data-sound-on d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/>
-          <path data-sound-off d="m16 9 6 6m0-6-6 6"/>
-        </svg>
+        <img data-sound-on src="assets/ui/hud-icons/sound-on.webp" width="21" height="21" alt="" aria-hidden="true" draggable="false">
+        <img data-sound-off src="assets/ui/hud-icons/sound-off.webp" width="21" height="21" alt="" aria-hidden="true" draggable="false">
       </summary>
       <div class="music-controls">
         <label>Música <input type="checkbox"></label>
@@ -434,7 +431,7 @@
         profile.classList.toggle('mobile-profile-expanded',open);
         details.setAttribute('aria-expanded',String(open));
         details.setAttribute('aria-label',open?'Recolher detalhes do personagem':'Expandir detalhes do personagem');
-        details.textContent=open?'−':'＋';
+        details.innerHTML='<img src="assets/ui/hud-icons/'+(open?'minus':'attribute-plus')+'.webp" width="22" height="22" alt="" aria-hidden="true" draggable="false">';
       };
       setExpanded(false);
       details.addEventListener('click',()=>setExpanded(details.getAttribute('aria-expanded')!=='true'));
@@ -448,7 +445,7 @@
       const discord=document.createElement('a');discord.className='chat-discord-link';
       discord.href=root.MarePlayerHub.discordUrl;discord.target='_blank';discord.rel='noopener noreferrer';
       discord.title='Discord do Kaizoku Idle (abre em nova aba)';discord.setAttribute('aria-label',discord.title);
-      discord.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52c-.21.38-.46.89-.63 1.29a18.4 18.4 0 0 0-5.43 0c-.18-.4-.43-.91-.64-1.29a19.9 19.9 0 0 0-4.89 1.52C.75 8.94-.09 13.4.33 17.8a20 20 0 0 0 6 3.03c.49-.66.92-1.36 1.29-2.1-.71-.27-1.39-.6-2.03-.98l.5-.39a14.2 14.2 0 0 0 11.82 0l.5.39c-.64.38-1.32.71-2.03.98.37.74.8 1.44 1.29 2.1a19.9 19.9 0 0 0 6-3.03c.5-5.1-.84-9.52-3.35-13.43ZM8.02 15.11c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42 2.17 1.1 2.15 2.42c0 1.33-.95 2.42-2.15 2.42Zm7.96 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42 2.17 1.1 2.15 2.42c0 1.33-.95 2.42-2.15 2.42Z"/></svg>';
+      discord.innerHTML='<img src="assets/ui/hud-icons/discord.webp" width="26" height="26" alt="" aria-hidden="true" draggable="false">';
       app.append(discord);
     }
     const powerLabel=document.querySelector('.profile-power>span');powerLabel.textContent='Poder';powerLabel.title='Poder de combate';

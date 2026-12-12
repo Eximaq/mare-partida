@@ -9,7 +9,7 @@
 #app #floatingExpedition .expedition-grid>div::after{content:'';position:absolute;right:5px;top:5px;width:20px;height:20px;background:center/contain no-repeat;opacity:.6;pointer-events:none}
 #app #floatingExpedition .expedition-grid>div:nth-child(1)::after{background-image:url('assets/ui/inventory-final/icons/attack.webp')}
 #app #floatingExpedition .expedition-grid>div:nth-child(2)::after{background-image:url('assets/ui/contracts-hd/boss.webp')}
-#app #floatingExpedition .expedition-grid>div:nth-child(3)::after{background-image:url('assets/ui/interface-icons/inventory.svg')}
+#app #floatingExpedition .expedition-grid>div:nth-child(3)::after{background-image:url('assets/ui/hud-icons/inventory.webp')}
 #app #floatingExpedition .expedition-grid>div:nth-child(4)::after{background-image:url('assets/ui/inventory-final/icons/power.webp')}
 #app #floatingExpedition .rates-card .micro-light[data-live=false]{color:#d5b17a}
 #app #floatingExpedition .rates-card .micro-light[data-live=true]{color:#7fce9a}

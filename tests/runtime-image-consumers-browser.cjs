@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 const output=process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-runtime-images');
 const scene='assets/skypiea/celestial-island/scene-4k';
-const settings='assets/ui/interface-icons/settings.svg';
+const settings='assets/ui/hud-icons/settings.webp';
 const allowed=new Set(['voyage-hd.css',scene+'.avif',scene+'.webp',settings]);
 const fixture=mode=>`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/voyage-hd.css?mode=${mode}">
@@ -57,7 +57,7 @@ const fixture=mode=>`<!doctype html><meta name="viewport" content="width=device-
       },'/'+scene+'.'+extension);
       assert.deepEqual(decoded,{width:4096,height:2731});
       const icon=await page.locator('button img').evaluate(img=>({complete:img.complete,width:img.naturalWidth,height:img.naturalHeight}));
-      assert.deepEqual(icon,{complete:true,width:32,height:32});
+      assert.deepEqual(icon,{complete:true,width:96,height:96});
       for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
         await page.setViewportSize(viewport);
         const bounds=await page.locator('.voyage-map').evaluate(node=>node.getBoundingClientRect().toJSON());
@@ -67,6 +67,6 @@ const fixture=mode=>`<!doctype html><meta name="viewport" content="width=device-
       }
       assert.deepEqual(errors,[]);await context.close();
     }
-    console.log('Runtime images: native AVIF, unsupported-type WebP fallback, 4096×2731 decoding and SVG passed (1440×900 / 390×844).');
+    console.log('Runtime images: native AVIF, unsupported-type WebP fallback, 4096×2731 decoding and illustrated WebP passed (1440×900 / 390×844).');
   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

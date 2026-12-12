@@ -34,14 +34,14 @@ assert.deepEqual([...html.matchAll(/data-quick-mode="([^"]+)"/g)].map(m=>m[1]),[
 assert.doesNotMatch(get('ui-system.js'),/getElementById\('modesQuickMenu'\)\.append\(entry\)/,'Expedition stays outside the Modes submenu');
 
 for(const [id,icon,title] of [
-  ['weeklyBossMenu','weekly-boss.svg','Boss Semanal'],
-  ['swordEventMenu','seven-blades.svg','Desafio das Sete Lâminas']
+  ['weeklyBossMenu','weekly-boss.webp','Boss Semanal'],
+  ['swordEventMenu','seven-blades.webp','Desafio das Sete Lâminas']
 ]){
   const button=html.match(new RegExp('<button[^>]+id="'+id+'"[^>]*>[\\s\\S]*?<\\/button>'))?.[0];
   assert(button?.includes('hidden'),id+' waits for online data');
-  assert(button.includes('assets/ui/modes/'+icon),id+' has its dedicated icon');
+  assert(button.includes('assets/ui/hud-icons/'+icon),id+' has its dedicated icon');
   assert(button.includes('<span>'+title+'</span>'));
   assert.doesNotMatch(button,/<small\b/);
-  assert.match(get('assets/ui/modes/'+icon),/viewBox="0 0 48 48"/);
+  assert.equal(fs.readFileSync(path.join(__dirname,'../assets/ui/hud-icons',icon)).toString('ascii',8,12),'WEBP');
 }
 assert.match(js,/\[role="menuitem"\]:not\(\[hidden\]\):not\(:disabled\)/);

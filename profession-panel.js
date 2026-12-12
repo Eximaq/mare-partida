@@ -181,7 +181,7 @@
       }
       return daily?.completed?100:0;
     }
-    function helpButton(id,label){return '<button type="button" class="hud-help-trigger profession-help" data-hud-help="'+id+'" data-hud-help-skin="crew" aria-label="'+escape(label)+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button>';}
+    function helpButton(id,label){return '<button type="button" class="hud-help-trigger profession-help" data-hud-help="'+id+'" data-hud-help-skin="crew" aria-label="'+escape(label)+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true"><img src="assets/ui/hud-icons/help.webp" width="14" height="14" alt="" draggable="false"></span></button>';}
     function taskCard(){
       const daily=data.daily,meta=root.MareProfessionDailyRules?.getMetadata?.(data.profession,daily?.attempt?.version||2)||root.MareProfessionDailyRules?.metadata?.[data.profession];
       const complete=daily?.completed===true,available=daily?.available===true&&!expired(),score=dailyScore();
@@ -218,7 +218,7 @@
       }
       stopChooser();view=mode;
       if(mode==='demo'){
-        host.innerHTML='<section class="profession-panel profession-empty" data-profession-panel><img src="assets/ui/crew/tabs/profession.svg" alt=""><h3>Uma profissão para seu personagem</h3><p>Escolha sua profissão no modo online e desenvolva sua especialidade com a tripulação.</p><p>A Tarefa Diária fica vinculada à profissão escolhida e concede até 50 XP profissional por dia.</p><strong>Disponível no modo online</strong><small>O modo demonstração não possui uma profissão salva nem concede esta recompensa.</small></section>';return;
+        host.innerHTML='<section class="profession-panel profession-empty" data-profession-panel><img src="assets/ui/hud-icons/profession.webp" alt=""><h3>Uma profissão para seu personagem</h3><p>Escolha sua profissão no modo online e desenvolva sua especialidade com a tripulação.</p><p>A Tarefa Diária fica vinculada à profissão escolhida e concede até 50 XP profissional por dia.</p><strong>Disponível no modo online</strong><small>O modo demonstração não possui uma profissão salva nem concede esta recompensa.</small></section>';return;
       }
       if(mode==='loading'||mode==='error'){
         host.innerHTML='<section class="profession-panel profession-empty" data-profession-panel><h3>Minha Profissão</h3><p role="status">'+escape(message||(!connectedNow?'Conecte-se ao servidor para consultar sua profissão.':'Consultando sua profissão…'))+'</p><button type="button" class="crew-button" data-profession-refresh'+(!connectedNow?' disabled':'')+'>Tentar novamente</button></section>';return;

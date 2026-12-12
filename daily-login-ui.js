@@ -21,14 +21,14 @@
   const rules=root.MareDailyLogin,trigger=document.createElement('button');
   trigger.id='dailyLoginToggle';trigger.type='button';
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','dailyLoginDialog');
-  trigger.innerHTML='<img src="assets/ui/contracts-hd/daily.webp" width="22" height="22" alt="" draggable="false"><span class="referral-label">Login Diário</span><span class="hud-notification-badge referral-badge" aria-hidden="true" hidden></span>';
+  trigger.innerHTML='<img src="assets/ui/hud-icons/daily-login.webp" width="22" height="22" alt="" draggable="false"><span class="referral-label">Login Diário</span><span class="hud-notification-badge referral-badge" aria-hidden="true" hidden></span>';
   const referral=dock.querySelector('#referralToggle');if(referral)referral.after(trigger);else dock.append(trigger);
   const dialog=document.createElement('dialog');dialog.id='dailyLoginDialog';dialog.setAttribute('aria-labelledby','dailyLoginTitle');
   const extra=reward=>reward.bound?'Vinculado ao personagem':details[reward.itemId].icon?'Valor aleatório ao abrir':'No seu nível ao abrir';
   const helpRewards=[...new Map(rules.rewards.map(reward=>[reward.itemId,reward])).values()].map(reward=>{
    const d=details[reward.itemId];return '<dt>'+escape(d.name)+'</dt><dd>'+escape(d.detail)+(d.detail.endsWith('.')?'':'.')+' '+escape(extra(reward))+'.</dd>';
   }).join('');
-  dialog.innerHTML='<header class="daily-login-heading"><div><h2 id="dailyLoginTitle">LOGIN DIÁRIO<button type="button" class="hud-help-trigger" data-hud-help="daily-login-help" aria-label="Ajuda: Regras e recompensas" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button></h2></div><button type="button" class="referral-close" data-login-close aria-label="Fechar Login Diário">×</button></header>'+
+  dialog.innerHTML='<header class="daily-login-heading"><div><h2 id="dailyLoginTitle">LOGIN DIÁRIO<button type="button" class="hud-help-trigger" data-hud-help="daily-login-help" aria-label="Ajuda: Regras e recompensas" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true"><img src="assets/ui/hud-icons/help.webp" width="14" height="14" alt="" draggable="false"></span></button></h2></div><button type="button" class="referral-close" data-login-close aria-label="Fechar Login Diário">×</button></header>'+
    '<div class="daily-login-scroll"><div class="daily-login-week"><span data-login-week>Recompensas semanais</span><span>Próximo dia em <b data-login-reset>—</b></span><span class="daily-login-expiry">Recompensas não resgatadas expiram à meia-noite de Brasília.</span></div>'+
    '<section class="daily-login-playtime" aria-label="Tempo de jogo de hoje"><div><strong id="dailyLoginRequirement">Jogue 3 horas hoje</strong><span data-login-played>00:00:00 / 03:00:00</span></div><progress max="10800" value="0" aria-label="Tempo de jogo confirmado hoje"></progress></section>'+
    '<ol class="daily-login-rewards" aria-label="Recompensas de segunda a domingo">'+rules.rewards.map(reward=>{
