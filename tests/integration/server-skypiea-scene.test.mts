@@ -9,6 +9,8 @@ import {authDatabase} from './auth-support.mjs';
 import {applyMigrations} from '../../apps/game-server/src/db/migrations.js';
 
 const require=createRequire(import.meta.url),W=require('../../world-catalog.cjs').load(),E=require('../../world-battle.cjs');
+// The map branch ends at 0078. Later migrations require reconciling progression first.
+const marinefordHash='a24fd0cc9dd735b8be11a4103dc358877599de95a45c8c0036b841c254e5f6c8';
 const priorWorld='24fb16ebe9096c84138d5a0d3180edec15d557ad787991148172715d34c05b97';
 const priorBattle='28c090f587fc5f11aa1f007f8008b509cfdd31e630fba12d83a8acfbb8391adf';
 const areas=['skypiea-01','skypiea-02','skypiea-03','skypiea-04'];
@@ -22,7 +24,7 @@ const oldSlots=[
 
 async function actor(service:any){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'SkyCompat',classId:'sword',factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'SkyCompat '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
  const lease=await service.acquireControl(login.token,c.id),read=()=>service.onlineState(login.token,c.id);
  const doit=async(action:string,payload:any={})=>service.command(login.token,c.id,{requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
  for(const action of ['items.initialize','world.initialize','battle.start'])await doit(action);
@@ -64,23 +66,27 @@ test('new Skypiea scene migrates four saved positions once while preserving comb
    const before=await persisted(f.pool),expected=structuredClone(before);
    for(const [i,a] of people.entries()){
     if(i===5)continue;
-    const row=expected.character_world.find((r:any)=>r.character_id===a.c.id);row.rules_hash=W.rulesHash;
+    const row=expected.character_world.find((r:any)=>r.character_id===a.c.id);row.rules_hash=marinefordHash;
     if(i<4)Object.assign(row,{x:1296,y:2190,path:[],speed:0,motion_until:row.started_at});
    }
-   const pending=['0065_skypiea_celestial_map.sql','0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0068_arlong_park_hd_map.sql','0069_baratie_hd_map.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql'];
+   const pending=['0065_skypiea_celestial_map.sql','0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0068_arlong_park_hd_map.sql','0069_baratie_hd_map.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql'];
    for(const name of pending)await copyFile(new URL(name,source),join(directory,name));
    assert.deepEqual(await applyMigrations(f.pool,directory),pending);
    assert.deepEqual(await persisted(f.pool),expected,'SQL changes only known world positions/signatures');
    assert.deepEqual(await applyMigrations(f.pool,directory),[]);
    await f.pool.query(await readFile(new URL('0065_skypiea_celestial_map.sql',source),'utf8'));
    assert.deepEqual(await persisted(f.pool),expected,'reapplying cannot relocate current saves');
+   // Resume with the current service only after the later migrations have run.
+   await applyMigrations(f.pool);
+   assert.deepEqual(await applyMigrations(f.pool),[]);
+   const current=await persisted(f.pool);
    for(const [i,a] of people.slice(0,5).entries()){
     const resumed=await a.read();
     const old:ReturnType<typeof E.create>=originals[i]!.b;
     assert.equal(resumed.world.rulesHash,W.rulesHash);assert.equal(resumed.battle.rulesHash,E.rulesHash);
     assert.deepEqual(resumed.battle.mobs.map((m:any)=>[m.id,m.spawnId,m.hp,m.alive,m.attackClock]),old.mobs.map((m:any)=>[m.id,m.spawnId,m.hp,m.alive,m.attackClock]));
     assert.deepEqual([resumed.battle.hp,resumed.battle.energy,resumed.battle.cooldowns,resumed.battle.hunts],[43,37,[7,3],old.hunts]);
-    assert.deepEqual(resumed.originalInventory,originals[i]!.active.originalInventory);
+    assert.deepEqual(resumed.originalInventory,{warehouse:[],...originals[i]!.active.originalInventory});
     if(i<4){
      assert.deepEqual(resumed.world.position,{x:1296,y:2190});assert.deepEqual(resumed.world.path,[]);
      assert.deepEqual([resumed.battle.pending,resumed.battle.projectiles,resumed.battle.auto],[null,[],false]);
@@ -92,7 +98,7 @@ test('new Skypiea scene migrates four saved positions once while preserving comb
    }
    await assert.rejects(people[5]!.read(),{code:'world_rules_changed'});
    // Reading projects compatibility without issuing rewards or mutating rows.
-   assert.deepEqual(await persisted(f.pool),expected);
+   assert.deepEqual(await persisted(f.pool),current);
   },directory);
  }finally{await rm(directory,{recursive:true,force:true});}
 });
@@ -144,21 +150,25 @@ test('HD Skypiea migration preserves existing paths and battles while promoting 
      [a.c.id,i===5?'f'.repeat(64):celestialWorld,isSky?area:'enies-lobby-01',area,start.x,start.y,JSON.stringify([{x:start.x+16,y:start.y}])]);
    }
    const before=await persisted(f.pool),expected=structuredClone(before);
-   for(const a of people.slice(0,5))expected.character_world.find((r:any)=>r.character_id===a.c.id).rules_hash=W.rulesHash;
-   const pending=['0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0068_arlong_park_hd_map.sql','0069_baratie_hd_map.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql'];
+   for(const a of people.slice(0,5))expected.character_world.find((r:any)=>r.character_id===a.c.id).rules_hash=marinefordHash;
+   const pending=['0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0068_arlong_park_hd_map.sql','0069_baratie_hd_map.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql'];
    for(const name of pending)await copyFile(new URL(name,source),join(directory,name));
    assert.deepEqual(await applyMigrations(f.pool,directory),pending);
    assert.deepEqual(await persisted(f.pool),expected,'art and entry changes must not relocate existing players or affect receipts');
    assert.deepEqual(await applyMigrations(f.pool,directory),[]);
    await f.pool.query(await readFile(new URL('0066_skypiea_hd_arrival.sql',source),'utf8'));
    assert.deepEqual(await persisted(f.pool),expected,'direct migration replay is idempotent');
+   // Resume with the current service only after the later migrations have run.
+   await applyMigrations(f.pool);
+   assert.deepEqual(await applyMigrations(f.pool),[]);
+   const current=await persisted(f.pool);
    for(const [i,a] of people.slice(0,5).entries()){
     const resumed=await a.read();
     assert.equal(resumed.world.rulesHash,W.rulesHash);
     assert.deepEqual(resumed.battle,{...originalBattles[i],rulesHash:E.rulesHash},'read promotes only the battle signature');
    }
    await assert.rejects(people[5]!.read(),{code:'world_rules_changed'});
-   assert.deepEqual(await persisted(f.pool),expected,'compatibility reads do not issue rewards or rewrite saved state');
+   assert.deepEqual(await persisted(f.pool),current,'compatibility reads do not issue rewards or rewrite saved state');
   },directory);
  }finally{await rm(directory,{recursive:true,force:true});}
 });

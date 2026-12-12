@@ -18,7 +18,7 @@ import {authDatabase} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
 async function actor(service:any,classId='sword'){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'Talents',classId,factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'Talents '+randomUUID().slice(0,8),classId,factionId:'pirate'});
  let lease=await service.acquireControl(login.token,c.id);
  const read=()=>service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});

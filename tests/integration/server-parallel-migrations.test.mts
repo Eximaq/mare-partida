@@ -18,7 +18,8 @@ const mapNames = [
   '0076_alubarna_city_hd_map.sql', '0077_boss_arena_hd_map.sql', '0078_marineford_hd_map.sql',
 ];
 const mainWorld = '7a6056d9a7974974d6d1dc4bc811b4bf9a582901cf6f42d3378ad6fe5f973262';
-const currentWorld = '297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a';
+// 0130 promotes the 0094/0101 navigation lineage through Chronicles.
+const currentWorld = '0eba66c7c8fcdd663d8cdcfcc1155f76a6fc7430375192ffd1b3a0722a4d98c1';
 const immutableTables = ['character_level_ledger', 'character_commands', 'game_inventory', 'game_inventory_events', 'dungeon_victories', 'dungeon_claims'];
 
 async function migrationHistory(pool: pg.Pool) {

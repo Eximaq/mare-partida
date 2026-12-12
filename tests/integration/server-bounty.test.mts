@@ -49,7 +49,7 @@ test('Bounty uses current crew membership and returns only its displayed value',
 test('reserved official credits reject invalid, duplicated, same-account and repeated results',()=>authDatabase(async({pool,service})=>{
   const make=async()=>{
     const session=await service.login(randomUUID()+'@example.invalid','fixture');
-    return service.createCharacter(session.token,{name:'Combatente',classId:'sword',factionId:'pirate'});
+    return service.createCharacter(session.token,{name:'Combatente '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
   };
   const winner=await make(),opponent=await make(),match=randomUUID(),rivalCrew=randomUUID();
   const credit=async(mode:string,target:string,id:string,outcome='win',official=true,eligible=true)=>
