@@ -19,6 +19,7 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       await route.fulfill({response, body:(await response.text()).replace('  window.__mareDiagnostics=',
         '  window.__characterGlassQA={get game(){return game},openPanel,render:renderPanel,refresh:updateUI,stats:getDerived,make:newItem};\n  window.__mareDiagnostics=')});
     });
+    await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(page);
     await page.goto(process.env.MARE_TEST_URL || 'http://127.0.0.1:8179/');
     await page.waitForFunction(()=>window.__characterGlassQA&&__mareDiagnostics().lobby96.state==='ready',null,{timeout:90000});
     await page.locator('#characterName').fill('Nauta Vidro');

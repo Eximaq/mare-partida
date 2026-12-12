@@ -44,8 +44,8 @@ with sync_playwright() as p:
     for w,h in SIZES:
         c,q=page_for(b,copy.deepcopy(seed),(w,h),errors)
         guide_skip=q.locator('[data-kaizoku-guide=skip]')
-        q.add_locator_handler(guide_skip,lambda button:button.click())
         if guide_skip.is_visible():guide_skip.click()
+        q.add_locator_handler(guide_skip,lambda button:button.click())
         # Flush the loaded save's normalization before measuring presentation changes.
         q.wait_for_function("__mareDiagnostics().lobby96.worldVisual?.state === 'ready'", timeout=90000)
         q.clock.run_for(7500)

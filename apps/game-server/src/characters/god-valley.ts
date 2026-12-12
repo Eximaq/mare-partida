@@ -132,9 +132,15 @@ async function lockMembers(c:PoolClient,members:any[],options:{transition?:boole
  const ids=members.map(m=>m.character_id).sort();
  // Full-state readers legitimately hold authorization locks for more than a
  // combat tick. Only start/settle may wait longer for their member batch;
- // keep this below PostgreSQL's ordinary 1 s deadlock probe so the worker
- // yields to a command waiting on this room instead of extending the cycle.
- if(options.transition)await c.query("SET LOCAL lock_timeout='750ms'");
+ // a player command waiting on this room already has its deadlock timer
+ // running. Retain the short tick bound in that case, even during a transition.
+ if(options.transition){
+  const {rows:[queue]}=await c.query(`SELECT EXISTS (
+   SELECT 1 FROM pg_locks WHERE locktype='transactionid'
+    AND transactionid=pg_current_xact_id_if_assigned()::xid AND NOT granted
+  ) AS waiting`);
+  if(!queue.waiting)await c.query("SET LOCAL lock_timeout='750ms'");
+ }
  // Command catch-up already owns its caller's authorization and the room.
  // A peer may own its session while awaiting that room: never wait backwards
  // for peer authorization here. Roster validity and character locks still apply.

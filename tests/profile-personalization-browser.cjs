@@ -87,6 +87,7 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
   }
   for(const [name,width,height] of [['desktop',1366,900],['portrait',390,844]]){
    await page.setViewportSize({width,height});
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    await page.evaluate(source=>{
     const open=new Function('game','ONLINE_GAME','onlineItemCommand','renderPanel','updateUI','keys',source+';return chooseDisplayTitle;')(fixture.own,{controlled:true},async()=>false,()=>{},()=>{},new Set());
     return open();

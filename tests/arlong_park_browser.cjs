@@ -316,9 +316,22 @@ function assertWalk(w,label){
   assert.deepEqual(results.mobile.screenshot,[786,1704],'the mobile evidence must contain the actual DPR 2 screenshot');
   await tour('mobile');results.mobileReturn=await returnByClick('mobile');
   phase='failed atlas fallback';
-  let atlasFailures=0;
-  await page.route(u=>u.pathname.endsWith('/'+atlasFile),async route=>{atlasFailures++;await route.abort('failed');});
-  await page.reload({waitUntil:'domcontentloaded'});await ready();await travel({fallback:true});assert(atlasFailures>0,'the simulated outage must intercept the atlas request');
+  // An installed service worker may answer before Playwright's network route.
+  // Fail only the atlas fetch at the renderer boundary, including warm-cache reloads.
+  await page.addInitScript(file=>{
+   const fetchAsset=window.fetch.bind(window);
+   window.__failedAtlasRequests=0;
+   window.fetch=(request,opts)=>{
+    const url=new URL(request instanceof Request?request.url:request,location.href);
+    if(url.origin===location.origin&&url.pathname.endsWith('/'+file)){
+     window.__failedAtlasRequests++;
+     return Promise.reject(new TypeError('Simulated atlas outage'));
+    }
+    return fetchAsset(request,opts);
+   };
+  },atlasFile);
+  await page.reload({waitUntil:'domcontentloaded'});await ready();await travel({fallback:true});
+  assert(await page.evaluate(()=>window.__failedAtlasRequests>0),'the simulated outage must intercept the atlas request');
   const fallbackRoute=await page.evaluate(()=>__arlongQA.district('palacio'));assertWalk(fallbackRoute,'failed atlas fallback');
   results.fallback={frame:await page.evaluate(()=>__arlongQA.renderSources()),route:fallbackRoute,returnByClick:await returnByClick('fallback')};
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);results.viewports=['1366x768 @ DPR1','393x852 @ DPR2'];results.returnByClick=true;

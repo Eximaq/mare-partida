@@ -56,7 +56,7 @@
    ?'Seu nível já liberou uma caçada mais avançada. Nesta ilha anterior, você recebe metade da experiência base dos abates.'
    :'Esta ilha rende a experiência base completa. Quando seu nível liberar uma caçada mais avançada, os mapas anteriores passam a render metade.';
   const items=entries=>entries.map(([src,label,meta,key])=>`<li${key==='item-103'&&chroniclesDrop?' class="chronicles-shared-drop"':''}><img src="${key&&root.MareItemArt?.path(key)||'assets/'+src}" width="24" height="24" alt="">${key==='item-103'&&chroniclesDrop?root.MareChroniclesUI?.dropHTML({...chroniclesDrop,inline:true})||'':''}<span${key==='item-103'&&chroniclesDrop?' title="Fragmentos de Akuma" aria-label="Fragmentos de Akuma"':''}>${key==='item-103'&&chroniclesDrop?'Frag. de Akuma':label}${meta?'<small>'+meta+'</small>':''}</span></li>`).join('');
-  const rewards=items([['ui/boss-dungeons/berry-reward.png','Berry'],['ui/contracts-hd/xp.webp','Experiência']]);
+  const rewards=items([['ui/boss-dungeons/berry-reward.webp','Berry'],['ui/contracts-hd/xp.webp','Experiência']]);
   const drops=[['ui/interface-icons/equipment.svg','Equipamentos da classe'],['ui/items-hd/potion.png','Poções',null,'virtual-potion']];
   if(fragmentRules&&enemies.some(e=>e.level>=fragmentRules.eMinLevel)){
    const ranks=enemies.some(e=>e.level>=fragmentRules.cMinLevel)?'Ranks E, D e C':enemies.some(e=>e.level>=fragmentRules.dMinLevel)?'Ranks E e D':'Rank E';

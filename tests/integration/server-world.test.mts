@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readWorld} from '../../apps/game-server/src/characters/world.js';
 import {authDatabase} from './auth-support.mjs';
-async function actor(service:any){const email=randomUUID()+'@example.invalid',login=await service.login(email,'fixture');const c=await service.createCharacter(login.token,{name:'Navigator',classId:'sword',factionId:'pirate'});let lease=await service.acquireControl(login.token,c.id);const read=()=>service.onlineState(login.token,c.id);const input=async(action:string,payload={})=>({requestId:randomUUID(),action,payload,expectedVersion:(await read()).state.version,control:{epoch:lease.epoch,token:lease.token}});const send=(v:any)=>service.command(login.token,c.id,v);await send(await input('items.initialize'));return {email,login,c,read,input,send,setLease:(v:any)=>lease=v};}
+async function actor(service:any,name='Navigator'){const email=randomUUID()+'@example.invalid',login=await service.login(email,'fixture');const c=await service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'});let lease=await service.acquireControl(login.token,c.id);const read=()=>service.onlineState(login.token,c.id);const input=async(action:string,payload={})=>({requestId:randomUUID(),action,payload,expectedVersion:(await read()).state.version,control:{epoch:lease.epoch,token:lease.token}});const send=(v:any)=>service.command(login.token,c.id,v);await send(await input('items.initialize'));return {email,login,c,read,input,send,setLease:(v:any)=>lease=v};}
 test('world initializes once at original port, movement consumes only server time, reload and stop preserve position',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service),before=await a.read(),init=await a.input('world.initialize'),receipt=await a.send(init);
  assert.ok(receipt.world,'world command must return an authoritative snapshot');assert.deepEqual(receipt.world.position,{x:1504,y:1568});assert.equal(receipt.world.mapId,'lobby');assert.deepEqual(await a.send(init),receipt);
@@ -17,7 +17,7 @@ test('world initializes once at original port, movement consumes only server tim
  const intents=await Promise.all([a.input('world.move',destination),a.input('world.move',{x:1504,y:1664})]);const two=await Promise.allSettled(intents.map(a.send));assert.equal(two.filter(x=>x.status==='fulfilled').length,1);
 }));
 test('travel respects original island gates and server spawns, crossing accounts and stale controllers cannot move or replay',async()=>authDatabase(async({service,pool})=>{
- const a=await actor(service),b=await actor(service);await a.send(await a.input('world.initialize'));
+ const a=await actor(service),b=await actor(service,'Segundo');await a.send(await a.input('world.initialize'));
  const before=await a.read();await assert.rejects(a.send(await a.input('world.travel',{islandId:'conchas'})),{code:'world_level_required'});assert.deepEqual((await a.read()).world.position,before.world.position);
  const request=await a.input('world.travel',{islandId:'dawn'}),trip=await a.send(request);assert.equal(trip.world.mapId,'dawn');assert.deepEqual(trip.world.position,{x:1536,y:1808});assert.equal(trip.world.area,'beach');
  await assert.rejects(service.command(b.login.token,a.c.id,request as any),{code:'character_not_found'});
@@ -91,7 +91,7 @@ test('server travel enforces all four Skypiea minimums and spawns on the chosen 
 }));
 
 test('Skypiea world migration moves only the audited old island and retains unrelated routes',async()=>authDatabase(async({service,pool})=>{
- const a=await actor(service),b=await actor(service),c=await actor(service);
+ const a=await actor(service),b=await actor(service,'Segundo'),c=await actor(service,'Terceiro');
  for(const p of [a,b,c])await p.send(await p.input('world.initialize'));
  const previous='af897f7bc7334c34b65078ee6cf34b917dd9e176a2b6cbedea6a97c0a7a314d9',unknown='f'.repeat(64);
  const seed=(id:string,hash:string,mapId:string,area:string|null)=>pool.query(

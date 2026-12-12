@@ -32,6 +32,9 @@ const D=require('../boss-dungeon-system.js'),chest=maps.maps['quest-dungeons'].i
   await p.route('**/v1/**',async route=>{
    const url=new URL(route.request().url());let body={};
    if(url.pathname==='/v1/me')body={character};else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
+   else if(url.pathname==='/v1/referrals')body={registered:0,qualified:0,claimed:[],link:null};
+   else if(url.pathname==='/v1/beta-supporter'&&route.request().method()==='GET')body={enabled:false,order:null};
+   else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')return route.fulfill({status:404,contentType:'application/json',body:'{}'});
    else if(url.pathname.endsWith('/online-state'))body=wire;
    else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
    else if(url.pathname.endsWith('/commands')){
@@ -53,7 +56,8 @@ const D=require('../boss-dungeon-system.js'),chest=maps.maps['quest-dungeons'].i
    }else throw Error('Unexpected route '+url.pathname);
    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
   });
-  await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
+  await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<link rel="stylesheet" href="/apps/account-client/game.css"><script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace('<html ','<html data-beta-supporter="eligible" ').replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
+  await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(p);
   await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);
   for(const id of ['alvida','morgan']){
    await journal();await p.locator('[data-dungeon-select="'+id+'"]').click();assert.match(await p.locator('.dungeon-rewards').textContent(),/100 Berry/);await p.screenshot({path:path.join(out,'dungeons-journal-'+id+'.png')});
