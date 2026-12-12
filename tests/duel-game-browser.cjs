@@ -135,7 +135,7 @@ async function main(){
     const __duelClassProjectile=MareClassWeaponVfx.projectile;MareClassWeaponVfx.projectile=(ctx,p,...rest)=>__duelRecordProjectile(p,__duelClassProjectile(ctx,p,...rest));
     if(window.MareDuelPeerCombat){const create=MareDuelPeerCombat.create;MareDuelPeerCombat.create=(...args)=>{const renderer=create(...args),draw=renderer.draw;renderer.draw=(ctx,peer,...rest)=>{__duelQA.peerDrawingId=peer.id;try{return draw(ctx,peer,...rest);}finally{__duelQA.peerDrawingId=null;}};return renderer;};}
     const __duelFruit=MarePeerFruitArt.draw;MarePeerFruitArt.draw=(ctx,v,actor,...rest)=>{const painted=__duelFruit(ctx,v,actor,...rest);if(v?.fruitId){__duelQA.fruit.push({id:actor.id,fruitId:v.fruitId});if(__duelQA.fruit.length>500)__duelQA.fruit.shift();}return painted;};
-    const __duelImage=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(image,...args){const result=__duelImage.call(this,image,...args);if(image?.src?.includes('/assets/akuma/')){const name=new URL(image.src).pathname;if(!__duelQA.images.includes(name))__duelQA.images.push(name);}return result;};`+'\n';
+    const __duelImage=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(image,...args){const result=__duelImage.call(this,image,...args);if(image?.src?.includes('/assets/akuma/')||image?.src?.includes('/assets/skills-remake-v4/')){const name=new URL(image.src).pathname;if(!__duelQA.images.includes(name))__duelQA.images.push(name);}return result;};`+'\n';
    const diagnostics='window.__mareDiagnostics=()=>({';assert(source.includes(diagnostics));
    const observed=source.replace(diagnostics,diagnostics+'testArea:game?.area,testActionLocked:actionLocked(),testMoveWorking:onlineMoveWorking,testActionUntil:session?.onlineActionUntil,testWorldTime:world.time,');
    await route.fulfill({response,body:instrumentation+observed});
@@ -172,7 +172,7 @@ async function main(){
    if(allowAkuma){await combatReady('Akuma button');await page.locator('#skill1').click();await expect(()=>count('fruit.cast')===fruitCount+1,'allowed Akuma button');await expect(()=>room.actors[SELF].battle.actionLockUntil<=Date.now(),'fruit animation still locked');await combatReady('Akuma shortcut');await page.keyboard.press('2');await expect(()=>count('fruit.cast')===fruitCount+2,'allowed Akuma shortcut');}
    else{await page.evaluate(()=>document.getElementById('skill1').dispatchEvent(new MouseEvent('click',{bubbles:true})));await releaseFocus();await page.keyboard.press('1');assert.equal(count('fruit.cast'),fruitCount,'disabled Akuma cannot leave the browser');}
    const potionCount=count('potions.use');
-   if(allowPotions){await page.locator('#usePotion').click();await expect(()=>count('potions.use')===potionCount+1,'allowed health potion button');room.actors[SELF].battle.potionReadyAt=0;room.actors[SELF].battle.energy=200;await load();await releaseFocus();await page.keyboard.press('e');await expect(()=>count('potions.use')===potionCount+2,'allowed mana potion shortcut');}
+   if(allowPotions){await page.locator('#usePotion').click();await expect(()=>count('potions.use')===potionCount+1,'allowed health potion button');await releaseFocus();room.actors[SELF].battle.potionReadyAt=0;room.actors[SELF].battle.energy=200;await load();await releaseFocus();await page.waitForFunction(()=>!document.getElementById('useManaPotion').disabled);await page.keyboard.press('e');await expect(()=>count('potions.use')===potionCount+2,'allowed mana potion shortcut');}
    else{await page.evaluate(()=>document.getElementById('usePotion').dispatchEvent(new MouseEvent('click',{bubbles:true})));await releaseFocus();await page.keyboard.press('q');await page.keyboard.press('e');assert.equal(count('potions.use'),potionCount,'disabled potions cannot leave the browser');}
    records.push({allowPotions,allowAkuma,manualAttacks:attacks(),classSkills:count('battle.skill'),fruitCasts:count('fruit.cast'),potions:count('potions.use')});console.log('PASS rules: '+JSON.stringify(records.at(-1)));
   }
@@ -187,7 +187,14 @@ async function main(){
   assert(navigation.slice(movementStart).some(m=>m.action==='world.move'&&m.duringAction),'movement must be accepted while attack preparation/recovery is active');
   await expect(()=>room.actors[SELF].hero.y>origin.y+5,'the authoritative actor walks during the strike');
   const walking=await page.evaluate(()=>new Promise(resolve=>{
-   const samples=[],started=performance.now();function sample(at){const d=__mareDiagnostics();samples.push({at,x:d.hero.x,y:d.hero.y,walkable:d.walkable});if(at-started>=160)resolve(samples);else requestAnimationFrame(sample);}requestAnimationFrame(sample);
+   const samples=[],started=performance.now();
+   function sample(at){
+    const d=__mareDiagnostics(),previous=samples.at(-1);
+    samples.push({at,x:d.hero.x,y:d.hero.y,walkable:d.walkable});
+    if((previous&&d.hero.y>previous.y)||at-started>=2000)resolve(samples);
+    else requestAnimationFrame(sample);
+   }
+   requestAnimationFrame(sample);
   }));
   assert(walking.some((p,i)=>i&&p.y>walking[i-1].y),'the displayed hero moves between server responses');
   assert(walking.every(p=>p.walkable),'walking stays on navigable ground');
@@ -205,7 +212,7 @@ async function main(){
   const northProjectile=await page.evaluate(id=>__duelQA.projectiles.find(v=>v.peerId===id&&v.kind==='gunner'),PEER),nativeMuzzle=await page.evaluate(id=>__duelQA.muzzles.find(v=>v.id===id&&v.point)||null,PEER);
   assert.deepEqual(northProjectile.origin,nativeMuzzle?{x:nativeMuzzle.point.x,y:nativeMuzzle.point.y}:{x:1549,y:1243},'native muzzle or the canonical local weapon offset');
   await expect(()=>room.actors[PEER].battle.actionLockUntil<=Date.now(),'remote attack did not release');assert(D.act(room,PEER,{action:'fruit.cast',payload:{key:'1'}},Date.now()).ok);
-  await page.waitForFunction(id=>__duelQA.fruit.some(v=>v.id===id&&v.fruitId==='akuma_mera_mera')&&__duelQA.images.includes(new URL(MareRankSReworkData.fireFist.image,location.href).pathname),PEER,{timeout:15000});
+  await page.waitForFunction(id=>__duelQA.fruit.some(v=>v.id===id&&v.fruitId==='akuma_mera_mera')&&[MareRankSReworkData.fireFist.image,'assets/skills-remake-v4/mera-fire-fist48.webp'].some(src=>__duelQA.images.includes(new URL(src,location.href).pathname)),PEER,{timeout:15000});
   await page.screenshot({path:path.join(output,'duel-game-desktop.png')});
   const layouts=[];
   for(const viewport of [{width:390,height:844},{width:844,height:390}]){

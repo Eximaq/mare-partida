@@ -31,7 +31,8 @@ def check_layout(page, label):
       for(const e of document.querySelectorAll('#mainMenu [data-panel],#socialMenuTrigger,.action-panel .skill-button')){
         if(!e.getClientRects().length)continue;
         const r=e.getBoundingClientRect();
-        if(r.width<44||r.height<44)failures.push(['small target',e.id||e.dataset.panel]);
+        const zoom=e.currentCSSZoom||1;
+        if(e.offsetWidth<44||e.offsetHeight<44||r.width+.05<44*zoom||r.height+.05<44*zoom)failures.push(['small target',e.id||e.dataset.panel,r.width,r.height,zoom]);
         if(e.closest('.action-panel')){
           const a=e.closest('.action-panel').getBoundingClientRect();
           if(r.left<a.left||r.right>a.right||r.top<a.top||r.bottom>a.bottom)failures.push(['slot overflow',e.id]);

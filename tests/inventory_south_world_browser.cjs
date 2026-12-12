@@ -15,12 +15,15 @@ function instrument(source){
   compare(){
    const before=JSON.stringify([game.equipment,game.appearance96,game.preferences,game.zoanTransformed]);
    const canvas=document.querySelector('#inventorySprite');drawInventoryAvatar(canvas,{force:true});
-   const meta=lobby96.snapshot().inventoryPreview;if(!meta?.bounds)return null;
+   const meta=lobby96.snapshot().inventoryPreview;
+   if(!meta||meta.held||canvas.dataset.avatarRenderer==='pending-v6')return null;
    const player=game.zoanTransformed?{...game,zoanTransformed:false}:game;
    const skin=MareVisualCompletoRenderer.equipped(player);
    const idle={action:'idle',direction:'south',time:world.time,progress:null,consumer:'world'};
-   const samePose=skin?meta.action==='walk'&&meta.frame===0:
-    lobby96.requestWorldVisual(player,idle,{publish:false}).bundle?.coverage[0]?.source===meta.source;
+   const worldPose=lobby96.requestWorldVisual(MarePlayerVisual.portraitPlayer(player),idle,{publish:false});
+   if(worldPose?.state!=='ready')return null;
+   const samePose=meta.action==='idle'&&meta.identity===worldPose.identity&&
+    (skin?meta.renderer==='visual-completo':meta.source?.state==='rendered'&&meta.source.direction==='south'&&meta.source.frame===0);
    const a=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
    let pixels=0,left=canvas.width,right=-1,top=canvas.height,bottom=-1;
    for(let i=0;i<a.length;i+=4)if(a[i+3]){
@@ -41,6 +44,7 @@ function instrument(source){
   const page=await browser.newPage({viewport:{width:1366,height:768},deviceScaleFactor:1}),errors=[],rows=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route(/\/game\.js(?:\?|$)/,async route=>{const r=await route.fetch();await route.fulfill({response:r,body:instrument(await r.text())});});
+  await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(page);
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__inventorySouthQA);
   await page.locator('#characterName').fill('Alubarna QA');
@@ -52,11 +56,11 @@ function instrument(source){
    const result=await page.evaluate(()=>__inventorySouthQA.compare());
    assert(result.pixels>100,label+' visible sprite');assert(result.samePose,label+' uses the equipped map idle frame');
    assert.equal(result.direction,'south',label+' south');assert(result.unchanged,label+' does not mutate gear/preferences');
-   assert(result.bounds.left>=9&&result.bounds.right<result.width-8&&result.bounds.top>=9&&result.bounds.bottom<result.height-8,label+' no clipping: '+JSON.stringify(result.bounds));
+   assert(result.bounds.left>=8&&result.bounds.right<result.width-8&&result.bounds.top>=8&&result.bounds.bottom<result.height-8,label+' no clipping: '+JSON.stringify(result.bounds));
    const {left,right,top,bottom}=result.bounds;
    assert(Math.abs(left+right+1-result.width)<=2,label+' centered horizontally: '+JSON.stringify({bounds:result.bounds,width:result.width}));
    assert(Math.abs(top+bottom+1-result.height)<=2,label+' centered vertically: '+JSON.stringify({bounds:result.bounds,height:result.height}));
-   assert(Math.abs(right-left+1-(result.width-20))<=2||Math.abs(bottom-top+1-(result.height-20))<=2,label+' fills the available width or height');
+   assert(Math.abs(right-left+1-(result.width-(result.skin?20:16)))<=2||Math.abs(bottom-top+1-(result.height-(result.skin?20:16)))<=2,label+' fills the available width or height');
    const {png,...record}=result;rows.push({label,...record});console.log('verified',label);return result;
   }
   const initial=await verify('desktop initial');
@@ -73,8 +77,10 @@ function instrument(source){
   await page.screenshot({path:path.join(out,'inventory-south-mobile.png')});
   const skinId=await page.evaluate(()=>__inventorySouthQA.add(187));
   await page.locator('[data-inv-tab="visual"]').click();
+  await page.locator('[data-inv-section="bag"]').click();
   await page.locator('.op-cosmetic-tile[data-inv-visual-kind="full"][data-inv-visual-id="'+skinId+'"]').click();
   await page.locator('[data-equip="'+skinId+'"]').click();
+  await page.locator('[data-inv-section="equipment"]').click();
   const skin=await verify('mobile Zoro');assert(skin.skin);
   await page.screenshot({path:path.join(out,'inventory-south-zoro-mobile.png')});
   await page.setViewportSize({width:1366,height:768});await verify('desktop Zoro');

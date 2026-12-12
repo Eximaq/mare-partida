@@ -12,13 +12,14 @@ def page_for(browser,seed=None):
 OUT=Path(os.environ.get('MARE_TALENT_EVIDENCE',str(Path(tempfile.gettempdir())/'mare-talent-canvas-qa')))
 OUT.mkdir(parents=True,exist_ok=True)
 def tree(q):
+ q.add_locator_handler(q.locator('[data-kaizoku-guide=skip]'),lambda button:button.click())
  q.locator('.bottom-nav [data-panel=character]').click()
  q.locator('[data-character-section=talents]').click()
 def click(q,id,inspect=False):
  n=q.locator('[data-talent-select="'+id+'"]');n.focus();n.click(modifiers=['Shift'] if inspect else [])
 def state(q,id):return q.locator('[data-talent-select="'+id+'"]').get_attribute('data-node-state')
 def confirm(q):
- q.locator('[data-talent-add]').click()
+ q.locator('[data-talent-confirm]').click()
  assert q.locator('.confirmation-overlay').count()==0
 def invest(q,id):
  click(q,id);click(q,id)
@@ -35,14 +36,23 @@ with sync_playwright() as p:
  for cls in ['brawler','sword','gunner','rogue','cyborg','strategist','healer']:
   seed=copy.deepcopy(template);seed.update(level=30,classId=cls)
   c,q=checked(seed);tree(q)
-  assert q.locator('[data-talent-select]').count()==21
-  assert abs(q.locator('[data-talent-select]').first.bounding_box()['width']-96*int(q.locator('[data-tree-scale]').inner_text().replace('%',''))/100)<.5
+  q.locator('[data-talent-select]').first.wait_for(state='attached')
+  expected=22 if cls=='gunner' else 21
+  assert q.locator('[data-talent-select]').count()==expected
+  q.clock.run_for(350)
+  geometry=q.locator('[data-talent-select]').first.evaluate("""e=>({
+   width:e.getBoundingClientRect().width,zoom:e.currentCSSZoom||1,
+   scale:Number(getComputedStyle(e).getPropertyValue('--talent-view-scale')),
+   label:document.querySelector('[data-tree-scale]').innerText
+  })""")
+  assert geometry['scale']>0 and abs(geometry['scale']*100-int(geometry['label'].rstrip('%')))<=.5,geometry
+  assert abs(geometry['width']-96*geometry['zoom']*geometry['scale'])<.5,(cls,geometry)
   surface=q.locator('.talent-tree-surface')
   q.wait_for_function("document.querySelector('.talent-tree-surface').dataset.iconsReady==='true'")
-  assert q.evaluate("MareTalentUI.TALENT_TREE_CONFIG['"+cls+"'].nodes.length")==21
+  assert q.evaluate("MareTalentUI.TALENT_TREE_CONFIG['"+cls+"'].nodes.length")==expected
   a=cls+'-0-0';next=cls+'-0-1'
   assert state(q,next)=='locked'
-  click(q,next);assert '0 PT aplicados' in q.locator('.talent-budget').inner_text()
+  click(q,next);assert '0 aplicados' in q.locator('.talent-budget').inner_text()
   click(q,a);assert '30 PT' in q.locator('[data-talent-points]').inner_text()
   assert not saved(q)['talentBuilds'][cls]['nodes']
   click(q,a)
@@ -50,9 +60,11 @@ with sync_playwright() as p:
   assert state(q,next)=='locked'
   invest(q,a);assert state(q,next)=='available'
   assert q.evaluate("MareTalentUI.configFor({classId:'"+cls+"',level:30,talentBuilds:{}},{nodes:{'"+a+"':5},keystone:null,ultimate:null}).edges.some(e=>e.from==='"+a+"'&&e.to==='"+next+"'&&e.active)")
-  click(q,next,True);assert '5 PT aplicados' in q.locator('.talent-budget').inner_text()
+  click(q,next,True);assert '5 na prévia' in q.locator('.talent-budget').inner_text()
   for i in range(5):invest(q,a)
-  assert state(q,a)=='max';click(q,a);assert '10 PT aplicados' in q.locator('.talent-budget').inner_text()
+  assert state(q,a)=='max';click(q,a);assert '10 na prévia' in q.locator('.talent-budget').inner_text()
+  assert not saved(q)['talentBuilds'][cls]['nodes']
+  confirm(q)
   assert saved(q)['talentBuilds'][cls]['nodes'][a]==10
   q.reload();q.wait_for_load_state('networkidle');tree(q);assert state(q,a)=='max'
   q.locator('[data-tree-zoom=fit]').click();q.screenshot(path=str(OUT/(cls+'-tree.png')))
@@ -64,6 +76,8 @@ with sync_playwright() as p:
  assert '0 PT' in q.locator('[data-talent-points]').inner_text()
  click(q,'sword-0-0')
  assert 'insuficientes' in q.locator('.talent-message').inner_text()
+ assert not saved(q)['talentBuilds']['sword']['nodes']
+ confirm(q)
  assert saved(q)['talentBuilds']['sword']['nodes']['sword-0-0']==1
  assert q.locator('[data-talent-reset]').count()==0
  # Preserve old advanced ranks and independent class investments.
@@ -100,12 +114,13 @@ with sync_playwright() as p:
  q=c.new_page();q.on('pageerror',lambda e:errors.append(e.stack));q.goto(BASE_URL);q.wait_for_load_state('networkidle');tree(q)
  n=q.locator('[data-talent-select=sword-0-0]');n.focus();n.tap()
  assert '1 PT' in q.locator('[data-talent-points]').inner_text()
+ q.locator('[data-talent-add]').click()
  q.evaluate("()=>{window.realSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='mare-partida-save-v1')throw Error('quota');return realSet.call(this,k,v)}}")
  confirm(q);assert not saved(q)['talentBuilds']['sword']['nodes']
  assert 'Nenhum ponto foi consumido' in q.locator('.talent-message').inner_text()
- assert '1 PT' in q.locator('[data-talent-points]').inner_text()
+ assert '0 PT' in q.locator('[data-talent-points]').inner_text()
  q.evaluate('()=>{Storage.prototype.setItem=window.realSet}')
- confirm(q);assert not saved(q)['talentBuilds']['sword']['nodes']
+ assert not saved(q)['talentBuilds']['sword']['nodes']
  confirm(q)
  assert saved(q)['talentBuilds']['sword']['nodes']['sword-0-0']==1
  assert not errors,errors

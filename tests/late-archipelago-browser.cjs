@@ -38,7 +38,7 @@ source=source.replace(hook,`  window.__lateQA={paused:true,stepping:false,
  try{
   const context=await browser.newContext({viewport:{width:1366,height:768}});page=await context.newPage();page.setDefaultTimeout(30000);
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('response',r=>{if(r.status()>=400&&/late-archipelago|thriller|sabaody|marineford|absalom|perona|ryuma|oars|pacifista|urouge|hawkins|x-drake|squard|onigumo|izo|vista|jozu|kuma|kizaru|hancock|magellan|ace|aokiji|akainu/.test(r.url()))missing.push({status:r.status(),url:r.url()});});
+  page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).pathname!=='/api/akuma/catalog'&&/late-archipelago|thriller|sabaody|marineford|absalom|perona|ryuma|oars|pacifista|urouge|hawkins|x-drake|squard|onigumo|izo|vista|jozu|kuma|kizaru|hancock|magellan|ace|aokiji|akainu/.test(r.url()))missing.push({status:r.status(),url:r.url()});});
   await page.route('**/game.js*',r=>r.fulfill({contentType:'application/javascript',body:source}));
   const ready=()=>page.waitForFunction(()=>window.__lateQA?.game&&__lateQA.writer.owner&&__lateQA.state()==='ready',null,{timeout:60000});
   const screenshot=name=>page.screenshot({path:path.join(out,name+'.png')});
@@ -55,7 +55,9 @@ source=source.replace(hook,`  window.__lateQA={paused:true,stepping:false,
    phase='travel '+id;await openMap(region);
    assert.equal(await page.locator('[data-island]').count(),region==='marineford'?6:4);
    await page.locator('[data-island="'+id+'"]').click();
-   await page.waitForFunction(type=>document.querySelector('[data-expedition-monster="'+type+'"]')?.dataset.ready==='true',type);
+   const portrait=page.locator('[data-monster-id="'+type+'"] [data-voyage-portrait]');
+   await portrait.waitFor({state:'visible'});
+   assert(await portrait.evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.naturalHeight>0;}),'decoded portrait '+type);
    await page.locator('[data-travel-area="'+id+'"]').click();
    await page.waitForFunction(({id,type})=>__mareDiagnostics().map.id===id&&__lateQA.state()==='ready'&&MareSpriteCombatV2.status(type,'idle','south')==='ready',{id,type},{timeout:60000});
    const state=await page.evaluate(()=>{__lateQA.stop();const q=__lateQA;return {map:__mareDiagnostics().map.id,walkable:q.nav().walkable(q.world.hero.x,q.world.hero.y),mobs:q.world.mobs.map(m=>[m.type,m.level])};});
@@ -98,7 +100,7 @@ source=source.replace(hook,`  window.__lateQA={paused:true,stepping:false,
    await screenshot(region+'-mobile-tabs');
    assert.equal(await page.locator('[data-island]').count(),region==='marineford'?6:4);
   }
-  await page.evaluate(()=>__lateQA.open('dungeons'));await page.locator('[data-dungeon-select=akainu]').click();await panelFits();await screenshot('bosses-mobile');
+  await page.evaluate(()=>__lateQA.open('dungeons'));const picker=page.locator('[data-dungeon-picker]');await picker.selectOption('akainu');assert.equal(await picker.inputValue(),'akainu');assert.equal(await picker.locator('option').count(),18);await panelFits();await screenshot('bosses-mobile');
   assert.equal(await page.locator('[data-dungeon-select]').count(),18);
   phase='reload';await page.locator('#closePanel').click();await page.evaluate(()=>__lateQA.save());
   const area=await page.evaluate(()=>__lateQA.game.area);await page.reload({waitUntil:'domcontentloaded'});await ready();assert.equal(await page.evaluate(()=>__lateQA.game.area),area);

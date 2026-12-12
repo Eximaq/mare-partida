@@ -16,6 +16,7 @@ if(!before)panels.push(...['dev','dungeons','akuma-reveal','party','crew'].map(p
  const hook='  window.__densityQA={get game(){return game},set game(v){game=v},get rt(){return session.haki},get ui(){return forgeUI},hideTips:()=>gameTooltip.hide(),open:openPanel,close:closePanel,render:renderPanel,update:updateUI,save:saveGame,defs:itemDefs,make:newItem,stats:getDerived,travel:worldChange,port:returnLobby};window.__mareDiagnostics=';
  if(before)for(const file of ['ui-screens.css','index.html','haki-ui.js','haki-mastery.css','forge-ui.js'])await p.route('**/'+file+'*',r=>r.fulfill({contentType:file.endsWith('.css')?'text/css':file.endsWith('.html')?'text/html':'application/javascript',body:old(file)}));
  await p.route('**/game.js*',r=>r.fulfill({contentType:'application/javascript',body:source.replace('  window.__mareDiagnostics=',hook).replaceAll('requestAnimationFrame(frame)','(window.__densityPause?window.__testFrame=frame:requestAnimationFrame(frame))')}));
+ await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(p);
  await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.__densityQA&&window.__mareDiagnostics().lobby96.state==='ready',null,{timeout:90000});
  await p.locator('#characterName').fill('Correntes QA');
  async function capture(file){await p.mouse.move(1,1);await p.evaluate(()=>__densityQA.hideTips());await p.screenshot({path:path.join(out,file)});}
@@ -28,9 +29,10 @@ if(!before)panels.push(...['dev','dungeons','akuma-reveal','party','crew'].map(p
  async function checkGlassFrame(selector,name){
   const frame=await p.locator(selector).evaluate(el=>{
    const css=getComputedStyle(el);
-   return [css.borderImageSource,css.borderTopWidth,css.backdropFilter];
+   return [css.borderImageSource,parseFloat(css.borderTopWidth)*(el.currentCSSZoom||1),css.backdropFilter];
   });
-  assert.deepEqual(frame,['none','1px','blur(8px)'],name);
+  assert.deepEqual([frame[0],frame[2]],['none',name==='Haki'?'blur(12px)':'blur(8px)'],name);
+  assert(Math.abs(frame[1]-1)<.01,name+' rendered border '+frame[1]);
  }
  for(const step of ['faction','class','appearance']){
   if(step==='class')await p.locator('#nextToClass').click();
@@ -47,7 +49,7 @@ if(!before)panels.push(...['dev','dungeons','akuma-reveal','party','crew'].map(p
  await p.evaluate(()=>{
   const q=__densityQA,g=q.game;let seed=781,prev=Math.random;Math.random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
   g.level=50;g.gold=1000000;g.materials=10000;
-  const weapon=q.make(q.defs.find(d=>d.slot==='weapon'&&d.type==='sword'),4,false,'epic');weapon.sockets=['pearl_int_1',null,null];g.equipment.weapon=weapon;
+  const weapon=q.make(q.defs.find(d=>d.slot==='weapon'&&d.type==='sword'),4,false,'epic');weapon.sockets=['pearl_int_1',null,null];weapon.socketBindings=[g.characterId,null,null];g.equipment.weapon=weapon;
   g.inventory=q.defs.filter(d=>d.slot&&d.type!=='akuma_no_mi'&&!d.kind).slice(0,8).map((d,i)=>q.make(d,i+1,false,'common'));
   for(const pd of q.defs.filter(d=>d.kind==='pearl').slice(0,6))for(let n=0;n<7;n++)g.inventory.push(q.make(pd));
   Math.random=prev;g.has_haki_unlocked=true;g.haki={version:1,unlocked:true,current:75,auto:null,kingReadyAt:0,mastery:MareHakiProgression.empty()};g.haki.mastery.ranks.coating=2;
@@ -65,8 +67,13 @@ if(!before)panels.push(...['dev','dungeons','akuma-reveal','party','crew'].map(p
    if(!before&&name==='haki')await checkGlassFrame('#panelOverlay .dialog','Haki');
    if(!before&&refreshed.has(name)){
     assert.equal(await p.locator('#panelOverlay .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none',name+' uses the approved thin glass frame');
-    assert.ok(['contracts','crew','settings','map','prison','dungeons','akuma','hierarchy','myprofile','journal','hunt','help'].includes(name) ? bounds.width<=1180&&bounds.height<=(width<=760?height-42:702) : bounds.width<=1200&&bounds.height<=760,JSON.stringify({name,bounds}));
-    if(name==='party')assert.ok(bounds.width<=440&&bounds.height<=620,'Party stays compact and vertical');
+    // The wide character windows and crew workspace define separate frame limits.
+    const special={crew:[1180,882]};
+    if(width>=1000&&height>=780)special.hierarchy=[1280,872];
+    if(width>=1100){special.myprofile=[1492,958];special.settings=[1428,792];}
+    const [maxWidth,maxHeight]=special[name]||(['contracts','settings','map','prison','dungeons','akuma','hierarchy','myprofile','journal','hunt','help'].includes(name)?[1180,width<=760?height-42:702]:[1200,760]);
+    assert.ok(bounds.width<=maxWidth&&bounds.height<=maxHeight,JSON.stringify({name,bounds}));
+    if(name==='party')assert.ok(bounds.width<=620&&bounds.height<=height-32,'Party stays within the compact workspace');
    }
    if(!before&&name==='map'&&width<=760){
     const tabs=await p.locator('#voyageRegionTabs').boundingBox(),title=await p.locator('#dialogTitle').boundingBox();

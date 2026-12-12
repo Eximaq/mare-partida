@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {generate} from 'selfsigned';
+import {X509Certificate,createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {authDatabase} from './integration/auth-support.mjs';
@@ -37,11 +39,17 @@ await authDatabase(async f=>{
  f.service.onlineState=diagnoseService('onlineState',f.service.onlineState.bind(f.service));
  warmWorldCatalog();
  const handler=createAuthHandler({service:f.service,vault:f.vault,origin:'https://localhost:9445',cookieSeconds:3600}),api=createHttpServer({isReady:async()=>true,handle:handler});api.listen(0,'127.0.0.1');await once(api,'listening');
- const gateway=createDevGateway({key:await readFile('infra/local/localhost.key','utf8'),cert:await readFile('infra/local/localhost.crt','utf8'),staticRoot:resolve('dist'),onlineRoot:resolve('apps/account-client'),upstream:new URL(`http://127.0.0.1:${(api.address() as any).port}`)});gateway.listen(9445,'127.0.0.1');await once(gateway,'listening');
+ const certificate=await generate([{name:'commonName',value:'localhost'}],{
+  extensions:[{name:'basicConstraints',cA:false},{name:'keyUsage',digitalSignature:true,keyEncipherment:true},
+   {name:'extKeyUsage',serverAuth:true},{name:'subjectAltName',altNames:[{type:2,value:'localhost'},{type:7,ip:'127.0.0.1'}]}]
+ });
+ const spki=new X509Certificate(certificate.cert).publicKey.export({format:'der',type:'spki'});
+ const localPin=createHash('sha256').update(spki).digest('base64');
+ const gateway=createDevGateway({key:certificate.private,cert:certificate.cert,staticRoot:resolve('dist'),onlineRoot:resolve('apps/account-client'),upstream:new URL(`http://127.0.0.1:${(api.address() as any).port}`)});gateway.listen(9445,'127.0.0.1');await once(gateway,'listening');
  const timer=setInterval(()=>{if(!flight)flight=tickWeeklyBosses(f.pool).catch(e=>workerErrors.push(e.message)).finally(()=>{flight=null;});},120);
  let browser:any;const pages:any[]=[];
  try{
-  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox'],env:{...process.env,HOME:process.env.MARE_QA_BROWSER_HOME||process.env.HOME}});
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox','--ignore-certificate-errors-spki-list='+localPin],env:{...process.env,HOME:process.env.MARE_QA_BROWSER_HOME||process.env.HOME}});
   async function login(email:string){
    const context=await browser.newContext({viewport:{width:1366,height:900}});if(firearm)await installPeerPixelProbe(context);const p=await context.newPage();pages.push(p);p.on('pageerror',(e:any)=>errors.push(e.message));p.on('response',(r:any)=>{if(r.status()===404&&/weekly-boss|akainu/.test(r.url()))missing.push(r.url());});p.on('dialog',(d:any)=>d.accept());await p.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());
    const page=pages.length-1,observedSnapshots=new Set<string>();
@@ -71,7 +79,7 @@ await authDatabase(async f=>{
     if(code||pathname?.startsWith('/v1/')||pathname==='/game.js'||pathname==='/online/game-session.js')recordDiagnostic({kind:'console',page,pathname,code:code||'console_error',...(Number.isFinite(status)?{status}: {})});
    });
    await preparePostOnboarding(context);
-   await context.addInitScript(()=>{localStorage.setItem('mare-partida-save-v1','sentinel-weekly-test');performance.setResourceTimingBufferSize(10000);globalThis.__weeklyTextureDraws=[];const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...args:any[]){const src=args[0]?.src;if(typeof src==='string'&&src.includes('/assets/weekly-boss/admirals/')&&!globalThis.__weeklyTextureDraws.includes(src))globalThis.__weeklyTextureDraws.push(src);return (original as any).apply(this,args);};});
+   await context.addInitScript(()=>{localStorage.setItem('mare-partida-save-v1','sentinel-weekly-test');performance.setResourceTimingBufferSize(10000);globalThis.__weeklyTextureDraws=[];const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...args:any[]){const src=args[0]?.src;if(typeof src==='string'&&(src.includes('/assets/weekly-boss/admirals/')||src.includes('/assets/skills-remake-v4/weekly-magma-'))&&!globalThis.__weeklyTextureDraws.includes(src))globalThis.__weeklyTextureDraws.push(src);return (original as any).apply(this,args);};});
    await p.goto('https://localhost:9445/online/');await p.locator('#email').fill(email);await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.waitForFunction(()=>globalThis.MareGameSession?.controlled&&globalThis.MareGameSession.data?.online?.battle,null,{timeout:60000});await p.waitForFunction(()=>globalThis.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:visualTimeout});
    if(!await p.locator('#panelOverlay[data-ui-panel=journal]').isVisible()){
     await p.locator('#captainMenuTrigger').click();
@@ -101,7 +109,7 @@ await authDatabase(async f=>{
   const firearmReport=firearm?await captureWeeklyNorth({pool:f.pool,owner:p,observer:q,eventId:id,out,timeout:visualTimeout}):null;
   await p.waitForFunction(()=>MareGameSession.data.online.battle.mobs[0]?.action?.kind==='aoe',null,{timeout:30000});
   await p.screenshot({path:resolve(out,'aoe-warning-real-game.png')});await p.waitForTimeout(1550);await p.screenshot({path:resolve(out,'aoe-impact-real-game.png')});
-  const resources=await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/assets/weekly-boss/admirals/')).map(r=>r.name));const draws=await p.evaluate(()=>globalThis.__weeklyTextureDraws);console.log('Weekly texture requests',resources,'actual canvas draws',draws);assert(resources.length>=2,'real sprite textures must be requested');assert(draws.some((s:string)=>s.includes('/vfx/meteor.webp')||s.includes('/vfx/magma_eruption.webp')),'real area texture must be drawn');assert(draws.some((s:string)=>/-(idle|walk|attack|special_area)\.webp/.test(s)),'real body texture must be drawn');
+  const resources=await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/assets/weekly-boss/admirals/')).map(r=>r.name));const draws=await p.evaluate(()=>globalThis.__weeklyTextureDraws);console.log('Weekly texture requests',resources,'actual canvas draws',draws);assert(resources.length>=2,'real sprite textures must be requested');assert(draws.some((s:string)=>s.includes('/vfx/meteor.webp')||s.includes('/vfx/magma_eruption.webp')||s.includes('/skills-remake-v4/weekly-magma-eruption-32.webp')||s.includes('/skills-remake-v4/weekly-magma-meteor-32-v2.webp')),'real area texture must be drawn');assert(draws.some((s:string)=>/-(idle|walk|attack|special_area)\.webp/.test(s)),'real body texture must be drawn');
   const hp=await p.evaluate(()=>MareGameSession.data.online.battle.mobs[0].hp);await q.reload();await q.waitForFunction(()=>globalThis.MareGameSession?.data?.online?.weeklyBoss?.current,null,{timeout:30000});assert.equal(await q.evaluate(()=>MareGameSession.data.online.weeklyBoss.current.id),id);assert(await q.evaluate(()=>MareGameSession.data.online.battle.mobs[0].hp)<=hp);
   await p.setViewportSize({width:390,height:844});await p.locator('#captainMenuTrigger').click();await p.locator('#weeklyBossAdminMenu').click();await p.screenshot({path:resolve(out,'admin-mobile.png')});assert(await p.locator('#weeklyBossAdminDialog').evaluate((d:any)=>{const b=d.getBoundingClientRect();return b.width<=390&&b.x>=0&&b.right<=390;}));
   // The live worker and both heartbeats can hold a peer lock or advance the

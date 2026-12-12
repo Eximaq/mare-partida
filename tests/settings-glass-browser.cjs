@@ -11,6 +11,7 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_PATH});
   try {
     const page = await browser.newPage({viewport:{width:1366,height:768}}), errors=[];
+    await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(page);
     page.on('pageerror', e=>errors.push(e.message));
     await page.route('**/api/akuma/catalog', r=>r.fulfill({status:404,body:'{}'}));
     await page.route('**/__dev_version', r=>r.fulfill({body:'stable'}));

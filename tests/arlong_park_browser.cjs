@@ -316,15 +316,16 @@ function assertWalk(w,label){
   assert.deepEqual(results.mobile.screenshot,[786,1704],'the mobile evidence must contain the actual DPR 2 screenshot');
   await tour('mobile');results.mobileReturn=await returnByClick('mobile');
   phase='failed atlas fallback';
-  await page.route('**/'+modularAssets+'atlas.json',route=>route.abort('failed'));
-  await page.reload({waitUntil:'domcontentloaded'});await ready();await travel({fallback:true});
+  let atlasFailures=0;
+  await page.route(u=>u.pathname.endsWith('/'+atlasFile),async route=>{atlasFailures++;await route.abort('failed');});
+  await page.reload({waitUntil:'domcontentloaded'});await ready();await travel({fallback:true});assert(atlasFailures>0,'the simulated outage must intercept the atlas request');
   const fallbackRoute=await page.evaluate(()=>__arlongQA.district('palacio'));assertWalk(fallbackRoute,'failed atlas fallback');
   results.fallback={frame:await page.evaluate(()=>__arlongQA.renderSources()),route:fallbackRoute,returnByClick:await returnByClick('fallback')};
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);results.viewports=['1366x768 @ DPR1','393x852 @ DPR2'];results.returnByClick=true;
   fs.writeFileSync(path.join(out,'arlong-park-browser-results.json'),JSON.stringify({...results,errors,missing},null,2)+'\n');
   console.log(JSON.stringify({...results,errors,missing}));
  }catch(error){
-  const player=page?await page.evaluate(()=>({hero:window.__arlongQA?.world.hero,renderer:window.__mareDiagnostics?.().lobby96})).catch(()=>null):null;
+  const player=page?await page.evaluate(()=>({art:window.MareArlongPark?.state(),map:window.__mareDiagnostics?.().map?.id,ready:window.__arlongQA?.state(),hero:window.__arlongQA?.world.hero,renderer:window.__mareDiagnostics?.().lobby96})).catch(()=>null):null;
   fs.writeFileSync(path.join(out,'failure-results.json'),JSON.stringify({...results,phase,message:error.message,player,errors,missing},null,2)+'\n');
   if(page)await page.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({phase,errors,missing});throw error;
  }

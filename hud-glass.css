@@ -4801,7 +4801,8 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
   & .port-chat-draft:not([hidden]) { display: flex; align-items: center; flex: none; gap: 4px; padding: 3px 4px; border-inline-start: 2px solid var(--glass-gold); background: #d4af3718; }
   & .port-chat-quote-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   & .port-chat-quote-cancel { width: 30px; min-height: 28px; font-size: 16px; }
-  & .port-chat-alerts { position: relative; z-index: 3; }
+  /* Leave the absolute chat close button reachable above unread notices. */
+  & .port-chat-alerts { position: relative; z-index: 3; margin-inline-end: 48px; }
   & .port-chat-alert-toggle { padding: 5px 7px; font: 650 11px/1.2 var(--glass-type); color: var(--glass-gold); background: #d4af371c; cursor: pointer; }
   & :is(.port-chat-alert-list,.port-chat-suggestions) { display: grid; gap: 3px; position: absolute; inset-inline: 4px; z-index: 3; padding: 4px; border: 1px solid var(--glass-line); border-radius: 7px; background: #18191efb; box-shadow: var(--glass-shadow); }
   & .port-chat-alert-list { top: 100%; max-height: 110px; overflow: auto; }

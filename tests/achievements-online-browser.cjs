@@ -71,11 +71,13 @@ refreshAchievements();
   await p.setViewportSize({width:1366,height:900});await section('talents');await p.waitForSelector('[data-talent-select="sword-0-0"]');
   for(let n=0;n<6;n++){
    await p.locator('[data-talent-select="sword-0-0"]').click();assert.equal(sent.length,2+n);assert.equal(wire.talents.spent,n);assert.equal(wire.talents.available,6-n);
-   await p.locator('[data-talent-select="sword-0-0"]').click();await p.waitForFunction(spent=>MareGameSession.data.online.talents.spent===spent&&!MareGameSession.busy,n+1);
+   await p.locator('[data-talent-select="sword-0-0"]').click();
+   assert.equal(sent.length,2+n,'a preview alone must not persist points');
+   await p.locator('[data-talent-confirm]').click();await p.waitForFunction(spent=>MareGameSession.data.online.talents.spent===spent&&!MareGameSession.busy,n+1);
    assert.equal(sent.length,3+n);assert.equal(wire.talents.spent,n+1);
   }
   assert.equal(wire.talents.available,0);assert.equal(wire.talents.earned,6);assert.equal(wire.achievements.bonus,1);
-  assert.equal(await p.locator('[data-talent-confirm]').count(),0);assert.equal(await p.locator('[data-talent-reset]').count(),0);
+  assert(await p.locator('[data-talent-confirm]').isDisabled(),'no unconfirmed points after spending the bonus');assert.equal(await p.locator('[data-talent-reset]').count(),0);
   assert.equal(sent.filter(v=>v.action==='talents.commit').length,6);assert.equal(receipts.size,7);
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-achievements');assert.deepEqual(errors,[]);
   console.log('Online achievement UI passed: original journal, 18 authoritative/13 gated, one-time claim, lost-response replay after reload, six talent points spent through inspection/confirmation including the achievement bonus, no free reset, desktop/mobile and demo save preservation.');

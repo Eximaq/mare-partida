@@ -35,7 +35,8 @@ async function begin(members:any[],destination='dawn',kind='hunt'){
 }
 async function kill(f:any,members:any[],killer:any){
  const view=await killer.read(),room=(await f.pool.query('SELECT simulation FROM mare_game.party_instances WHERE id=$1',[view.battle.partyInstanceId])).rows[0].simulation;
- const mob=room.mobs.find((entry:any)=>entry.alive);Object.assign(mob,{hp:1,defense:0,attackClock:999,engaged:false});
+ // Exercise reward routing after a guaranteed hit. A normal basic attack can miss.
+ const mob=room.mobs.find((entry:any)=>entry.alive);Object.assign(mob,{hp:1,defense:0,attackClock:999,engaged:false,hasMatoMark:true,matoMarkUntil:Date.now()+60000});
  await f.pool.query('UPDATE mare_game.party_instances SET simulation=$2 WHERE id=$1',[room.id,JSON.stringify(room)]);
  for(const member of members){
   const current=await member.read();current.battle.auto=false;current.battle.autoSkills=false;current.battle.pending=member.id===killer.id?{targetId:mob.id,remaining:0}:null;
