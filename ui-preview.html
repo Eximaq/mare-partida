@@ -179,6 +179,8 @@
   <script defer src="sabaody-living.js"></script>
   <script defer src="inventory-batch.js"></script>
   <script defer src="inventory-controls.js"></script>
+  <script defer src="berry-costs.js"></script>
+  <script defer src="berry-economy.js"></script>
   <script defer src="attribute-rules.js"></script>
   <script defer src="combat-balance.js"></script>
   <script defer src="equipment-sets.js"></script>
@@ -605,6 +607,7 @@
           </div>
           <div class="meters"><div id="talentResourceHUD" class="talent-resource-meter hidden"><div class="meter-label"><span id="talentResourceLabel">Vigor</span><span id="talentResourceValue"></span></div><div class="meter"><span id="talentResourceFill"></span></div></div><div class="meter-label"><span>VIDA</span><span id="hpText">100 / 100</span></div><div class="meter hp"><span id="hpFill"></span></div><div class="meter-label"><span>ENERGIA</span><span id="energyText">70 / 70</span></div><div class="meter energy"><span id="energyFill"></span></div><div class="meter-label"><span>EXPERIÊNCIA</span><span id="xpText">0 / 80</span></div><div class="meter xp"><span id="xpFill"></span></div></div>
           <div class="currency-line"><span><span class="small-symbol gold-symbol">✦</span> Berry</span><strong id="goldAmount">0</strong></div>
+          <small id="berryEmission" hidden></small>
         </section>
         <section class="panel-block character-stats"><div class="section-heading"><span>ATRIBUTOS</span><button class="text-button" data-panel="character">DETALHES ↗</button></div><div class="stat-grid"><div><span>ATAQUE</span><b id="statAttack">0</b></div><div><span>DEFESA</span><b id="statDefense">0</b></div><div><span>CRÍTICO</span><b id="statCrit">0%</b></div><div><span>VELOCIDADE</span><b id="statSpeed">0.0/s</b></div></div></section>
         <section class="panel-block journal-block"><div class="section-heading"><span>CANAL DO PORTO</span><span class="micro-light">● SISTEMA LOCAL</span></div><div class="log-scroller" id="gameLog" aria-live="polite"></div><form id="chatForm" class="chat-compose"><input id="chatInput" maxlength="140" placeholder="Escreva uma anotação local..." autocomplete="off" aria-label="Anotação local"/><button type="submit" aria-label="Enviar anotação">➤</button></form></section>

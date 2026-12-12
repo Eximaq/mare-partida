@@ -19,18 +19,18 @@ test('legacy and zero condition load correctly and only direct attack and defens
   }
 });
 
-test('repair costs match the fixed slot weights and the precise condition', () => {
+test('repair costs double the legacy prices while retaining slot weights and precise condition', () => {
   const costs = [80000,70000,50000,20000,0].map(n=>forge.repairCost(item(4,n),defs));
-  assert.deepEqual(costs,[2016,3024,5040,8064,10080]);
-  assert.equal(forge.repairCost(item(0,50000),defs),15750);
-  assert.equal(forge.repairCost(item(0,99999),defs),1);
-  assert.equal(slots.reduce((n,_,i)=>n+forge.repairCost(item(i,50000),defs),0),63000);
+  assert.deepEqual(costs,[4032,6048,10080,16128,20160]);
+  assert.equal(forge.repairCost(item(0,50000),defs),31500);
+  assert.equal(forge.repairCost(item(0,99999),defs),2);
+  assert.equal(slots.reduce((n,_,i)=>n+forge.repairCost(item(i,50000),defs),0),126000);
 });
 
 test('equipped batch uses an exact quote, can repair locked socketed gear, and is atomic', () => {
-  const game={gold:15750,materials:0,forgeSeq:0,inventory:[item(4,0)],equipment:{weapon:item(0,50000)}};
-  const operation={type:'repairAll',expectedSeq:0,quote:[{id:'item-0',cost:15750}]};
-  assert.equal(forge.execute({...game,gold:15749},operation,defs).ok,false);
+  const game={gold:31500,materials:0,forgeSeq:0,inventory:[item(4,0)],equipment:{weapon:item(0,50000)}};
+  const operation={type:'repairAll',expectedSeq:0,quote:[{id:'item-0',cost:31500}]};
+  assert.equal(forge.execute({...game,gold:31499},operation,defs).ok,false);
   assert.equal(forge.execute({...game,equipment:{weapon:item(0,49999)}},operation,defs).ok,false);
   const repaired=forge.execute(game,operation,defs);
   assert.equal(repaired.ok,true);
@@ -142,8 +142,8 @@ test('fruit multi-hit and damage over time share the cast across serializations'
 
 test('bag repair preserves identity, enhancement, and pearls and leaves other slots untouched',()=>{
   const worn={...item(4,0),plus:13,potential:77,origin:'Espólio'};
-  const game={gold:10080,materials:2,forgeSeq:0,inventory:[worn],equipment:{weapon:item(0,50000)}};
-  const confirm={type:'repair',itemId:worn.id,quote:[{id:worn.id,cost:10080}],expectedSeq:0};
+  const game={gold:20160,materials:2,forgeSeq:0,inventory:[worn],equipment:{weapon:item(0,50000)}};
+  const confirm={type:'repair',itemId:worn.id,quote:[{id:worn.id,cost:20160}],expectedSeq:0};
   assert.equal(forge.execute({...game,inventory:[]},confirm,defs).ok,false);
   const result=forge.execute(game,confirm,defs);
   assert.deepEqual(result.state.inventory[0],{...worn,durability:100000});

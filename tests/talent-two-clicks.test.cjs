@@ -20,7 +20,7 @@ const end=source.indexOf("    b=e.target.closest('[data-inventory-forge]');",sta
 const handlers=source.slice(start,end);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function setup({budget=5,online=false,build=T.empty()}={}){
-  const game=T.migrate({characterId:'preview-owner',classId:'sword',level:30,talentVersion:3,talentLegacyBudget:budget,talentBuilds:{sword:build},hp:100,energy:50});
+  const game=T.migrate({characterId:'preview-owner',classId:'sword',level:30,talentVersion:3,talentLegacyBudget:budget,talentBuilds:{sword:build},gold:10000000,hp:100,energy:50});
   const storage=new Map(),calls=[],saved=[];
   const element={focus(){},scrollIntoView(){}};
   const box={
@@ -82,6 +82,7 @@ test('second clicks build a temporary distribution and only Confirmar prévia pe
   assert.equal(box.rendered.savedRank,0);assert.equal(box.rendered.rank,2);assert.equal(box.rendered.bonus,'+0,8% Chance crítica');
   await activate(null,{control:'confirm'});
   assert.equal(T.buildFor(box.game).nodes['sword-0-0'],2);assert.equal(T.available(box.game),3);assert.equal(saved.length,1);
+  assert.equal(box.game.gold,10000000-21500);
 });
 
 test('changing the selected talent never spends a point or confirms the previous selection',async()=>{

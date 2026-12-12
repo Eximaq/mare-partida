@@ -150,7 +150,11 @@ test("login, control and journey work with minimum grants, with narrow economic 
         await pool.query("UPDATE mare_game.character_progression SET experience=50");
         const prize=await service.command(login.token,character.id,{...command,requestId:randomUUID(),action:"combat.claim",expectedVersion:5});
         assert.equal(prize.state.gold,"20");assert.equal(prize.state.experience,"80");assert.equal(prize.state.level,2);
+        // Fund training through the disposable database owner; the runtime must
+        // still debit all five points with its restricted production grants.
+        await pool.query("UPDATE mare_game.character_progression SET gold=gold+5000 WHERE character_id=$1",[character.id]);
         const allocated=await service.command(login.token,character.id,{...command,requestId:randomUUID(),action:"attributes.allocate",expectedVersion:6,payload:{allocation:{strength:2,dexterity:0,vitality:3,intelligence:0,spirit:0}}});
+        assert.equal(allocated.state.gold,"20");
         assert.equal(allocated.attributes!.available,0);assert.equal(allocated.attributes!.spent,5);
         assert.equal((await service.onlineState(login.token,character.id)).attributes.allocated.vitality,3);
         await pool.query("UPDATE mare_game.character_progression SET gold=60 WHERE character_id=$1",[character.id]);

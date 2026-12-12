@@ -16,7 +16,7 @@ const make=()=>{
   const state=T.migrate(C.migrate({characterId:'captain',classId:'sword',level:20,attributeVersion:2,
     attributes:{strength:12,dexterity:8,vitality:15,intelligence:3,spirit:2},
     inventory:[{id:'talent-token',def:0,qty:2},{id:'attribute-token',def:1,qty:2}],
-    equipment:{weapon:{id:'sword',def:8}},gold:100,hp:100,energy:50}));
+    equipment:{weapon:{id:'sword',def:8}},gold:500000,hp:100,energy:50}));
   state.talentBuilds.sword={nodes:{'sword-0-0':4},keystone:null,ultimate:null};
   state.talentBuilds.rogue={nodes:{'rogue-0-0':2},keystone:null,ultimate:null};
   state.attributeBuild={profile:'sword',automatic:true,credits:{strength:12,dexterity:-8,vitality:-4,intelligence:0,spirit:0}};
@@ -60,7 +60,7 @@ test('attribute consumable returns every invested point and stops automatic redi
   assert.equal(result.state.attributePoints,95);assert.deepEqual(result.state.attributes,C.empty());
   assert.equal(result.state.attributeBuild.automatic,false);assert.deepEqual(result.state.attributeBuild.credits,C.empty());
   assert.deepEqual(result.state.talentBuilds,before.talentBuilds);assert.deepEqual(result.state.equipment,before.equipment);
-  assert.equal(result.state.level,20);assert.equal(result.state.gold,100);assert.deepEqual(state,before);
+  assert.equal(result.state.level,20);assert.equal(result.state.gold,450000);assert.deepEqual(state,before);
   assert.equal(R.consume(result.state,'attribute-token',defs,{inPort:true,persist:()=>true}).ok,false);
   assert.equal(result.state.inventory.find(i=>i.id==='attribute-token').qty,1);
   assert.equal(C.migrate(JSON.parse(JSON.stringify(result.state))).attributePoints,95);
@@ -70,6 +70,7 @@ test('talent consumable resets the current class once and preserves other trees 
   const R=require('../point-reset.js'),state=make(),before=structuredClone(state);
   const result=R.consume(state,'talent-token',defs,{inPort:true,persist:()=>true});
   assert.equal(result.ok,true);assert.equal(result.refunded,4);
+  assert.equal(result.state.gold,400000);
   assert.equal(T.spent(T.buildFor(result.state)),0);assert.equal(T.available(result.state),20);
   assert.equal(result.state.talentSeq,state.talentSeq+1);
   assert.equal(result.state.inventory.find(i=>i.id==='talent-token').qty,1);

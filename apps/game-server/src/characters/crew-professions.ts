@@ -1,10 +1,13 @@
 import {randomInt} from 'node:crypto';
+import {createRequire} from 'node:module';
 import type {PoolClient} from 'pg';
+import type {CharacterState} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {crewDonationPolicy} from './crew-config.js';
 import {readFighter} from './fighter.js';
 import {readCharacterState} from './state.js';
 import {readProfessionDaily} from './profession-daily.js';
+import {recordBerrySpend} from './berry-economy.js';
 import {
  collectionGoal,contributionTarget,eligibleProfessionAreas,objectiveIds,professionalFloor,professionIds,professionLevel,professionRules,
  professions,professionWeek,selectProfessionalTarget,type ObjectiveId,type ProfessionId,
@@ -12,7 +15,8 @@ import {
 export {professionIds,professionLevel,professions,professionRules};
 export {readCrewProfessionBenefits,readCrewBenefitsForCharacters,readCharacterCrewBenefits} from './crew-benefits.js';
 
-type ChoiceRow={profession:ProfessionId;experience:number;chosen_at:Date;now:Date};
+const berryCosts=createRequire(import.meta.url)('../../../../berry-costs.js');
+type ChoiceRow={profession:ProfessionId;experience:number;trained_level:number|null;chosen_at:Date;now:Date};
 type Floor=ReturnType<typeof professionalFloor>;
 type Target=NonNullable<ReturnType<typeof selectProfessionalTarget>>;
 type Spec={version:number;profession:ProfessionId;characterLevel:number;eligibleAreas:string[];prisonCleared:number;target:Target;floor:Floor;xp:Record<ObjectiveId,number>;targets:Partial<Record<ObjectiveId,number>>};
@@ -23,7 +27,7 @@ export type ProfessionKill={id:string;area:string|null;monster:{type:string;leve
 const maxExperience=professionRules.xp[professionRules.xp.length-1]!,ms=1000;
 const available=async(client:PoolClient)=>Boolean((await client.query("SELECT to_regclass('mare_game.character_professions') present")).rows[0]?.present);
 async function choice(client:PoolClient,id:string,lock:boolean){
- return (await client.query<ChoiceRow>("SELECT profession,experience,chosen_at,clock_timestamp() now FROM mare_game.character_professions WHERE character_id=$1"+(lock?' FOR UPDATE':''),[id])).rows[0];
+ return (await client.query<ChoiceRow>("SELECT profession,experience,(to_jsonb(p)->>'trained_level')::int trained_level,chosen_at,clock_timestamp() now FROM mare_game.character_professions p WHERE character_id=$1"+(lock?' FOR UPDATE':''),[id])).rows[0];
 }
 async function donatedToday(client:PoolClient,id:string,at:Date){
  const {periodSeconds}=crewDonationPolicy,time=at.getTime(),start=Math.floor(time/(periodSeconds*ms))*periodSeconds*ms;
@@ -86,6 +90,25 @@ export async function chooseProfession(client:PoolClient,id:string,profession:Pr
  }
  const selected=await choice(client,id,true);
  if(selected)await ensureWeek(client,id,selected,selected.now);
+}
+
+export async function promoteProfession(client:PoolClient,id:string,requestId:string,state:CharacterState,expectedLevel:number){
+ if(!await available(client))throw new AuthFault(503,'crew_unavailable');
+ const selected=await choice(client,id,true);
+ if(!selected)throw new AuthFault(409,'profession_required');
+ if(selected.trained_level===null)throw new AuthFault(503,'profession_training_unavailable');
+ const level=professionLevel(selected.experience,selected.trained_level);
+ if(level!==expectedLevel)throw new AuthFault(409,'profession_level_conflict');
+ const targetLevel=level+1,requiredXp=professionRules.xp[level];
+ if(requiredXp===undefined)throw new AuthFault(409,'profession_max_level');
+ if(selected.experience<requiredXp)throw new AuthFault(409,'profession_xp_required');
+ if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
+ const goldCost=berryCosts.professionPromotionCost(targetLevel);
+ const paid=await client.query('UPDATE mare_game.character_progression SET gold=gold-$2 WHERE character_id=$1 AND gold>=$2',[id,String(goldCost)]);
+ if(!paid.rowCount)throw new AuthFault(409,'profession_gold_required');
+ await client.query('UPDATE mare_game.character_professions SET trained_level=$2 WHERE character_id=$1',[id,targetLevel]);
+ await recordBerrySpend(client,id,requestId,'crew.profession-promote',goldCost);
+ await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[id]);
 }
 
 function eventObjectives(event:Event,spec:Spec):ObjectiveId[]{
@@ -167,10 +190,13 @@ export async function creditProfessionKingdomWar(client:PoolClient,id:string,edi
 
 export async function readProfession(client:PoolClient,id:string){
  if(!await available(client))return null;
- const selected=await choice(client,id,true),xp=selected?.experience??0,level=professionLevel(xp);
+ const selected=await choice(client,id,true),xp=selected?.experience??0,level=professionLevel(xp,selected?.trained_level??professionRules.xp.length);
  const choices=professionIds.map(key=>({id:key,...professions[key]}));
  const daily=await readProfessionDaily(client,id,selected?.profession??null);
- const base={profession:selected?.profession??null,level,experience:xp,levelStartXp:professionRules.xp[level-1]!,nextLevelXp:professionRules.xp[level]??null,choices,daily};
+ const requiredXp=professionRules.xp[level],goldCost=requiredXp===undefined?0:berryCosts.professionPromotionCost(level+1);
+ const wallet=selected&&requiredXp!==undefined?BigInt((await readCharacterState(client,id)).gold):0n;
+ const promotion=selected&&selected.trained_level!==null&&requiredXp!==undefined?{targetLevel:level+1,requiredXp,goldCost,state:xp<requiredXp?'xp':wallet<BigInt(goldCost)?'gold':'ready'}:null;
+ const base={profession:selected?.profession??null,level,experience:xp,levelStartXp:professionRules.xp[level-1]!,nextLevelXp:requiredXp??null,promotion,choices,daily};
  if(!selected)return {...base,week:null,futureBoss:{title:'Boss Semanal',enabled:false}};
  const current=await ensureWeek(client,id,selected,selected.now),period=professionWeek(selected.now.getTime()),selectedSpec=professions[selected.profession];
  const futureBoss={title:selectedSpec.titles.boss,enabled:Boolean(current?.spec.targets.boss)};

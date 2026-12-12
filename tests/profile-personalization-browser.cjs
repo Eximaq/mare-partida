@@ -21,7 +21,7 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
    return route.fulfill({status:204,body:''});
   });
   await page.goto('https://kaizoku.test/');
-  for(const file of ['ui-system.js','hierarchy-system.js','display-title-ui.js','player-hub.js','social-ui.js'])await page.addScriptTag({path:path.join(root,file)});
+  for(const file of ['berry-costs.js','ui-system.js','hierarchy-system.js','display-title-ui.js','player-hub.js','social-ui.js'])await page.addScriptTag({path:path.join(root,file)});
   await page.evaluate(async()=>{
    const image=new Image();image.src='assets/skins/visual-completo/luffy/icon.png';await image.decode().catch(()=>{});
    const draw=canvas=>{if(!image.naturalWidth)return false;const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=false;c.drawImage(image,0,0,canvas.width,canvas.height);canvas.dataset.ready='true';return true;};

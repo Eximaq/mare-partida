@@ -19,10 +19,10 @@ test('transfer moves refinement without adding it and charges the complete sourc
  assert.equal(out.ok,true);
  assert.equal(out.state.equipment.weapon.plus,0);
  assert.equal(out.state.inventory.find(i=>i.id==='target').plus,3);
- assert.equal(out.state.gold,993000); // Level 1: 500 + 2,000 + 4,500.
+ assert.equal(out.state.gold,986000); // Twice the legacy sum: 500 + 2,000 + 4,500.
  assert.equal(out.state.materials,1000);
  assert.equal(out.state.inventory.find(i=>i.id==='medal').qty,1);
- assert.equal(out.result.cost.gold,7000);
+ assert.equal(out.result.cost.gold,14000);
  assert.deepEqual(g,before);
  assert.equal(out.state.forgeSeq,1);
  assert.equal(F.execute(out.state,{type:'transfer',itemId:'source',targetItemId:'target',medalItemId:'medal',expectedSeq:0},defs).ok,false);
@@ -39,7 +39,7 @@ test('transfer preserves each item identity, sockets, potential, level, and extr
 
 test('every failure leaves Berry, medals and both pieces untouched',()=>{
  const mutations=[
-  g=>g.gold=6999,
+  g=>g.gold=13999,
   g=>g.inventory=g.inventory.filter(i=>i.id!=='medal'),
   g=>g.inventory[1].locked=true,
   g=>g.inventory[1].reserved=true,
@@ -70,7 +70,7 @@ test('the last medal is consumed once and non-weapon families are matched by equ
  const g=make();g.equipment={};g.inventory.unshift({id:'source',def:3,level:1,plus:2,locked:false});g.inventory[1].def=3;g.inventory[2].qty=1;
  const out=transfer(g);assert.equal(out.ok,true);assert.equal(out.state.inventory.length,2);
  assert.equal(out.state.inventory.find(i=>i.id==='source').plus,0);assert.equal(out.state.inventory.find(i=>i.id==='target').plus,2);
- assert.equal(out.state.gold,997500);
+ assert.equal(out.state.gold,995000);
 });
 
 test('transfer preserves character binding of the source, destination and consumed medal',()=>{
@@ -88,19 +88,19 @@ test('transfer charges only successful progression costs and ignores failed upgr
   const out=F.execute(g,{type:'upgrade',itemId:'source',expectedSeq:g.forgeSeq},defs,rng,1000);assert.equal(out.ok,true);g=out.state;
  }
  assert.equal(g.equipment.weapon.plus,2);
- assert.equal(g.gold,995500); // One success, one failure, then one success cost 4,500.
+ assert.equal(g.gold,985000); // Each of the three attempts costs the 5,000 minimum.
  const loaded=F.migrate(JSON.parse(JSON.stringify(g)),defs),out=transfer(loaded);
- assert.equal(out.ok,true);assert.equal(out.result.cost.gold,2500); // Only +0 -> +1 -> +2.
- assert.equal(out.state.gold,993000);
+ assert.equal(out.ok,true);assert.equal(out.result.cost.gold,5000); // Only +0 -> +1 -> +2.
+ assert.equal(out.state.gold,980000);
 });
 
 test('old equipment and repeatedly transferred equipment use the same canonical progression cost',()=>{
  let g=make();g.inventory[0].level=1;
  const first=F.execute(g,{type:'upgrade',itemId:'source',expectedSeq:0},defs,()=>.999999,1000);
  assert.equal(first.ok,true);assert.equal(first.state.equipment.weapon.plus,3);
- const out=transfer(first.state);assert.equal(out.ok,true);assert.equal(out.result.cost.gold,7000);
+ const out=transfer(first.state);assert.equal(out.ok,true);assert.equal(out.result.cost.gold,14000);
  const back=F.execute(out.state,{type:'transfer',itemId:'target',targetItemId:'source',medalItemId:'medal',expectedSeq:out.state.forgeSeq},defs,()=>0,1000);
- assert.equal(back.ok,true);assert.equal(back.result.cost.gold,7000);assert.equal(back.state.equipment.weapon.plus,3);
+ assert.equal(back.ok,true);assert.equal(back.result.cost.gold,14000);assert.equal(back.state.equipment.weapon.plus,3);
  assert.equal(back.state.inventory.some(i=>i.id==='medal'),false);
 });
 
@@ -113,11 +113,11 @@ test('medals stack without acquiring equipment stats and remain consumable only 
  assert.notEqual(B.reason(medal,defs), '');
 });
 
-test('the official medal purchase charges 50,000 Berry once and stacks without needing another free slot',()=>{
+test('the official medal purchase charges 150,000 Berry once and stacks without needing another free slot',()=>{
  const g=make();g.inventory.push(...Array.from({length:248},(_,n)=>({id:'filler-'+n,def:3,level:1,plus:0,locked:false})));
  assert.equal(typeof F.buyTransferMedal,'function');
  const before=structuredClone(g),out=F.buyTransferMedal(g,defs,{now:1000});
- assert.equal(out.ok,true);assert.equal(out.state.gold,950000);assert.equal(out.state.inventory.length,250);
+ assert.equal(out.ok,true);assert.equal(out.state.gold,850000);assert.equal(out.state.inventory.length,250);
  assert.equal(out.state.inventory.find(i=>i.id==='medal').qty,3);assert.equal(out.state.forgeSeq,0);
  assert.deepEqual(g,before);
 });
@@ -128,7 +128,7 @@ test('a full or reserved medal stack never makes purchase exceed inventory capac
   g.inventory.push(...Array.from({length:248},(_,n)=>({id:'filler-'+n,def:3,level:1,plus:0,locked:false})));
   const before=structuredClone(g);assert.equal(typeof F.buyTransferMedal,'function');assert.equal(F.buyTransferMedal(g,defs).ok,false);assert.deepEqual(g,before);
  }
- const g=make();g.gold=49999;assert.equal(F.buyTransferMedal(g,defs).ok,false);
+ const g=make();g.gold=149999;assert.equal(F.buyTransferMedal(g,defs).ok,false);
 });
 
 test('transfer refuses a missing medal choice and never substitutes a reserved choice with a bound medal',()=>{

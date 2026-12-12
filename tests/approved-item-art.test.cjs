@@ -154,7 +154,7 @@ test('the actual transfer-medal purchase confirmation uses approved art without 
   const source=fs.readFileSync(require.resolve('../game.js'),'utf8');
   const start=source.indexOf('  function confirmTransferMedalPurchase(){');
   const end=source.indexOf('\n  function potionDescription(',start);
-  const state={characterId:'captain',gold:50000,inventory:[],equipment:{},reservedItemIds:[]};
+  const state={characterId:'captain',gold:150000,inventory:[],equipment:{},reservedItemIds:[]};
   const before=JSON.stringify(state),catalogBefore=JSON.stringify(catalog.items);
   let model,markup;
   const context=vm.createContext({ONLINE_GAME:null,game:state,itemDefs:catalog.items,
@@ -165,7 +165,7 @@ test('the actual transfer-medal purchase confirmation uses approved art without 
   vm.runInContext(source.slice(start,end)+'\nconfirmTransferMedalPurchase();',context);
   assert.equal(model.subject.icon,'assets/ui/items-approved/item-261.png');
   assert.match(markup,/src="assets\/ui\/items-approved\/item-261\.png"/);
-  assert.equal(model.costs[0].needed,50000);
+  assert.equal(model.costs[0].needed,150000);
   assert.equal(JSON.stringify(state),before);
   assert.equal(JSON.stringify(catalog.items),catalogBefore);
 });

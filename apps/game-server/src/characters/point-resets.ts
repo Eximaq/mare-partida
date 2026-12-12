@@ -3,6 +3,9 @@ import type {CharacterState} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
 import {event,inventoryBatch,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
+import {createRequire} from 'node:module';
+import {recordBerrySpend} from './berry-economy.js';
+const costs=createRequire(import.meta.url)('../../../../berry-costs.js');
 
 // Caller has authenticated ownership/controller and holds account/character locks.
 // Item debit, point refund, audit, version and command receipt share its transaction.
@@ -17,10 +20,14 @@ export async function consumePointReset(
       item.boundToCharacter&&item.boundToCharacter!==id)throw new AuthFault(409,'item_protected');
   const remaining=inventoryBatch.consume(before.inventory,item.id);
   if(!remaining)throw new AuthFault(409,'item_quantity_insufficient');
+  const action=kind==='reset-talents'?'talents.reset':'attributes.reset',goldCost=costs.reset(kind==='reset-talents'?'talents':'attributes');
+  const paid=await client.query('UPDATE mare_game.character_progression SET gold=gold-$2 WHERE character_id=$1 AND gold>=$2 RETURNING character_id',[id,goldCost]);
+  if(!paid.rowCount)throw new AuthFault(409,'gold_insufficient');
+  await recordBerrySpend(client,id,requestId,action,goldCost);
   const after={...before,inventory:remaining};
   await writeInventory(client,id,after);
-  await event(client,id,requestId,state.version,kind==='reset-talents'?'talents.reset':'attributes.reset',
-    before,after,BigInt(state.gold),0n,{consumed:item.id,quantity:1});
+  await event(client,id,requestId,state.version,action,
+    before,after,BigInt(state.gold),-BigInt(goldCost),{consumed:item.id,quantity:1,goldCost});
 }
 
 export function assertPointResetIdle(battle:any){

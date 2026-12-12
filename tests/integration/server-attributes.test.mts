@@ -1,4 +1,4 @@
-import {mkdtemp,copyFile,readdir} from "node:fs/promises";
+import {mkdtemp,copyFile,readdir,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createServer as createProxy,request as forward} from "node:http";
@@ -12,6 +12,7 @@ import {AuthService} from "../../apps/game-server/src/auth/service.js";
 import {createHttpServer} from "../../apps/game-server/src/http.js";
 import {createAuthHandler} from "../../apps/game-server/src/auth/routes.js";
 import {authDatabase} from "./auth-support.mjs";
+import {seedHistoricalCharacter} from "./historical-fixtures.mjs";
 
 const zero={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
 async function fixture(service:any,pool:any) {
@@ -19,7 +20,7 @@ async function fixture(service:any,pool:any) {
   const character=await service.createCharacter(session.token,{name:"Attributes",classId:"sword",factionId:"pirate"});
   const lease=await service.acquireControl(session.token,character.id);
   // Owner fixture in the isolated UUID test DB, never the hosted provider or real characters.
-  await pool.query("UPDATE mare_game.character_progression SET level=2,experience=80 WHERE character_id=$1",[character.id]);
+  await pool.query("UPDATE mare_game.character_progression SET level=2,experience=80,gold=200000 WHERE character_id=$1",[character.id]);
   const input=(allocation:any={...zero,strength:3,vitality:2},expectedVersion=0)=>({requestId:randomUUID(),action:"attributes.allocate",expectedVersion,control:{epoch:lease.epoch,token:lease.token},payload:{allocation}});
   const send=(command:any)=>service.command(session.token,character.id,command);
   return {session,character,lease,input,send};
@@ -33,7 +34,7 @@ test("attribute HTTP spends five earned points once, persists on reload, and rej
   const send=(body:any,token=f.session.token,id=f.character.id,headers={})=>fetch(`${base}/v1/characters/${id}/commands`,{method:"POST",headers:{"content-type":"application/json",origin:"https://localhost:9443",cookie:`__Host-mare_session=${token}`,"x-csrf-token":vault.csrf(token),...headers},body:JSON.stringify(body)});
   try {
     const command=f.input(),response=await send(command);assert.equal(response.status,200);
-    const accepted=await response.json();assert.equal(accepted.state.version,1);assert.equal(accepted.state.experience,"80");assert.equal(accepted.state.gold,"0");
+    const accepted=await response.json();assert.equal(accepted.state.version,1);assert.equal(accepted.state.experience,"80");assert.equal(accepted.state.gold,"195000");
     const expected={catalogId:"online-attributes-v1",allocated:{...zero,strength:3,vitality:2},earned:5,spent:5,available:0,build:null,lastRequestId:command.requestId};
     assert.deepEqual(accepted.attributes,expected);
     assert.deepEqual(await (await send(command)).json(),accepted);
@@ -61,6 +62,7 @@ for(const same of [true,false]) test(`concurrent attribute allocation ${same?"re
   assert.equal(results.filter(r=>r.status==="fulfilled").length,same?8:1);
   for(const r of results) if(r.status==="rejected") assert.equal(r.reason.code,"state_version_conflict");
   const state:any=await second.onlineState(f.session.token,f.character.id);assert.equal(state.attributes.spent,5);assert.equal(state.attributes.available,0);assert.equal(state.state.version,1);
+  assert.equal(state.state.gold,'195000');
   assert.equal((await pool.query("SELECT count(*)::int n FROM mare_game.character_attribute_ledger")).rows[0].n,1);
 }));
 for(const table of ["character_attribute_ledger","character_commands"]) test(`attribute allocation rolls back completely when ${table} rejects its write`,async()=>authDatabase(async({service,pool})=>{
@@ -86,15 +88,22 @@ test("partial allocations preserve budget on new levels, canonical replay and hi
 
 test("attribute migration preserves existing progression and receipts and starts with all points unspent",async()=>{
   const dir=await mkdtemp(join(tmpdir(),"mare-before-attributes-")),source=new URL("../../apps/game-server/migrations/",import.meta.url);
-  for(const name of await readdir(source)) if(name.endsWith(".sql") && name<"0010") await copyFile(new URL(name,source),join(dir,name));
-  await authDatabase(async({service,pool})=>{
-    const f=await fixture(service,pool);const sync={...f.input(),action:"state.sync",payload:{}};await f.send(sync);
-    const before=await service.characterState(f.session.token,f.character.id),receipts=(await pool.query("SELECT * FROM mare_game.character_commands")).rows;
-    assert.deepEqual(await applyMigrations(pool),["0010_attribute_allocation.sql", "0011_battle_profiles.sql", "0012_inventory_economy.sql", "0013_continuous_play.sql", "0014_original_inventory.sql", "0015_original_character.sql", "0016_original_world.sql", "0017_original_battles.sql", "0018_battle_profile_compatibility.sql", "0019_original_contracts.sql", "0020_restore_stable_battle_hash.sql", "0021_original_talents.sql", "0022_talent_battle_compatibility.sql", "0023_original_achievements.sql", "0024_original_prison.sql", "0025_original_dungeons.sql", "0026_original_haki.sql", "0027_original_hierarchy.sql", "0028_original_fruits.sql", "0029_original_profile.sql", "0030_navigation_broadphase.sql", "0031_navigation_terminal_edges.sql","0032_parties.sql","0033_navigation_memo.sql","0034_navigation_open_mask.sql","0035_skypiea_catalog.sql","0036_skypiea_map_refresh.sql","0037_achievement_only_talent_points.sql","0038_combat_action_compatibility.sql","0039_equipment_potential_compatibility.sql","0040_daily_contracts.sql", "0041_progression_hud_balance.sql", "0042_crews.sql", "0043_crew_professions.sql", "0044_social_contacts.sql", "0045_social_mail.sql", "0046_social_trade.sql", "0047_market.sql", "0048_merchant_potions.sql", "0049_market_wallet_grants.sql", "0050_character_xp_curve.sql", "0051_bounty_victories.sql", "0052_world_map_exports.sql", "0053_syrup_boundary.sql", "0054_akainu_weekly_boss.sql", "0055_prison_floor_rewards.sql", "0056_weekly_contracts.sql", "0057_crew_contribution_coins.sql", "0058_weekly_boss_loot.sql", "0059_boss_dungeon_rewards.sql", "0060_attribute_builds.sql","0061_skypiea_multi_maps.sql","0062_enies_lobby.sql"]);assert.deepEqual(await applyMigrations(pool),[]);
-    assert.deepEqual(await service.characterState(f.session.token,f.character.id),before);assert.deepEqual((await pool.query("SELECT * FROM mare_game.character_commands")).rows,receipts);
-    assert.deepEqual((await service.onlineState(f.session.token,f.character.id) as any).attributes,{catalogId:"online-attributes-v1",allocated:zero,earned:5,spent:0,available:5,build:null,lastRequestId:null});
-    assert.equal((await f.send(f.input())).attributes.available,0);
-  },dir);
+  const migrations=(await readdir(source)).filter(name=>name.endsWith('.sql')).sort();
+  try{
+    for(const name of migrations.filter(name=>name<"0010"))await copyFile(new URL(name,source),join(dir,name));
+    await authDatabase(async({service,pool,provider})=>{
+      const actor=await seedHistoricalCharacter(pool,provider,{level:2,experience:80,gold:200000});
+      const requestId=randomUUID(),before={characterId:actor.id,version:0,level:2,experience:'80',gold:'200000'};
+      await pool.query("INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,repeat('a',64),$3)",[actor.id,requestId,JSON.stringify({action:'state.sync',state:before})]);
+      const receipts=(await pool.query("SELECT * FROM mare_game.character_commands")).rows;
+      assert.deepEqual(await applyMigrations(pool),migrations.filter(name=>name>="0010"));assert.deepEqual(await applyMigrations(pool),[]);
+      const session=await service.login(actor.email,'fixture'),lease=await service.acquireControl(session.token,actor.id);
+      assert.deepEqual(await service.characterState(session.token,actor.id),before);assert.deepEqual((await pool.query("SELECT * FROM mare_game.character_commands")).rows,receipts);
+      assert.deepEqual((await service.onlineState(session.token,actor.id) as any).attributes,{catalogId:"online-attributes-v1",allocated:zero,earned:5,spent:0,available:5,build:null,lastRequestId:null});
+      const result=await service.command(session.token,actor.id,{requestId:randomUUID(),action:'attributes.allocate',expectedVersion:0,control:{epoch:lease.epoch,token:lease.token},payload:{allocation:{...zero,strength:3,vitality:2}}});
+      assert.equal(result.attributes?.available,0);assert.equal(result.state.gold,'195000');
+    },dir);
+  }finally{await rm(dir,{recursive:true,force:true});}
 });
 test("attribute budget rejects level one and exhausted versions, and caps spending at earned level twenty points",async()=>authDatabase(async({service,pool})=>{
   const f=await fixture(service,pool);

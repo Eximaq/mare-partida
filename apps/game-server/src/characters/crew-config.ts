@@ -1,3 +1,5 @@
+import {createRequire} from 'node:module';
+const berryCosts=createRequire(import.meta.url)('../../../../berry-costs.js');
 export const crewFacilities = ['hull','infirmary','galley','command','workshop','navigation','warehouse'] as const;
 export type CrewFacility = typeof crewFacilities[number];
 export type CrewFacilities = Record<CrewFacility,number>;
@@ -55,8 +57,9 @@ export function crewLevel(xp:number) {
 
 export function crewProject(facility:CrewFacility, level:number, carpenter:number) {
   if(level>=crewCapacities.length) return {facility,level,nextLevel:null,cost:null,baseCost:null,requiredCrewLevel:null};
-  const baseCost=(facility==='hull'?crewPolicy.hullCosts:crewPolicy.facilityCosts)[level]!;
-  const cost=Math.ceil(baseCost*(1-Math.max(0,Math.min(carpenter,crewProfessionMaxBenefits.carpenter))));
+  const legacyCost=(facility==='hull'?crewPolicy.hullCosts:crewPolicy.facilityCosts)[level]!;
+  const baseCost=berryCosts.serviceCost('crewUpgrade',legacyCost);
+  const cost=berryCosts.serviceCost('crewUpgrade',Math.ceil(legacyCost*(1-Math.max(0,Math.min(carpenter,crewProfessionMaxBenefits.carpenter)))));
   return {facility,level,nextLevel:level+1,cost,baseCost,requiredCrewLevel:crewPolicy.requiredLevels[level]!};
 }
 

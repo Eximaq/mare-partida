@@ -10,6 +10,7 @@ const catalog=require('../item-catalog.js').create({forge,prison:require('../pri
 const chars=require('../character-system.js');
 const birth=require('../character-catalog.js').create({characters:chars});
 const T=require('../talent-system.js');
+const costs=require('../berry-costs.js');
 const maps=require('../world-catalog.cjs').load();
 const engine=require('../world-battle.cjs');
 const kingdomWar=require('../kingdom-war.js');
@@ -19,9 +20,9 @@ const original={catalogId:'original-game-v1',inventory:[make(8,'server-boots')],
 original.equipment.weapon=make(0,'server-weapon');
 original.equipment.coat=make(6,'server-coat');
 const wire={
-  state:{characterId:character.id,version:1,level:20,experience:'80',gold:'120'},
+  state:{characterId:character.id,version:1,level:20,experience:'80',gold:'500000'},
   originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],
-  attributes:{allocated:{strength:12,dexterity:8,vitality:15,intelligence:3,spirit:2},available:55,build:{profile:'sword',automatic:true,credits:{strength:12,dexterity:-8,vitality:-4,intelligence:0,spirit:0}}},
+  attributes:{allocated:{strength:12,dexterity:8,vitality:15,intelligence:3,spirit:2},available:55,build:{profile:'sword',automatic:true,goldBudget:0,credits:{strength:12,dexterity:-8,vitality:-4,intelligence:0,spirit:0}}},
   progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},
   combat:{status:'locked',playerHp:65,playerMaxHp:65},
   talents:{rulesetId:'original-talents-v1',revision:0,earned:10,spent:4,available:6,build:{nodes:{'sword-0-0':4},keystone:null,ultimate:null}},
@@ -44,11 +45,12 @@ const products=['reset-talents','reset-attributes'];
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
   const out=process.env.MARE_QA_DIR||'tmp/point-reset-browser';fs.mkdirSync(out,{recursive:true});
   const context=await browser.newContext({viewport:{width:1366,height:900}});
+  await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(context);
   const p=await context.newPage(),errors=[],sent=[],receipts=new Set();
   const count=action=>sent.filter(command=>command.action===action).length;
   const idle=()=>p.waitForFunction(()=>MareGameSession.controlled&&!MareGameSession.busy&&!MareGameSession.pending);
   const close=async()=>{if(await p.locator('#panelOverlay').isVisible())await p.locator('#closePanel:visible,[data-close-panel]:visible').first().click();};
-  const inventory=async()=>{await close();await p.locator('.bottom-nav [data-panel=inventory]').click();await p.locator('#invCategory').selectOption('consumables');};
+  const inventory=async()=>{await close();await p.locator('.bottom-nav [data-panel=inventory]').click();if(p.viewportSize().width<=760)await p.locator('[data-inv-section=bag]').click();await p.locator('.ui-select').filter({has:p.locator('#invCategory')}).getByRole('combobox').click();await p.getByRole('option',{name:'CONSUMÍVEIS',exact:true}).click();};
   const status=async()=>{await close();await p.locator('.bottom-nav [data-panel=character]').click();await p.locator('[data-character-section=status]').click();};
   const select=async product=>{await p.locator('[data-item="'+product+':token"]').click();await p.waitForSelector('[data-use-point-reset="'+product+':token"]');};
   const use=product=>p.locator('[data-use-point-reset="'+product+':token"]');
@@ -85,17 +87,23 @@ const products=['reset-talents','reset-attributes'];
             const product=action==='talents.reset'?'reset-talents':'reset-attributes';
             assert.equal(payload.itemId,product+':token');
             const item=token(product);assert.ok(item&&!item.locked&&item.qty>0);assert.equal(wire.world.mapId,'lobby');
+            const fee=costs.reset(action==='talents.reset'?'talents':'attributes');assert.ok(BigInt(wire.state.gold)>=BigInt(fee));wire.state.gold=String(BigInt(wire.state.gold)-BigInt(fee));
             if(action==='talents.reset'){
               assert.ok(wire.talents.spent>0);
               Object.assign(wire.talents,{build:T.empty(),spent:0,available:10,revision:wire.talents.revision+1});
             }else{
               assert.ok(Object.values(wire.attributes.allocated).some(value=>value>0));
-              wire.attributes={allocated:chars.empty(),available:95,build:{profile:'sword',automatic:false,credits:chars.empty()}};
+              wire.attributes={allocated:chars.empty(),available:95,build:{profile:'sword',automatic:false,goldBudget:wire.attributes.build.goldBudget,credits:chars.empty()}};
             }
             item.qty--;if(!item.qty)original.inventory.splice(original.inventory.indexOf(item),1);
           }else if(action==='attributes.allocate'){
             assert.deepEqual(payload,{allocation:{strength:1,dexterity:0,vitality:0,intelligence:0,spirit:0}});
+            wire.state.gold=String(BigInt(wire.state.gold)-BigInt(costs.attributeRange(chars.spent(wire.attributes.allocated),1)));
             wire.attributes.allocated.strength++;wire.attributes.available--;
+          }else if(action==='attributes.build'){
+            assert.deepEqual(Object.keys(payload).sort(),['automatic','goldBudget','profile']);
+            assert.ok(Number.isSafeInteger(payload.goldBudget)&&payload.goldBudget>=0);
+            Object.assign(wire.attributes.build,payload);
           }else throw Error('Unexpected command '+action);
           refreshFighter();wire.state.version++;receipts.add(command.requestId);
         }
@@ -163,22 +171,49 @@ const products=['reset-talents','reset-attributes'];
     // An old recommended-build preview must not survive an attribute reset.
     await status();await p.locator('.attribute-build summary').click();
     assert.ok(await p.locator('#attributeAuto').isChecked());
+    await p.locator('#attributeGoldBudget').fill('2000');await p.locator('#attributeGoldBudget').press('Tab');await idle();
+    assert.equal(wire.attributes.build.goldBudget,2000);assert.equal(count('attributes.build'),1);
     await p.locator('[data-build-preview]').click();assert.equal(await p.locator('#confirmAttributes').isDisabled(),false);
+    assert.equal(await p.locator('[data-attribute-berry-cost]').textContent(),'61.750 Berry');
+    for(const width of [393,320]){
+      await p.setViewportSize({width,height:852});await p.locator('label[for="studio-view-allocation"]').click();
+      await p.locator('#attributeGoldBudget').scrollIntoViewIfNeeded();assert.ok(await p.locator('#attributeGoldBudget').isVisible());
+      assert.ok(await p.locator('#dialogBody').evaluate(element=>element.scrollWidth<=element.clientWidth+1));
+      await p.locator('[data-attribute-berry-cost]').scrollIntoViewIfNeeded();assert.ok(await p.locator('[data-attribute-berry-cost]').isVisible());
+      await p.screenshot({path:path.join(out,'attribute-budget-'+width+'.png')});
+    }
+    const beforeResetGold=BigInt(wire.state.gold);
     await inventory();await select('reset-attributes');await p.setViewportSize({width:393,height:852});
     await p.locator('[data-inv-section=detail]').click();
     await use('reset-attributes').click();assert.equal(count('attributes.reset'),0);
     assert.match(await p.locator('.confirmation-overlay').textContent(),/distribuição automática/);
-    await p.screenshot({path:path.join(out,'attribute-confirmation-mobile.png')});
-    wire.attributes.allocated.strength=13;wire.attributes.available=54;await snapshot();
+    assert.match(await p.locator('.confirmation-overlay').textContent(),/50\.000/);
+    for(const width of [393,320]){
+      await p.setViewportSize({width,height:852});
+      const cost=p.locator('.confirmation-cost').filter({hasText:'Berry'});await cost.scrollIntoViewIfNeeded();
+      const card=await p.locator('.confirmation-card').boundingBox(),button=await confirm().boundingBox();
+      assert(card&&card.x>=0&&card.x+card.width<=width);
+      assert(button&&button.x>=0&&button.x+button.width<=width&&button.y+button.height<=852);
+      assert.ok(await p.locator('.confirmation-content').evaluate(element=>element.scrollWidth<=element.clientWidth+1));
+      const amounts=await cost.locator(':scope > b, :scope > span:not(.ui-art)').evaluateAll(cells=>cells.map(cell=>{const range=document.createRange();range.selectNodeContents(cell);return {text:cell.textContent,lines:new Set([...range.getClientRects()].filter(rect=>rect.width&&rect.height).map(rect=>Math.round(rect.y))).size};}));
+      assert.ok(amounts.every(amount=>amount.lines===1),'Berry amounts stay on one readable line at '+width+': '+JSON.stringify(amounts));
+      await p.screenshot({path:path.join(out,'attribute-confirmation-'+width+'.png')});
+    }
+    await p.setViewportSize({width:393,height:852});
+    wire.attributes.allocated.strength=13;wire.attributes.available=54;wire.state.gold='49999';await snapshot();
     await confirm().click();
-    assert.equal(count('attributes.reset'),0,'a stale quote must ask for review before consuming');
-    assert.match(await p.locator('.confirmation-overlay').textContent(),/dados foram atualizados/);
+    assert.equal(count('attributes.reset'),0,'a newly unaffordable quote cannot consume an item or points');
+    assert.match(await p.locator('.confirmation-overlay').textContent(),/Berry insuficientes/);
+    assert.equal(token('reset-attributes').qty,2);assert.equal(wire.attributes.allocated.strength,13);
+    await p.locator('.confirmation-overlay [data-confirm-cancel]').click();
+    wire.state.gold=beforeResetGold.toString();await snapshot();await use('reset-attributes').click();
     await confirm().click();await p.waitForSelector('.confirmation-overlay',{state:'detached'});await idle();
     assert.equal(count('attributes.reset'),1);assert.equal(token('reset-attributes').qty,1);
     assert.ok(await use('reset-attributes').isDisabled());
     await use('reset-attributes').dispatchEvent('click');assert.equal(count('attributes.reset'),1);
     assert.equal(wire.attributes.available,95);assert.deepEqual(wire.attributes.allocated,chars.empty());
     assert.equal(wire.attributes.build.automatic,false);
+    assert.equal(BigInt(wire.state.gold),beforeResetGold-50000n);
     assert.ok(await p.locator('#dialogBody').evaluate(element=>element.scrollWidth<=element.clientWidth+1));
     await p.screenshot({path:path.join(out,'attribute-item-mobile.png')});
 
@@ -190,7 +225,7 @@ const products=['reset-talents','reset-attributes'];
     assert.equal(count('attributes.distribute'),0);
     assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-point-resets');
     assert.deepEqual(errors,[]);
-    console.log('Point reset browser passed: 7 Kairoseki offers, purchases deliver distinct stacks without reset/VIP, explicit item confirmation, stale quote protection, zero/locked/out-of-port guards, attributes returned with automatic allocation off, previews cleared, responsive desktop/mobile, and offline save untouched.');
+    console.log('Point reset browser passed: 7 Kairoseki offers, purchases deliver distinct stacks without reset/VIP, explicit Berry/item confirmation, changed-balance revalidation, zero/locked/out-of-port guards, attributes returned with automatic allocation off, previews cleared, desktop/393/320 layout, and offline save untouched.');
   }catch(error){
     await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});
     console.error({pageErrors:errors,actions:sent.map(command=>command.action)});throw error;

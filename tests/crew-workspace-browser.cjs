@@ -46,7 +46,7 @@ const shell='<div id="app" class="app-shell hud-nautical"><div id="panelOverlay"
 function html(){
  const vessel=fs.existsSync(path.join(root,'crew-vessel.js'))?'<script src="crew-vessel.js"></script>':'';
  return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+css+helpStyles+'<style>body{margin:0;background:#10212b}</style>'+shell+
- '<script src="ui-system.js"></script><script src="hud-context-help.js"></script><script src="contracts-board.js"></script><script src="crew-flag.js"></script><script src="cp9-monsters.js"></script><script src="thriller-monsters.js"></script><script src="sabaody-monsters.js"></script><script src="prepared-dungeon-bosses.js"></script><script src="boss-dungeon-system.js"></script>'+vessel+'<script src="crew-ui.js"></script><script>'+String.raw`
+ '<script src="berry-costs.js"></script><script src="ui-system.js"></script><script src="hud-context-help.js"></script><script src="contracts-board.js"></script><script src="crew-flag.js"></script><script src="cp9-monsters.js"></script><script src="thriller-monsters.js"></script><script src="sabaody-monsters.js"></script><script src="prepared-dungeon-bosses.js"></script><script src="boss-dungeon-system.js"></script>'+vessel+'<script src="crew-ui.js"></script><script>'+String.raw`
  let controller,fixtureData;window.sent=[];window.reviewed=[];window.acceptReview=null;
  const body=document.querySelector('#dialogBody'),overlay=document.querySelector('#panelOverlay');
  window.mount=async function({kind='crew',warehouse=2,role='captain',professionChosen=true}={}){

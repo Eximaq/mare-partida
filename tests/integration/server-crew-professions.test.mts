@@ -83,7 +83,7 @@ test('server caps professional XP and applies the strongest offline specialist s
   await b.act('crew.join',{crewId:crew.group!.id});
   const benefits=()=>transaction(pool,c=>readCharacterCrewBenefits(c,a.id));
   assert.equal((await benefits()).cook,.01);
-  await pool.query('UPDATE mare_game.character_professions SET experience=10799 WHERE character_id=$1',[b.id]);
+  await pool.query('UPDATE mare_game.character_professions SET experience=10799,trained_level=9 WHERE character_id=$1',[b.id]);
   assert.equal((await benefits()).cook,.02,'facility 1 uses at most profession level 2');
   assert.deepEqual((await project('galley'))?.nextBenefit,{
     kind:'profession',id:'cook',current:.02,next:.04,currentLevelCap:2,nextLevelCap:4,
@@ -95,6 +95,9 @@ test('server caps professional XP and applies the strongest offline specialist s
   const floor=week!.objectives.find(o=>o.id==='prison')!.floor!;
   await transaction(pool,c=>creditProfessionPrison(c,b.id,'cap-floor',floor));
   assert.equal((await transaction(pool,c=>readProfession(c,b.id)))!.experience,10800);
+  assert.equal((await benefits()).cook,.09,'new XP does not bypass paid training');
+  await pool.query('UPDATE mare_game.character_progression SET gold=128200 WHERE character_id=$1',[b.id]);
+  await b.act('crew.profession-promote',{expectedLevel:9});
   assert.equal((await benefits()).cook,.10);
   const boosted=await fighter();
   assert.deepEqual(boosted.allocated,before.allocated);
@@ -105,7 +108,7 @@ test('server caps professional XP and applies the strongest offline specialist s
   assert.equal((await transaction(pool,c=>readProfession(c,b.id)))!.level,10);
 }));
 
-test('ship work debits the quoted tripled price and uses the Carpenter level before the upgrade',()=>authDatabase(async({service,pool})=>{
+test('ship work debits the quoted doubled price and uses the Carpenter level before the upgrade',()=>authDatabase(async({service,pool})=>{
   const captain=await actor(service,'Capitão da Obra'),specialist=await actor(service,'Carpinteiro');
   await seedKairoseki(pool,captain.id,10,true);
   await captain.act('crew.create',{name:'Estaleiro do Teste',tag:'OBRA',flag:'1'+'0'.repeat(1023),policy:'open',minLevel:1});
@@ -113,33 +116,33 @@ test('ship work debits the quoted tripled price and uses the Carpenter level bef
   const id=(await crew()).group!.id;
   await specialist.act('crew.join',{crewId:id});
   await specialist.act('crew.profession',{profession:'carpenter'});
-  await pool.query('UPDATE mare_game.character_professions SET experience=10800 WHERE character_id=$1',[specialist.id]);
-  await pool.query('UPDATE mare_game.crews SET xp=22500,treasury=34199 WHERE id=$1',[id]);
+  await pool.query('UPDATE mare_game.character_professions SET experience=10800,trained_level=10 WHERE character_id=$1',[specialist.id]);
+  await pool.query('UPDATE mare_game.crews SET xp=22500,treasury=68399 WHERE id=$1',[id]);
 
   const before=(await crew()).group!;
   assert.equal(before.benefits.carpenter,.05);
-  assert.equal(before.projects.find(p=>p.facility==='workshop')?.cost,34200);
+  assert.equal(before.projects.find(p=>p.facility==='workshop')?.cost,68400);
   await assert.rejects(captain.act('crew.upgrade',{facility:'workshop',expectedLevel:1}),{code:'crew_insufficient_treasury'});
-  assert.equal((await crew()).group!.treasury,34199);
+  assert.equal((await crew()).group!.treasury,68399);
 
-  await pool.query('UPDATE mare_game.crews SET treasury=34200 WHERE id=$1',[id]);
+  await pool.query('UPDATE mare_game.crews SET treasury=68400 WHERE id=$1',[id]);
   await captain.act('crew.upgrade',{facility:'workshop',expectedLevel:1});
   const built=(await crew()).group!;
   assert.equal(built.treasury,0);
   assert.equal(built.benefits.carpenter,.10);
-  assert.equal(built.history.find(row=>row.facility==='workshop')?.amount,34200);
+  assert.equal(built.history.find(row=>row.facility==='workshop')?.amount,68400);
 
-  await pool.query("UPDATE mare_game.crews SET facilities=jsonb_set(facilities,'{workshop}','5'),treasury=100000 WHERE id=$1",[id]);
+  await pool.query("UPDATE mare_game.crews SET facilities=jsonb_set(facilities,'{workshop}','5'),treasury=200000 WHERE id=$1",[id]);
   const atCap=(await crew()).group!;
   assert.equal(atCap.benefits.carpenter,.25);
-  assert.equal(atCap.projects.find(p=>p.facility==='infirmary')?.cost,27000);
-  assert.equal(atCap.projects.find(p=>p.facility==='hull')?.cost,54000);
+  assert.equal(atCap.projects.find(p=>p.facility==='infirmary')?.cost,54000);
+  assert.equal(atCap.projects.find(p=>p.facility==='hull')?.cost,108000);
   await captain.act('crew.upgrade',{facility:'infirmary',expectedLevel:1});
   await captain.act('crew.upgrade',{facility:'hull',expectedLevel:1});
   const final=(await crew()).group!;
-  assert.equal(final.treasury,19000);
-  assert.equal(final.history.find(row=>row.facility==='infirmary')?.amount,27000);
-  assert.equal(final.history.find(row=>row.facility==='hull')?.amount,54000);
+  assert.equal(final.treasury,38000);
+  assert.equal(final.history.find(row=>row.facility==='infirmary')?.amount,54000);
+  assert.equal(final.history.find(row=>row.facility==='hull')?.amount,108000);
   assert.equal((await crew()).listing.length,0);
   assert.equal((await transaction(pool,c=>readCrew(c,captain.id,'OBRA',true))).listing[0]?.id,id);
 }));
@@ -161,7 +164,7 @@ test('manual potion recovery uses the Doctor bonus without increasing general he
   await doctor.act('crew.create',{name:'Tripulação da Cura',tag:'CURA',flag:'1'+'0'.repeat(1023),policy:'open',minLevel:1});
   const crew=await transaction(pool,c=>readCrew(c,doctor.id));
   await a.act('crew.join',{crewId:crew.group!.id});
-  await pool.query('UPDATE mare_game.character_professions SET experience=10800 WHERE character_id=$1',[doctor.id]);
+  await pool.query('UPDATE mare_game.character_professions SET experience=10800,trained_level=10 WHERE character_id=$1',[doctor.id]);
   await pool.query("UPDATE mare_game.crews SET facilities=jsonb_set(facilities,'{infirmary}','5') WHERE id=$1",[crew.group!.id]);
   assert.deepEqual(await fighter(),{...before,sourceVersion:(await a.state()).version});
   await wounded();
