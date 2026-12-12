@@ -17,6 +17,9 @@ class NativeFrames(unittest.TestCase):
         registry=json.loads(runtime.split('Object.assign(globalThis.MareSpriteCombatV2Data, ',1)[1].strip()[:-2])
         self.assertEqual(set(registry),priests)
         self.assertIn('satori',{path.parent.name for path in files})
+        # The HD Dachshund (54f47d5b) scales and anchors its original frames
+        # before packing. Pin every complete strip and verify each alpha box.
+        inu=json.loads((ROOT/'tests/fixtures/inu-hd-atlases.json').read_text(encoding='utf8'))
         count=0
         for path in files:
             entry=json.loads(path.read_text(encoding='utf8'))
@@ -40,7 +43,16 @@ class NativeFrames(unittest.TestCase):
                     source=clip if 'rgba_sha256' in clip else entry['provenance']['clips'][action][direction]
                     self.assertEqual(len(source['rgba_sha256']),clip['frames'])
                     self.assertEqual(len(source['source_sizes']),clip['frames'])
+                    if path.parent.name=='inu':
+                        self.assertEqual(hashlib.sha256((ROOT/clip['image']).read_bytes()).hexdigest(),inu.pop(clip['image']))
+                        self.assertEqual(len(clip['bounds']),clip['frames'])
                     for i,((w,h),digest) in enumerate(zip(source['source_sizes'],source['rgba_sha256'])):
+                        if path.parent.name=='inu':
+                            size=clip['size']
+                            frame=sheet.crop((i*size,0,(i+1)*size,size))
+                            self.assertEqual(list(frame.getchannel('A').getbbox()),clip['bounds'][i])
+                            count+=1
+                            continue
                         dx,dy=(clip['size']-w)//2,(clip['size']-h)//2
                         pixels=sheet.crop((i*clip['size']+dx,dy,i*clip['size']+dx+w,dy+h)).tobytes()
                         self.assertEqual(hashlib.sha256(pixels).hexdigest(),digest,(path.parent.name,action,direction,i))
@@ -52,6 +64,7 @@ class NativeFrames(unittest.TestCase):
                         self.assertLessEqual(clip['playback_start']+clip['playback_frames'],clip['frames'])
                         self.assertGreaterEqual(clip['playback_seconds'],.12)
                         self.assertLessEqual(clip['playback_seconds'],.22)
-        print('Verified',count,'unaltered native frames across',len(files),'characters.')
+        self.assertFalse(inu)
+        print('Verified',count,'packed frames across',len(files),'characters.')
 
 if __name__=='__main__':unittest.main()

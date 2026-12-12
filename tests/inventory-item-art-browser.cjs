@@ -121,15 +121,18 @@ const catalog = require('../item-catalog.js').create({ forge: require('../forge-
     for (const size of [32, 40, 56, 72]) {
       await page.goto('http://127.0.0.1:' + server.address().port + '/?size=' + size);
       const images = page.locator('.art-proof .item-icon');
-      assert.equal(await images.count(), 286, 'Every approved image appears in the size proof');
+      assert.equal(await images.count(), 307, 'Every approved image appears in the size proof');
       await images.evaluateAll(images => Promise.all(images.map(img => img.decode())));
-      assert(await images.evaluateAll(images => images.every(img => img.naturalWidth === 128 && img.naturalHeight === 128)), 'All art decodes at its native 128px size');
+      assert(await images.evaluateAll(images => images.every(img => {
+        const native = img.alt === 'awakening-essence' || img.alt.startsWith('pet_fragment_') ? 96 : 128;
+        return img.naturalWidth === native && img.naturalHeight === native;
+      })), 'All icons decode at their approved native dimensions');
       assert(await page.locator('.art-proof .op-item').evaluateAll((items, size) => items.every(el => Math.abs(el.getBoundingClientRect().width - size) < 1 && Math.abs(el.getBoundingClientRect().height - size) < 1), size), 'Proof icons retain the requested screen size');
       await page.locator('.art-proof').screenshot({ path: path.join(out, `all-items-${size}px.png`) });
     }
     await page.goto('http://127.0.0.1:' + server.address().port + '/?size=72&set=1');
     await page.locator('.art-proof .item-icon').evaluateAll(images => Promise.all(images.map(img => img.decode())));
     await page.locator('.art-proof').screenshot({ path: path.join(out, 'horizonte-final-supreme.png') });
-    console.log('Inventory item art: full-square icons, six rarity surfaces, labels, overlays, focus and Visual Completo passed at five viewports; 286 approved PNGs decoded at 32/40/56/72px.');
+    console.log('Inventory item art: full-square icons, six rarity surfaces, labels, overlays, focus and Visual Completo passed at five viewports; 307 approved images decoded at 32/40/56/72px.');
   } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

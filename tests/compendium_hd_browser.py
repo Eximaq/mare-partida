@@ -102,6 +102,7 @@ with sync_playwright() as p:
  c,q=page_for(b,seed,size=(1672,990),errors=errors)
  q.wait_for_function("__mareDiagnostics().lobby96.worldVisual?.state === 'ready'", timeout=90000)
  q.clock.run_for(7500)
+ q.add_locator_handler(q.locator('[data-kaizoku-guide=skip]'),lambda button:button.click())
  requests=[];q.on('request',lambda r:requests.append(r.url))
  before=saved(q);stats=q.evaluate('__mareDiagnostics().stats')
  open_comp(q);ready(q)

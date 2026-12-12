@@ -11,14 +11,14 @@ const {chromium}=require('playwright');
   try{
     const page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto(process.env.MARE_QA_URL||'http://127.0.0.1:8175/');
+    await page.goto(process.env.MARE_QA_URL||process.env.MARE_TEST_URL||'http://127.0.0.1:8175/');
     await page.locator('#characterName').fill('NaveganteSul');
     await page.locator('#nextToClass').click();
     await page.locator('#nextToAppearance').click();
     await page.locator('#createCharacter').click();
     await page.locator('[data-confirm-accept]').click();
     await page.waitForFunction(()=>document.querySelector('#worldLoading').dataset.state==='ready');
-    await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');
+    await page.waitForFunction(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return v?.state==='ready'&&v.displayed?.exact===true&&v.preparation?.essentialReady===true;});
     await page.evaluate(()=>{
       const draw=MareMapPlayerHud.draw;
       MareMapPlayerHud.draw=function(ctx,x,y,name,resources,identity){

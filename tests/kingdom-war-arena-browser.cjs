@@ -79,7 +79,7 @@ async function main() {
     });
     await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
     const origin = 'http://127.0.0.1:' + server.address().port;
-    browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH });
+    browser = await chromium.launch({ headless: true, args: ['--disable-accelerated-2d-canvas'], executablePath: process.env.CHROME_PATH });
 
     async function open(options, { holdAssets = false, failAsset = false } = {}) {
       const context = await browser.newContext(options), p = await context.newPage();
@@ -90,7 +90,7 @@ async function main() {
       p.on('pageerror', error => errors.push(error.message));
       p.on('response', response => {
         const url = response.url();
-        if (url.includes('/assets/kingdom-war/bastion/') && url.endsWith('.png') && response.status() === 200) loaded.add(url);
+        if (/\/assets\/kingdom-war\/bastion\/(?:materials\.png|(?:details|nature|props|structures)\.webp)$/.test(url) && response.status() === 200) loaded.add(url);
         if (response.status() >= 400 && !(failAsset && url.endsWith('/materials.png'))) requests.push({ url, status: response.status() });
       });
       p.on('requestfailed', request => requests.push({ url: request.url(), error: request.failure()?.errorText }));
@@ -99,7 +99,7 @@ async function main() {
         if (!url.startsWith(origin + '/') && !url.startsWith('data:')) {
           requests.push({ url, error: 'unexpected external request' }); return route.abort();
         }
-        if (url.includes('/assets/kingdom-war/bastion/') && url.endsWith('.png')) {
+        if (/\/assets\/kingdom-war\/bastion\/(?:materials\.png|(?:details|nature|props|structures)\.webp)$/.test(url)) {
           held.add(url);
           if (failAsset && url.endsWith('/materials.png')) return route.fulfill({ status: 503, body: 'intentional QA asset failure' });
           if (holdAssets) await gate;

@@ -317,7 +317,7 @@ function assertWalk(w,label){
   await checkDepth();results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__marinefordQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');
+  await page.waitForFunction(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return v?.state==='ready'&&v.displayed?.exact===true&&v.preparation?.essentialReady===true;});
   const combat=await page.evaluate(()=>__marinefordQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Marineford hunt ledgers');assert(Object.entries(combat.respawns).some(([id,deadline])=>id.startsWith('marineford-01-')&&deadline>0),'the defeated stable slot must retain its respawn deadline');assert(combat.xp>0&&combat.gold>0,'a real Squard defeat must award XP and Berry');assert.equal(combat.bosses,0);assert.equal(combat.firstRewardClaimed,false,'a common city encounter must not grant a boss first-victory reward');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__marinefordQA;q.save();return q.progress();});
   await page.reload({waitUntil:'domcontentloaded'});await ready();

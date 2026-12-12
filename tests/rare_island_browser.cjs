@@ -82,7 +82,7 @@ function assertWalk(w,label){
 
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
- const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+ const browser=await chromium.launch({headless:true,args:['--disable-accelerated-2d-canvas'],...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
  let page,phase='boot';const errors=[],missing=[],results={viewports:[],journeys:[],playerFrames:[]};
  try{
   const preparePage=async context=>{
@@ -205,7 +205,7 @@ function assertWalk(w,label){
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__rareQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot('rare-combat');
+  await page.waitForFunction(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return v?.state==='ready'&&v.displayed?.exact===true&&v.preparation?.essentialReady===true;});await shot('rare-combat');
   const cocoxPoint=await page.evaluate(id=>__rareQA.cocoxScreen(id),opponent);
   assert.equal(cocoxPoint.hitId,'worldCanvas','the Cocox body must be exposed for a real canvas click');
   await page.mouse.click(cocoxPoint.x,cocoxPoint.y);

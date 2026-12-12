@@ -518,7 +518,7 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 /* Return to port stays at the existing HUD anchor and sizes to its label. */
 #app.hud-nautical .world-command { width: max-content; max-width: calc(100% - 2 * var(--hud-edge)); }
 #app.hud-nautical .world-command #returnLobby {
-  width: auto; flex: none; height: 44px; min-height: 44px; padding: 0 12px;
+  width: auto; flex: none; height: 44px; min-height: max(44px,calc(44.1px / var(--mare-hud-scale,1))); padding: 0 12px;
   align-items: center; justify-content: center; gap: 7px; white-space: nowrap;
   font: 600 13px/1.2 var(--glass-type); color: #edece8; text-transform: none;
 }
@@ -533,7 +533,7 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 #app.hud-nautical .world-command #returnLobby:active { border-color: var(--glass-gold); background: #383024; color: #ffebbc; }
 
 /* The outer map button follows the channel; only the slim inner label is painted. */
-#app.hud-nautical .location-heading { max-width: min(300px,calc(100vw - 72px)); }
+#app.hud-nautical .location-heading { min-height: max(44px,calc(44.1px / var(--mare-hud-scale,1))); max-width: min(300px,calc(100vw - 72px)); }
 #app.hud-nautical .chat-discord-link {
   position: fixed; z-index: var(--rpg-z-hud);
   inset: var(--channel-top) auto auto calc(var(--channel-left) + var(--location-width,160px) + 3px);

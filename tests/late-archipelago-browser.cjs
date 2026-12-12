@@ -48,7 +48,7 @@ source=source.replace(hook,`  window.__lateQA={paused:true,stepping:false,
    assert(bounds&&bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=view.width+1&&bounds.y+bounds.height<=view.height+1,'dialog fits the viewport');
    assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'content has no horizontal overflow');
   };
-  await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__lateQA);
+  await page.addLocatorHandler(page.locator('[data-kaizoku-guide=skip]'),button=>button.click());await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__lateQA);
   await page.locator('#characterName').fill('Mares QA');await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();await ready();
   await page.evaluate(()=>{__lateQA.stop();__lateQA.fixture(180,true);});
   for(const [id,type,level,region]of cases){
@@ -65,7 +65,7 @@ source=source.replace(hook,`  window.__lateQA={paused:true,stepping:false,
    assert(route.includes(type==='hawkins'?'Basil Hawkins':type==='x-drake'?'X Drake':type==='little-oars-jr'?'Little Oars Jr.':type[0].toUpperCase()+type.slice(1)));
    await page.evaluate(()=>__lateQA.open('map'));await page.locator('#closePanel').click();
    if(id.endsWith('-01')||id==='sabaody-04'){
-    await page.evaluate(()=>__lateQA.stage());await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');
+    await page.evaluate(()=>__lateQA.stage());await page.waitForFunction(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return v?.state==='ready'&&v.displayed?.exact===true&&v.preparation?.essentialReady===true;});
     if(id==='sabaody-04'){
      await page.evaluate(()=>{const q=__lateQA;q.damage(q.world.mobs[0],1);for(let i=0;i<5;i++)q.step(.05);});
      const transformed=await page.evaluate(()=>{const q=__lateQA,m=q.world.mobs[0];return {form:MareSabaodyMonsters.form(m,q.world.time,.18),height:q.height(m)};});

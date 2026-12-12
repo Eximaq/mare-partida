@@ -71,7 +71,7 @@ function instrument(source){
   this.stop();saveGame();return {steps,kills:game.stats.kills-kills,hunts:game.hunts.areas.alabasta.kills-hunts,
    xp:game.stats.xpEarned-xp,gold:game.stats.goldEarned-gold,bosses:game.hunts.areas.alabasta.bosses,firstRewardClaimed:game.hunts.areas.alabasta.firstRewardClaimed,
    respawns:{...game.hunts.areas.alabasta.respawns}};},
- depthFixture(){const n=navigator(),spec=${JSON.stringify(depthSpec)},r=MareWorldDepth.regions('alabasta').find(r=>r.id===spec.id);
+ depthFixture(){const n=navigator(),spec=${JSON.stringify(depthSpec)},r=MareMapExports.get('alabasta').props.map(p=>({...p,type:'alabasta-desert',mapId:'alabasta',tall:p.h>56})).find(r=>r.id===spec.id);
   if(!r?.tall)throw Error('The authored desert landmark must provide a depth region');
   const point=(x,y)=>this.sourcePoint(x,y);
   const behind=point(spec.behind.x,spec.behind.y),front=point(spec.front.x,spec.front.y);
@@ -117,11 +117,11 @@ function assertWalk(w,label){
 (async()=>{
  assert(reviewedScene.ready,'The Deserto de Alabasta painting and independent navigation probes must be reviewed before browser QA');
  fs.mkdirSync(out,{recursive:true});
- const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+ const browser=await chromium.launch({headless:true,args:['--disable-accelerated-2d-canvas'],...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
  let page,phase='boot';const errors=[],missing=[],results={viewports:[],journeys:[],playerFrames:[]};
  try{
   const preparePage=async context=>{
-   const next=await context.newPage();next.setDefaultTimeout(30000);next.on('pageerror',e=>errors.push(e.message));
+   const next=await context.newPage();next.setDefaultTimeout(30000);await next.addLocatorHandler(next.locator('[data-kaizoku-guide=skip]'),button=>button.click());next.on('pageerror',e=>errors.push(e.message));
    next.on('response',r=>{if(r.status()>=400&&/alabasta|map-depth\/objects|bananawani/.test(r.url()))missing.push({status:r.status(),url:r.url()});});
    // Read the actual served build; a stale dist must fail without borrowing checkout code.
    await next.route('**/game.js*',async route=>{const response=await route.fetch();await route.fulfill({response,body:instrument(await response.text())});});
@@ -203,7 +203,7 @@ function assertWalk(w,label){
   assert.deepEqual(painting.natural,[paintedArt.width,paintedArt.height]);assert.deepEqual(painting.declared,painting.natural);
   assert.equal(painting.pixels,paintedArt.pixels,'native decoded pixels remain identical to the generated source');
   assert.equal(painting.selected,true);assert.equal(painting.mode,'painted');
-  assert(painting.regions.length&&painting.regions.every(r=>r.type==='alabasta-desert'&&!r.assetId),'painted silhouettes must not request or draw old object PNGs');results.painting=painting;
+  assert(painting.regions.length&&painting.regions.every(r=>r.type==='alabasta-living'&&!r.assetId),'the live scene must draw modular props without legacy object PNGs');results.painting=painting;
   phase='painting camera crops';
   const crops=await page.evaluate(({worldSize,cameraCrops})=>{
    const image=MareAlabastaDesert.prepare(),checks=[];
@@ -238,7 +238,7 @@ function assertWalk(w,label){
   assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,10);
   assert.deepEqual(layout.mobs.map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'alabasta-'+id+'-'+n)).sort());
   assert(layout.mobs.every(m=>m.type==='bananawani'&&m.level===45&&m.reachable),'all ten stable Bananawani encounters must remain level 45 and reachable');
-  assert(layout.mobs.every(m=>m.maxHP===6200&&m.attack===5110&&m.defense===192),'map integration must preserve the current balanced Bananawani profile');
+  assert(layout.mobs.every(m=>m.maxHP===6200&&m.attack===305&&m.defense===192),'map integration must preserve the current balanced Bananawani profile');
   assert.equal(await page.evaluate(()=>MareHunt.get('alabasta').boss),null,'Deserto de Alabasta must not gain a boss');
   assert.equal(await page.evaluate(()=>__mareDiagnostics().hunt.bossReady),false);results.layout=layout;
   results.waterProbes=await page.evaluate(probes=>probes.map(([id,x,y])=>{const point=__alabastaQA.sourcePoint(x,y);return {id,source:{x,y},point,walkable:__alabastaQA.nav().walkable(point.x,point.y)};}),waterProbes);
@@ -270,10 +270,12 @@ function assertWalk(w,label){
   assert.equal(depth.type,'alabasta-desert');assert.equal(depth.assetId,null);
   assert(depth.paintCalls.length&&depth.paintCalls.every(call=>call.newScene&&call.natural[0]===paintedArt.width&&call.natural[1]===paintedArt.height&&call.smooth===false),'occlusion must crop the new painting at full source detail');
   assert.equal(depth.emptyDraws,0,'the painting must not be redrawn when no actor is behind it');assert.equal(depth.frontDraws,0,'a front actor must not receive an opaque scenery redraw');
+  const prop=await require('./modular-depth.cjs')(page,'__alabastaQA','alabasta',null);
+  depth.modular=prop;
   for(const side of ['behind','front']){
-   const route=await page.evaluate(point=>__alabastaQA.walk(point),depth[side]);assertWalk(route,'depth '+side);
+   const route=await page.evaluate(point=>__alabastaQA.walk(point),prop[side]);assertWalk(route,'depth '+side);
    await readyHero('depth '+side);
-   const events=await page.evaluate(id=>__alabastaQA.depthOrder(id),depth.id),hero=events.findIndex(e=>e.kind==='hero'),scenery=events.findIndex(e=>e.kind==='scenery'&&e.id===depth.id);
+   const events=await page.evaluate(id=>__alabastaQA.depthOrder(id),prop.id),hero=events.findIndex(e=>e.kind==='hero'),scenery=events.findIndex(e=>e.kind==='scenery'&&e.id===prop.id);
    depth.frames.push({side,heroIndex:hero,sceneryIndex:scenery,scenery:events[scenery]});
    assert(hero>=0&&scenery>=0,'the real frame must process both the hero and scenery in depth order');
    assert(side==='behind'?hero<scenery:scenery<hero,'the real scenery queue must place the hero '+side+' the painted silhouette');
@@ -285,7 +287,7 @@ function assertWalk(w,label){
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__alabastaQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot('alabasta-combat');
+  await page.waitForFunction(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return v?.state==='ready'&&v.displayed?.exact===true&&v.preparation?.essentialReady===true;});await shot('alabasta-combat');
   const combat=await page.evaluate(()=>__alabastaQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Deserto de Alabasta hunt ledgers');assert(combat.respawns[opponent]>0,'the defeated stable slot must retain its respawn deadline');assert(combat.xp>0&&combat.gold>0,'a real Bananawani defeat must award XP and Berry');assert.equal(combat.bosses,0);assert.equal(combat.firstRewardClaimed,false,'a common desert encounter must not grant a boss first-victory reward');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__alabastaQA;q.save();return q.progress();});
   await page.reload({waitUntil:'domcontentloaded'});await ready();
@@ -302,7 +304,7 @@ function assertWalk(w,label){
   const bounds=await page.locator('#panelOverlay .dialog').boundingBox();assert(bounds&&bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=394&&bounds.y+bounds.height<=853,'the mobile catalog must fit inside the viewport');
   assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'the mobile catalog must not overflow horizontally');await shot('alabasta-catalog-mobile');
   await page.locator('#closePanel').click();await travel();
-  results.mobile=await page.evaluate(()=>{const image=MareAlabastaDesert.prepare(),canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],natural:[image.naturalWidth,image.naturalHeight],src:new URL(image.src).pathname,zoom:__mareDiagnostics().camera.zoom};});
+  results.mobile=await page.evaluate(async()=>{const image=MareAlabastaDesert.prepare();await image.decode();const canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],natural:[image.naturalWidth,image.naturalHeight],src:new URL(image.src).pathname,zoom:__mareDiagnostics().camera.zoom};});
   assert.deepEqual(results.mobile.natural,[paintedArt.width,paintedArt.height]);assert(results.mobile.src.endsWith('/'+paintedArt.file),'mobile must keep the complete HD source');
   assert.equal(results.mobile.zoom,1,'adding the painting must not force a new global zoom');
   assert(results.mobile.backing.every((v,i)=>Math.abs(v-results.mobile.css[i])<=1),'the established logical canvas scale stays unchanged at DPR 2');

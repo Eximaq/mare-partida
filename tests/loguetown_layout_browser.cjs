@@ -56,7 +56,7 @@ function instrument(source){
   const originalDraw=c.drawImage.bind(c);c.drawImage=function(image,...args){paintCalls.push({newScene:image===MareLoguetown.prepare(),natural:[image.naturalWidth,image.naturalHeight],smooth:this.imageSmoothingEnabled,quality:this.imageSmoothingQuality});return originalDraw(image,...args);};
   const covered=(r,p)=>{paintCalls=[];c.clearRect(0,0,48,120);c.save();c.translate(24-p.x,112-p.y);MareWorldDepth.draw(c,r,[{...p,visualHeight:74,visualWidth:74}]);c.restore();
    const pixels=c.getImageData(12,32,24,68).data;let count=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>0)count++;return count;};
-  for(const r of MareWorldDepth.regions('loguetown').filter(r=>r.tall)){
+  for(const r of MareMapExports.get('loguetown').props.map(p=>({...p,type:'loguetown',mapId:'loguetown',tall:p.h>56})).filter(r=>r.tall)){
    let behind=null,pixels=0;
    for(let y=r.base-8;y>Math.max(r.y+8,r.base-100)&&!behind;y-=8)for(let x=r.x+8;x<r.x+r.w-8&&!behind;x+=8){const p={x,y};
     if(n.walkable(x,y)&&MareWorld.occluded(p,[r],74,74)&&(pixels=covered(r,p))>40&&n.path(world.hero,p).length)behind=p;}
@@ -99,11 +99,11 @@ function assertWalk(w,label){
 
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
- const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+ const browser=await chromium.launch({headless:true,args:['--disable-accelerated-2d-canvas'],...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
  let page,phase='boot';const errors=[],missing=[],results={viewports:[],journeys:[],playerFrames:[]};
  try{
   const preparePage=async context=>{
-   const next=await context.newPage();next.setDefaultTimeout(30000);next.on('pageerror',e=>errors.push(e.message));
+   const next=await context.newPage();next.setDefaultTimeout(30000);await next.addLocatorHandler(next.locator('[data-kaizoku-guide=skip]'),button=>button.click());next.on('pageerror',e=>errors.push(e.message));
    next.on('response',r=>{if(r.status()>=400&&/loguetown|map-depth\/objects|sprites-combat-v2\/marinheiro|new-islands\/marinheiro/.test(r.url()))missing.push({status:r.status(),url:r.url()});});
    // Read the actual served build; a stale dist must fail without borrowing checkout code.
    await next.route('**/game.js*',async route=>{const response=await route.fetch();await route.fulfill({response,body:instrument(await response.text())});});
@@ -167,7 +167,7 @@ function assertWalk(w,label){
   const newResponse=await page.request.get(new URL(paintedArt.file,page.url()).href);assert.equal(newResponse.status(),200,'the new painting must ship in dist');
   assert.equal(checksum(await newResponse.body()),checksum(newBytes),'the shipped painting must match the complete source instead of a thumbnail or downscale');
   const painting=await page.evaluate(async()=>{
-   const image=MareLoguetown.prepare(),canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+   const image=MareLoguetown.prepare(),canvas=document.createElement('canvas');await image.decode();canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
    const c=canvas.getContext('2d');c.drawImage(image,0,0);const pixels=c.getImageData(0,0,canvas.width,canvas.height).data;
    const hash=await crypto.subtle.digest('SHA-256',pixels),hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
    return {src:new URL(image.src).pathname,natural:[image.naturalWidth,image.naturalHeight],declared:[MareLoguetownLayout.imageWidth,MareLoguetownLayout.imageHeight],pixels:hex,
@@ -178,7 +178,7 @@ function assertWalk(w,label){
   assert.deepEqual(painting.natural,[1448,1086]);assert.deepEqual(painting.declared,painting.natural);
   assert.equal(painting.pixels,paintedArt.pixels,'native decoded pixels remain identical to the generated source');
   assert.equal(painting.selected,true);assert.equal(painting.mode,'painted');
-  assert(painting.regions.length&&painting.regions.every(r=>r.type==='loguetown'&&!r.assetId),'painted silhouettes must not request or draw old object PNGs');results.painting=painting;
+  assert(painting.regions.length&&painting.regions.every(r=>r.type==='loguetown-living'&&!r.assetId),'the live scene must draw modular props without legacy object PNGs');results.painting=painting;
   phase='painting camera crops';
   const crops=await page.evaluate(()=>{
    const image=MareLoguetown.prepare(),checks=[];
@@ -225,10 +225,12 @@ function assertWalk(w,label){
   assert.equal(depth.type,'loguetown');assert.equal(depth.assetId,null);
   assert(depth.paintCalls.length&&depth.paintCalls.every(call=>call.newScene&&call.natural[0]===1448&&call.natural[1]===1086&&call.smooth&&call.quality==='high'),'occlusion must crop the new painting at full source detail');
   assert.equal(depth.emptyDraws,0,'the painting must not be redrawn when no actor is behind it');assert.equal(depth.frontDraws,0,'a front actor must not receive an opaque scenery redraw');
+  const prop=await require('./modular-depth.cjs')(page,'__loguetownQA','loguetown',null);
+  depth.modular=prop;
   for(const side of ['behind','front']){
-   const route=await page.evaluate(point=>__loguetownQA.walk(point),depth[side]);assertWalk(route,'depth '+side);
+   const route=await page.evaluate(point=>__loguetownQA.walk(point),prop[side]);assertWalk(route,'depth '+side);
    await readyHero('depth '+side);
-   const events=await page.evaluate(id=>__loguetownQA.depthOrder(id),depth.id),hero=events.findIndex(e=>e.kind==='hero'),scenery=events.findIndex(e=>e.kind==='scenery'&&e.id===depth.id);
+   const events=await page.evaluate(id=>__loguetownQA.depthOrder(id),prop.id),hero=events.findIndex(e=>e.kind==='hero'),scenery=events.findIndex(e=>e.kind==='scenery'&&e.id===prop.id);
    depth.frames.push({side,heroIndex:hero,sceneryIndex:scenery,scenery:events[scenery]});
    assert(hero>=0&&scenery>=0,'the real frame must process both the hero and scenery in depth order');
    assert(side==='behind'?hero<scenery:scenery<hero,'the real scenery queue must place the hero '+side+' the painted silhouette');
@@ -240,7 +242,7 @@ function assertWalk(w,label){
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__loguetownQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot('loguetown-layout-combat');
+  await page.waitForFunction(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return v?.state==='ready'&&v.displayed?.exact===true&&v.preparation?.essentialReady===true;});await shot('loguetown-layout-combat');
   const combat=await page.evaluate(()=>__loguetownQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Loguetown hunt ledgers');assert(combat.respawns[opponent]>0,'the defeated stable slot must retain its respawn deadline');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__loguetownQA;q.save();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.loguetown.kills,respawns:{...q.game.hunts.areas.loguetown.respawns}};});
   await page.reload({waitUntil:'domcontentloaded'});await ready();
@@ -257,7 +259,7 @@ function assertWalk(w,label){
   const bounds=await page.locator('#panelOverlay .dialog').boundingBox();assert(bounds&&bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=394&&bounds.y+bounds.height<=853,'the mobile catalog must fit inside the viewport');
   assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'the mobile catalog must not overflow horizontally');await shot('loguetown-layout-catalog-mobile');
   await page.locator('#closePanel').click();await travel();
-  results.mobile=await page.evaluate(()=>{const image=MareLoguetown.prepare(),canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],natural:[image.naturalWidth,image.naturalHeight],src:new URL(image.src).pathname,zoom:__mareDiagnostics().camera.zoom};});
+  results.mobile=await page.evaluate(async()=>{const image=MareLoguetown.prepare();await image.decode();const canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],natural:[image.naturalWidth,image.naturalHeight],src:new URL(image.src).pathname,zoom:__mareDiagnostics().camera.zoom};});
   assert.deepEqual(results.mobile.natural,[1448,1086]);assert(results.mobile.src.endsWith('/'+paintedArt.file),'mobile must keep the complete HD source');
   assert.equal(results.mobile.zoom,1,'adding the painting must not force a new global zoom');
   assert(results.mobile.backing.every((v,i)=>Math.abs(v-results.mobile.css[i])<=1),'the established logical canvas scale stays unchanged at DPR 2');
