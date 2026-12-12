@@ -13,18 +13,18 @@ async function verifyCrewIconRendering(sources) {
   const check = (name, action) => {try {action(); results.push({name,ok:true});} catch (error) {results.push({name,ok:false,error:error.message});}};
   const assert = (value, message) => {if(!value)throw new Error(message);};
   const expectedProfessions = [
-    ['doctor','Médico','infirmary','profession-doctor.png'],
-    ['command','Oficial de Comando','command','profession-command.png'],
-    ['cook','Cozinheiro','galley','profession-cook.png'],
-    ['carpenter','Carpinteiro','workshop','profession-carpenter.png'],
-    ['navigator','Navegador','navigation','profession-navigator.png']
+    ['doctor','Médico','infirmary','profession-doctor.webp'],
+    ['command','Oficial de Comando','command','profession-command.webp'],
+    ['cook','Cozinheiro','galley','profession-cook.webp'],
+    ['carpenter','Carpinteiro','workshop','profession-carpenter.webp'],
+    ['navigator','Navegador','navigation','profession-navigator.webp']
   ];
   const dir='assets/ui/icon-refresh-20261205/';
   const scope = {};
   const document = {activeElement:null,visibilityState:'visible'};
   new Function('globalThis','document','setInterval','clearInterval','module','require',sources.flag+'\n'+sources.ui)(scope,document,()=>0,()=>{},undefined,undefined);
   const ui=scope.MareCrewUI;
-  const choices=expectedProfessions.map(([id,name,facility])=>({id,name,facility,benefit:'Benefício profissional',benefitEffect:'benefício',material:{id:'surgery-manual-pages',name:'Páginas do Manual de Cirurgia',icon:'assets/ui/crew/professional-surgery-manual-pages.png'}}));
+  const choices=expectedProfessions.map(([id,name,facility])=>({id,name,facility,benefit:'Benefício profissional',benefitEffect:'benefício',material:{id:'surgery-manual-pages',name:'Páginas do Manual de Cirurgia',icon:'assets/ui/crew/professional-surgery-manual-pages.webp'}}));
   const objectives=[
     {id:'hunt',title:'Caçada',description:'Derrote monstros.',xp:250},
     {id:'boss',title:'Chefe',description:'Derrote o chefe.',xp:200},
@@ -51,14 +51,14 @@ async function verifyCrewIconRendering(sources) {
     for(const [,,,file] of expectedProfessions)assert(sources.has(dir+file),'Selection missing '+file);
   });
   check('legacy commander resolves to command art',()=>{
-    assert(glyphs(ui.contracts({...profession,profession:'commander'})).includes(dir+'profession-command.png'),'Legacy commander alias lost');
+    assert(glyphs(ui.contracts({...profession,profession:'commander'})).includes(dir+'profession-command.webp'),'Legacy commander alias lost');
   });
   check('professional boss, war and hunt have distinct art',()=>{
     const html=ui.contracts(profession),actual=['hunt','boss','war'].map(id=>objectSource(html,id,'data-professional-contract'));
-    const expected=[dir+'objective-hunt.png',dir+'objective-boss.png',dir+'objective-war.png'];
+    const expected=[dir+'objective-hunt.webp',dir+'objective-boss.webp',dir+'objective-war.webp'];
     assert(actual.every((path,index)=>path===expected[index]),'Unexpected objective art: '+JSON.stringify(actual));
     assert(new Set(actual).size===3,'Boss, war and hunt cannot share one image');
-    assert(objectSource(html,'collection','data-professional-contract')==='assets/ui/crew/professional-surgery-manual-pages.png','Existing material icon was changed');
+    assert(objectSource(html,'collection','data-professional-contract')==='assets/ui/crew/professional-surgery-manual-pages.webp','Existing material icon was changed');
   });
   const missions=[['kills','Caçada'],['bosses','Chefes'],['kingdom-war','Guerra dos Reinos']].map(([type,title])=>({id:type,type,title,description:title,progress:0,target:1,xp:100,coins:10,endsAt:'2026-12-08T00:00:00Z',completedAt:null}));
   const group={id:'crew-fixture',name:'Tripulação dos Ícones',tag:'ICON',role:'member',level:1,xp:0,levelStartXp:0,nextLevelXp:100,capacity:12,memberCount:5,treasury:1000,flag:'0'.repeat(1024),shipAppearance:'classic',policy:'open',minLevel:1,facilities:{hull:1,infirmary:1,galley:1,command:1,workshop:1,navigation:1,warehouse:1},benefits:{doctor:0,command:0,cook:0,carpenter:0,navigator:0},projects:[],missions,members:expectedProfessions.map(([id,name])=>({id,name,role:'member',classId:'sword',factionId:'pirate',level:20,online:false,power:10,contribution:0,profession:{id,level:1},actions:{}}))};
@@ -80,20 +80,20 @@ async function verifyCrewIconRendering(sources) {
   click({crewView:'missions'});
   check('collective missions use matching distinct objective art',()=>{
     const actual=['kills','bosses','kingdom-war'].map(id=>objectSource(body.innerHTML,id,'data-crew-mission'));
-    assert(JSON.stringify(actual)===JSON.stringify([dir+'objective-hunt.png',dir+'objective-boss.png',dir+'objective-war.png']),'Unexpected collective mission art: '+JSON.stringify(actual));
+    assert(JSON.stringify(actual)===JSON.stringify([dir+'objective-hunt.webp',dir+'objective-boss.webp',dir+'objective-war.webp']),'Unexpected collective mission art: '+JSON.stringify(actual));
   });
   click({crewView:'ship'});
   check('seven ship facilities use images separate from professions',()=>{
     const expected=['hull','infirmary','galley','command','workshop','navigation','warehouse'];
     const actual=expected.map(id=>objectSource(body.innerHTML,id,'data-crew-facility'));
-    for(let i=0;i<expected.length;i++)assert(actual[i]===dir+'facility-'+expected[i]+'.png','Facility '+expected[i]+' missing its own image');
+    for(let i=0;i<expected.length;i++)assert(actual[i]===dir+'facility-'+expected[i]+'.webp','Facility '+expected[i]+' missing its own image');
     assert(new Set(actual).size===7,'Facility images repeat');
   });
   for(const id of ['hull','infirmary','galley','command','workshop','navigation','warehouse']){
     click({crewFacility:id});
     check('selected facility detail uses own art: '+id,()=>{
       const heading=body.innerHTML.match(/<section class="crew-card crew-ship-detail"><h3>([\s\S]*?)<\/h3>/)?.[1]||'';
-      assert(glyphs(heading).includes(dir+'facility-'+id+'.png'),'Detail missing facility art for '+id);
+      assert(glyphs(heading).includes(dir+'facility-'+id+'.webp'),'Detail missing facility art for '+id);
     });
   }
   controller.close();

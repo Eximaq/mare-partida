@@ -4,9 +4,9 @@ const {loadReal,draw,region}=require('./helpers/kingdom-war-render-harness.cjs')
 let pending;
 const scene=()=>pending||(pending=loadReal());
 
-test('the integrated bastion loads its five original PNGs and every independent depth object',async()=>{
+test('the integrated bastion loads its five scenery sheets and every independent depth object',async()=>{
   const s=await scene();assert.equal(s.renderer.state(),'ready');
-  assert.deepEqual([...new Set(s.loaded)].sort(),['details','materials','nature','props','structures'].map(p=>'assets/kingdom-war/bastion/'+p+'.png').sort());
+  assert.deepEqual([...new Set(s.loaded)].sort(),['details','materials','nature','props','structures'].map(p=>'assets/kingdom-war/bastion/'+p+(p==='materials'?'.png':'.webp')).sort());
   for(const source of s.art.objects.filter(p=>p.layer!=='ground')){
     const p=s.renderer.props().find(p=>p.id===source.id);assert.ok(p,'original object missing from depth queue: '+source.id);
     assert.equal(p.anchorY,source.base,'rendering must keep the physical foot anchor');

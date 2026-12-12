@@ -12,7 +12,7 @@
     const n=regions.findIndex(([idx])=>W.islands[idx].id===id);
     if(n<0)return '';
     const [x,y,r,b]=coastBoxes[n];
-    return '<span class="war-coast" aria-hidden="true" style="left:'+x/1536*100+'%;top:'+y/1024*100+'%;width:'+(r-x)/1536*100+'%;height:'+(b-y)/1024*100+'%;--coast:url(assets/ui/war-v4/coast-'+n+'.png)"></span>';
+    return '<span class="war-coast" aria-hidden="true" style="left:'+x/1536*100+'%;top:'+y/1024*100+'%;width:'+(r-x)/1536*100+'%;height:'+(b-y)/1024*100+'%;--coast:url(assets/ui/war-v4/coast-'+n+'.webp)"></span>';
   }
   const shortNames={conomi:'Arlong Park','rare-animals':'Ilha dos Animais Raros'};
   const perkNames={defense:'defesa',hp:'vida máx.',drop:'mult. drop',attack:'ataque',energy:'energia máx.',combatXp:'XP de combate',skillDamage:'dano de habilidades'};
@@ -82,6 +82,7 @@
         const phase={contestada:'Em disputa',garrison:'Preparando defesa',dominated:'Dominada',free:'Ilha livre'}[stage];
         const faction=String(owner?.faction??'neutral').replace(/[^a-z_-]/g,'');
         const perk=mapBenefit(i),name=shortNames[i.id]??i.name,crewName=owner?(owner.tag?'['+owner.tag+'] ':'')+owner.name:'';
+        const perkIcon=i.benefit==='xp'?'assets/ui/items-approved/item-247.webp':i.benefit==='drop'?'assets/ui/items-approved/item-248.webp':'assets/ui/war-v4/perk-'+i.benefit+'.webp';
         const guards=islandGuards(state);
         let entry=islandNodes.get(i.id);
         if(!entry){
@@ -97,8 +98,8 @@
         const faces=guards.length?'<span class="war-island-garrison">'+guards.slice(0,3).map(p=>'<span class="war-island-defender" title="'+esc(p.name)+'">'+avatar(p)+'<span>'+esc(p.name)+'</span></span>').join('')+
           (guards.length>3?'<b class="war-garrison-more">+'+(guards.length-3)+'</b>':'')+'</span>':'';
         node.innerHTML=(owner?'<span class="war-owner" title="'+esc(crewName)+'"><span class="war-owner-identity">'+flag(owner.flag)+'<b class="war-owner-name">'+esc(crewName)+'</b></span>'+
-          '<span class="war-owner-faction"><img src="assets/ui/faction-emblems/'+faction+'.png" alt="" width="16" height="16" decoding="async">'+esc(factions[faction]??'Tripulação')+'</span></span>':'<span class="war-owner war-owner-free">Ilha livre</span>')+
-          faces+'<span class="war-pin" aria-hidden="true"><span class="war-island-name">'+esc(name)+'</span><span class="war-island-perk"><img alt="" src="assets/ui/war-v4/perk-'+i.benefit+'.webp" decoding="async">'+esc(perk)+'</span>'+
+          '<span class="war-owner-faction"><img src="assets/ui/faction-emblems/'+faction+'.webp" alt="" width="16" height="16" decoding="async">'+esc(factions[faction]??'Tripulação')+'</span></span>':'<span class="war-owner war-owner-free">Ilha livre</span>')+
+          faces+'<span class="war-pin" aria-hidden="true"><span class="war-island-name">'+esc(name)+'</span><span class="war-island-perk"><img alt="" src="'+perkIcon+'" decoding="async">'+esc(perk)+'</span>'+
           (stage==='contestada'||stage==='garrison'?'<span class="war-island-state">'+esc(phase)+'</span>':'')+'</span>';
       }
     }
@@ -444,6 +445,7 @@
             warmedForms.add(effectKey);
             if(root.MareRankA?.has(actor.fruitId))void root.MareRankA.preload(actor.fruitId);
             void root.MarePeerFruitArt?.preload(actor.fruitId);
+            if(root.MareFruitBodyAura?.has?.(actor.fruitId))void root.MareFruitBodyAura.preload?.(actor.fruitId);
           }
         }
         render();

@@ -8,7 +8,7 @@ const catalog = require('../item-catalog.js').create({
   haki: require('../haki-system.js'), akuma: require('../akuma-system.js'),
   hakiProgression: require('../haki-progression.js'),
 });
-const approved = key => `assets/ui/items-approved/${key}.png`;
+const approved = key => `assets/ui/items-approved/${key}.webp`;
 const regionalIcons = Object.fromEntries([
   'poneglyph-aurora','poneglyph-pluton','poneglyph-poseidon',
   'poneglyph-justica-silenciada','poneglyph-almas-perdidas',
@@ -18,9 +18,9 @@ const regionalIcons = Object.fromEntries([
   'material-essencia-alma-errante','material-nucleo-magnetico','material-pena-fenix',
 ].map((name, index) => [262 + index, `assets/ui/regional-relics/${name}.webp`]));
 const visualIcons = {
-  187:'assets/skins/visual-completo/zoro/icon-96.png',
-  246:'assets/skins/visual-completo/luffy/icon.png',
-  251:'assets/skins/visual-completo/coby/icon.png',
+  187:'assets/skins/visual-completo/zoro/icon-96.webp',
+  246:'assets/skins/visual-completo/luffy/icon.webp',
+  251:'assets/skins/visual-completo/coby/icon.webp',
 };
 function gameRenderer(registry) {
   const game = fs.readFileSync(require.resolve('../game.js'),'utf8');
@@ -130,7 +130,7 @@ test('an incomplete real registry keeps known artwork and uses placeholders for 
   const registry=vm.createContext({MareItemArtData:{keys:['item-0'],aliases:{0:'item-0'},legacy:{}}});
   vm.runInContext(fs.readFileSync(require.resolve('../item-art.js'),'utf8'),registry);
   const context=gameRenderer(registry.MareItemArt);
-  assert.match(context.renderItem(0,'Espada',true),/src="assets\/ui\/items-approved\/item-0\.png"/);
+  assert.match(context.renderItem(0,'Espada',true),/src="assets\/ui\/items-approved\/item-0\.webp"/);
   for (const key of [1,67,'potion','mana-potion','material','unregistered-item']) {
     assertPlaceholder(context.renderItem(key,'Item',true),'Item');
   }
@@ -163,8 +163,8 @@ test('the actual transfer-medal purchase confirmation uses approved art without 
       model=describe();markup=require('../ui-system.js').confirmation({title,message,acceptLabel,danger,model});
     }});
   vm.runInContext(source.slice(start,end)+'\nconfirmTransferMedalPurchase();',context);
-  assert.equal(model.subject.icon,'assets/ui/items-approved/item-261.png');
-  assert.match(markup,/src="assets\/ui\/items-approved\/item-261\.png"/);
+  assert.equal(model.subject.icon,'assets/ui/items-approved/item-261.webp');
+  assert.match(markup,/src="assets\/ui\/items-approved\/item-261\.webp"/);
   assert.equal(model.costs[0].needed,50000);
   assert.equal(JSON.stringify(state),before);
   assert.equal(JSON.stringify(catalog.items),catalogBefore);

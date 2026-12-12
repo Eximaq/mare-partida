@@ -11,7 +11,7 @@ import {assertSocialContactAllowed} from './social-contacts.js';
 import {assertColiseuAllowed} from './coliseu.js';
 import {assertKingdomWarAllowed} from './kingdom-war.js';
 import {hakiView} from './haki.js';
-import {publicAttackPose,publicRecentAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicRecentAttackPoses,publicFruitVisual,publicTalentVisual,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
 import {chroniclesMembership} from './chronicles-store.js';
@@ -198,6 +198,7 @@ async function finish(c:PoolClient,room:any,now:Date,reason:string,winnerId:stri
  if(room.phase==='finished')return;
  await consume(c,room);
  for(const actor of Object.values(room.actors??{}) as any[]){
+  E.flushRecovery(actor.battle,now.getTime(),{force:true});
   const saved=room.returns[actor.id],b=structuredClone(saved.battle),w=structuredClone(saved.world);
   E.cancel(b);E.resetHaki(b);b.auto=false;delete b.duelInstanceId;
   b.potionReadyAt=Math.max(b.potionReadyAt??0,actor.battle.potionReadyAt??0);
@@ -297,7 +298,7 @@ function publicActor(actor:any,room:any,now:Date){
  return {id:actor.id,name:actor.name,classId:actor.classId,factionId:actor.factionId,level:actor.level,...actor.outfit,
   displayTitle:actor.displayTitle,hierarchyTier:actor.hierarchyTier??null,hp:Math.max(0,b.hp),maxHp:stats.maxHP,energy:Math.max(0,b.energy),maxEnergy:stats.maxEnergy,
   connected:true,world,instanceId:room.id,attackPose:pose,attackPoses:publicRecentAttackPoses(b,world,actor.classId),action:pose?'attack':actor.hero.moving?'move':'idle',
-  fruitId:actor.fruitId??null,zoanTransformed:b.fruit?.transformed===true,fruitVisual:publicFruitVisual(b,world),
+  fruitId:actor.fruitId??null,zoanTransformed:b.fruit?.transformed===true,fruitVisual:publicFruitVisual(b,world),talentVisual:publicTalentVisual(b,world),
   haki:b.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null,
   combatEvents:visualEvents(b,now.getTime()),projectiles:visualProjectiles(b)};
 }

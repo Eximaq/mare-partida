@@ -52,7 +52,7 @@
       $('hudHierarchyTier').textContent=valid?String(tier):'';
        globalThis.MareUI?.setFactionLabel($('hudFactionName'),faction);
       if(valid){const visual=MareHierarchy.art(faction,tier);art.setAttribute('src',visual.plaque);art.dataset.faction=faction;if(badge){badge.style.backgroundImage='url("'+visual.sheet+'")';badge.style.backgroundPosition=visual.x+'% '+visual.y+'%';badge.dataset.rankArt=visual.id;}}
-      if(titles){emblem.setAttribute('src','assets/ui/faction-emblems/'+faction+'.png');emblem.setAttribute('alt',$('hudFactionName').textContent);}
+      if(titles){emblem.setAttribute('src','assets/ui/faction-emblems/'+faction+'.webp');emblem.setAttribute('alt',$('hudFactionName').textContent);}
       fitName();
     }
     for(const [id,value,max]of [['miniHP',data.hp,data.maxHP],['miniEnergy',data.energy,data.maxEnergy],['miniXP',data.xp,data.neededXP]]){
