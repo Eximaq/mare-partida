@@ -21,6 +21,8 @@ jobs:
           node-version-file: '.node-version'
       - name: Instalar dependências dos testes
         run: npm ci --ignore-scripts
+      - name: Compilar os esquemas usados nos testes de movimento
+        run: npm run build --workspace @mare/shared
       - name: Instalar dependência da verificação de imagens
         run: python3 -m pip install -r tools/requirements-image-formats.txt
       - name: Validar sintaxe

@@ -3117,7 +3117,8 @@
     }
     const revision=focused&&inventoryViewKey!=null?inventoryViewKey:ONLINE_GAME.data.online.state.version;
     const potionState=currentPanel==='inventory'&&selectedItem?.startsWith('virtual-')?getDerived():null;
-    return JSON.stringify([currentPanel,repairCondition,potionState&&game.hp>=potionState.maxHP,potionState&&game.energy>=potionState.maxEnergy,ONLINE_GAME.busy,!!ONLINE_GAME.pending,ONLINE_GAME.controlled,ONLINE_GAME.available])+revision;
+    const resetAllowedHere=currentPanel==='inventory'&&inPointResetPort();
+    return JSON.stringify([currentPanel,repairCondition,resetAllowedHere,potionState&&game.hp>=potionState.maxHP,potionState&&game.energy>=potionState.maxEnergy,ONLINE_GAME.busy,!!ONLINE_GAME.pending,ONLINE_GAME.controlled,ONLINE_GAME.available])+revision;
   }
   function syncOnlineGame(){
     syncOnlinePvpSelection();
@@ -4377,8 +4378,11 @@
     const def=itemBase(item),eq=hasEquipped(item),id=escapeHTML(item.id),classLabel=['visual_completo_luffy','visual_completo_coby'].includes(def.id)?'Todas as classes':'Exclusivo de Espadachim';
     return '<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon">'+itemIcon(item.def,def.name)+'</div><div><h3>'+escapeHTML(def.name)+'</h3><small>Visual Completo · '+classLabel+'</small></div></div><p class="op-cosmetic-scope">Cosmético — altera apenas a aparência</p><div class="op-detail-box"><p>'+escapeHTML(def.description)+'</p></div><div class="op-item-actions">'+(eq?'<button type="button" class="op-action primary" data-unequip="visual_completo" '+(game.inventory.length>=BAG_CAPACITY?'disabled':'')+'>RETIRAR</button>':'<button type="button" class="op-action primary" data-equip="'+id+'" '+(MareVisualCompleto.canEquip(game,def)?'':'disabled')+'>EQUIPAR</button>')+'<button type="button" class="op-action secondary" data-inv-lock="'+id+'">'+(item.locked?'DESBLOQUEAR':'BLOQUEAR')+'</button></div></div>';
   }
+  function inPointResetPort(){
+    return scene==='lobby'&&(!ONLINE_GAME||ONLINE_GAME.data?.online.world?.mapId==='lobby'&&ONLINE_GAME.data?.online.world?.area===null);
+  }
   function pointResetStatus(itemId){
-    const inPort=scene==='lobby'&&(!ONLINE_GAME||ONLINE_GAME.data?.online.world?.mapId==='lobby'&&ONLINE_GAME.data?.online.world?.area===null);
+    const inPort=inPointResetPort();
     const plan=MarePointReset.inspect(game,itemId,itemDefs,{inPort});
     let message=plan.message;
     if(!message&&ONLINE_GAME&&(!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending))message='Aguarde a sincronização do personagem.';
@@ -4392,7 +4396,7 @@
   }
   function pointResetSummary(itemId){
     const plan=pointResetStatus(itemId);
-    return {title:plan.definition?.name||'Redistribuir pontos',acceptLabel:'USAR 1 ITEM',
+    return {title:plan.definition?.name||'Redistribuir pontos',acceptLabel:'USAR 1 ITEM',reviewOnChange:true,
       subject:{name:plan.definition?.name||'Item indisponível',icon:MareItemArt.path(null,plan.definition)||plan.definition?.icon_path},
       costs:[{name:plan.definition?.name||'Consumível',icon:MareItemArt.path(null,plan.definition)||plan.definition?.icon_path,needed:1,available:plan.quantity||0,remaining:Math.max(0,(plan.quantity||0)-1)}],
       changes:[{name:'Pontos investidos',before:plan.refund||0,after:0},{name:'Pontos disponíveis',before:plan.available||0,after:plan.total||0}],
@@ -4795,7 +4799,16 @@
         if(busy||closed)return;
         // Revalidate the current operation once; ordinary background updates do not
         // require another confirmation. Actual eligibility errors still stop it.
-        if(describe){model=describe();if(model.error){paint();overlay.querySelector('[data-confirm-cancel]').focus();return;}}
+        if(describe){
+          const previous=model;
+          model=describe();
+          if(model.error){paint();overlay.querySelector('[data-confirm-cancel]').focus();return;}
+          if(previous.reviewOnChange&&previous.fingerprint!==model.fingerprint){
+            paint('Os dados foram atualizados. Confira os pontos antes de confirmar novamente.');
+            overlay.querySelector('[data-confirm-cancel]').focus();
+            return;
+          }
+        }
         busy=true;const card=overlay.querySelector('.confirmation-card');card.setAttribute('aria-busy','true');for(const b of card.querySelectorAll('button'))b.disabled=true;overlay.querySelector('[data-confirm-accept]').textContent='PROCESSANDO…';
         try{const result=await accept();busy=false;if(result===false){if(describe)model=describe();paint('A operação não foi concluída. Confira o aviso e revise os dados.');overlay.querySelector('[data-confirm-cancel]').focus();}else close();}
         catch(error){busy=false;paint('Não foi possível concluir a operação. Confira o estado antes de tentar novamente.');overlay.querySelector('[data-confirm-cancel]').focus();console.error('Falha na operação confirmada:',error);}

@@ -29,7 +29,7 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
    return route.fulfill({status:204,body:''});
   });await page.goto('https://kaizoku.test/');
   await page.addScriptTag({content:'globalThis.MareArchipelago='+JSON.stringify({islands:require('../archipelago.js').islands})+';'});
-  for(const file of [...fruitScripts,'ui-system.js','achievement-system.js','ultimate-system.js','talent-system.js','forge-system.js','haki-progression.js','haki-system.js','inventory-batch.js','cp9-monsters.js','thriller-monsters.js','sabaody-monsters.js','prepared-dungeon-bosses.js','boss-dungeon-system.js','sword-compendium.js','compendium-ui.js','notification-system.js','profession-panel.js'])await page.addScriptTag({path:path.join(root,file)});
+  for(const file of ['awakening-catalog.js','awakening-system.js',...fruitScripts,'ui-system.js','achievement-system.js','ultimate-system.js','talent-system.js','forge-system.js','haki-progression.js','haki-system.js','inventory-batch.js','cp9-monsters.js','thriller-monsters.js','sabaody-monsters.js','prepared-dungeon-bosses.js','boss-dungeon-system.js','sword-compendium.js','compendium-ui.js','notification-system.js','profession-panel.js'])await page.addScriptTag({path:path.join(root,file)});
   assert.deepEqual(errors,[],'the production rules must initialize before testing counters');
   await page.addScriptTag({content:`(()=>{
    const $=id=>document.getElementById(id),itemDefs=${JSON.stringify(defs)},listeners=new Set();
