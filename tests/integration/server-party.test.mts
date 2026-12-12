@@ -32,7 +32,11 @@ test('party acceptance, capacity, consent and same authoritative instance for 2/
 
 async function activity(a:any,all:any[],kind='hunt',destination='dawn'){
  await a.doit('party.prepare',{kind,destination});const nonce=(await a.read()).party.group.preparation.nonce;
- for(const w of all)await w.doit('party.ready',{nonce,ready:true});await a.doit('party.start',{nonce});
+ for(const w of all)await w.doit('party.ready',{nonce,ready:true});
+ // Each connected client normally polls frames while its peers confirm.
+ // A slow sequential setup can outlive the 10 s presence window on CI.
+ await Promise.all(all.map(w=>w.frame()));
+ await a.doit('party.start',{nonce});
  for(const w of all){const full=await w.read(),frame=await (w as any).frame();assert.equal(frame.version,full.state.version);assert.deepEqual(frame.battle.mobs,full.battle.mobs);assert.deepEqual(frame.partyMotion.group.activity,full.party.group.activity);}
 
 }

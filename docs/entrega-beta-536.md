@@ -4,13 +4,23 @@ A entrega reúne cliente, API e migrações. A publicação estática do site so
 
 ## Conferência do banco
 
+**Primeiro identifique a sequência usada pela instalação.** Há pacotes históricos separados com `0163_character_rename.sql` e `0164_prison_daily_reference.sql`. Se esses nomes existirem na instalação, a pasta de migrações do Git não é a pasta da beta. Nunca renumere os recibos gravados. O operador pode conferir os nomes e SHA-256 com a consulta de leitura abaixo, dentro do fluxo de manutenção já autorizado.
+
+```sql
+BEGIN READ ONLY;
+SELECT name, checksum FROM mare_meta.schema_migrations ORDER BY name;
+ROLLBACK;
+```
+
+Em uma sequência própria, preserve a pasta SQL original e compare cada arquivo com o respectivo recibo. Use a ordem da instalação somente após verificar a última migração. O ensaio local com histórico até 0164 simulou três adições em 0165 a 0167. A numeração intermediária foi reconstruída e carece de confirmação na origem. A assinatura de mapas da cópia da beta difere da assinatura de destino de 0139. Antes de usar o ajuste do retorno semanal, verifique a regra carregada pela API candidata e o retorno de uma partida de teste. Mantenha a troca bloqueada se houver divergência.
+
 Com a API candidata compilada e a configuração de migração já disponível ao operador, execute a consulta abaixo no ambiente da versão candidata. A consulta exige um histórico existente. Ela abre uma transação somente leitura e retorna apenas nomes e SHA-256 das migrações aplicadas e pendentes.
 
 ```sh
 node apps/game-server/dist/migrate-cli.js --check
 ```
 
-Verifique o evento `migration_plan`. A ausência de um histórico de mascotes na beta exige investigação antes da troca. Os dois históricos conhecidos são alternativas.
+Verifique o evento `migration_plan`. A ausência de um histórico de mascotes na beta exige investigação antes da troca. A tabela cobre as duas alternativas na numeração do repositório.
 
 | Histórico encontrado | Pendências esperadas a partir da respectiva versão original |
 | --- | --- |

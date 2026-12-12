@@ -66,3 +66,19 @@ for(const branch of ['0135','0137'])test(branch+' beta pet saves survive migrati
   },folder);
  }finally{await rm(folder,{recursive:true,force:true});}
 });
+
+test('a separately numbered beta requires its exact SQL directory and intact pet tables',async()=>{
+ const directory=new URL('../../apps/game-server/migrations/',import.meta.url);
+ const folder=await mkdtemp(join(tmpdir(),'mare-operator-pets-'));
+ try{
+  for(const name of await readdir(directory))if(name.endsWith('.sql')&&name<'0135'&&name!=='0120_manual_duels.sql')
+   await copyFile(new URL(name,directory),join(folder,name));
+  await copyFile(new URL('../fixtures/0135_pets.sql',import.meta.url),join(folder,'0162_pets.sql'));
+  await authDatabase(async f=>{
+   await assert.rejects(applyMigrations(f.pool),/Migration history mismatch/);
+   assert.deepEqual(await applyMigrations(f.pool,folder),[]);
+   await f.pool.query('ALTER TABLE mare_game.character_pet_rewards RENAME TO missing_pet_rewards');
+   await assert.rejects(applyMigrations(f.pool,folder),/Incomplete pet schema/);
+  },folder);
+ }finally{await rm(folder,{recursive:true,force:true});}
+});

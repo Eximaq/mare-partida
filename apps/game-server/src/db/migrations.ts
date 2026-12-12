@@ -144,7 +144,9 @@ export function pendingMigrations<T extends Applied>(migrations: T[], applied: A
 }
 
 async function verifyPetTables(db: Pool | PoolClient, history: Applied[]) {
-  if (!history.some(row => row.name === '0135_pets.sql' || row.name === '0137_pets.sql')) return;
+  // An operator-maintained beta can have a different sequence number (0162).
+  // Only inspect the schema after the full receipt prefix has been verified.
+  if (!history.some(row => /^\d{4}_pets\.sql$/.test(row.name))) return;
   const tables = [
     'character_pets', 'character_pet_state', 'character_pet_equipment_events',
     'account_pet_entitlement_sources', 'account_pet_entitlement_revocations', 'character_pet_rewards',
@@ -206,7 +208,8 @@ export async function isDatabaseReady(pool: Pool): Promise<boolean> {
   try {
     const migrations = await loadMigrations(defaultDirectory);
     const applied = await pool.query<Applied>('SELECT name, checksum FROM mare_meta.schema_migrations ORDER BY name');
+    if (pendingMigrations(migrations, applied.rows).length !== 0) return false;
     await verifyPetTables(pool, applied.rows);
-    return pendingMigrations(migrations, applied.rows).length === 0;
+    return true;
   } catch { return false; }
 }
