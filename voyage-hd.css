@@ -247,7 +247,7 @@
 #app #panelOverlay.voyage-hd-mode #huntLootSettings fieldset:disabled label{opacity:.6;cursor:wait}
 @media(max-height:480px) and (min-width:480px){
  #app #panelOverlay.voyage-hd-mode #huntLootSettings{width:min(660px,calc(100vw - 24px));gap:6px;padding:10px}
- #app #panelOverlay.voyage-hd-mode #huntLootSettings .loot-settings-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:repeat(2,40px);gap:8px 12px;align-items:end}
+ #app #panelOverlay.voyage-hd-mode #huntLootSettings .loot-settings-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:repeat(2,minmax(44px,auto));gap:8px 12px;align-items:end}
  #app #panelOverlay.voyage-hd-mode #huntLootSettings .loot-action-options{grid-column:1;grid-row:1}
  #app #panelOverlay.voyage-hd-mode #huntLootSettings .loot-potential-field{grid-column:1;grid-row:2}
  #app #panelOverlay.voyage-hd-mode #huntLootSettings .loot-rarities{grid-column:2;grid-row:1 / 3}

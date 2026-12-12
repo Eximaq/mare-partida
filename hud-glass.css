@@ -4381,7 +4381,7 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 
 /* The compass menu is also the destination of the M shortcut and navigation NPCs. */
 #app #mainMenu #modesQuickMenu button[role=menuitem] {
-  min-height: 44px; padding: 5px 38px 5px 8px; gap: 8px;
+  min-height: max(44px,calc(44.1px / var(--mare-hud-scale,1))); padding: 5px 38px 5px 8px; gap: 8px;
 }
 #app #mainMenu #modesQuickMenu button[role=menuitem] img {
   box-sizing: border-box; width: 28px; height: 28px; flex: none; padding: 3px;

@@ -32,6 +32,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const hook=observePortrait+'  window.__captainQA={get game(){return game},open:openPanel,close:closePanel,update:updateUI,save:saveGame,stats:getDerived,defs:itemDefs,newItem,portrait:renderPortrait,syncVfx:syncFruitVfx};window.__mareDiagnostics=';
  assert(source.includes('  window.__mareDiagnostics='));
  await page.route('**/game.js*',r=>r.fulfill({contentType:'application/javascript',body:source.replace('  window.__mareDiagnostics=',hook)}));
+ await page.addLocatorHandler(page.locator('[data-kaizoku-guide=skip]'),button=>button.click());
  await page.goto(process.env.MARE_TEST_URL);await page.waitForFunction(()=>window.__captainQA);
  await page.locator('#characterName').fill('Navegante');await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();await page.waitForFunction(()=>__captainQA.game);
  await page.evaluate(()=>{
@@ -60,8 +61,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.keyboard.press('Escape');
  await open('myprofile');
  await page.waitForFunction(()=>document.querySelector('#captainPortraitState')?.hidden);
- assert.equal(await page.locator('[data-profile-value=berry]').textContent(),'98.189','total earned, not balance');
- assert.equal(await page.locator('[data-profile-value=title]').textContent(),'Pirata Promissor');
+ assert.deepEqual(await page.evaluate(()=>[__captainQA.game.stats.goldEarned,__captainQA.game.gold]),[98189,1234]);
+ const bounty=(await page.locator('#wantedBounty').textContent()).trim();
+ assert.match(bounty,/^[0-9.]+$/);
+ assert.equal(await page.locator('[data-profile-value=bounty]').innerText(),bounty+' Berry','profile matches the wanted poster');
+ assert.equal(await page.locator('.profile-title-display [data-profile-value=title]').textContent(),'Pirata Promissor');
  assert.equal(await page.locator('[data-profile-value=power]').first().textContent(),await page.evaluate(()=>Math.round(__captainQA.stats().power).toLocaleString('pt-BR')));
  const portraitRaster=await page.locator('#captainProfilePortrait').evaluate(c=>({width:c.width,height:c.height,opaque:[...c.getContext('2d').getImageData(0,0,c.width,c.height).data].some((v,i)=>i%4===3&&v)}));
  // The world and profile share diagnostics. Read the frame actually submitted to this canvas.
@@ -70,14 +74,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   savedLook:f.look===JSON.stringify(__captainQA.game.appearance96)
  };});
  assert(drawn?.correctCanvas&&drawn.savedLook);
- assert(drawn.width>=512&&drawn.height>=512&&drawn.width<=2048&&drawn.height<=2048,'profile receives an authored HD frame');
+ assert.deepEqual([drawn.width,drawn.height],[86,214],'profile receives the equipped V6 portrait frame');
  assert.deepEqual([portraitRaster.width,portraitRaster.height],[256,256],'equipped portrait draws the HD source at map scale in the profile canvas');
  assert(portraitRaster.opaque,'portrait contains rendered pixels after its loading state clears');
  const realState=await page.evaluate(()=>JSON.stringify({eq:__captainQA.game.equipment,appearance:__captainQA.game.appearance96,attributes:__captainQA.game.attributes}));
  await shot('profile-overview');
  await page.locator('[data-profile-tab=gear]').click();await page.waitForFunction(()=>document.querySelector('#captainPortraitState')?.hidden);
  assert.equal(await page.locator('.captain-equipment-card').count(),12);
- assert(await page.locator('[data-profile-slot] .captain-equipment-art img').evaluateAll(es=>es.length>0&&es.every(e=>e.getAttribute('src').startsWith('assets/ui/items-hd/'))));
+ assert(await page.locator('[data-profile-slot] .captain-equipment-art img').evaluateAll(es=>es.length>0&&es.every(e=>MareItemArt.isApprovedPath(e.getAttribute('src')))));
  // Lazy images may not have a current request when decode() is called.
  // Request every equipment card in this fixture, then retain strict decoding.
  const equipmentImages='[data-profile-slot] .captain-equipment-art img';

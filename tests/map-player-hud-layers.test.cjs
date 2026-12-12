@@ -1,6 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {createCanvas}=require('@napi-rs/canvas');
+const {createCanvas,GlobalFonts}=require('@napi-rs/canvas');
+// Linux workers may have no system fonts. Rasterize a bundled face on every host.
+assert(GlobalFonts.registerFromPath(require.resolve('../assets/ui/entry/fonts/Manrope.ttf'),'Segoe UI'));
 const hud=require('../map-player-hud.js');
 
 test('world nameplates are painted after lighting while preserving their original world transform',()=>{
@@ -10,6 +12,7 @@ test('world nameplates are painted after lighting while preserving their origina
  const before=ctx.getImageData(0,0,240,140).data;assert(before.every(value=>value===255),'drawing names must be deferred');
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#142736';ctx.fillRect(0,0,240,140);hud.flush(ctx);
  const reference=createCanvas(240,140),ref=reference.getContext('2d');ref.fillStyle='#142736';ref.fillRect(0,0,240,140);ref.translate(20,15);hud.drawNPCName(ref,100,60,'Nami');
+ assert(ref.getImageData(0,0,240,140).data.some((v,i)=>i%4===0&&v!==0x14),'reference contains text');
  assert.deepEqual(ctx.getImageData(0,0,240,140).data,ref.getImageData(0,0,240,140).data);
  assert.equal(ctx.getTransform().e,0,'the nameplate pass must restore the caller transform');
 });

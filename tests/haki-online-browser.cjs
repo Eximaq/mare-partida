@@ -32,7 +32,9 @@ for(const branch of H.progression.ids)wire.originalInventory.inventory.push({...
  await p.route('https://**/*',r=>r.abort());
  await p.route('**/v1/**',async route=>{
   const url=new URL(route.request().url());let body={};
-  if(url.pathname==='/v1/me')body={character};else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
+  if(url.pathname==='/v1/me')body={character};else if(url.pathname==='/v1/referrals')body={registered:0,qualified:0,claimed:[],link:null};
+  else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
+  else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')return route.fulfill({status:404,contentType:'application/json',body:'{}'});
   else if(url.pathname.endsWith('/game-catalog'))body=catalog;
   else if(url.pathname.endsWith('/online-state')){refreshFighter();wire.combatPreview.stats=H.stats(wire.combatPreview.stats,base(),wire.haki.runtime);body=wire;}
   else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};

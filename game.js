@@ -1853,7 +1853,8 @@
   }
   function spawnCombatFeedback(actor,type,amount=null,text='',options={}){
     if(!actor)return null;
-    const x=actor.x,y=actor.y-combatVisualHeight(actor)-38;
+    // The name is 43 units above the head. Leave the first feedback lane clear of it.
+    const x=actor.x,y=actor.y-combatVisualHeight(actor)-68;
     const targetId=actor===world.hero?'hero':actor===session?.genie?'genie':String(actor.id??('actor:'+x+':'+actor.y));
     if(globalThis.MareCombatFeedback)return globalThis.MareCombatFeedback.enqueue(world.fx,{...options,type,amount,text,x,y,anchor:actor,targetId},{reducedMotion:ambientReduced()});
     const numeric=Number.isFinite(amount)&&amount>0;

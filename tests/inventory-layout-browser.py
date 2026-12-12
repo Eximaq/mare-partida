@@ -22,7 +22,7 @@ def verify_grid(page, columns):
       const r=e.getBoundingClientRect(),p=wrap.getBoundingClientRect(),s=item.getBoundingClientRect();
       return {grid:r.width,wrap:p.width,slotWidth:s.width,slotHeight:s.height,
         fillsHeight:innerWidth>760,gridGap:p.height-r.height,
-        rows:innerWidth>760?Math.max(1,Math.floor((r.height+6)/(s.width+6))):7,
+        rows:innerWidth>760?Math.max(1,Math.floor((e.clientHeight+parseFloat(getComputedStyle(e).rowGap))/(item.offsetWidth+parseFloat(getComputedStyle(e).rowGap)))):7,
         lastRowGap:r.bottom-e.lastElementChild.getBoundingClientRect().bottom,
         iconFits:[...e.querySelectorAll('.item-icon')].every(i=>getComputedStyle(i).objectFit==='contain'),
         visibleColumns:getComputedStyle(e).gridTemplateColumns.split(' ').length,
@@ -94,7 +94,7 @@ def verify_grid(page, columns):
         'supreme':(85,28,28),
     }
     for style in rarity_styles:
-        expected='/'+style['rarity']+'.png'
+        expected='/'+style['rarity']+'.webp'
         assert expected in style['bagFrame'] and expected in style['equipFrame'],style
         assert style['bagFrame']==style['equipFrame'],style
         assert style['bagImage']=='none' and 'url(' not in style['equipImage'],style

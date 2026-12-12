@@ -95,7 +95,7 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
    assert.equal(await picker.locator('.title-picker-row > .profile-title-icon').count(),4);
    assert(await picker.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'title chooser has no horizontal overflow');
    assert(await picker.locator('.title-picker-options').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'four titles fit without an unnecessary scroll area');
-   assert(await picker.locator('.captain-gold-icon').evaluate(e=>getComputedStyle(e).backgroundImage.includes('captain-hd/icons.png')),'special title artwork is also styled outside the main overlay');
+   assert(await picker.locator('.captain-gold-icon').evaluate(e=>getComputedStyle(e).backgroundImage.includes('captain-hd/icons.webp')),'special title artwork is also styled outside the main overlay');
    await picker.screenshot({path:path.join(out,'perfil-escolher-titulo-'+name+'.png')});
    await picker.getByRole('button',{name:'Fechar',exact:true}).click();
   }

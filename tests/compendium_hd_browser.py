@@ -152,7 +152,7 @@ with sync_playwright() as p:
  ready(q)
  art=q.locator('.comp-details [data-compendium-art]')
  assert art.get_attribute('data-colored')=='false'
- assert 'akuma_tori_albatroz' in art.get_attribute('data-art-source')
+ assert art.get_attribute('data-art-source')=='assets/ui/items-approved/item-64.webp'
  mask=art.evaluate("""c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let opaque=0,colored=0;for(let i=0;i<p.length;i+=4)if(p[i+3]>240){opaque++;if(p[i]>15||p[i+1]>15||p[i+2]>15)colored++;}return {opaque,colored,corner:p[3]}}""")
  assert mask['opaque']>1000 and mask['colored']==0 and mask['corner']==0,mask
  assert bonus(q)=='+0,8%'
@@ -166,7 +166,7 @@ with sync_playwright() as p:
  selection_ms=round((time.perf_counter()-t)*1000)
  ready(q)
  assert q.locator('.comp-details [data-compendium-art]').get_attribute('data-compendium-art')=='akuma_uma_uma'
- assert 'akuma_uma_uma' in q.locator('.comp-details [data-compendium-art]').get_attribute('data-art-source')
+ assert q.locator('.comp-details [data-compendium-art]').get_attribute('data-art-source')=='assets/ui/items-approved/item-65.webp'
  assert q.evaluate('MareCompendium.cacheSize()')==30
  assert {k:v for k,v in saved(q).items() if k not in ('totalPlay','hp','energy')}=={k:v for k,v in before.items() if k not in ('totalPlay','hp','energy')}
  assert q.evaluate('__mareDiagnostics().stats')==stats
@@ -195,7 +195,9 @@ with sync_playwright() as p:
  assert q.locator('[data-fruit-register=akuma_uma_uma]').is_disabled()
  # Permanence after losing the item; no second copy or bonus allowed.
  retained=copy.deepcopy(after);retained['inventory']=[i for i in retained['inventory'] if i.get('fruitId')!='akuma_uma_uma']
- c.close();c,q=page_for(b,retained,size=(1672,990),errors=errors);open_comp(q);ready(q)
+ c.close();c,q=page_for(b,retained,size=(1672,990),errors=errors)
+ q.add_locator_handler(q.locator('[data-kaizoku-guide=skip]'),lambda button:button.click())
+ open_comp(q);ready(q)
  q.locator('[data-compendium-query]').fill('Uma-Uma');ready(q)
  assert q.locator('[data-fruit-register=akuma_uma_uma]').is_disabled()
  information=detail_pages(q,'about')
@@ -256,7 +258,7 @@ with sync_playwright() as p:
  # One broken icon remains a readable, selectable item without a phantom silhouette.
  c=b.new_context(viewport=dict(width=1366,height=768))
  c.add_init_script("localStorage.setItem("+json.dumps(KEY)+","+json.dumps(json.dumps(seed))+")")
- c.route('**/items-hd/akuma_tori_phoenix.png*',lambda route:route.abort())
+ c.route('**/items-approved/item-99.webp*',lambda route:route.abort())
  q=c.new_page()
  q.add_locator_handler(q.locator('[data-kaizoku-guide=skip]'),lambda button:button.click())
  q.on('pageerror',lambda e:errors.append(str(e)));q.clock.install();q.goto(os.environ.get('MARE_TEST_URL','http://127.0.0.1:8123/'));q.wait_for_load_state('networkidle');open_comp(q)
