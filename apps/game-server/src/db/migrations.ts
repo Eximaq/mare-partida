@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 
 const defaultDirectory = fileURLToPath(new URL('../../migrations/', import.meta.url));
 type Migration = { name: string; sql: string; checksum: string };
@@ -93,6 +93,26 @@ export function pendingMigrations<T extends Applied>(migrations: T[], applied: A
     plan=plan.filter(row=>row.name!==normalReferrals);
     history=history.filter(row=>row.name!==historicReferrals);
   }
+  // Both revisions of the independent pet branch kept the same schema.
+  // Their SQL differs only in the audit source string. Keep the actual receipt
+  // in PostgreSQL, never replay entitlement backfills or renumber a live row.
+  const petBranches = [
+    {name:'0135_pets.sql', checksum:'28e28ee797de87ad919c182691d31b0cffa1d48e3b7097b45a54935a9ecb403b',
+     previous:'0134_pearl_level4_trade.sql', next:'0135_character_rename.sql'},
+    {name:'0137_pets.sql', checksum:'22361e0d26f37dd40c46b732a088ed7ef81901f0826094c39eed22f97c52071f',
+     previous:'0136_prison_daily_reference.sql', next:'0137_fruit_awakening.sql'},
+  ];
+  const petReceipts = history.filter(row => petBranches.some(branch => branch.name === row.name));
+  if (petReceipts.length > 1) throw mismatch();
+  const pet = petReceipts[0];
+  if (pet && !plan.some(row => row.name === pet.name)) {
+    const branch = petBranches.find(item => item.name === pet.name)!;
+    const recorded = new Set(history.map(row => row.name));
+    const prior = plan.filter(row => row.name <= branch.previous && row.name !== parallelDuel);
+    if (pet.checksum !== branch.checksum || !plan.some(row => row.name === branch.next) ||
+        !recorded.has(branch.previous) || prior.some(row => !recorded.has(row.name))) throw mismatch();
+    history = history.filter(row => row.name !== pet.name);
+  }
   if (parallel) {
     // Each branch must still be a prefix of its own history. Missing map SQL
     // cannot hide behind an applied progression migration, or vice versa.
@@ -122,6 +142,38 @@ export function pendingMigrations<T extends Applied>(migrations: T[], applied: A
   verifyPrefix(plan, history);
   return plan.slice(history.length);
 }
+
+async function verifyPetTables(db: Pool | PoolClient, history: Applied[]) {
+  if (!history.some(row => row.name === '0135_pets.sql' || row.name === '0137_pets.sql')) return;
+  const tables = [
+    'character_pets', 'character_pet_state', 'character_pet_equipment_events',
+    'account_pet_entitlement_sources', 'account_pet_entitlement_revocations', 'character_pet_rewards',
+  ];
+  const result = await db.query(`SELECT relname FROM pg_catalog.pg_class
+    WHERE relnamespace = 'mare_game'::regnamespace AND relkind IN ('r','p')
+    AND relname = ANY($1::text[])`, [tables]);
+  if (result.rowCount !== tables.length) throw new Error('Incomplete pet schema');
+}
+
+// Inspect an existing database without running SQL from a release or creating
+// the ledger. The migration itself validates again under its own advisory lock.
+export async function inspectMigrationPlan(pool: Pool) {
+  const migrations = await loadMigrations(defaultDirectory);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN READ ONLY');
+    const { rows: applied } = await client.query<Applied>(
+      'SELECT name, checksum FROM mare_meta.schema_migrations ORDER BY name'
+    );
+    const pending = pendingMigrations(migrations, applied).map(({ name, checksum }) => ({ name, checksum }));
+    await verifyPetTables(client, applied);
+    return { applied, pending };
+  } finally {
+    try { await client.query('ROLLBACK'); }
+    finally { client.release(); }
+  }
+}
+
 export async function applyMigrations(pool: Pool, directory = defaultDirectory): Promise<string[]> {
   const migrations = await loadMigrations(directory);
   const client = await pool.connect();
@@ -137,6 +189,7 @@ export async function applyMigrations(pool: Pool, directory = defaultDirectory):
       )`);
     const applied = await client.query<Applied>('SELECT name, checksum FROM mare_meta.schema_migrations ORDER BY name');
     const pending = pendingMigrations(migrations, applied.rows);
+    await verifyPetTables(client, applied.rows);
     for (const migration of pending) {
       await client.query(migration.sql);
       await client.query('INSERT INTO mare_meta.schema_migrations(name,checksum) VALUES($1,$2)', [migration.name, migration.checksum]);
@@ -153,6 +206,7 @@ export async function isDatabaseReady(pool: Pool): Promise<boolean> {
   try {
     const migrations = await loadMigrations(defaultDirectory);
     const applied = await pool.query<Applied>('SELECT name, checksum FROM mare_meta.schema_migrations ORDER BY name');
+    await verifyPetTables(pool, applied.rows);
     return pendingMigrations(migrations, applied.rows).length === 0;
   } catch { return false; }
 }

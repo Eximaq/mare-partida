@@ -201,7 +201,10 @@ test('party management migration promotes only the audited battle signature with
  const migration=await readFile(new URL('../../apps/game-server/migrations/0133_party_management.sql',import.meta.url),'utf8');
  await f.pool.query(migration);await f.pool.query(migration);
  const after=(await f.pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[leader!.id])).rows[0].simulation;
- assert.deepEqual(after,{...before,rulesHash:E.rulesHash});
+ // 0133 promotes to the audited party signature. Later rules are applied on load.
+ assert.deepEqual(after,{...before,rulesHash:'53803e0fdfffe17cc64522ff6765fb8ceac5593dc341bc91e3f4e56d6a6511f4'});
+ E.upgradeBalance(after);
+ assert.equal(after.rulesHash,E.rulesHash);
  assert.equal((await f.pool.query("SELECT simulation->>'rulesHash' hash FROM mare_game.character_battles WHERE character_id=$1",[peer!.id])).rows[0].hash,unknown);
  const settings=(await f.pool.query('SELECT target_policy,loot_member_id FROM mare_game.parties WHERE id=$1',[(await f.pool.query('SELECT party_id FROM mare_game.party_members WHERE character_id=$1',[peer!.id])).rows[0].party_id])).rows[0];
  assert.equal(settings.target_policy,'same');assert.equal(settings.loot_member_id,peer!.id);

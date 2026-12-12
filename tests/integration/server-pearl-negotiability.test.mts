@@ -26,7 +26,7 @@ function pearl(owner:string,id:string){return {id:randomUUID(),def:defs.findInde
 test('existing high pearls migrate in place then trade and sell once through real server transactions',async()=>{
  const before=await mkdtemp(join(tmpdir(),'mare-pearl-before-'));
  try{
-  for(const file of await readdir(migrationDirectory))if(file.endsWith('.sql')&&!file.startsWith('0134_pearl_level4_trade'))await copyFile(join(migrationDirectory,file),join(before,file));
+  for(const file of await readdir(migrationDirectory))if(file.endsWith('.sql')&&file<'0134_pearl_level4_trade.sql')await copyFile(join(migrationDirectory,file),join(before,file));
   await authDatabase(async f=>{
    const a=await actor(f),b=await actor(f);
    const level4=pearl(a.id,'pearl_for_4'),level5=pearl(a.id,'pearl_int_5'),low=pearl(a.id,'pearl_vit_3'),stored=pearl(a.id,'pearl_esp_5');
