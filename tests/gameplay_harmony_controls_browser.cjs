@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});try{
  const p=await b.newPage({viewport:{width:1672,height:941}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/game.js*',async r=>{const response=await r.fetch(),src=await response.text();await r.fulfill({response,body:src.replace('  window.__mareDiagnostics=','  window.__controlsQA={get game(){return game},get session(){return session},enter:enterHunt,update:updateUI,toggle:toggleFloating,log};window.__mareDiagnostics=')});});
- await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.__controlsQA);
+ await p.addLocatorHandler(p.locator('[data-kaizoku-guide=skip]'),button=>button.click());await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.__controlsQA);
  await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>__controlsQA.game);
  const music=p.locator('#mareMusicDock');
  assert.equal(await music.count(),1,'one desktop music disclosure');
@@ -27,6 +27,8 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  const characterMenu=p.locator('#characterQuickMenu');
  await characterMenu.waitFor({state:'visible'});
  await p.keyboard.press('End');
+ assert(await characterMenu.locator('[data-character-section=profession]').evaluate(el=>el===document.activeElement));
+ await p.keyboard.press('ArrowUp');
  assert(await characterMenu.locator('[data-character-section=hierarchy]').evaluate(el=>el===document.activeElement));
  await p.keyboard.press('ArrowUp');
  assert(await characterMenu.locator('[data-character-section=swords]').evaluate(el=>el===document.activeElement));
@@ -45,16 +47,16 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  await p.evaluate(()=>__controlsQA.log('Mensagem de sistema para validação.'));
  assert((await p.locator('#gameLog').innerText()).includes('Mensagem de sistema para validação.'));
  await p.locator('#chatInput').blur();await p.keyboard.press('l');assert(!await p.locator('#floatingChat').isVisible());await p.keyboard.press('l');assert(await p.locator('#floatingChat').isVisible());
- assert.equal(await p.locator('#floatingExpedition .rates-card .micro-light').innerText(),'● NO PORTO');
+ assert.equal(await p.locator('#expeditionState').innerText(),'NO PORTO');
  await p.evaluate(()=>__controlsQA.enter());await p.locator('#autoToggle').click();
- assert.equal(await p.locator('#expeditionState').innerText(),'EM PAUSA');assert.equal(await p.locator('#floatingExpedition .rates-card .micro-light').innerText(),'● EM PAUSA');
+ assert.equal(await p.locator('#expeditionState').innerText(),'EM PAUSA');assert.equal(await p.locator('#autoLabel').innerText(),'PAUSADA');
  await p.evaluate(()=>{const q=__controlsQA;q.session.elapsed=19;q.session.xp=100;q.session.gold=50;q.update();});
  assert.equal(await p.locator('#huntXpRate').innerText(),'Calculando…');
  assert.equal(await p.locator('#xpPerHour').innerText(),'—');assert.equal(await p.locator('#goldPerHour').innerText(),'—');
  await p.evaluate(()=>{const q=__controlsQA;q.session.elapsed=21;q.update();});
  assert.match(await p.locator('#huntXpRate').innerText(),/^[0-9.]+/);
  assert.notEqual(await p.locator('#xpPerHour').innerText(),'—');assert.notEqual(await p.locator('#goldPerHour').innerText(),'—');
- await p.locator('#autoToggle').click();assert.equal(await p.locator('#floatingExpedition .rates-card .micro-light').innerText(),'● AO VIVO');
+ await p.locator('#autoToggle').click();assert.equal(await p.locator('#expeditionState').innerText(),'CAÇANDO');
  await p.locator('#journeyToggle').click();assert(await p.locator('#floatingExpedition').isVisible());await p.locator('#floatingExpedition [data-close-window]').click();assert(await p.locator('#floatingExpedition').isHidden());
  // Main #312/#315 replaced the rope/expedition textures with the shared glass HUD.
  // Keep checking the actual material rather than accepting any empty border.
@@ -63,14 +65,14 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   assert.equal(material.border,'none',`${selector}: current glass surface has no legacy texture`);
   assert.equal(material.background,'rgba(20, 22, 25, 0.85)',`${selector}: shared glass background`);
   assert.equal(material.blur,'blur(8px)',`${selector}: shared glass blur`);
-  assert.equal(material.radius,'12px');assert.equal(material.width,'1px');
+  assert.equal(material.radius,'12px');assert(Math.abs(parseFloat(material.width)-1)<.2,'one CSS pixel after HUD scaling');
  }
  const portButton=p.getByRole('button',{name:'Voltar ao porto',exact:true});
  await p.evaluate(()=>__controlsQA.toggle('chat',false));
  for(const [width,height] of [[1366,768],[768,1024],[390,844],[320,568],[844,390]]){
   await p.setViewportSize({width,height});
   const box=await portButton.boundingBox();
-  assert(box && box.height>=44 && box.width<170,'compact return button with a full touch target at '+width);
+  assert(box && box.height>=44 && box.width<170,'compact return button with a full touch target at '+width+' '+JSON.stringify(box));
   assert(box.x>=0 && box.y>=0 && box.x+box.width<=width && box.y+box.height<=height,'return button within screen');
   for(const selector of ['.action-panel','#chatCornerToggle']){
    const other=await p.locator(selector).boundingBox();

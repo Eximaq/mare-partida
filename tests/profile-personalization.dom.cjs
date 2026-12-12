@@ -165,7 +165,7 @@ test('public titles use the insignia of the viewed faction and unlocked tier', a
     const active=ui.document.querySelector('.social-profile-active-title [data-rank-art]');
     assert.ok(active,'the selected title must display its existing rank insignia');
     assert.equal(active.dataset.rankArt,factionId+':2');
-    assert.ok(active.style.getPropertyValue('--rank-sheet').includes('assets/ui/honors-hd/'+factionId+'-insignias.png'));
+    assert.ok(active.style.getPropertyValue('--rank-sheet').includes('assets/ui/honors-hd/'+factionId+'-insignias.webp'));
     ui.document.querySelector('[data-social-id="titles"]').click();
     assert.equal(ui.document.querySelector('[data-public-title="hierarchy-1"] [data-rank-art]').dataset.rankArt,factionId+':1');
     assert.equal(ui.document.querySelector('[data-public-title="hierarchy-2"] [data-rank-art]').dataset.rankArt,factionId+':2');
@@ -191,7 +191,7 @@ test('special titles reuse the supporter crown and the corresponding Coliseu elo
   for(const elo of ['diamante','mestre','lenda']){
     const badge=ui.document.querySelector('[data-public-title="coliseu-'+elo+'"] .profile-title-icon img');
     assert.ok(badge,'the earned '+elo+' title must have its existing badge');
-    assert.equal(badge.getAttribute('src'),'assets/ui/crew/elos/'+elo+'.png');
+    assert.equal(badge.getAttribute('src'),'assets/ui/crew/elos/'+elo+'.webp');
     assert.equal(badge.getAttribute('alt'),'','the visible title provides the accessible name');
   }
 });

@@ -181,7 +181,7 @@
       }
       return daily?.completed?100:0;
     }
-    function helpButton(id,label){return '<button type="button" class="hud-help-trigger profession-help" data-hud-help="'+id+'" data-hud-help-skin="crew" aria-label="'+escape(label)+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button>';}
+    function helpButton(id,label){return '<button type="button" class="hud-help-trigger profession-help" data-hud-help="'+id+'" data-hud-help-skin="crew" aria-label="'+escape(label)+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true"><img src="assets/ui/hud-icons/help.webp" width="14" height="14" alt="" draggable="false"></span></button>';}
     function taskCard(){
       const daily=data.daily,meta=root.MareProfessionDailyRules?.getMetadata?.(data.profession,daily?.attempt?.version||2)||root.MareProfessionDailyRules?.metadata?.[data.profession];
       const complete=daily?.completed===true,available=daily?.available===true&&!expired(),score=dailyScore();
@@ -202,7 +202,7 @@
     function profileSummary(){
       const choice=data.choices?.find(row=>row.id===data.profession),name=choice?.name||root.MareProfessionDailyRules?.metadata?.[data.profession]?.name||data.profession;
       const maxed=data.nextLevelXp===null,start=Number(data.levelStartXp)||0,current=Math.max(0,(Number(data.experience)||0)-start),target=maxed?Math.max(1,current):Math.max(1,Number(data.nextLevelXp)-start),percent=maxed?100:Math.max(0,Math.min(100,current/target*100));
-      return '<section class="profession-identity" data-profession-summary><img src="assets/ui/icon-refresh-20261205/profession-'+escape(data.profession)+'.png" alt="" width="56" height="56"><div class="profession-name"><h3>'+escape(name)+'</h3><span>Nv. '+number(data.level)+'</span></div><div class="profession-progress"><div><span>XP profissional</span><strong>'+ (maxed?'Nível máximo':number(current)+' / '+number(target))+'</strong></div><progress aria-label="Progresso profissional" value="'+percent+'" max="100"></progress>'+(!maxed?'<small>'+number(Math.max(0,Number(data.nextLevelXp)-Number(data.experience)))+' XP para o próximo nível</small>':'')+'</div></section>';
+      return '<section class="profession-identity" data-profession-summary><img src="assets/ui/icon-refresh-20261205/profession-'+escape(data.profession)+'.webp" alt="" width="56" height="56"><div class="profession-name"><h3>'+escape(name)+'</h3><span>Nv. '+number(data.level)+'</span></div><div class="profession-progress"><div><span>XP profissional</span><strong>'+ (maxed?'Nível máximo':number(current)+' / '+number(target))+'</strong></div><progress aria-label="Progresso profissional" value="'+percent+'" max="100"></progress>'+(!maxed?'<small>'+number(Math.max(0,Number(data.nextLevelXp)-Number(data.experience)))+' XP para o próximo nível</small>':'')+'</div></section>';
     }
     function paint(){
       if(!host||disposed||game)return;
@@ -218,7 +218,7 @@
       }
       stopChooser();view=mode;
       if(mode==='demo'){
-        host.innerHTML='<section class="profession-panel profession-empty" data-profession-panel><img src="assets/ui/crew/tabs/profession.svg" alt=""><h3>Uma profissão para seu personagem</h3><p>Escolha sua profissão no modo online e desenvolva sua especialidade com a tripulação.</p><p>A Tarefa Diária fica vinculada à profissão escolhida e concede até 50 XP profissional por dia.</p><strong>Disponível no modo online</strong><small>O modo demonstração não possui uma profissão salva nem concede esta recompensa.</small></section>';return;
+        host.innerHTML='<section class="profession-panel profession-empty" data-profession-panel><img src="assets/ui/hud-icons/profession.webp" alt=""><h3>Uma profissão para seu personagem</h3><p>Escolha sua profissão no modo online e desenvolva sua especialidade com a tripulação.</p><p>A Tarefa Diária fica vinculada à profissão escolhida e concede até 50 XP profissional por dia.</p><strong>Disponível no modo online</strong><small>O modo demonstração não possui uma profissão salva nem concede esta recompensa.</small></section>';return;
       }
       if(mode==='loading'||mode==='error'){
         host.innerHTML='<section class="profession-panel profession-empty" data-profession-panel><h3>Minha Profissão</h3><p role="status">'+escape(message||(!connectedNow?'Conecte-se ao servidor para consultar sua profissão.':'Consultando sua profissão…'))+'</p><button type="button" class="crew-button" data-profession-refresh'+(!connectedNow?' disabled':'')+'>Tentar novamente</button></section>';return;

@@ -55,7 +55,7 @@ function create(attackers,defenders,now,arena,inputs,options={}){
   }
   return actors;
 }
-const effectNames=/^(?:rank[A-Z]|mato|hakiDebuff|kobuDebuff|partyTaunt|talentControl|empRemaining|slow|stunRemaining|doro|awa|choki|noro)/;
+const effectNames=/^(?:rank[A-Z]|mato|hakiDebuff|kobuDebuff|zoanDefense|partyTaunt|talentControl|empRemaining|slow|stunRemaining|doro|awa|choki|noro)/;
 function target(actor,stats){
   return {...actor.control,id:actor.id,...actor.hero,alive:actor.hp>0,hp:actor.hp,maxHP:stats.maxHP,
     defense:stats.defense,magicDefense:stats.magicDefense,evasion:stats.evasion,accuracy:stats.accuracy,
@@ -80,7 +80,7 @@ function step(match,end,disconnectAt,roll=rng,options={}){
       if(actor.control.talentControl?.remaining>0)actor.control.talentControl.remaining-=.05;
     }
     const active=actors.filter(a=>a.hp>0);
-    if(!active.some(a=>a.side==='attack')||!active.some(a=>a.side==='defend'))return;
+    if(!active.some(a=>a.side==='attack')||!active.some(a=>a.side==='defend')){for(const a of actors)E.flushRecovery(a.battle,now,{force:true});return;}
     const contextualStats=new Map(active.map(a=>[a.id,combatStats(a,now)]));
     const ownControls=options.controlEffect?new Map():null;
     if(ownControls)for(const actor of active){
@@ -152,7 +152,8 @@ function step(match,end,disconnectAt,roll=rng,options={}){
     }
     for(const actor of active){
       const battle=actor.battle;
-      battle.hp=Math.min(combatStats(actor,now).maxHP,battle.hp+(heals.get(actor.id)||0));
+      const hpBefore=battle.hp;battle.hp=Math.min(combatStats(actor,now).maxHP,battle.hp+(heals.get(actor.id)||0));
+      E.recordRecovery(battle,'heal',battle.hp-hpBefore,now);
       damage(actor,impacts.get(actor.id),(target,amount,slow,physical)=>{
         if(!counters.has(target.id))counters.set(target.id,[]);
         counters.get(target.id).push({amount,source:views.get(actor.id),physical:physical??true});
@@ -169,5 +170,6 @@ function step(match,end,disconnectAt,roll=rng,options={}){
     }
     options.afterStep?.({actors:active,previous:views,nav,now});
   }
+  if(!actors.some(a=>a.side==='attack'&&a.battle.hp>0)||!actors.some(a=>a.side==='defend'&&a.battle.hp>0))for(const a of actors)E.flushRecovery(a.battle,match.tick,{force:true});
 }
 module.exports={checkArena,create,step,combatStats};

@@ -18,7 +18,9 @@ def page(b,seed=None,size=(1366,768)):
  c=b.new_context(viewport={'width':size[0],'height':size[1]});c.route('**/__dev_version',lambda r:r.fulfill(body='stable'));c.route('**/api/akuma/catalog',lambda r:r.fulfill(status=404,body='{}'))
  c.add_init_script('Math.random=(()=>{let x=17391;return()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296}})()')
  if seed:c.add_init_script('if(!sessionStorage.seeded){localStorage.setItem('+json.dumps(KEY)+','+json.dumps(json.dumps(seed))+');sessionStorage.seeded="1"}')
- q=c.new_page();q.on('pageerror',lambda e:errors.append(str(e)));q.clock.install(time=1792500000000);q.goto(URL);q.wait_for_function('typeof __mareDiagnostics==="function"');q.evaluate("Promise.all([MareEastBlueLiving.get('dawn').prepare(),MareEmberRenderer.boot])");assert q.evaluate("MareEastBlueLiving.get('dawn').state()==='ready' && MareMapExports.get('dawn').spriteMode==='modular'");return c,q
+ q=c.new_page()
+ q.add_locator_handler(q.locator('[data-kaizoku-guide=skip]'),lambda button: button.click())
+ q.on('pageerror',lambda e:errors.append(str(e)));q.clock.install(time=1792500000000);q.goto(URL);q.wait_for_function('typeof __mareDiagnostics==="function"');q.evaluate("Promise.all([MareEastBlueLiving.get('dawn').prepare(),MareEmberRenderer.boot])");assert q.evaluate("MareEastBlueLiving.get('dawn').state()==='ready' && MareMapExports.get('dawn').spriteMode==='modular'");return c,q
 def ready_world(q):
  # The virtual combat clock does not wait for real image decoding. Wait for
  # the same loading gate that enables player input, without bypassing it.
@@ -41,12 +43,22 @@ def route(q,id):
   if not state(q)['path']:break
  d=state(q);p=q.evaluate("(id)=>MareMapExports.get('dawn').districts.find(p=>p.id===id)",id);assert d['walkable'] and not d['path'] and ((d['hero']['x']-p['x'])**2+(d['hero']['y']-p['y'])**2)**.5<3,(id,d['hero'])
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path=os.environ.get("CHROME_PATH"));c,q=page(b);q.locator('#characterName').fill('Nauta Dawn');q.locator('#nextToClass').click();q.locator('#nextToAppearance').click();q.locator('#createCharacter').click();q.locator('[data-confirm-accept]').click();q.clock.run_for(100);template=saved(q);c.close();high=copy.deepcopy(template);high['level']=10
+ # Use the same software rasterizer for byte-exact scenery comparisons on all hosts.
+ b=p.chromium.launch(executable_path=os.environ.get("CHROME_PATH"),args=["--disable-accelerated-2d-canvas"]);c,q=page(b);q.locator('#characterName').fill('Nauta Dawn');q.locator('#nextToClass').click();q.locator('#nextToAppearance').click();q.locator('#createCharacter').click();q.locator('[data-confirm-accept]').click();q.clock.run_for(100);template=saved(q);c.close();high=copy.deepcopy(template);high['level']=10
  for size in [(1920,1080),(1366,768),(1280,720),(393,852),(412,915)]:
   c,q=page(b,high,size);travel(q);d=state(q);assert {key:d['map'][key] for key in ('id','width','height')}=={'id':'dawn','width':3072,'height':2304} and d['walkable'] and d['alive']>0;assert all(m['level']==5 and m['skin'] for m in d['mobs']);q.screenshot(path=str(OUT/f'chegada-{size[0]}.png'))
   if q.locator('#journeyToggle').get_attribute('aria-expanded')=='false':q.locator('#journeyToggle').click()
-  q.locator('#huntRoute').click();assert q.locator('[data-hunt-sector]').count()==7;assert q.locator('#dialogBody').evaluate('e=>e.scrollWidth<=e.clientWidth+1');q.locator('#closePanel').click();q.locator('#returnLobby').click();q.reload();q.wait_for_function('typeof __mareDiagnostics==="function"');g=saved(q)
-  for key in ['name','classId','factionId','equipment','inventory','gold','materials','claimed']:assert g[key]==high[key],key
+  q.locator('#huntRoute').click();assert q.locator('[data-hunt-sector]').count()==7;assert q.locator('#dialogBody').evaluate('e=>e.scrollWidth<=e.clientWidth+1');q.locator('#closePanel').click();q.locator('#returnLobby').click();before_reload=saved(q);q.reload();q.wait_for_function('typeof __mareDiagnostics==="function"');g=saved(q)
+  # Dawn combat can wear equipped items. Reload must preserve that exact wear.
+  assert g['equipment']==before_reload['equipment']
+  expected_equipment=copy.deepcopy(high['equipment'])
+  for slot,item in expected_equipment.items():
+   if item and 'durability' in item:
+    remaining=g['equipment'][slot]['durability']
+    assert 0<=remaining<=item['durability']
+    item['durability']=remaining
+  assert g['equipment']==expected_equipment
+  for key in ['name','classId','factionId','inventory','gold','materials','claimed']:assert g[key]==high[key],key
   assert g['area']=='beach' and g['level']==10;c.close();print('Modular Dawn arrival/route UI/old-save preservation',size,'passed',flush=True)
  c,q=page(b,high);travel(q);point=q.evaluate('MareWorld.maps.dawn.returnPoint');approach={'x':point['x'],'y':point['y']-96}
  click=canvas_point(q,[approach]);assert click,'The pier approach must be exposed on the canvas';q.mouse.click(click['x'],click['y'])

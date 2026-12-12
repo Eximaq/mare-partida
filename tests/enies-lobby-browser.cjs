@@ -76,7 +76,7 @@ source=source.replace(hook,`  window.__eniesQA={paused:true,stepping:false,
    const snapshot=await page.evaluate(()=>{const q=__eniesQA;return {area:q.game.area,map:__mareDiagnostics().map.id,walkable:q.nav().walkable(q.world.hero.x,q.world.hero.y),mobs:q.world.mobs.map(m=>[m.type,m.level])};});
    assert.equal(snapshot.area,id);assert.equal(snapshot.map,id);assert(snapshot.walkable);assert.equal(snapshot.mobs.length,6);assert(snapshot.mobs.every(m=>m[0]===type&&m[1]===level));
    if(id==='enies-lobby-01'){
-    await page.evaluate(()=>__eniesQA.stage());await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await screenshot('enies-player-and-fukurou');
+    await page.evaluate(()=>__eniesQA.stage());await page.waitForFunction(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return v?.state==='ready'&&v.displayed?.exact===true&&v.preparation?.essentialReady===true;});await screenshot('enies-player-and-fukurou');
     phase='normal combat';const before=await economy();
     const combat=await page.evaluate(()=>{const q=__eniesQA,first=q.game.stats.kills;q.start();let steps=0;for(;steps<1200&&q.game.stats.kills===first;steps++)q.step(.05);q.stop();q.save();return {steps,kills:q.game.stats.kills-first};});
     assert(combat.kills>0,'automatic combat must defeat the authored opponent');

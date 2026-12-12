@@ -22,7 +22,7 @@
 .market-shell[data-market-view="purchases"] {--desk-art:url("assets/ui/social-v4/purchase.webp")}
 .market-shell[data-market-view="market"] {--desk-art:url("assets/ui/social-v4/market-compass.webp")}
 #app #panelOverlay.hud-density[data-ui-panel] .market-history>.market-empty+.market-button {display:block;margin:0 auto 12px}
-.mail-empty {--desk-art:url("assets/ui/social-v4/mail.webp")} #app #panelOverlay.hud-density[data-ui-panel] .mail-empty>svg {display:none}
+.mail-empty {--desk-art:url("assets/ui/social-v4/mail.webp")} #app #panelOverlay.hud-density[data-ui-panel] .mail-empty>.mail-icon {display:none}
 .friends-welcome {--desk-art:url("assets/ui/social-v4/contacts.webp")}
 .trade-invitations {--desk-art:url("assets/ui/social-v4/trade.webp")}
 .party-roster>.party-empty {--desk-art:url("assets/ui/social-v4/party.webp")}

@@ -4,7 +4,7 @@ const A=require('../akuma-system.js');
 assert.ok(A.byId('akuma_doru_doru'),'Doru must be registered without replacing earlier fruits');
 const D=require('../doru-system.js');
 assert.equal(A.slotsForRank({akumaCompendium:['akuma_doru_doru']},'D')[3].fruit.id,'akuma_doru_doru');
-assert.deepEqual(D.rules,require('../assets/akuma/doru/rules.json'));
+assert.deepEqual(D.rules,require('./helpers/runtime-icon-rules.cjs')(require('../assets/akuma/doru/rules.json')));
 for(const [key,name]of [['1','effect-take-1'],['2','firelight-take-1']]){
  const source=require('../assets/akuma/doru/'+name+'.json');
  assert.deepEqual(D.animations[key].frames,source.frames.map(f=>({...f.frame,duration:f.duration})));

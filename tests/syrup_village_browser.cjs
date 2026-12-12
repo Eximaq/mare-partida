@@ -71,8 +71,8 @@ function instrument(source){
    camera.width=W;camera.height=H;camera.x=0;camera.y=0;drawWorld();return canvas.toDataURL('image/png');
   }finally{canvas.width=previous.width;canvas.height=previous.height;W=previous.W;H=previous.H;Object.assign(camera,previous.camera);ctx.imageSmoothingEnabled=false;this.snap();}}
  };
- const syrupDepthDraw=MareWorldDepth.draw;
- MareWorldDepth.draw=function(c,p,actors,...rest){const q=window.__syrupQA;
+ const syrupDepthDraw=MareSyrupModular.prop;
+ MareSyrupModular.prop=function(c,p,actors,...rest){const q=window.__syrupQA;
   const event=q.tracking&&c===q.context?{kind:'scenery',id:p.id,drawn:false}:null;if(event)q.events.push(event);
   let sample=null;
   if(event&&p.id===q.depthTarget){const s=camera.worldToScreen(world.hero.x,world.hero.y),size=Math.ceil(combatVisualHeight(world.hero));
@@ -97,7 +97,7 @@ function assertWalk(w,label){
 
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
- const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+ const browser=await chromium.launch({headless:true,args:['--disable-accelerated-2d-canvas'],...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
  let page,phase='boot';const errors=[],missing=[],results={viewports:[],journeys:[],playerFrames:[]};
  try{
   const preparePage=async context=>{
@@ -259,10 +259,13 @@ function assertWalk(w,label){
   assert.equal(depth.type,'syrup');assert.equal(depth.assetId,null);
   assert(depth.paintCalls.length&&depth.paintCalls.every(call=>call.newScene&&call.natural[0]===paintedArt.width&&call.natural[1]===paintedArt.height&&call.smooth&&call.quality==='high'),'occlusion must crop the new painting at full source detail');
   assert.equal(depth.emptyDraws,0,'the painting must not be redrawn when no actor is behind it');assert.equal(depth.frontDraws,0,'a front actor must not receive an opaque scenery redraw');
+  // The painted fallback above and the live modular scene have different occluders.
+  const prop=await require('./modular-depth.cjs')(page,'__syrupQA','syrup','MareSyrupModular');
+  depth.modular=prop;
   for(const side of ['behind','front']){
-   const route=await page.evaluate(point=>__syrupQA.walk(point),depth[side]);assertWalk(route,'depth '+side);
+   const route=await page.evaluate(point=>__syrupQA.walk(point),prop[side]);assertWalk(route,'depth '+side);
    await readyHero('depth '+side);
-   const events=await page.evaluate(id=>__syrupQA.depthOrder(id),depth.id),hero=events.findIndex(e=>e.kind==='hero'),scenery=events.findIndex(e=>e.kind==='scenery'&&e.id===depth.id);
+   const events=await page.evaluate(id=>__syrupQA.depthOrder(id),prop.id),hero=events.findIndex(e=>e.kind==='hero'),scenery=events.findIndex(e=>e.kind==='scenery'&&e.id===prop.id);
    depth.frames.push({side,heroIndex:hero,sceneryIndex:scenery,scenery:events[scenery]});
    assert(hero>=0&&scenery>=0,'the real frame must process both the hero and scenery in depth order');
    assert(side==='behind'?hero<scenery:scenery<hero,'the real scenery queue must place the hero '+side+' the painted silhouette');
@@ -274,7 +277,7 @@ function assertWalk(w,label){
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__syrupQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot('syrup-combat');
+  await page.waitForFunction(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return v?.state==='ready'&&v.displayed?.exact===true&&v.preparation?.essentialReady===true;});await shot('syrup-combat');
   const combat=await page.evaluate(()=>__syrupQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Syrup hunt ledgers');assert(combat.respawns[opponent]>0,'the defeated stable slot must retain its respawn deadline');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__syrupQA;q.save();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.syrup.kills,respawns:{...q.game.hunts.areas.syrup.respawns}};});
   await page.reload({waitUntil:'domcontentloaded'});await ready();

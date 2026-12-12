@@ -15,7 +15,6 @@ const require=createRequire(import.meta.url),R=require('../../../../chronicles-r
 const secureRandom=()=>randomInt(0,0x100000000)/0x100000000;
 const limit=9223372036854775807n;
 type Drop={defIndex:number;name:string;qty:number;mailbox:boolean};
-function roll(random:()=>number){const value=random();if(!Number.isFinite(value)||value<0||value>=1)throw new RangeError('Invalid Chronicles RNG');return value;}
 
 /** Caller holds the encounter and participant locks in the same transaction as combat.
  * Reward receipts (including misses) and item/mail/currency mutations commit together. */
@@ -26,7 +25,8 @@ export async function completeChroniclesEncounter(c:PoolClient,row:any,room:any,
  const fixed=R.rewards(row.guardian_id,xpNeeded),defs=getGameCatalog().items;
  const materialDef=defs.findIndex(d=>d.kind==='guardian-material'&&d.guardianId===row.guardian_id);
  const fragmentDef=defs.findIndex(d=>d.kind==='weapon-fragment'&&d.materialId==='legendary_weapon_fragment');
- if(materialDef<0||fragmentDef<0)throw new AuthFault(503,'chronicles_catalog_unavailable');
+ const essenceDef=defs.findIndex(d=>d.id==='awakening-essence'&&d.kind==='awakening-essence');
+ if(materialDef<0||fragmentDef<0||essenceDef!==guardian.awakeningEssenceDef)throw new AuthFault(503,'chronicles_catalog_unavailable');
  for(const member of members){
   if(member.result)continue;
   const contribution=room.contributions?.[member.character_id];
@@ -37,15 +37,17 @@ export async function completeChroniclesEncounter(c:PoolClient,row:any,room:any,
    const id=member.character_id,requestId=randomUUID(),state=await readCharacterState(c,id);
    const before=await readOriginalInventory(c,id);if(!before)throw new AuthFault(503,'original_inventory_required');
    const after=structuredClone(before),attachments:OriginalItemInstance[]=[];
-   // Two independent Bernoulli trials per member. Hunt bonuses never enter this path.
-   const material=roll(random)<R.policy.materialDropChance,fragment=roll(random)<R.policy.weaponFragmentDropChance;
+   // One independent trial per reward and eligible member; no reroll on receipt replay.
+   // Hunt/drop boosts never enter this path. Misses are persisted with the victory receipt.
+   const drops=R.rollRewards(row.guardian_id,random);
    const make=(def:number,extra:Partial<OriginalItemInstance>):OriginalItemInstance=>({id:randomUUID(),def,level:1,plus:0,locked:false,
     rarity:'legendary',obtainedAt:at.getTime(),origin:'Crônicas do Século Perdido · '+guardian.name,...extra});
-   for(const item of [...(material?[make(materialDef,{qty:1})]:[]),...(fragment?[make(fragmentDef,{quantity:1,materialId:'legendary_weapon_fragment'})]:[])]){
+   for(const drop of drops){
+    const item=make(drop.def,drop.quantity?{quantity:drop.quantity,materialId:'legendary_weapon_fragment'}:{qty:drop.qty});
     const packed=await compactInventoryStacks(c,id,[...after.inventory,item]);
     const mailbox=packed.length>getGameCatalog().capacity;
     if(mailbox)attachments.push(item);else after.inventory=packed;
-    result.drops.push({defIndex:item.def,name:defs[item.def]!.name,qty:1,mailbox});
+    result.drops.push({defIndex:item.def,name:defs[item.def]!.name,qty:item.qty??item.quantity??1,mailbox});
    }
    const xp=BigInt(fixed.xp),berry=BigInt(fixed.berry);
    if(BigInt(state.experience)+xp>limit||BigInt(state.gold)+berry>limit)throw new AuthFault(409,'progression_limit');

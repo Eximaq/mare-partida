@@ -14,11 +14,19 @@ const require=createRequire(import.meta.url),P=require('../../../../prison-syste
 const rng=()=>randomInt(0,0x100000000)/0x100000000;
 export const isPrisonAction=(action:string)=>(prisonActions as readonly string[]).includes(action);
 export async function readPrison(client:PoolClient,id:string){
- if(!(await client.query("SELECT to_regclass('mare_game.character_prison') present")).rows[0].present)return null;
+ const schema=(await client.query(`SELECT to_regclass('mare_game.character_prison') AS present,
+   EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('mare_game.prison_floors')
+          AND attname='cycle_day' AND NOT attisdropped) AS daily`)).rows[0];
+ if(!schema.present)return null;
  const row=(await client.query(`SELECT p.state,clock_timestamp() now,COALESCE(b.simulation ? 'prison',false) active FROM (SELECT $1::uuid id) c LEFT JOIN mare_game.character_prison p ON p.character_id=c.id LEFT JOIN mare_game.character_battles b ON b.character_id=c.id`,[id])).rows[0];
  const p=P.refreshDaily({impelDown:row.state},row.now.getTime(),{active:row.active}).impelDown;
  // At most 100 floor groups regardless of backlog; never truncate entitlements.
- const pending=(await client.query(`SELECT f.floor,to_char(min(f.cycle_day),'YYYY-MM-DD') AS "day",count(*)::float8 quantity FROM mare_game.prison_floors f LEFT JOIN mare_game.prison_milestones m USING(character_id,cycle_day,floor) WHERE f.character_id=$1 AND m.character_id IS NULL GROUP BY f.floor ORDER BY f.floor`,[id])).rows;
+ const claims=schema.daily
+   ? `SELECT f.floor,to_char(min(f.cycle_day),'YYYY-MM-DD') AS "day",count(*)::float8 quantity FROM mare_game.prison_floors f LEFT JOIN mare_game.prison_milestones m USING(character_id,cycle_day,floor) WHERE f.character_id=$1 AND m.character_id IS NULL GROUP BY f.floor ORDER BY f.floor`
+   : `SELECT f.floor,to_char(f.completed_at AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') AS "day",1::float8 quantity
+      FROM mare_game.prison_floors f LEFT JOIN mare_game.prison_milestones m USING(character_id,floor)
+      WHERE f.character_id=$1 AND m.character_id IS NULL ORDER BY f.floor`;
+ const pending=(await client.query(claims,[id])).rows;
  p.pendingClaims=pending.map(({floor,day,quantity})=>quantity===1?{floor,day}:{floor,day,quantity});p.pendingClaimsAuthoritative=true;
  return prisonStateSchema.parse(p);
 }

@@ -5,6 +5,18 @@ const UI=require('../coliseu-ui.js');
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 const session=()=>({available:true,data:{character:{id:'owner'}}});
 
+test('the health presentation clamps invalid snapshots and never divides by zero',()=>{
+  assert.equal(typeof UI.healthView,'function');
+  for(const [fighter,want] of [
+    [{hp:75,maxHP:100},{hp:75,maxHP:100,percent:75,available:true,defeated:false}],
+    [{hp:0,maxHP:100},{hp:0,maxHP:100,percent:0,available:true,defeated:true}],
+    [{hp:120,maxHP:100},{hp:100,maxHP:100,percent:100,available:true,defeated:false}],
+    [{hp:-8,maxHP:100},{hp:0,maxHP:100,percent:0,available:true,defeated:true}],
+    [{hp:0,maxHP:0},{hp:0,maxHP:0,percent:0,available:false,defeated:false}],
+    [{hp:NaN,maxHP:Infinity},{hp:0,maxHP:0,percent:0,available:false,defeated:false}],
+  ])assert.deepEqual(UI.healthView(fighter),want);
+});
+
 test('challenge immediately shows the search state and a dismissed response cannot open an arena',async()=>{
   assert.equal(typeof UI.createPresentation,'function','the search must own a cancellable presentation lifecycle');
   const reply=deferred(),owner=session(),states=[];let reads=0;

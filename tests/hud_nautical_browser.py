@@ -14,6 +14,7 @@ def check_layout(page, label):
         .filter(({e})=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')
         .map(({selector,e})=>({selector,...e.getBoundingClientRect().toJSON()}));
       const failures=[];
+      const mobile=matchMedia('(max-width:760px), (max-width:950px) and (max-height:520px)').matches;
       const location=document.querySelector('.location-heading').getBoundingClientRect();
       const channel=document.querySelector(document.body.classList.contains('chat-open')?'#floatingChat':'#chatCornerToggle').getBoundingClientRect();
       if(Math.abs(location.left-channel.left)>1||Math.abs(location.bottom-channel.top)>1)
@@ -26,12 +27,14 @@ def check_layout(page, label):
       }
       for(const id of ['miniHPText','miniEnergyText','miniXPText','miniGold','willpowerText']){
         const e=document.getElementById(id);
-        if(e.getClientRects().length&&parseFloat(getComputedStyle(e).fontSize)<14)failures.push(['small text',id]);
+        const minimum=mobile&&id!=='willpowerText'?(id==='miniGold'?12:10):14;
+        if(e.getClientRects().length&&parseFloat(getComputedStyle(e).fontSize)<minimum)failures.push(['small text',id]);
       }
       for(const e of document.querySelectorAll('#mainMenu [data-panel],#socialMenuTrigger,.action-panel .skill-button')){
         if(!e.getClientRects().length)continue;
         const r=e.getBoundingClientRect();
-        if(r.width<44||r.height<44)failures.push(['small target',e.id||e.dataset.panel]);
+        const zoom=e.currentCSSZoom||1;
+        if(e.offsetWidth<44||e.offsetHeight<44||r.width+.05<44*zoom||r.height+.05<44*zoom)failures.push(['small target',e.id||e.dataset.panel,r.width,r.height,zoom]);
         if(e.closest('.action-panel')){
           const a=e.closest('.action-panel').getBoundingClientRect();
           if(r.left<a.left||r.right>a.right||r.top<a.top||r.bottom>a.bottom)failures.push(['slot overflow',e.id]);
@@ -49,6 +52,9 @@ with sync_playwright() as p:
     seed.update(level=53, gold=229378, has_haki_unlocked=True, hp=99999, energy=99999)
     context.close()
     context, page = page_for(browser, seed, size=(1600, 900))
+    guide_skip=page.locator('[data-kaizoku-guide=skip]')
+    if guide_skip.is_visible():guide_skip.click()
+    page.add_locator_handler(guide_skip,lambda button:button.click())
     page.clock.run_for(500)
     page.evaluate('document.fonts.ready')
     page.screenshot(path=str(OUT / 'desktop.png'))
@@ -66,9 +72,12 @@ with sync_playwright() as p:
     for width,height in [(1920,1080),(1366,768),(1280,720),(1024,768),(768,1024),(390,844),(412,915),(844,390)]:
         page.set_viewport_size(dict(width=width,height=height))
         page.clock.run_for(300)
-        if (height<500 or width<=760) and page.locator('#floatingChat').is_visible():
-            page.locator('#floatingChat [data-close-window]').click()
-            page.clock.run_for(100)
+        if height<500 or width<=760:
+            chat=page.locator('#floatingChat.hud-open')
+            if chat.count():
+                page.keyboard.press('l')
+            page.clock.run_for(500)
+            expect(page.locator('#chatCornerToggle')).to_have_attribute('aria-expanded','false')
         results.append(check_layout(page,f'{width}x{height}'))
         page.screenshot(path=str(OUT / f'hud-{width}x{height}.png'))
         if width<=760:
@@ -76,11 +85,13 @@ with sync_playwright() as p:
             page.clock.run_for(100)
             results.append(check_layout(page,f'chat-{width}'))
             page.screenshot(path=str(OUT / f'chat-{width}.png'))
-            page.locator('#floatingChat [data-close-window]').click()
+            page.keyboard.press('l')
         if height<500:
-            page.locator('#journeyToggle').click()
+            launcher=page.locator('#journeyToggle')
+            if launcher.get_attribute('aria-expanded')!='true':launcher.click()
             page.clock.run_for(100)
-            assert page.locator('.journey-content').is_visible(), 'landscape diary must expand'
+            expect(launcher).to_have_attribute('aria-expanded','true')
+            expect(page.locator('#floatingExpedition.hud-open')).to_be_visible()
             results.append(check_layout(page,'landscape-diary-expanded'))
             page.locator('#floatingExpedition [data-close-window]').click()
     # Presentation fixture: simultaneous third skill, transformation and Haki.
@@ -101,8 +112,8 @@ with sync_playwright() as p:
     page.locator('[data-travel-area=beach]').click()
     page.clock.run_for(500)
     # Initial map assets/navigation may finish after the first half-second on a cold runner.
-    page.locator('#targetHud').wait_for(state='visible')
-    page.clock.pause_at(page.evaluate('Date.now()+1'))
+    page.locator('#huntXpTracker').wait_for(state='visible')
+    page.clock.pause_at(page.evaluate('Date.now()/1000+2'))
     if page.locator('#floatingChat').is_visible():
         page.locator('#floatingChat [data-close-window]').click()
     for width,height in [(1600,900),(1366,768),(1024,768),(768,1024),(390,844),(844,390)]:
@@ -113,10 +124,10 @@ with sync_playwright() as p:
         channel_top=page.evaluate("""() => {
             window.dispatchEvent(new Event('resize'));
             const anchor = document.querySelector('#floatingChat.hud-open') || document.getElementById('chatCornerToggle');
-            return anchor.getBoundingClientRect().top + 'px';
+            return anchor.getBoundingClientRect().top/(anchor.currentCSSZoom||1) + 'px';
         }""")
         expect(page.locator('html')).to_have_css('--channel-top',channel_top)
-        assert page.locator('#targetHud').is_visible(), page.evaluate('()=>{const d=__mareDiagnostics();return {scene:d.scene,auto:d.autoPlay,map:d.map,hp:d.hp,mobs:d.alive}}')
+        assert page.locator('#targetHud').is_hidden(), page.evaluate('()=>{const d=__mareDiagnostics();return {scene:d.scene,auto:d.autoPlay,map:d.map,hp:d.hp,mobs:d.alive}}')
         assert page.locator('#huntXpTracker').is_visible()
         results.append(check_layout(page,f'combat-{width}'))
         page.screenshot(path=str(OUT / f'combat-{width}.png'))

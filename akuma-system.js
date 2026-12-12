@@ -1,6 +1,7 @@
 'use strict';
 /* Akuma no Mi catalog and permanent compendium rules. Entries are append-only. */
 ((root) => {
+  const awakening=root.MareAwakening||(typeof module!=='undefined'?require('./awakening-system.js'):null);
   if(!root.MareNeko&&typeof module!=='undefined')require('./neko-system.js');
   if(!root.MareUshi&&typeof module!=='undefined')require('./ushi-system.js');
   if(!root.MareDoru&&typeof module!=='undefined')require('./doru-system.js');
@@ -22,7 +23,7 @@
   const familyFor=fruit=>fruit?.family||'paramecia';
   const legacyDescriptions={"akuma_kuku_kuku":"Transforma o cadáver mais próximo em comida. Quem a recolher recupera 15% da Vida máxima.","akuma_beri_beri":"Divide o corpo em seis esferas: 1,5s de invulnerabilidade e empurrão nos inimigos próximos.","akuma_tori_albatroz":"Aumenta a velocidade de movimento em 30% por 5s e ignora armadilhas de chão.","akuma_uma_uma":"Avança 4 tiles em linha reta, causando dano físico leve e empurrando o primeiro inimigo.","akuma_inu_dachshund":"Salta até o alvo, causa dano físico e aplica 30% de lentidão e −5% de Defesa por 3s."};
   // Keep in sync with assets/akuma/supa/rules.json (validated by regression tests).
-  const supaRules={"radius":128,"duration":5000,"mitigation":0.4,"reflect":0.3,"skills":[{"key":"1","name":"Espiral Cortante","cooldown":10,"cost":20,"damage_multiplier":1.3,"damage_type":"physical","icon_path":"assets/akuma/supa/skill-1.png","description":"Corte físico instantâneo de 130% do ataque físico em todos os inimigos num raio de 2 tiles (128 px)."},{"key":"2","name":"Retaliação Metálica","cooldown":20,"cost":25,"damage_type":"physical","icon_path":"assets/akuma/supa/skill-2.png","description":"Durante 5s, reduz em 40% o dano físico recebido e devolve ao atacante 30% do dano original. O escudo acompanha o personagem."}]};
+  const supaRules={"radius":128,"duration":5000,"mitigation":0.4,"reflect":0.3,"skills":[{"key":"1","name":"Espiral Cortante","cooldown":10,"cost":20,"damage_multiplier":1.3,"damage_type":"physical","icon_path":"assets/akuma/supa/skill-1.webp","description":"Corte físico instantâneo de 130% do ataque físico em todos os inimigos num raio de 2 tiles (128 px)."},{"key":"2","name":"Retaliação Metálica","cooldown":20,"cost":25,"damage_type":"physical","icon_path":"assets/akuma/supa/skill-2.webp","description":"Durante 5s, reduz em 40% o dano físico recebido e devolve ao atacante 30% do dano original. O escudo acompanha o personagem."}]};
   class AkumaNoMiData {
     constructor(id,name,rank,icon_path,bonus_stats,vfx_sprite_sheet,skill_icon_path,skill_sprite_sheet,skill_frames=1,skill_columns=1,options={}){
       if(!id||!name||!ranks.includes(rank))throw Error('Akuma no Mi inválida');
@@ -30,22 +31,22 @@
     }
   }
   const catalog=Object.freeze([
-    new AkumaNoMiData('akuma_kuku_kuku','Kuku-Kuku no Mi','E','assets/akuma/kuku-icon.png',{healing_received_percent:.05,max_hp_percent:.03},'assets/akuma/kuku-aura.png','assets/akuma/kuku-skill-icon.png?v=grid-1','assets/akuma/kuku-skill-sheet.png?v=grid-1',9,3),
-    new AkumaNoMiData('akuma_beri_beri','Beri-Beri no Mi','E','assets/akuma/beri-icon.png',{impact_resistance_percent:.15},'assets/akuma/beri-aura.png','assets/akuma/beri-skill-icon-v2.webp','assets/akuma/beri-skill-sheet-v2.webp',36,6,{skill_frame_size:192,skill_render_size:192,skill_fps:24,skill_anchor_x:.5,skill_anchor_y:.75}),
-    new AkumaNoMiData('akuma_tori_albatroz','Tori-Tori no Mi: Albatroz','E','assets/akuma/zoan/tori-fruit.png',{move_speed_percent:.12,evasion_percent:.05},'', 'assets/akuma/zoan/tori-skill-icon.png','',1,1,{family:'zoan',zoan_sprite_sheet:'assets/sprites-combat-v2/tori/idle-south.png'}),
-    new AkumaNoMiData('akuma_uma_uma','Uma-Uma no Mi','E','assets/akuma/zoan/uma-fruit.png',{move_speed_percent:.15,max_hp_percent:.03},'', 'assets/akuma/zoan/uma-skill-icon.png','',1,1,{family:'zoan',zoan_sprite_sheet:'assets/sprites-combat-v2/uma/idle-south.png'}),
-    new AkumaNoMiData('akuma_inu_dachshund','Inu-Inu no Mi: Dachshund','E','assets/akuma/zoan/inu-fruit.png',{evasion_percent:.10,physical_defense_percent:.03},'', 'assets/akuma/zoan/inu-skill-icon.png','',1,1,{family:'zoan',zoan_sprite_sheet:'assets/sprites-combat-v2/inu/idle-south.png'}),
-    new AkumaNoMiData('akuma_supa_supa','Supa Supa no Mi','D','assets/akuma/supa/fruit.png',{},'','assets/akuma/supa/skill-1.png','',1,1,{family:'paramecia',skills:supaRules.skills}),
-    new AkumaNoMiData('akuma_neko_leopard','Neko Neko no Mi: Modelo Leopardo','D','assets/akuma/neko/fruit.png',{},'','assets/akuma/neko/skill-1.png','',1,1,{family:'zoan',subtype:'Zoan Carnívora',zoan_sprite_sheet:'assets/sprites-combat-v2/neko/idle-south.png',skills:root.MareNeko.rules.skills,description:root.MareNeko.rules.description}),
-    new AkumaNoMiData('akuma_ushi_giraffe','Ushi-Ushi no Mi: Modelo Girafa','D','assets/akuma/ushi/fruit.png',{},'','assets/akuma/ushi/skill-1.png','',1,1,{family:'zoan',zoan_sprite_sheet:'assets/sprites-combat-v2/ushi/idle-south.png',skills:root.MareUshi.rules.skills,description:root.MareUshi.rules.description}),
-    new AkumaNoMiData('akuma_doru_doru','Doru Doru no Mi','D','assets/akuma/doru/fruit.png',{},'','assets/akuma/doru/skill-1.png','',1,1,{family:'paramecia',skills:root.MareDoru.rules.skills,description:root.MareDoru.rules.description}),
-    new AkumaNoMiData('akuma_inu_wolf','Inu Inu no Mi: Modelo Lobo','D','assets/akuma/wolf/fruit.png',{},'','assets/akuma/wolf/skill-1.png','',1,1,{family:'zoan',subtype:'Zoan Carnívora',zoan_sprite_sheet:'assets/sprites-combat-v2/wolf/idle-south.png',skills:root.MareWolf.rules.skills,description:root.MareWolf.rules.description}),
+    new AkumaNoMiData('akuma_kuku_kuku','Kuku-Kuku no Mi','E','assets/akuma/kuku-icon.webp',{healing_received_percent:.05,max_hp_percent:.03},'assets/akuma/kuku-aura.png','assets/akuma/kuku-skill-icon.webp?v=grid-1','assets/akuma/kuku-skill-sheet.png?v=grid-1',9,3),
+    new AkumaNoMiData('akuma_beri_beri','Beri-Beri no Mi','E','assets/akuma/beri-icon.webp',{impact_resistance_percent:.15},'assets/akuma/beri-aura.png','assets/akuma/beri-skill-icon-v2.webp','assets/akuma/beri-skill-sheet-v2.webp',36,6,{skill_frame_size:192,skill_render_size:192,skill_fps:24,skill_anchor_x:.5,skill_anchor_y:.75}),
+    new AkumaNoMiData('akuma_tori_albatroz','Tori-Tori no Mi: Albatroz','E','assets/akuma/zoan/tori-fruit.png',{move_speed_percent:.12,evasion_percent:.05},'', 'assets/akuma/zoan/tori-skill-icon.webp','',1,1,{family:'zoan',zoan_sprite_sheet:'assets/sprites-combat-v2/tori/idle-south.png'}),
+    new AkumaNoMiData('akuma_uma_uma','Uma-Uma no Mi','E','assets/akuma/zoan/uma-fruit.png',{move_speed_percent:.15,max_hp_percent:.03},'', 'assets/akuma/zoan/uma-skill-icon.webp','',1,1,{family:'zoan',zoan_sprite_sheet:'assets/sprites-combat-v2/uma/idle-south.png'}),
+    new AkumaNoMiData('akuma_inu_dachshund','Inu-Inu no Mi: Dachshund','E','assets/akuma/zoan/inu-fruit.png',{evasion_percent:.10,physical_defense_percent:.03},'', 'assets/akuma/zoan/inu-skill-icon.webp','',1,1,{family:'zoan',zoan_sprite_sheet:'assets/sprites-combat-v2/inu/idle-south.png'}),
+    new AkumaNoMiData('akuma_supa_supa','Supa Supa no Mi','D','assets/akuma/supa/fruit.png',{},'','assets/akuma/supa/skill-1.webp','',1,1,{family:'paramecia',skills:supaRules.skills}),
+    new AkumaNoMiData('akuma_neko_leopard','Neko Neko no Mi: Modelo Leopardo','D','assets/akuma/neko/fruit.png',{},'','assets/akuma/neko/skill-1.webp','',1,1,{family:'zoan',subtype:'Zoan Carnívora',zoan_sprite_sheet:'assets/sprites-combat-v2/neko/idle-south.png',skills:root.MareNeko.rules.skills,description:root.MareNeko.rules.description}),
+    new AkumaNoMiData('akuma_ushi_giraffe','Ushi-Ushi no Mi: Modelo Girafa','D','assets/akuma/ushi/fruit.png',{},'','assets/akuma/ushi/skill-1.webp','',1,1,{family:'zoan',zoan_sprite_sheet:'assets/sprites-combat-v2/ushi/idle-south.png',skills:root.MareUshi.rules.skills,description:root.MareUshi.rules.description}),
+    new AkumaNoMiData('akuma_doru_doru','Doru Doru no Mi','D','assets/akuma/doru/fruit.png',{},'','assets/akuma/doru/skill-1.webp','',1,1,{family:'paramecia',skills:root.MareDoru.rules.skills,description:root.MareDoru.rules.description}),
+    new AkumaNoMiData('akuma_inu_wolf','Inu Inu no Mi: Modelo Lobo','D','assets/akuma/wolf/fruit.png',{},'','assets/akuma/wolf/skill-1.webp','',1,1,{family:'zoan',subtype:'Zoan Carnívora',zoan_sprite_sheet:'assets/sprites-combat-v2/wolf/idle-south.png',skills:root.MareWolf.rules.skills,description:root.MareWolf.rules.description}),
     ...Object.entries(root.MareRankC.rules).map(([key,rule])=>new AkumaNoMiData(rule.id,rule.name,'C','assets/akuma/'+key+'/fruit.png',{},'','assets/akuma/'+key+'/skill-1.png','',1,1,{family:'paramecia',skills:rule.skills,description:rule.description})),
     ...Object.entries(root.MareRankCExpansion.rules).map(([key,rule])=>new AkumaNoMiData(rule.id,rule.name,'C','assets/akuma/'+key+'/fruit.png',{},'','assets/akuma/'+key+'/skill-1.png','',1,1,{family:rule.family,zoan_sprite_sheet:rule.family==='zoan'?'assets/sprites-combat-v2/bison/idle-south.png':null,skills:rule.skills,description:rule.description,isImmuneToExplosions:!!rule.isImmuneToExplosions})),
     ...Object.entries(root.MareRankB.rules).map(([key,r])=>new AkumaNoMiData(r.id,r.name,'B','assets/akuma/'+key+'/fruit.png',{},'','assets/akuma/'+key+'/skill-1.png','',1,1,{family:r.family,subtype:r.family==='logia'?'Logia':'Paramecia',skills:r.skills,description:r.description,physicalDamageReduction:r.physicalDamageReduction||0})),
-    new AkumaNoMiData(root.MareHoya.rules.id,root.MareHoya.rules.name,'B','assets/akuma/hoya/fruit.png',{},'','assets/akuma/hoya/skill-1.png','',1,1,{family:'paramecia',subtype:'Paramecia',skills:root.MareHoya.rules.skills,description:root.MareHoya.rules.description}),
-    new AkumaNoMiData(root.MareJiki.rules.id,root.MareJiki.rules.name,'B','assets/akuma/jiki/fruit.png',{},'','assets/akuma/jiki/skill-1.png','',1,1,{family:'paramecia',subtype:'Paramecia',skills:root.MareJiki.rules.skills,description:root.MareJiki.rules.description})
-    ,new AkumaNoMiData(root.MareRyu.rules.id,root.MareRyu.rules.name,'B','assets/akuma/ryu/fruit.png',{},'','assets/akuma/ryu/skill-1.png','',1,1,{family:'zoan',subtype:'Zoan Ancestral',zoan_sprite_sheet:'assets/sprites-combat-v2/ryu/idle-south.png',skills:root.MareRyu.rules.skills,description:root.MareRyu.rules.description,transformationVisual:{width:root.MareRyu.rules.worldSize,height:root.MareRyu.rules.worldSize}})
+    new AkumaNoMiData(root.MareHoya.rules.id,root.MareHoya.rules.name,'B','assets/akuma/hoya/fruit.png',{},'','assets/akuma/hoya/skill-1.webp','',1,1,{family:'paramecia',subtype:'Paramecia',skills:root.MareHoya.rules.skills,description:root.MareHoya.rules.description}),
+    new AkumaNoMiData(root.MareJiki.rules.id,root.MareJiki.rules.name,'B','assets/akuma/jiki/fruit.png',{},'','assets/akuma/jiki/skill-1.webp','',1,1,{family:'paramecia',subtype:'Paramecia',skills:root.MareJiki.rules.skills,description:root.MareJiki.rules.description})
+    ,new AkumaNoMiData(root.MareRyu.rules.id,root.MareRyu.rules.name,'B','assets/akuma/ryu/fruit.png',{},'','assets/akuma/ryu/skill-1.webp','',1,1,{family:'zoan',subtype:'Zoan Ancestral',zoan_sprite_sheet:'assets/sprites-combat-v2/ryu/idle-south.png',skills:root.MareRyu.rules.skills,description:root.MareRyu.rules.description,transformationVisual:{width:root.MareRyu.rules.worldSize,height:root.MareRyu.rules.worldSize}})
     ,...Object.entries(root.MareRankA.rules).map(([key,r])=>new AkumaNoMiData(r.id,r.name,'A','assets/akuma/'+key+'/fruit.png',{},'','assets/akuma/'+key+'/skill-1.png','',1,1,{family:r.family,skills:r.skills,description:r.description}))
     ,...Object.entries(root.MareRankS.rules).map(([key,r])=>new AkumaNoMiData(r.id,r.name,'S','assets/akuma/'+key+'/fruit.png',{},'','assets/akuma/'+key+'/skill-1.png','',1,1,{family:r.family,subtype:r.family==='logia'?'Logia':r.family==='zoan'?'Zoan':'Paramecia',skills:r.skills,description:r.description,passive_aura_sheet:root.MareRankS.effects[r.auraKey].image,zoan_sprite_sheet:r.family==='zoan'?'assets/sprites-combat-v2/phoenix/idle-south.png':null}))
   ]);
@@ -63,6 +64,16 @@
     return [...new Set(ids)].filter(id=>!!byId(id,entries));
   }
   const passiveCount=(game,entries=catalog)=>registered(game,entries).length;
+  function registeredTiers(game,entries=catalog){
+    const raw=game?.akumaCompendiumTiers,base=new Set(registered(game,entries));
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+    return Object.fromEntries(Object.entries(raw).filter(([id,tier])=>base.has(id)&&awakening.supported(id)&&Number.isInteger(tier)&&tier>=2&&tier<=5));
+  }
+  const registeredTier=(game,id)=>registeredTiers(game)[id]??1;
+  function compendiumAwakeningBonus(game){
+    const milestones=[0,0,1,3,6,10];
+    return Math.min(200,Object.values(registeredTiers(game)).reduce((total,tier)=>total+milestones[tier],0))/1000;
+  }
   function slotsForRank(game,rank,entries=catalog){
     if(!ranks.includes(rank))return [];
     const owned=new Set(registered(game,entries));
@@ -74,21 +85,25 @@
   }
   function register(game,id,entries=catalog){
     if(!byId(id,entries))return {ok:false,state:game};
-    return {ok:true,state:{...game,akumaCompendium:[...new Set([...registered(game,entries),id])]}};
+    const tiers=registeredTiers(game,entries),current=awakening.tier(game,id);
+    if(current>1)tiers[id]=Math.max(tiers[id]??1,current);
+    const state={...game,akumaCompendium:[...new Set([...registered(game,entries),id])]};
+    if(Object.hasOwn(game??{},'akumaCompendiumTiers')||Object.keys(tiers).length)state.akumaCompendiumTiers=tiers;
+    return {ok:true,state};
   }
-  function migrate(game){return {...game,akumaCompendium:[...new Set((Array.isArray(game?.akumaCompendium)?game.akumaCompendium:[]).filter(id=>typeof id==='string'))],zoanTransformed:!!game?.zoanTransformed&&isZoan(byId(game?.equipment?.akuma_no_mi?.fruitId))};}
+  function migrate(game){return {...game,akumaCompendium:[...new Set((Array.isArray(game?.akumaCompendium)?game.akumaCompendium:[]).filter(id=>typeof id==='string'))],...(Object.hasOwn(game??{},'akumaCompendiumTiers')?{akumaCompendiumTiers:registeredTiers(game)}:{}),zoanTransformed:!!game?.zoanTransformed&&isZoan(byId(game?.equipment?.akuma_no_mi?.fruitId))};}
   function itemData(item,defs,entries=catalog){return isFruit(item,defs)?byId(item.fruitId||defs?.[item.def]?.fruitId,entries):null;}
-  function bonusStats(item,defs,entries=catalog){
+  function bonusStats(item,defs,entries=catalog,tier=1){
     if(!isFruit(item,defs))return {};
     const data=itemData(item,defs,entries);
-    if(data?.passiveStats)return {...data.passiveStats};
+    if(data?.passiveStats)return root.MareAkumaPassives.forTier(data.id,tier);
     const raw=data?.bonus_stats||item.bonus_stats||defs?.[item.def]?.bonus_stats||{};
-    return Object.fromEntries(Object.entries(raw).filter(([key,value])=>/^(bonus_[a-z_]+|healing_received_percent|max_hp_percent|impact_resistance_percent|move_speed_percent|evasion_percent|physical_defense_percent)$/.test(key)&&Number.isFinite(value)).map(([key,value])=>[key,value]));
+    return Object.fromEntries(Object.entries(raw).filter(([key,value])=>/^(bonus_[a-z_]+|healing_received_percent|max_hp_percent|impact_resistance_percent|move_speed_percent|evasion_percent|physical_defense_percent)$/.test(key)&&Number.isFinite(value)).map(([key,value])=>[key,value*awakening.utilityMultiplier(tier,data?.id)]));
   }
-  function applyGear(gear,item,defs,entries=catalog){
+  function applyGear(gear,item,defs,entries=catalog,tier=1){
     if(!isFruit(item,defs))return gear;
     if(itemData(item,defs,entries)?.passiveStats)return gear;
-    const stats=bonusStats(item,defs,entries),out={...gear,attributes:{...gear.attributes}};
+    const stats=bonusStats(item,defs,entries,tier),out={...gear,attributes:{...gear.attributes}};
     for(const [key,target] of Object.entries({bonus_attack:'attack',bonus_defense:'defense',bonus_hp:'hp',bonus_max_hp:'hp',bonus_energy:'energy',bonus_crit:'crit'}))out[target]=(out[target]||0)+(stats[key]||0);
     for(const key of ['strength','dexterity','vitality','intelligence','spirit'])out.attributes[key]=(out.attributes[key]||0)+(stats['bonus_'+key]||0);
     out.healingReceivedPercent=(out.healingReceivedPercent||0)+(stats.healing_received_percent||0);
@@ -104,9 +119,10 @@
   const activeSkill=(id,key)=>activeSkills(id).find(skill=>key==null||skill.key===String(key))||null;
   const cooldownKey=(id,key)=>activeSkills(id).length>1?id+':'+key:id;
   function supaTargets(center,enemies){return enemies.filter(enemy=>enemy.alive!==false&&Number.isFinite(enemy.x)&&Number.isFinite(enemy.y)&&Math.hypot(enemy.x-center.x,enemy.y-center.y)<=supaRules.radius);}
-  function retaliate(original,received,{active=false,physical=true,direct=false}={}){
+  function retaliate(original,received,{active=false,physical=true,direct=false,tier=1}={}){
     const enabled=active&&physical&&!direct&&original>0&&received>0;
-    return {damage:enabled?received*(1-supaRules.mitigation):received,reflected:enabled?original*supaRules.reflect:0};
+    const factor=awakening.utilityMultiplier(tier,'akuma_supa_supa');
+    return {damage:enabled?received*(1-supaRules.mitigation*factor):received,reflected:enabled?original*supaRules.reflect*factor:0};
   }
   const offenseRules=Object.freeze({version:1,secondaryContribution:.35,minimumCastMargin:.10});
   // attack is an alias of the class's normal attack, not a third independent base.
@@ -119,8 +135,17 @@
     return {...stats,attack:base,physical:base,elemental:base,fruitOffenseVersion:offenseRules.version};
   }
   const castCoefficient=id=>id==='akuma_inu_dachshund'?.85:id==='akuma_uma_uma'?.55:1;
+  // Scale the skill's offense before armor, once. Hoya owns a final damage
+  // factor instead: its 150% inheritance and 2x buff must remain unchanged.
+  function castStats(stats,id,tier=1){
+    const out=offensiveStats(stats,castCoefficient(id));
+    const factor=id==='akuma_hoya_hoya'?1:awakening.damageMultiplier(tier,id),prior=out.fruitDamageFactor||1;
+    if(factor===prior)return out;
+    const ratio=factor/prior;
+    return {...out,attack:out.attack*ratio,physical:out.physical*ratio,elemental:out.elemental*ratio,fruitSpecialAttack:(out.fruitSpecialAttack||0)*ratio,fruitDamageFactor:factor};
+  }
   if(typeof module!=='undefined')require('./paramecia-rework-data.js');
   root.MareParameciaReworks?.applyCatalog?.(catalog,supaRules);
-  root.MareAkuma={offenseRules,offensiveStats,castCoefficient,ranks,rankRarities,rarityFor,familyFor,slotsPerRank,AkumaNoMiData,catalog,byId,isZoan,zoanBasicByRank,zoanBasicMultiplier,isFruit,registered,slotsForRank,passiveCount,register,migrate,itemData,bonusStats,applyGear,activeSkill,activeSkills,cooldownKey,supaRules,supaTargets,retaliate};
+  root.MareAkuma={offenseRules,offensiveStats,castStats,castCoefficient,ranks,rankRarities,rarityFor,familyFor,slotsPerRank,AkumaNoMiData,catalog,byId,isZoan,zoanBasicByRank,zoanBasicMultiplier,isFruit,registered,registeredTiers,registeredTier,compendiumAwakeningBonus,slotsForRank,passiveCount,register,migrate,itemData,bonusStats,applyGear,activeSkill,activeSkills,cooldownKey,supaRules,supaTargets,retaliate};
   if(typeof module!=='undefined')module.exports=root.MareAkuma;
 })(globalThis);

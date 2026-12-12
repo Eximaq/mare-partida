@@ -11,6 +11,7 @@ RUN npm run build
 FROM node:24.15.0-bookworm-slim AS runtime
 WORKDIR /app
 COPY combat-balance.js ./
+COPY awakening-catalog.js awakening-system.js ./
 ENV NODE_ENV=development
 COPY package.json package-lock.json ./
 COPY apps/game-server/package.json apps/game-server/package.json
@@ -40,7 +41,7 @@ COPY boss-dungeon-combat.js dungeon-timing.cjs dungeon-boss-art-data.js party-ru
 COPY enies-lobby-map-data.js enies-lobby-world.js cp9-monsters.js thriller-monsters.js cp9-sprites.js thriller-sprites.js enies-dungeon-art.js ./
 COPY late-archipelago-map-data.js late-archipelago-world.js sabaody-monsters.js sabaody-sprites.js sabaody-dungeon-art.js marineford-monsters.js prepared-dungeon-bosses.js prepared-dungeon-boss-art-data.js ./
 USER node
-COPY combat-action-policy.js zoan-art.js fruit-runtime.cjs fruit-visuals.cjs fruit-lower-visuals.cjs projectile-visuals.cjs fruit-lower-runtime.cjs fruit-summon-runtime.cjs hierarchy-system.js talent-runtime.cjs talent-system.js talent-combat.js ultimate-system.js achievement-system.js contract-system.js world-battle.cjs hunt-system.js monster-behavior.js monster-catalog.js monster-game-catalog.js combat-vfx-data.js combat-vfx.js ./
+COPY combat-action-policy.js zoan-art.js fruit-runtime.cjs fruit-visuals.cjs fruit-lower-visuals.cjs projectile-visuals.cjs fruit-lower-runtime.cjs fruit-summon-runtime.cjs hierarchy-system.js talent-runtime.cjs talent-visuals.cjs talent-system.js talent-combat.js ultimate-system.js achievement-system.js contract-system.js world-battle.cjs hunt-system.js monster-behavior.js monster-catalog.js monster-game-catalog.js combat-vfx-data.js combat-vfx.js ./
 EXPOSE 8787
 HEALTHCHECK --interval=15s --timeout=3s CMD node -e "fetch('http://127.0.0.1:8787/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "apps/game-server/dist/main.js"]

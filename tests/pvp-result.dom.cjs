@@ -57,7 +57,7 @@ test('reduced motion uses a static result and all exit paths remove modal input 
   h.doc.querySelector('#origin').focus();
   h.api.show({...h.data,outcome:'loss'});
   const dialog=h.doc.querySelector('[data-pvp-result]');
-  assert.match(dialog.querySelector('img').getAttribute('src'),/defeat\.png(?:\?|$)/);
+  assert.match(dialog.querySelector('img').getAttribute('src'),/defeat\.webp(?:\?|$)/);
   assert.equal(dialog.querySelector('h2').textContent,'DERROTA');
   h.api.dismiss({host:h.doc.createElement('div')});
   assert.equal(h.api.isOpen(),true,'another owner cannot dismiss this result');
@@ -138,7 +138,7 @@ test('a background dropdown cannot swallow the first click on Continue',t=>{
 
 test('explicit repeat decodes a fresh GIF while reusing its downloaded bytes',async t=>{
   const h=boot();t.after(()=>h.dom.window.close());let requests=0,next=0;const revoked=[];
-  h.w.fetch=async()=>{requests++;return {ok:true,blob:async()=>new h.w.Blob(['gif'])};};
+  h.w.fetch=async()=>{requests++;return {ok:true,blob:async()=>new h.w.Blob(['gif'],{type:'image/gif'})};};
   h.w.URL.createObjectURL=()=>`blob:result-${++next}`;
   h.w.URL.revokeObjectURL=url=>revoked.push(url);
   h.api.show(h.data);await new Promise(setImmediate);
@@ -157,7 +157,7 @@ test('compact Pages loads both result variants from its immutable on-demand asse
     const h=boot({reduced,assetBase,scriptUrl:'https://pvp-qa.invalid/pvp-result.js?v=1234567890abcdef'});
     t.after(()=>h.dom.window.close());h.api.show({...h.data,outcome:'loss'});
     const image=h.doc.querySelector('.pvp-result-art');
-    assert.equal(image.src,assetBase+'defeat.'+(reduced?'png':'gif')+'?v=1234567890abcdef');
+    assert.equal(image.src,assetBase+'defeat'+(reduced?'.webp':'.gif')+'?v=1234567890abcdef');
   }
 });
 

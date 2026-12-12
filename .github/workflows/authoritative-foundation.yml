@@ -36,6 +36,30 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Despertar de Akuma, requisitos e preservação de combate
+        run: >-
+          node --test --test-concurrency=1
+          tests/awakening-system.test.cjs
+          tests/awakening-essence.test.cjs
+          tests/awakening-game-session.test.cjs
+          tests/awakening-integration-client.test.cjs
+          tests/awakening-collection.test.cjs
+          tests/fruit-awakening-combat.test.cjs
+          tests/fruit-awakening-offline.test.cjs
+          tests/fruit-awakening-pvp.test.cjs
+          tests/fruit-awakening-migration.test.cjs
+          tests/fruit-level-display.test.cjs
+          tests/compendium-awakening.test.cjs
+          tests/compendium-notification.test.cjs
+          tests/compendium-offline-registration.test.cjs
+          tests/compendium-tier-projection.test.cjs
+          tests/compendium-tier-ui.test.cjs
+          tests/inventory-stacking.test.cjs
+          tests/forge-pearl-stacks.test.cjs
+          tests/pearl-box-stacks.test.cjs
+          tests/stack-receipts.test.cjs
+          tests/stack-save-migration.test.cjs
+          tests/stack-ui-consumers.test.cjs
       - name: Continuidade das mensagens privadas e personalização dos perfis
         env:
           NODE_PATH: ${{ runner.temp }}/profile-dom/node_modules
@@ -144,7 +168,7 @@ jobs:
           assert(world.navigation('orange').walkable(world.maps.orange.spawn.x,world.maps.orange.spawn.y));
           assert.equal(battle.create('alabasta',{maxHP:200,maxEnergy:90},0,()=>.5).mobs.length,10);
           assert(world.navigation('alabasta').walkable(world.maps.alabasta.spawn.x,world.maps.alabasta.spawn.y));
-          assert.equal(getGameCatalog().items.length, 262);
+          assert.equal(getGameCatalog().items.length, 283);
           assert.equal(getGameCatalog().items[246]?.id, 'visual_completo_luffy');
           assert.equal(getGameCatalog().items[251]?.id, 'visual_completo_coby');
           assert.equal(getGameCatalog().items[252]?.id, 'commander-coin');
@@ -154,7 +178,7 @@ jobs:
           assert.equal(getGameCatalog().slots.length, 13);
           assert(getGameCatalog().slots.includes('visual_completo'));
           assert.equal(getGameCatalog().capacity, 250);
-          assert.equal(getGameCatalog().rulesHash, 'fd54bb777e856052ec7882f99cfd69d46fa770fe8979201871ad6895fb7f6351');
+          assert.equal(getGameCatalog().rulesHash, '21925e08e57863dd6d98d7e0436ff57198c7d2e3b5e3281ca50bc0f1c59aff3a');
           assert.notEqual(process.getuid(), 0);
           for (const path of ['/app/.env', '/app/.git', '/app/game.js', '/app/node_modules/typescript']) {
             assert.equal(existsSync(path), false, path);
@@ -322,6 +346,16 @@ jobs:
           certutil -A -d "sql:$HOME/.pki/nssdb" -n mare-local-test -t 'C,,' -i "$RUNNER_TEMP/mare-ca.crt"
       - name: Two isolated accounts in original port, real HTTPS API and PostgreSQL
         run: NODE_PATH="$RUNNER_TEMP/mare-browser/node_modules" node --import tsx tests/shared-lobby-browser.mts
+      - name: Despertar na coleção, confirmação e leitura em desktop e celular
+        env:
+          NODE_PATH: ${{ runner.temp }}/mare-browser/node_modules
+          AWAKENING_SCREENSHOT_DIR: ${{ runner.temp }}
+        run: |
+          node tests/awakening-ui-browser.cjs
+          node tests/fruit-level-display-browser.cjs
+          node tests/stack-ui-browser.cjs
+          node tests/patch-notification-browser.cjs
+          node tests/compendium-tier-ui-browser.cjs
       - name: Distant mouse routes and chase stay within server speed
         run: NODE_PATH="$RUNNER_TEMP/mare-browser/node_modules" node --import tsx tests/online-walking-browser.mts
       - name: Human fruit casting, independent skill slots and stationary ranged attack

@@ -11,11 +11,12 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
     const page=await browser.newPage({viewport:{width:1366,height:900}}),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/game.js*',async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace('  window.__mareDiagnostics=',hook)});});
+    await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(page);
     await page.goto(base);
     await page.locator('#characterName').fill('Teste Alfa');
     await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();
     await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();
-    await page.waitForFunction(()=>window.__glassQA&&window.__mareDiagnostics?.().lobby96.visualState==='ready',null,{timeout:90000});
+    await page.waitForFunction(()=>window.__glassQA&&window.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:90000});
     await page.evaluate(()=>{
       const g=__glassQA.game;g.level=20;g.attributePoints=10;g.gold=31492;g.hierarchyTier=2;g.hierarchyFaction='pirate';__glassQA.refresh();
       __glassQA.crew({name:'Os Mamonas',tag:'OM'});
@@ -46,7 +47,8 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
       if(width===390){
         const details=page.getByRole('button',{name:'Expandir detalhes do personagem'});
         assert(profile.height<155,'essential status is compact: '+profile.height);
-        assert(await page.locator('#miniGold').isHidden());
+        assert(await page.locator('#miniGold').isVisible());
+        assert.equal(await page.locator('#miniGold').innerText(),'31.492');
         assert(await page.locator('#crewHudIdentity').isHidden());
         await details.click();
         assert(await page.locator('#miniGold').isVisible());
@@ -54,7 +56,8 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
         await page.getByRole('button',{name:'Recolher detalhes do personagem'}).click();
       }
       if(width===844){
-        await page.locator('#chatCornerToggle').click();
+        if(await page.locator('#chatCornerToggle').isVisible())await page.locator('#chatCornerToggle').click();
+        assert(await page.locator('#floatingChat').isVisible());
         assert(await page.locator('.topbar').isVisible(),'landscape chat keeps essential status visible');
         const composer=page.locator('#chatInput');
         await composer.fill('Rascunho em paisagem');
@@ -70,7 +73,7 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
         if(width===390)await page.locator('#chatCornerToggle').click();
         await page.locator('#characterPosterToggle').click();
         const poster=page.locator('#characterPoster'),close=page.locator('#characterPosterClose');
-        assert.equal((await close.innerText()).trim(),'×','compact close control');
+        assert.equal(await close.locator('img').getAttribute('src'),'assets/ui/hud-icons/close.webp','compact close artwork');
         const frame=await poster.boundingBox(),button=await close.boundingBox();
         assert(button.y<frame.y+10 && button.x>=frame.x+frame.width/2,'close at the upper right');
         assert.equal(await poster.locator('.wanted-paper').evaluate(img=>img.complete && img.naturalWidth>0),true);

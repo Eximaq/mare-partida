@@ -37,12 +37,17 @@ cada execução usa um novo Object URL para reiniciar a decodificação e o revo
 ao fechar. A versão do módulo inclui os hashes das artes no build de publicação.
 Falha na imagem mantém um título textual legível, com saída disponível.
 
-No build compacto do Pages, os quatro GIFs/PNGs são servidos diretamente pela
+No build compacto do Pages, os dois GIFs animados e dois WebPs estáticos são
+servidos diretamente pela
 revisão Git imutável indicada em `data-pvp-result-assets`, sem entrar na instalação
 inicial. O build completo mantém as mesmas artes locais. O limite de tamanho da
-publicação permanece inalterado.
+publicação permanece inalterado. Os PNGs originais permanecem no repositório
+como fontes e não são publicados como imagens de runtime. Os GIFs permanecem
+como exceção: as versões WebP animadas avaliadas ficaram maiores. A troca por
+um atlas exigiria outro renderer, sem ganho de transferência que justificasse
+essa alteração nesta etapa.
 
-`prefers-reduced-motion` usa os PNGs estáticos e desliga as transições. O dialog
+`prefers-reduced-motion` usa os WebPs estáticos e desliga as transições. O dialog
 protege o foco, limpa teclas de movimento e impede que clique/atalhos disparem
 controles do jogo atrás dele. Fechamento, troca de atividade e callbacks atrasados
 não deixam bloqueios de entrada ativos.
@@ -59,7 +64,7 @@ incorporada. Referências de hierarquia, leitura e movimento:
 ## Validação
 
 `tests/pvp-result-events.test.cjs` verifica transições autoritativas e ausência de
-resultados falsos; `tests/pvp-result-assets.test.cjs` confere GIFs e PNGs.
+resultados falsos; `tests/pvp-result-assets.test.cjs` confere GIFs e WebPs estáticos, transparência, quadros e duração.
 `tests/pvp-result.dom.cjs` e `tests/pvp-result-hooks.dom.cjs` exercitam o DOM real,
 timers, repetição, controles e integração das guerras com JSDOM de QA externo.
 `tests/pvp-result-browser.cjs` valida quadros renderizados em Chromium, camada

@@ -1300,6 +1300,20 @@
       description:material?`Material exclusivo de ${entry.guardian}, reservado para futuras receitas de fabricação.`
         :`Consumido ao iniciar um desafio contra ${entry.guardian} nas Crônicas do Século Perdido. Cada participante utiliza o seu próprio Poneglyph.`});
   } // Append only: Poneglyphs 262–268 and guardian materials 269–275.
+  // These definition numbers are persisted in beta saves (276 through 281).
+  const savedPetFragments = [["gonbe", "Gonbe", "C"], ["karoo", "Karoo", "B"], ["kung_fu_dugong", "Dugongo Kung-Fu", "A"], ["salome", "Salome", "A"], ["komachiyo", "Komachiyo", "S"], ["onimaru", "Onimaru", "S"]];
+  for(const [petId,name,rank] of savedPetFragments){
+    const pet={name,rank,fragmentId:'pet_fragment_'+petId,icon:'assets/pets/icons/'+petId+'.webp'};
+    itemDefs.push({id:pet.fragmentId,name:'Fragmento de '+pet.name,kind:'pet-fragment',slot:'material',
+      petSpecies:petId,materialId:pet.fragmentId,stackLimit:99999,binding:'character',tradable:false,marketable:false,dismantlable:false,
+      rarity:pet.rank==='S'?'supreme':pet.rank==='A'?'legendary':pet.rank==='B'?'epic':'rare',
+      attack:0,defense:0,hp:0,icon_path:pet.icon,
+      description:'Vinculado ao personagem. Reúna 20 fragmentos de '+pet.name+' para desbloquear esse mascote. Obtenção dos fragmentos: a definir.'});
+  }
+  itemDefs.push({id:'awakening-essence',catalogId:282,name:'Essência do Despertar',kind:'awakening-essence',
+    slot:'material',rarity:'legendary',fixedRarity:true,stackLimit:9999,tradable:true,marketable:true,
+    dismantlable:false,craftingMaterial:true,attack:0,defense:0,hp:0,icon_path:'assets/ui/awakening/essence.webp',
+    description:'Material usado para evoluir Akuma no Mi até o Tier 5. Tem 5% de chance de drop por vitória elegível contra um guardião de Poneglyph.'});
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
  const api={create,potions,potionRules,potionCooldownMs,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;

@@ -107,7 +107,9 @@ test('the deployed runtime grants allow ordinary purchases, offers and acceptanc
 test('XP migration returns legacy listings, refunds both currencies, releases trades and keeps old sales intact on repeat',async()=>{
  const previous=await mkdtemp(join(tmpdir(),'kaizoku-xp-before-'));
  try{
-  for(const name of await readdir(migrations))if(name.endsWith('.sql')&&name<policyMigration)await copyFile(join(migrations,name),join(previous,name));
+  // The fixture uses the current runtime. Hold back only the policy under test
+  // so login, character creation and inventory reads see their current schemas.
+  for(const name of await readdir(migrations))if(name.endsWith('.sql')&&name!==policyMigration)await copyFile(join(migrations,name),join(previous,name));
   await authDatabase(async f=>{
    const {service,pool}=f;
    const a=await actor(service,pool),b=await actor(service,pool);
@@ -134,8 +136,8 @@ test('XP migration returns legacy listings, refunds both currencies, releases tr
     await assert.rejects(executeMarket(client,b.id,offer as Extract<CharacterCommand,{action:'market.execute'}>),{code:'market_item_untradable'},'runtime rechecks legacy escrow against the current catalog');
     }finally{client.release();}
    });
-   let sql='';try{sql=await readFile(join(migrations,policyMigration),'utf8');}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
-   await pool.query(sql||'SELECT 1');
+   const sql=await readFile(join(migrations,policyMigration),'utf8');
+   await pool.query(sql);
    const rows=(await pool.query('SELECT status,delivery_mail_id,item FROM mare_game.market_listings WHERE id=ANY($1::uuid[]) ORDER BY currency',[sales.map(row=>row.listingId)])).rows;
    assert.deepEqual(rows.map(row=>row.status),['cancelled','cancelled']);
    const mails=(await pool.query('SELECT character_id,attachments FROM mare_game.social_mail WHERE id=ANY($1::uuid[]) ORDER BY id',[rows.map(row=>row.delivery_mail_id)])).rows;

@@ -56,7 +56,7 @@ const data={
     await page.evaluate(()=>document.fonts.ready);
     const appearance=button=>button.evaluate(element=>{
       const style=getComputedStyle(element),rect=element.getBoundingClientRect();
-      return {backgroundImage:style.backgroundImage,backgroundSize:style.backgroundSize,color:style.color,
+      return {backgroundColor:style.backgroundColor,border:style.borderStyle,backgroundImage:style.backgroundImage,backgroundSize:style.backgroundSize,color:style.color,
         opacity:style.opacity,visibility:style.visibility,hover:element.matches(':hover'),
         target:element.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2))};
     });
@@ -68,17 +68,18 @@ const data={
         assert.ok(await button.isVisible(),label+' is visible before hover');
         assert.ok(await button.isEnabled(),label+' is enabled before hover');
         const before=await appearance(button);
-        assert.match(before.backgroundImage,/assets\/ui\/war-v4\/register\.webp/,label+' has the gold action plate');
-        await button.evaluate(async element=>{
-          const image=new Image();image.src=getComputedStyle(element).backgroundImage.slice(5,-2);await image.decode();
-        });
+        assert.equal(before.backgroundImage,'none',label+' uses the current glass action surface');
+        assert.equal(before.border,'solid');
+        assert.notEqual(before.backgroundColor,'rgba(0, 0, 0, 0)');
         await page.screenshot({path:path.join(out,label+'-before.png')});
         await button.hover();const hovered=await appearance(button);
         assert.ok(hovered.hover&&hovered.target,label+' receives the mouse pointer');
         assert.ok(await button.isVisible(),label+' remains visible');
         assert.equal(hovered.opacity,'1',label+' stays opaque');
         assert.equal(hovered.visibility,'visible',label+' stays visible');
-        assert.equal(hovered.color,before.color,label+' preserves its text color');
+        assert.equal(hovered.border,'solid');
+        assert.notEqual(hovered.backgroundColor,'rgba(0, 0, 0, 0)');
+        assert.notEqual(hovered.color,hovered.backgroundColor,label+' preserves readable text');
         if(hovered.backgroundImage!==before.backgroundImage||hovered.backgroundSize!==before.backgroundSize)lostBackgrounds.push(label);
         observations.push({label,before,hovered});
         await page.screenshot({path:path.join(out,label+'-hover.png')});

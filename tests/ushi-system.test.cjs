@@ -14,7 +14,7 @@ assert.equal(U.buffActive({transformed:true,equipped:fruit.id,hp:1,until:5000},4
 assert.equal(U.buffActive({transformed:true,equipped:fruit.id,hp:1,until:5000},5000),false);
 for(const state of [{until:0},{hp:0},{transformed:false},{equipped:'other'}])
  assert.equal(U.buffActive({transformed:true,equipped:fruit.id,hp:1,until:5000,...state},1000),false);
-assert.deepEqual(U.rules,require('../assets/akuma/ushi/rules.json'));
+assert.deepEqual(U.rules,require('./helpers/runtime-icon-rules.cjs')(require('../assets/akuma/ushi/rules.json')));
 const hero={x:0,y:0},mob={x:64,y:0};
 assert.equal(U.frontal(hero,mob,[1,0]),true);
 assert.equal(U.frontal(hero,mob,[-1,0]),false,'a target moving behind the headbutt cannot be hit');

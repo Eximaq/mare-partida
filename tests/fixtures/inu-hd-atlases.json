@@ -1,0 +1,22 @@
+{
+  "assets/sprites-combat-v2/inu/attack-east.png": "3ea55cbae4bd96ad89aae2966d69d07af4f7f84edf5189c2b8e14735cde4179e",
+  "assets/sprites-combat-v2/inu/attack-north-rev2.png": "052784293c4d3f4d426d87ca803279b66a310849ef207c59ca92392f82dcc6f1",
+  "assets/sprites-combat-v2/inu/attack-south.png": "9c742ba814f7d4f81647b3b17076da02d5d6e70e959a9d60e2378b1fa9d5868c",
+  "assets/sprites-combat-v2/inu/attack-west.png": "1b2ec6244c10a55fbfed712e1d0772ff7ab173b8518aa65b6c541ff3815ea54c",
+  "assets/sprites-combat-v2/inu/hurt-east.png": "c5da105295c3dd89ec63dd9d002bb0510bacf6b5f5783663831d52bdcf07e454",
+  "assets/sprites-combat-v2/inu/hurt-north.png": "7e07c5f82dfb4a12a94dc9dcd0d1948c464f8c2510999d8e9da1e46612c2adc6",
+  "assets/sprites-combat-v2/inu/hurt-south.png": "8dc872d3d301d733323f0547bec8cbc30f002bcfb51c3238804eaf9d1158608e",
+  "assets/sprites-combat-v2/inu/hurt-west.png": "bc3f140c44b40c7bbd1cb2518a35a8087576a9aca66e31603369f4d4649bb243",
+  "assets/sprites-combat-v2/inu/idle-east.png": "95c1fdfe1cde13b8fbc8d03f5cf57f933105dfe55164760d6f48cc4453f15ace",
+  "assets/sprites-combat-v2/inu/idle-north-east.png": "3ccb42031d47efb422c4e560af616a3664498a209edcc12600a9857964237437",
+  "assets/sprites-combat-v2/inu/idle-north-west.png": "74dff1155509601b05ae446d5323ef691ed73ee0f43d1e1822c6e9854839e8c6",
+  "assets/sprites-combat-v2/inu/idle-north.png": "4d19b47bf54e26b5b3bd45603275452fb12db7d4bef5a116b13a6b95d1f52745",
+  "assets/sprites-combat-v2/inu/idle-south-east.png": "587d48ed1bdc6609d475f02c98a209c8c2c35d5050230a9d13783304f63e68fb",
+  "assets/sprites-combat-v2/inu/idle-south-west.png": "10466dca56cd4528d91c57a3e1fd9815731900bb910a661fbd7cd017a66bdf59",
+  "assets/sprites-combat-v2/inu/idle-south.png": "44cf80d364ee26219c6b74cc79ac4bdc20fcb9fc9558fc4ee3afc70804aea419",
+  "assets/sprites-combat-v2/inu/idle-west.png": "7c09c559b229085690ee7d6e0a690e0334867b15a9ec580e1738495cbb8b0f71",
+  "assets/sprites-combat-v2/inu/run-east.png": "86a1a7052858daf75f5a782cfb5044162e850e851ef6efb370602bc21d8b3d36",
+  "assets/sprites-combat-v2/inu/run-north.png": "39f9179807ead69f689fcc0687bc0ef913bcbd9704415315b4cd72cc008f6116",
+  "assets/sprites-combat-v2/inu/run-south.png": "13c5d558bdedb1d3afedaaceb36fe01b957daae9a100cc884d82b643cb28642a",
+  "assets/sprites-combat-v2/inu/run-west.png": "264b3b2ffa6b8f0af03877c5d8869cf457df5d0ea40979bf7ec9db0ca8b9bc84"
+}

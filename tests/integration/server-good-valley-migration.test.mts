@@ -2,7 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir,copyFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {applyMigrations} from '../../apps/game-server/src/db/migrations.js';
 import {authDatabase} from './auth-support.mjs';
 import {readWorlds} from '../../apps/game-server/src/characters/world.js';
 
@@ -11,7 +14,12 @@ const previous='98ff72670e18197a4cf309336da876b204b0c166bb59af56e1ba51e12a77f15e
 const promoted='6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958';
 const migration=new URL('../../apps/game-server/migrations/0101_good_valley_map.sql',import.meta.url);
 
-test('Good Valley promotes the known world signature once and preserves all saved routes and return snapshots',async()=>authDatabase(async({pool})=>{
+test('Good Valley promotes the known world signature once and preserves all saved routes and return snapshots',async t=>{
+ const source=new URL('../../apps/game-server/migrations/',import.meta.url);
+ const dir=await mkdtemp(join(tmpdir(),'mare-before-chronicles-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ for(const name of await readdir(source))if(name.endsWith('.sql')&&name<'0130')await copyFile(new URL(name,source),join(dir,name));
+ await authDatabase(async({pool})=>{
   const fixtures=[];
   for(const mapId of ['lobby','dawn','conchas','rare','syrup'])for(const hash of [previous,rules.rulesHash,'f'.repeat(64)])
     fixtures.push({id:randomUUID(),mapId,hash,spawn:rules.maps[mapId].spawn});
@@ -19,7 +27,7 @@ test('Good Valley promotes the known world signature once and preserves all save
   await pool.query(`INSERT INTO mare_game.accounts(id,provider,subject)
     SELECT (f->>'id')::uuid,'test-good-valley',f->>'id' FROM jsonb_array_elements($1::jsonb) f`,[encoded]);
   await pool.query(`INSERT INTO mare_game.characters(id,account_id,name,class_id,faction_id,state_version)
-    SELECT (f->>'id')::uuid,(f->>'id')::uuid,'Valley traveller','sword','pirate',7 FROM jsonb_array_elements($1::jsonb) f`,[encoded]);
+    SELECT (f->>'id')::uuid,(f->>'id')::uuid,'Valley '||left(f->>'id',8),'sword','pirate',7 FROM jsonb_array_elements($1::jsonb) f`,[encoded]);
   await pool.query(`INSERT INTO mare_game.character_world(character_id,rules_hash,map_id,area,x,y,path,speed,direction,started_at,motion_until)
     SELECT (f->>'id')::uuid,f->>'hash',f->>'mapId',CASE f->>'mapId' WHEN 'lobby' THEN NULL WHEN 'dawn' THEN 'beach' WHEN 'conchas' THEN 'swamp' ELSE f->>'mapId' END,
     (f#>>'{spawn,x}')::float8,(f#>>'{spawn,y}')::float8,'[{"x":1536,"y":1712}]',123,'left',
@@ -45,9 +53,11 @@ test('Good Valley promotes the known world signature once and preserves all save
   // The historical map migration retains its original target; the later
   // navigation migration promotes that exact signature to the current reader.
   await pool.query(await readFile(new URL('../../apps/game-server/migrations/0125_navigation_origin_escape.sql',import.meta.url),'utf8'));
+  await applyMigrations(pool);
   const client=await pool.connect();try{
     const restored=await readWorlds(client,fixtures.filter(f=>f.hash===previous).map(f=>f.id));
     assert.equal(restored.size,5,'the server resumes each migrated map');
     await assert.rejects(readWorlds(client,fixtures.filter(f=>f.hash==='f'.repeat(64)).map(f=>f.id)),{code:'world_rules_changed'});
   }finally{client.release();}
-}));
+},dir);
+});

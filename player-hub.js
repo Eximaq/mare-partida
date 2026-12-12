@@ -17,11 +17,11 @@
  const date=n=>Number(n)>0&&Number.isFinite(new Date(Number(n)).getTime())?new Date(Number(n)).toLocaleDateString('pt-BR'):'Não registrado';
  const clock=s=>s!==null&&s!==undefined&&Number.isFinite(Number(s))?Math.floor(Math.max(0,s)/3600)+' h '+Math.floor(Math.max(0,s)%3600/60)+' min':'Não registrado';
  const art={
-  compass:'assets/ui/contracts-hd/monthly.png',calendar:'assets/ui/contracts-hd/weekly.png',
-  gear:'assets/ui/inventory-final/icons/equipment.png',eye:'assets/ui/character-studio/controls/eyeStyle.png?v=alpha-native-v1',
-  power:'assets/ui/inventory-final/icons/power.png',attack:'assets/ui/inventory-final/icons/attack.png',
-  shirt:'assets/ui/inventory-final/icons/shirt.png',anchor:'assets/ui/inventory-final/icons/anchor.png',
-  bag:'assets/ui/inventory-final/icons/bag.png',strength:'assets/ui/character-studio/attributes/strength.png'
+  compass:'assets/ui/contracts-hd/monthly.webp',calendar:'assets/ui/contracts-hd/weekly.webp',
+  gear:'assets/ui/hud-icons/equipment.webp',eye:'assets/ui/hud-icons/eye.webp',
+  power:'assets/ui/inventory-final/icons/power.webp',attack:'assets/ui/inventory-final/icons/attack.webp',
+  shirt:'assets/ui/hud-icons/shirt.webp',anchor:'assets/ui/hud-icons/anchor.webp',
+  bag:'assets/ui/hud-icons/inventory.webp',strength:'assets/ui/character-studio/attributes/strength.webp'
  };
  const cell={flag:0,music:1,star:2,swords:3,news:4,hourglass:5,crown:6,bubble:7};
  function icon(name){return art[name]?'<img class="captain-icon" src="'+art[name]+'" alt="" draggable="false">':'<span class="captain-icon captain-gold-icon" style="--ci-x:'+((cell[name]||0)%4)+';--ci-y:'+Math.floor((cell[name]||0)/4)+'" aria-hidden="true"></span>';}
@@ -283,7 +283,7 @@
    accessibility:'Animações reduzidas diminuem movimentos da interface. Textos maiores ampliam os painéis. As preferências ficam salvas neste navegador.',
    discord:'A comunidade do Kaizoku Idle reúne jogadores, avisos e novidades. O link abre em outra aba.'
   };
-  return '<button type="button" class="hud-help-trigger" data-hud-help="settings-help-'+id+'" aria-label="Sobre '+E(title)+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="settings-help-'+id+'" data-hud-help-title="'+E(title)+'"><p>'+E(copy[id]||'')+'</p></template>';
+  return '<button type="button" class="hud-help-trigger" data-hud-help="settings-help-'+id+'" aria-label="Sobre '+E(title)+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true"><img src="assets/ui/hud-icons/help.webp" width="14" height="14" alt="" draggable="false"></span></button><template id="settings-help-'+id+'" data-hud-help-title="'+E(title)+'"><p>'+E(copy[id]||'')+'</p></template>';
  }
  function settingDetail(id,a){
   if(id==='general')return '<div class="captain-settings-detail">'+settingFact('Idioma','Português (Brasil)','language')+settingFact('Sessão',ctx.online?'Online':'Neste navegador','connection')+(ctx.online?'<button type="button" data-online-action="logout">Sair da conta</button>':'<div class="captain-save-actions"><button type="button" data-export>Exportar save</button><button type="button" data-import>Importar save</button></div>')+'</div>';
@@ -297,7 +297,7 @@
  function settingsHTML(){
   const a=audioState(),active=settingsTab==='discord'?'discord':settingsExpanded||'general';
   const current=settingCards.find(([id])=>id===active)||['discord','Comunidade','Encontre outros capitães e acompanhe as novidades.'];
-  const nav=settingCards.map(([id,title])=>'<button type="button" class="settings-category" data-settings-card="'+id+'"'+(id==='general'?' data-settings-tab="geral"':'')+' aria-pressed="'+(active===id)+'" aria-expanded="'+(active===id)+'" aria-controls="settings-content">'+settingIcon(id)+'<span><strong>'+title+'</strong></span></button>').join('')+
+  const nav=settingCards.map(([id,title])=>'<button type="button" class="settings-category" data-settings-card="'+id+'"'+(id==='general'?' data-settings-tab="geral"':'')+' aria-pressed="'+(active===id)+'" aria-expanded="'+(active===id)+'" aria-controls="settings-content">'+settingIcon(id)+'<span><strong>'+title+'</strong>'+(id==='audio'?'<em>'+audioSummary(a)+'</em>':'')+'</span></button>').join('')+
    '<button type="button" class="settings-category" data-settings-tab="discord" aria-pressed="'+(active==='discord')+'" aria-controls="settings-content">'+settingIcon('discord')+'<span><strong>Discord</strong><em>Comunidade do jogo</em></span></button>';
   return '<section class="captain-settings settings-glass"><nav class="settings-nav" aria-label="Categorias de configurações">'+nav+'</nav><section class="settings-content" id="settings-content" aria-labelledby="settings-category-title"><header class="settings-intro">'+settingIcon(active)+'<div><h3 id="settings-category-title">'+current[1]+'</h3></div>'+settingHelp(active,current[1])+'</header>'+
    (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="'+discordUrl+'" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div>')+'<div class="hud-interface-actions"><button type="button" data-guide-replay>Rever tutorial</button><button type="button" data-guide-open>Ajuda por área</button></div></section></section>';

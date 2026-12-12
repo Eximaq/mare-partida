@@ -96,7 +96,7 @@ source=source.replace(hook,`  window.__skyQA={paused:true,stepping:false,
     results.render=pixels;
     await shot('skypiea-new-arrival-desktop');
    }
-   phase='combat '+id;await page.evaluate(()=>__skyQA.stage());await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot(id+'-combat');
+   phase='combat '+id;await page.evaluate(()=>__skyQA.stage());await page.waitForFunction(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return v?.state==='ready'&&v.displayed?.exact===true&&v.preparation?.essentialReady===true;});await shot(id+'-combat');
    const combat=await page.evaluate(()=>{const q=__skyQA,before=q.game.stats.kills;q.start();let steps=0;for(;steps<600&&q.game.stats.kills===before;steps++)q.step(.05);q.stop();q.save();return {steps,kills:q.game.stats.kills-before};});assert(combat.kills>0,id+' must finish a normal combat');
    results.destinations.push({id,type,level,combat});
    if(id!=='skypiea-04'){phase='return '+id;await returnThroughDais();}

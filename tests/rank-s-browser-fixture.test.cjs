@@ -10,7 +10,7 @@ test('paused browser fixture completes navigation without advancing simulation',
  assert.equal(nav.cells,3072);assert.equal(world.time,12.25);
 });
 test('reload expects the integrated Mera aura and screenshots require ready map',()=>{
- assert(source.includes("'assets/akuma/reworks/rank-s/meraAura.png'"));
+ assert(source.includes("'assets/akuma/reworks/rank-s/meraAura.webp'"));
  assert(source.includes("getAttribute('data-state'),'ready'"));
  assert(source.includes("__rankSQA.world.time),time,'art preparation must not advance combat'"));
 });

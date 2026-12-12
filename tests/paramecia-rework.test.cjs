@@ -53,5 +53,5 @@ test('Kobu feedback is visual and stops after the entrance',()=>{
 });
 
 test('every visual crop and icon resolves to a valid PNG inside its atlas',()=>{
- const data=require('../paramecia-rework-manifest.js');for(const fruit of Object.values(data)){for(const fx of Object.values(fruit.effects)){const bytes=fs.readFileSync(path.join(__dirname,'..',fx.image)),w=bytes.readUInt32BE(16),h=bytes.readUInt32BE(20);assert.equal(bytes.toString('hex',0,8),'89504e470d0a1a0a');for(const f of fx.frames){assert.ok(f.x>=0&&f.y>=0&&f.w>0&&f.h>0&&f.x+f.w<=w&&f.y+f.h<=h,fx.image);}}for(const icon of Object.values(fruit.icons))assert.ok(fs.existsSync(path.join(__dirname,'..',icon)));}
+ const data=require('../paramecia-rework-manifest.js');for(const fruit of Object.values(data)){for(const fx of Object.values(fruit.effects)){const bytes=fs.readFileSync(path.join(__dirname,'..',fx.image));const decoded=new (require('@napi-rs/canvas').Image)();decoded.src=bytes;const {width:w,height:h}=decoded;assert.ok(w>0&&h>0,fx.image);for(const f of fx.frames){assert.ok(f.x>=0&&f.y>=0&&f.w>0&&f.h>0&&f.x+f.w<=w&&f.y+f.h<=h,fx.image);}}for(const icon of Object.values(fruit.icons))assert.ok(fs.existsSync(path.join(__dirname,'..',icon)));}
 });

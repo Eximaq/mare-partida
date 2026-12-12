@@ -67,7 +67,25 @@ test('real PvP workers keep a duel and twenty-player God Valley progressing whil
  try{
   await blocker.query('BEGIN');await blocker.query("SET LOCAL lock_timeout='1s'");
   await blocker.query('LOCK TABLE mare_game.party_instances IN ACCESS EXCLUSIVE MODE');
-  await workers.start();const until=performance.now()+2200;
+  // Navigation warm-up on cold runners may exceed the real five-second duel
+  // interruption rule. Keep both fixtures out of SKIP LOCKED until all workers
+  // are ready. The independent PvE blocker remains held throughout sampling.
+  const setup=await f.pool.connect();
+  try{
+   await setup.query('BEGIN');
+   await setup.query('SELECT id FROM mare_game.duel_matches WHERE id=$1 FOR UPDATE',[duelId]);
+   await setup.query('SELECT id FROM mare_game.god_valley_events WHERE id=$1 FOR UPDATE',[valleyId]);
+   await workers.start();
+   for(const [table,id] of [['duel_matches',duelId],['god_valley_events',valleyId]]){
+    await setup.query(`UPDATE mare_game.${table}
+     SET state=jsonb_set(state,'{tick}',to_jsonb(floor(extract(epoch FROM clock_timestamp())*1000)::bigint)),
+      tick_at=clock_timestamp() WHERE id=$1`,[id]);
+   }
+   await setup.query('UPDATE mare_game.duel_members SET last_seen=clock_timestamp()');
+   await setup.query('UPDATE mare_game.god_valley_members SET last_seen=clock_timestamp()');
+   await setup.query('COMMIT');
+  }catch(error){await setup.query('ROLLBACK');throw error;}finally{setup.release();}
+  const until=performance.now()+2200;
   while(performance.now()<until){
    const row=(await f.pool.query(`SELECT
     (SELECT tick_at FROM mare_game.duel_matches WHERE id=$1) duel,

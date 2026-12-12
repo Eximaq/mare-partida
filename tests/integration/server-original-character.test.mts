@@ -12,7 +12,7 @@ const forge=require('../../forge-system.js');
 const definitions=require('../../item-catalog.js').create({forge,prison:require('../../prison-system.js'),haki:require('../../haki-system.js'),akuma:require('../../akuma-system.js'),hakiProgression:require('../../haki-progression.js')}).items;
 async function actor(service:any,classId='sword',factionId='pirate'){
  const session=await service.login(randomUUID()+'@example.invalid','fixture');
- const character=await service.createCharacter(session.token,{name:'Original',classId,factionId});
+ const character=await service.createCharacter(session.token,{name:'Original '+randomUUID().slice(0,8),classId,factionId});
  const lease=await service.acquireControl(session.token,character.id);
  const input=(action:string,version:number,payload:any={})=>({action,expectedVersion:version,payload,requestId:randomUUID(),control:{epoch:lease.epoch,token:lease.token}});
  const send=(command:any)=>service.command(session.token,character.id,command);

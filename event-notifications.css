@@ -36,7 +36,7 @@
 #eventAnnouncements .event-announcement-emblem {
  display:grid;place-items:center;width:32px;height:36px;color:#e4ce96;
 }
-#eventAnnouncements .event-announcement-emblem svg { width:30px;height:30px; }
+#eventAnnouncements .event-announcement-emblem img { width:30px;height:30px;object-fit:contain; }
 #eventAnnouncements .event-announcement-copy { display:grid;gap:3px;min-width:0; }
 #eventAnnouncements .event-announcement-title {
  color:#f6ead3;
@@ -95,7 +95,7 @@
  }
  #eventAnnouncements .event-announcement { grid-template-columns:24px minmax(0, 1fr) 44px;gap:6px;min-height:66px;padding:7px; }
  #eventAnnouncements .event-announcement-emblem { width:24px;height:30px; }
- #eventAnnouncements .event-announcement-emblem svg { width:24px;height:24px; }
+ #eventAnnouncements .event-announcement-emblem img { width:24px;height:24px; }
  #eventAnnouncements .event-announcement-title { font-size:14px;line-height:1.15; }
  #eventAnnouncements .event-announcement-label { font-size:14px; }
  #app #eventAnnouncements .event-announcement-action { width:44px;padding:6px; }

@@ -25,3 +25,5 @@ module.exports=function installGamePvp(scope,{movement=false}={}){
  if(movement)vm.runInContext(['onlinePvpMovementContext','onlinePvpTargetValid','syncOnlinePvpSelection','flushOnlinePvpMovement'].map(declaration).join('\n'),scope,{filename:'game-pvp-movement-helpers.js'});
  return scope;
 };
+
+module.exports.declaration=declaration;

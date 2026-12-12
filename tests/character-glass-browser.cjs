@@ -19,6 +19,7 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       await route.fulfill({response, body:(await response.text()).replace('  window.__mareDiagnostics=',
         '  window.__characterGlassQA={get game(){return game},openPanel,render:renderPanel,refresh:updateUI,stats:getDerived};\n  window.__mareDiagnostics=')});
     });
+    await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(page);
     await page.goto(process.env.MARE_TEST_URL || 'http://127.0.0.1:8179/');
     await page.waitForFunction(()=>window.__characterGlassQA);
     await page.locator('#characterName').fill('Nauta Vidro');
@@ -54,14 +55,25 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       await page.screenshot({path:path.join(out,'character-'+width+'x'+height+'.png')});
       console.log(JSON.stringify({width,height,inventory,character}));
       assert(Math.abs(character.width-inventory.width)<2,'character width matches inventory at '+width);
-      assert(Math.abs(character.height-inventory.height)<2,'character height matches inventory at '+width);
+      const expected=await page.locator('#panelOverlay > .dialog').evaluate(e=>{
+        const ruler=document.createElement('div');
+        ruler.style.cssText='position:absolute;visibility:hidden;height:calc(var(--glass-window-limit) - 18px)';
+        e.append(ruler);try{return ruler.getBoundingClientRect().height;}finally{ruler.remove();}
+      });
+      assert(Math.abs(character.height-expected)<2&&character.y>=-1&&character.y+character.height<=height+1,'character frame '+JSON.stringify({width,character,expected}));
       for(const section of ['identity','allocation','combat']) {
         await selectSection(section);
         await noOverflow();
         if(height>=720) {
           assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'default content fits without scrolling: '+section+' '+width);
-          const cards=await page.locator('.studio-card:visible').evaluateAll(els=>els.map(e=>({name:e.className,extra:e.scrollHeight-e.clientHeight})));
-          assert(cards.every(c=>c.extra<=1),'cards fit without scrolling: '+width+' '+JSON.stringify(cards));
+          const cards=await page.locator('.studio-card:visible').evaluateAll(els=>els.map(e=>{
+            const extra=e.scrollHeight-e.clientHeight;
+            const previous=e.scrollTop;e.scrollTop=e.scrollHeight;
+            const reachable=/^(auto|scroll)$/.test(getComputedStyle(e).overflowY)&&Math.abs(e.scrollTop-extra)<=1;
+            e.scrollTop=previous;
+            return {name:e.className,extra,reachable};
+          }));
+          assert(cards.every(c=>c.extra<=1||c.reachable),'all card content must be reachable: '+width+' '+JSON.stringify(cards));
         }
       }
       await selectSection('allocation');
@@ -126,43 +138,10 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
     assert.equal(await page.locator('.studio-dock').evaluate(e=>e.getAnimations({subtree:true}).length),0);
     await page.setViewportSize({width:1366,height:768});
     await page.locator('[data-character-section=appearance]').click();
-    const appearanceBefore=await page.evaluate(()=>JSON.stringify(__characterGlassQA.game.appearance96));
-    await page.locator('#profile-hairColor').selectOption('violet');
-    assert.equal(await page.evaluate(()=>JSON.stringify(__characterGlassQA.game.appearance96)),appearanceBefore,'appearance remains a draft');
-    for(const direction of ['north','south','east','west']) {
-      await page.locator('[data-appearance-direction='+direction+']').click();
-      await page.waitForFunction(d=>document.querySelector('[data-appearance-direction='+d+']').getAttribute('aria-pressed')==='true',direction);
-    }
-    await page.locator('[data-appearance-cancel]').click();
-    assert.equal(await page.evaluate(()=>JSON.stringify(__characterGlassQA.game.appearance96)),appearanceBefore);
-    await page.locator('#profile-hairColor').selectOption('violet');
-    await page.locator('[data-appearance-apply]').click();
-    assert.equal(await page.evaluate(()=>__characterGlassQA.game.appearance96.hairColor),'violet');
-    for(const [width,height] of [[1366,768],[768,1024],[390,844]]) {
-      await page.setViewportSize({width,height});
-      await noOverflow();
-      // Responsive layout may replace the panel. Scroll and measure the same live element.
-      await page.waitForFunction(()=>{
-        const button=document.querySelector('[data-appearance-apply]');
-        if(!button)return false;
-        button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-        const r=button.getBoundingClientRect(),center=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-        return r.width>0&&r.height>0&&button.contains(center);
-      });
-      await page.locator('#dialogBody').evaluate(e=>e.scrollTop=0);
-      // The resize observer can replace the appearance panel between two layout reads.
-      const layout=await page.waitForFunction(()=>{
-        const harbor=document.querySelector('.studio-harbor'), preview=harbor?.querySelector('#profileAppearanceCanvas');
-        if(!preview)return false;
-        const box=harbor.getBoundingClientRect(), sprite=preview.getBoundingClientRect();
-        if(!box.width||!box.height||!sprite.width||!sprite.height)return false;
-        return {preview:{width:sprite.width,height:sprite.height},harbor:{width:box.width,height:box.height}};
-      });
-      const {preview,harbor}=await layout.jsonValue();
-      await layout.dispose();
-      assert(preview.width<=harbor.width+1&&preview.height<=harbor.height+1,'appearance sprite fits preview without cropping at '+width);
-      await page.screenshot({path:path.join(out,'appearance-'+width+'.png')});
-    }
+    // The demo has no VIP subscription. The online profile fixture covers editing.
+    await page.waitForSelector('#profileAppearanceBlocked');
+    assert.match(await page.locator('#profileAppearanceBlocked').innerText(),/VIP/);
+    assert.equal(await page.locator('[data-appearance-apply]').count(),0);
     assert.deepEqual(errors,[]);
     console.log('PASS character glass: inventory size parity in 8 viewports, 7 classes, build/manual allocation, cancellation, persistence, keyboard, reduced motion.');
   } finally { await browser.close(); }

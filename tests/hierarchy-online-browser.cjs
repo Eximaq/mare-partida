@@ -112,7 +112,10 @@ projectRank();
  }));
  assert.equal(await ownRow.locator('.hierarchy-row-title').evaluate(e=>getComputedStyle(e).color),'rgb(244, 209, 133)');
  await p.screenshot({path:path.join(out,'hierarquia-desktop.png')});
- await p.locator('.hierarchy-board').screenshot({path:path.join(out,'ranking-desktop.png')});
+ // Presence updates can replace the board while Chromium loads fonts.
+ const board=await p.locator('.hierarchy-board').boundingBox();
+ assert(board&&board.width>0&&board.height>0);
+ await p.screenshot({clip:board,path:path.join(out,'ranking-desktop.png')});
  await p.setViewportSize({width:393,height:852});
  assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
  assert(await p.locator('.hierarchy-requirements').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));

@@ -1,0 +1,138 @@
+name: Formatos de imagem — entrega e consumidores
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/runtime-image-formats.yml'
+      - '.node-version'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'game-content-worker.js'
+      - 'index.html'
+      - 'pvp-result*'
+      - 'voyage-hd.css'
+      - 'compendium-hd.css'
+      - 'hud-nautical.css'
+      - 'ui-responsive.css'
+      - 'ui-screens.css'
+      - '*-ui.js'
+      - 'dressrosa-colosseum*.js'
+      - 'kingdom-war-art-data.js'
+      - 'lobby-harbor-data.js'
+      - 'rank-s-rework-data.js'
+      - 'assets/runtime-image-formats/**'
+      - 'assets/dressrosa-colosseum/**'
+      - 'assets/kingdom-war/bastion/**'
+      - 'assets/lobby-harbor-hd/**'
+      - 'assets/skypiea/**'
+      - 'assets/pets/icons/**'
+      - 'assets/akuma/reworks/rank-s/**'
+      - 'assets/ui/**'
+      - 'icones_menu_pirata/png/48/configuracoes.png'
+      - 'tools/*image*'
+      - 'tools/build_pages.py'
+      - 'tools/game_loading_catalog.py'
+      - 'tests/*image*'
+      - 'tests/*pvp-result*'
+      - 'tests/production_pages_test.py'
+      - 'tests/loading_catalog_test.py'
+      - 'tests/*dressrosa*'
+      - 'tests/*kingdom-war-render*'
+      - 'tests/*skypiea-living*'
+      - 'tests/*lobby-harbor*'
+      - 'tests/*mera-visual*'
+      - 'tests/*rank-s*'
+      - 'tests/player-hub.test.cjs'
+      - 'tests/voyage-ui.test.cjs'
+      - 'tests/inventory-rarity-slots*'
+      - 'tests/inventory-layout.test.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  runtime-images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar dependências e diretório de evidências
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/runtime-image-formats
+          NODE_PATH: ${{ runner.temp }}/runtime-image-browser/node_modules
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/runtime-image-browsers
+        run: |
+          printf 'MARE_QA_DIR=%s\nNODE_PATH=%s\nPLAYWRIGHT_BROWSERS_PATH=%s\n' "$MARE_QA_DIR" "$NODE_PATH" "$PLAYWRIGHT_BROWSERS_PATH" >> "$GITHUB_ENV"
+          mkdir -p "$MARE_QA_DIR/logs"
+          npm ci --ignore-scripts --no-audit --no-fund 2>&1 | tee "$MARE_QA_DIR/logs/npm-ci.log"
+          python3 -m pip install --requirement tools/requirements-image-formats.txt 2>&1 | tee "$MARE_QA_DIR/logs/python-install.log"
+      - name: Conferir imagens entregues e contratos de publicação
+        run: |
+          {
+            python3 tools/convert_runtime_image_formats.py --check
+            python3 -m unittest discover -s tests -p 'test_runtime_image_conversion.py'
+            python3 tests/runtime_image_delivery_test.py
+            python3 tests/loading_catalog_test.py
+            python3 tests/lossless_image_delivery_test.py
+          } 2>&1 | tee "$MARE_QA_DIR/logs/image-contracts.log"
+      - name: Verificar cache, consumidores, quadros e renderizadores reais
+        run: |
+          node --test --test-concurrency=1 \
+            tests/runtime-image-worker.test.cjs \
+            tests/runtime-image-consumers.test.cjs \
+            tests/pvp-result-events.test.cjs \
+            tests/pvp-result-assets.test.cjs \
+            tests/player-hub.test.cjs \
+            tests/inventory-rarity-slots.test.cjs \
+            tests/inventory-layout.test.cjs \
+            tests/mera-visual-rework.test.cjs \
+            tests/rank-s-visual-rework.test.cjs \
+            tests/rank-s-browser-fixture.test.cjs \
+            tests/dressrosa-colosseum-world.test.cjs \
+            tests/kingdom-war-render-assets.test.cjs \
+            tests/skypiea-living.test.cjs \
+            tests/lobby-harbor.test.cjs \
+            tests/voyage-ui.test.cjs 2>&1 | tee "$MARE_QA_DIR/logs/consumers.log"
+      - name: Construir a publicação estática
+        run: |
+          python3 tools/build_pages.py --optimize --static-demo 2>&1 | tee "$MARE_QA_DIR/logs/build-pages.log"
+          python3 tests/production_pages_test.py 2>&1 | tee "$MARE_QA_DIR/logs/production-pages.log"
+          node --test tests/coliseu-pages.cjs 2>&1 | tee "$MARE_QA_DIR/logs/published-assets.log"
+      - name: Instalar Chromium oficial e ferramentas de QA isoladas
+        run: |
+          npm install --prefix "$RUNNER_TEMP/runtime-image-browser" --ignore-scripts --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1 jsdom@26.1.0 2>&1 | tee "$MARE_QA_DIR/logs/browser-install.log"
+          "$RUNNER_TEMP/runtime-image-browser/node_modules/.bin/playwright" install --with-deps chromium 2>&1 | tee -a "$MARE_QA_DIR/logs/browser-install.log"
+      - name: Verificar modal PvP com DOM real
+        run: node --test tests/pvp-result.dom.cjs tests/pvp-result-hooks.dom.cjs 2>&1 | tee "$MARE_QA_DIR/logs/pvp-dom.log"
+      - name: Verificar aliases, versões e fallback no navegador
+        env:
+          KAIZOKU_TEST_WORKER: dist/game-content-worker.js
+        run: node tests/runtime-image-delivery-browser.cjs 2>&1 | tee "$MARE_QA_DIR/logs/delivery-browser.log"
+      - name: Verificar AVIF, fallback WebP e SVG em desktop e celular
+        run: node tests/runtime-image-consumers-browser.cjs 2>&1 | tee "$MARE_QA_DIR/logs/consumers-browser.log"
+      - name: Verificar GIF compacto e WebP estático do PvP
+        run: node tests/pvp-result-browser.cjs 2>&1 | tee "$MARE_QA_DIR/logs/pvp-browser.log"
+      - name: Guardar capturas e logs
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-image-formats-evidence
+          path: ${{ runner.temp }}/runtime-image-formats/
+          if-no-files-found: ignore
+          retention-days: 3

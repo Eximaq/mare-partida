@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {createRequire} from 'node:module';
 import {characterCommandSchema} from '@mare/shared';
 import {authDatabase} from './auth-support.mjs';
-const engine=createRequire(import.meta.url)('../../world-battle.cjs');
+// This fixture replays 0116 alone. Subsequent combat signatures are not applied.
+const impelSignature='528ad64b7ed71f975ecd4805ccece680f1b828dbe3eedaf5e37045ba397ef95e';
 const item=(def:number,extra:object={})=>({id:randomUUID(),def,level:1,plus:0,locked:false,obtainedAt:1,...extra});
 async function actor(service:any,pool:any){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
@@ -55,7 +55,7 @@ test('Impel migration binds existing supply and sockets, returns active listings
  assert.equal((await pool.query('SELECT status FROM mare_game.market_proposals WHERE listing_id=$1',[listing])).rows[0].status,'closed');
  assert.equal((await pool.query('SELECT status FROM mare_game.social_trades WHERE id=$1',[trade])).rows[0].status,'cancelled');
  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.social_trade_reservations WHERE trade_id=$1',[trade])).rows[0].n,0);
- assert.deepEqual((await pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[a.id])).rows[0].simulation,{...battleBefore,rulesHash:engine.rulesHash});
+ assert.deepEqual((await pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[a.id])).rows[0].simulation,{...battleBefore,rulesHash:impelSignature});
  const repeat=await pool.connect();try{await repeat.query('BEGIN');await repeat.query(sql);await repeat.query('COMMIT');}finally{repeat.release();}
  assert.deepEqual((await pool.query('SELECT inventory FROM mare_game.game_inventory WHERE character_id=$1',[a.id])).rows[0].inventory,stored);
  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.social_mail WHERE id=$1',[sale.delivery_mail_id])).rows[0].n,1);

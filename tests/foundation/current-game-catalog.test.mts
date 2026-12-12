@@ -24,6 +24,11 @@ test("server and original browser rules expose preserved original definitions an
     // Contract XP boosts became non-negotiable after this historical snapshot.
     // Restore only that approved policy field; every persisted identity/stat is compared unchanged.
     items: c.items.slice(0,251).map((item:any,index:number)=>{
+      const converted:Record<number,string>={62:'assets/akuma/kuku-icon',63:'assets/akuma/beri-icon',187:'assets/skins/visual-completo/zoro/icon-96',246:'assets/skins/visual-completo/luffy/icon'};
+      if(converted[index]){
+        assert.equal(item.icon_path,converted[index]+'.webp');
+        return {...item,icon_path:converted[index]+'.png'};
+      }
       if(![186,247,248].includes(index))return item;
       const {tradable,...historic}=item;
       return index===186?historic:{...historic,tradable}; // Shop spreads originally appended this key last.
@@ -40,7 +45,7 @@ test("server and original browser rules expose preserved original definitions an
   );
   assert.equal(server.items[187]?.id,"visual_completo_zoro");
   assert.equal(server.items[187]?.requiredClass,"sword");
-  assert.equal(server.items.length, 276);
+  assert.equal(server.items.length, 283);
   assert.equal(server.items[246]?.id,"visual_completo_luffy");
   assert.equal(server.items[247]?.id,"kairoseki-xp-boost");
   assert.equal(server.items[248]?.id,"kairoseki-drop-boost");
@@ -81,4 +86,20 @@ test("server catalog is deeply immutable; client-supplied changes cannot rewrite
     (c.items[0] as any).attack = 9999;
   }, TypeError);
   assert.equal(getGameCatalog().items[0]!.attack, 6);
+});
+
+test("beta pet fragments survive inventory validation and cannot be used by another character", async()=>{
+  const {originalItemSchema}=await import("../../packages/shared/src/schemas/original-inventory.js");
+  const {validateInventoryItem}=await import("../../apps/game-server/src/gameplay/inventory.js");
+  const owner="30111111-1111-4111-8111-111111111111";
+  const other="30222222-2222-4222-8222-222222222222";
+  const species=["gonbe","karoo","kung_fu_dugong","salome","komachiyo","onimaru"];
+  for(const [i,petSpecies] of species.entries()){
+    const saved={id:"beta-"+i,def:276+i,petSpecies,materialId:"pet_fragment_"+petSpecies,binding:"character",boundToCharacter:owner,qty:20,locked:false,plus:0,level:1,obtainedAt:1};
+    const item=originalItemSchema.parse(saved);
+    assert.deepEqual(item,saved);
+    assert.doesNotThrow(()=>validateInventoryItem(item,owner));
+    assert.throws(()=>validateInventoryItem(item,other));
+    assert.equal(originalItemSchema.safeParse({...saved,def:282}).success,false);
+  }
 });

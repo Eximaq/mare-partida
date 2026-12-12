@@ -207,7 +207,8 @@ async function transitionYieldsToCommand(f:any,player:any,eventId:string,tick:(p
    await new Promise(resolve=>setTimeout(resolve,10));
   }while(performance.now()<waitDeadline);
   assert.equal(waiting.wait_event_type,'Lock','the command already waits on the room before the worker requests its session');
-  await new Promise(resolve=>setTimeout(resolve,150));resumeWorker();
+  // A queued command may already have waited through several worker ticks.
+  await new Promise(resolve=>setTimeout(resolve,350));resumeWorker();
   const advanced=await ticking,result=await command;
   assert.equal(result.status,'fulfilled',`the player command must not become the deadlock victim (${result.status==='rejected'?result.reason.code:'none'})`);
   assert.equal(advanced,0,'the room owner rolls back when a command holds a member session');

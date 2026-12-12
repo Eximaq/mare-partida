@@ -1,5 +1,7 @@
 # Crônicas do Século Perdido — medições de combate
 
+> **Histórico da calibração anterior.** Os atributos, tetos e resultados abaixo foram substituídos pelo [rebalanceamento de dano e sustentação de 11/12/2026](CHRONICLES-SUSTAIN-BALANCE.md), validado com personagens comuns próximos à captura fornecida. Este documento mantém os resultados antigos como evidência e não descreve o dano atual dos guardiões.
+
 **Resultados medidos; este relatório não declara o balanceamento aprovado.** A calibração está explícita nas regras versionadas. O executor lê essas regras e nunca as modifica durante uma simulação.
 
 Execução: 2334 tentativas, 778 configurações, 3 sementes por configuração, limite 600s, passo externo 0.1s e subpassos reais de 0,05s.

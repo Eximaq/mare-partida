@@ -16,7 +16,7 @@ test('only the six approved passive auras have a body renderer',()=>{
  assert.deepEqual(A.ids,['akuma_yami_yami','akuma_mera_mera','akuma_hie_hie','akuma_beta_beta','akuma_gura_gura','akuma_tori_phoenix']);
  for(const id of ['akuma_kuku_kuku','akuma_beri_beri','akuma_inu_wolf',null])assert.equal(A.has(id),false);
 });
-test('the shared Yami envelope reaches the whole body and never paints actor pixels',()=>{
+test('the continuous materials reach the whole body, fade outward and never paint actor pixels',()=>{
  const g=model(), t=.73;
  const sample=A.ids.filter(id=>id!=='akuma_beta_beta').map(id=>A.pixels(id,g,t));
  for(const p of sample){
@@ -27,8 +27,15 @@ test('the shared Yami envelope reaches the whole body and never paints actor pix
    }
    for(let i=0;i<g.mask.length;i++)if(g.mask[i])assert.equal(p[i*4+3],0);
  }
- const env=A.envelope(g,t);
- for(const p of sample)for(let i=0;i<env.length;i++)if(env[i]>.25)assert.ok(p[i*4+3]>=Math.floor(env[i]*255));
+ for(const p of sample){
+   const inner=[],outer=[];
+   for(let j=0;j<g.indices.length;j++){
+     if(g.distances[j]<=3)inner.push(p[g.indices[j]*4+3]);
+     if(g.distances[j]>=15)outer.push(p[g.indices[j]*4+3]);
+   }
+   const average=a=>a.reduce((sum,value)=>sum+value,0)/a.length;
+   assert.ok(average(inner)>average(outer)*3,'continuous material dissolves away from the body');
+ }
  assert.ok(new Set(sample.map(p=>Buffer.from(p).toString('base64'))).size===sample.length);
 });
 test('the aura follows pose alpha, is animated, and empty poses do not produce artwork',()=>{

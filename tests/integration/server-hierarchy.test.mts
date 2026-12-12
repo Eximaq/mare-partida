@@ -14,7 +14,7 @@ import {characterCommandSchema} from '@mare/shared';
 import {createHttpServer} from '../../apps/game-server/src/http.js';
 import {createAuthHandler} from '../../apps/game-server/src/auth/routes.js';
 async function actor(f:any,factionId='pirate'){
- const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(login.token,{name:'Navegante',classId:'sword',factionId});
+ const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(login.token,{name:'Navegante '+randomUUID().slice(0,8),classId:'sword',factionId});
  const lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
  const send=(v:any)=>f.service.command(login.token,c.id,v),doit=async(action:string,payload:any={})=>send(await input(action,payload));

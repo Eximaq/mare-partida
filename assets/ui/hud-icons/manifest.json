@@ -1,0 +1,720 @@
+{
+  "schema": "kaizoku-hud-icons-v1",
+  "format": "WebP lossless",
+  "width": 96,
+  "height": 96,
+  "purpose": "Illustrated replacements for the existing HUD controls and class skill icons. Action IDs and gameplay are unchanged.",
+  "icons": [
+    {
+      "id": "inventory",
+      "label": "Inventário",
+      "file": "inventory.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 13390,
+      "sha256": "0f75aeaf69675b0402ab4c7fc36d36e9192b6f3407e0f0a765281a04a653342b"
+    },
+    {
+      "id": "utilities",
+      "label": "Utilidades",
+      "file": "utilities.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12060,
+      "sha256": "740360b3587596190e0628ef92bd2dfb50da24ea164a48ba0918e38f843f9e7a"
+    },
+    {
+      "id": "character",
+      "label": "Personagem / Meu Perfil",
+      "file": "character.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 14138,
+      "sha256": "627a0b4f8b7d1aba645e0feb6ce5e7fc25c8f4c5b8508e9274c66d2709c9cbc9"
+    },
+    {
+      "id": "compass",
+      "label": "Modos de jogo",
+      "file": "compass.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12432,
+      "sha256": "f2326d3c6953174e9237fafab38fe0285a1e715f9a18c211e46c7b9c15938fcb"
+    },
+    {
+      "id": "contracts",
+      "label": "Contratos",
+      "file": "contracts.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12176,
+      "sha256": "48420382a3015d58325c2ccf1b012def698ead7a9726333abefce5e0c7a9177e"
+    },
+    {
+      "id": "helm",
+      "label": "Central do Navegante",
+      "file": "helm.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12344,
+      "sha256": "01e69aba68b0a9b2f81bc970aaa4e1eefeb361be4c80361c0b5bfbcd3c4ce81b"
+    },
+    {
+      "id": "talents",
+      "label": "Talentos",
+      "file": "talents.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 10282,
+      "sha256": "c8f79d7752c1992d23f776c1e2324901ae05c7203f55deaa1e80608924dbe959"
+    },
+    {
+      "id": "achievement",
+      "label": "Conquistas",
+      "file": "achievement.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11616,
+      "sha256": "4881fe6a5138f88fd88ac485599910b50c5fa1de18f58b4bbe397166bf3d81c7"
+    },
+    {
+      "id": "haki",
+      "label": "Haki / Armamento",
+      "file": "haki.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9872,
+      "sha256": "3e35a630fad4e73c289fe388c0ebea1c5075aa859d69f854a91b5f40c8b888d1"
+    },
+    {
+      "id": "akuma",
+      "label": "Akuma no Mi",
+      "file": "akuma.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11670,
+      "sha256": "a2528a32500faaf86d3794cda7adf42c31a2bc9835035194e75e2fa0ff07de36"
+    },
+    {
+      "id": "swords",
+      "label": "Compêndio de Espadas",
+      "file": "swords.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 10260,
+      "sha256": "e2ab4e4dd7e9923a51157548ed4afff628e5c94cd04790ce4290028e6dcd7c44"
+    },
+    {
+      "id": "rank",
+      "label": "Hierarquia dos Mares",
+      "file": "rank.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11270,
+      "sha256": "e6d6f17aabe701dafce7eca2a129362daeab6cb079affec15e7b890732e2ed15"
+    },
+    {
+      "id": "journal",
+      "label": "Jornal do Morgan",
+      "file": "journal.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11720,
+      "sha256": "d626e26eddba669feec82f75a46dce89f17e565852f2a506768335c22b893be6"
+    },
+    {
+      "id": "map",
+      "label": "Mapa do Arquipélago",
+      "file": "map.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 13204,
+      "sha256": "db572e852c58d5b9ad84b7648006ab14922e0dc2cef97135014974c2c3cd2b48"
+    },
+    {
+      "id": "equipment",
+      "label": "Equipamento",
+      "file": "equipment.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 14012,
+      "sha256": "cca9b0f44e7b7ca31eca28bbb0403b41e2770ef1681a9a399e830128e8796701"
+    },
+    {
+      "id": "eye",
+      "label": "Visualizar",
+      "file": "eye.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 10364,
+      "sha256": "1c14c0795853ffa8a16922279c80a3db66775d5ce1a4146803b8a585a24fe457"
+    },
+    {
+      "id": "shirt",
+      "label": "Coleção Visual",
+      "file": "shirt.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11592,
+      "sha256": "225c440a444afd8d4bbb66599e91d5975872a91e23b88c1e9483a9b42edd4b19"
+    },
+    {
+      "id": "equip",
+      "label": "Equipar",
+      "file": "equip.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 10176,
+      "sha256": "bec399e20fa4af4a626cc425e606c0994c9473ef0076bbf5ed8de893355517ae"
+    },
+    {
+      "id": "remove",
+      "label": "Retirar equipamento",
+      "file": "remove.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9158,
+      "sha256": "100ed5dbc0f8b824241f56e03fa0342f933e3d4f4f46725d90f40ab9aafb19d0"
+    },
+    {
+      "id": "lock",
+      "label": "Bloquear item",
+      "file": "lock.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9638,
+      "sha256": "c26f86186d354db52491750d84d90f29b4693341ccee28555b5af73dbfa107af"
+    },
+    {
+      "id": "unlock",
+      "label": "Desbloquear item",
+      "file": "unlock.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9574,
+      "sha256": "b21b9aacb6f9fb1c4e610f932830cb4967db7804d6442d77be03afc26182b1fe"
+    },
+    {
+      "id": "forge",
+      "label": "Forja",
+      "file": "forge.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 10336,
+      "sha256": "be8d4dd6f7542febbd4a22e9ea31bbce875c4c8eb625faadc0f2f22d086aa3ee"
+    },
+    {
+      "id": "berry",
+      "label": "Berry / Vender",
+      "file": "berry.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11402,
+      "sha256": "466e0f3428e84dc55dbccfd730df5004829a114f707b1aded3bb1aafb59ff4b7"
+    },
+    {
+      "id": "search",
+      "label": "Buscar",
+      "file": "search.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 8262,
+      "sha256": "5c147e86923c058279028ab3ebd4da4ca03b8c58e634fcf83f142df615152e06"
+    },
+    {
+      "id": "anchor",
+      "label": "Tripulação / Âncora",
+      "file": "anchor.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 10032,
+      "sha256": "e95aa8338288224887279bdd90770956f842f572c04f178c67f5fe90be9fd59b"
+    },
+    {
+      "id": "close",
+      "label": "Fechar",
+      "file": "close.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 7616,
+      "sha256": "9eb6c0780ab714abc0d1c9a40bd43c5195738631cf6a545655753228ebe77cbc"
+    },
+    {
+      "id": "previous",
+      "label": "Página anterior",
+      "file": "previous.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 7126,
+      "sha256": "c10ab285fc70019c95cf523ca92131e88a262bb7c48b57ea2b3d8f932f1beef1"
+    },
+    {
+      "id": "next",
+      "label": "Próxima página",
+      "file": "next.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 7290,
+      "sha256": "cff9392db429941a8c423d481f6ca4470e0ab93e3a708aa3d78f0dab8c1f305d"
+    },
+    {
+      "id": "up",
+      "label": "Maior poder",
+      "file": "up.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 7730,
+      "sha256": "4c7770be6b97ca8408bf678efee5cb0060df2fc2d3e0b64cda94f655f3a60296"
+    },
+    {
+      "id": "down",
+      "label": "Menor poder / Remover pérola",
+      "file": "down.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 7328,
+      "sha256": "c57ef6ad1ffab344e9f8aa64d38c6500c8dcb343ec03d939f5c9d129a54219b5"
+    },
+    {
+      "id": "equal",
+      "label": "Mesmo poder",
+      "file": "equal.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 7938,
+      "sha256": "abe2ae688adefd85a6c829ef21cda675d1fa1d719d4eac896d675ea93436969e"
+    },
+    {
+      "id": "settings",
+      "label": "Atalho de configurações",
+      "file": "settings.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11294,
+      "sha256": "2b1c2ade73cc95b3d67f59119fed03d9fed974004487dbbf4570a4b382dcb9bf"
+    },
+    {
+      "id": "health",
+      "label": "Vida · HP",
+      "file": "health.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 5068,
+      "sha256": "13e3bac075fab132a3f6eb0babfc85adaffce82de5cbfcd817d407c13c29ba6c"
+    },
+    {
+      "id": "energy",
+      "label": "Energia · EN",
+      "file": "energy.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 5388,
+      "sha256": "f3a76670f732f43189da2a99af1cfd3c1f39962cf8197b07a085574643a1bcc1"
+    },
+    {
+      "id": "experience",
+      "label": "Experiência · XP",
+      "file": "experience.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 5208,
+      "sha256": "61e544ec52140f2baafeb38edecc8d1c41d25b9f639ba7fbe7942b8b999fc265"
+    },
+    {
+      "id": "attribute-plus",
+      "label": "Atributos / Expandir",
+      "file": "attribute-plus.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 5708,
+      "sha256": "cb57f941a00d9d4bb3dddf71ae59dd6d7141c04e09c298fbf776b9ae494ee870"
+    },
+    {
+      "id": "vip-crown",
+      "label": "VIP",
+      "file": "vip-crown.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9554,
+      "sha256": "c97399f4980321585b99376608b002987fde58d655e995eafe47a2fc08a8d9e1"
+    },
+    {
+      "id": "kairoseki",
+      "label": "Kairoseki",
+      "file": "kairoseki.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9296,
+      "sha256": "5a7b12a2ec812becfdad5c03c71a9fbd7ad1cf15978d2ce281db2cbfdd10e857"
+    },
+    {
+      "id": "minus",
+      "label": "Recolher",
+      "file": "minus.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 3410,
+      "sha256": "e01c14520585c4303f1e34cd0324f8611cf7c037670953b0d105df861478fdc8"
+    },
+    {
+      "id": "sound-on",
+      "label": "Som ligado",
+      "file": "sound-on.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 8654,
+      "sha256": "db6c2783922349c596cadc7860acbec87208f6bc5c24f26460639e17f0ca0452"
+    },
+    {
+      "id": "sound-off",
+      "label": "Som desligado",
+      "file": "sound-off.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 8120,
+      "sha256": "cd73bf599cdb69f5cd61074423a5d9edda536367accea3dc753cc57881c6f848"
+    },
+    {
+      "id": "help",
+      "label": "Ajuda",
+      "file": "help.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 6774,
+      "sha256": "7a3ef1ca75e3f4c505c4aec5ae15bfea90eda13c8e2aaa7d9739f3170da048e3"
+    },
+    {
+      "id": "discord",
+      "label": "Discord",
+      "file": "discord.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 10728,
+      "sha256": "0fe06d59c3fd775f118d5da2fb3c9f3c2f2a9e1ffbdf5ff674546a313e2463ae"
+    },
+    {
+      "id": "potion-health",
+      "label": "Poção de vida",
+      "file": "potion-health.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 8384,
+      "sha256": "91d838dc30789d9ffd620fcefa35066be8c5159fffa6533674e9a94130547133"
+    },
+    {
+      "id": "potion-energy",
+      "label": "Poção de energia",
+      "file": "potion-energy.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 8404,
+      "sha256": "a4ccd3bd8619286d6c3ef837926e3e06fe655d347c03b9401250d9ce2418d482"
+    },
+    {
+      "id": "haki-observation",
+      "label": "Haki da Observação",
+      "file": "haki-observation.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9286,
+      "sha256": "8bb00e1a35ba5d254766917378392f9e6584c109574be7d6a9c793b7902bacdb"
+    },
+    {
+      "id": "haki-conqueror",
+      "label": "Haki do Rei",
+      "file": "haki-conqueror.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 7544,
+      "sha256": "50ecd356d9cbf5b3ee1e4202a3ca14932a88fe54ce855457799bdd99b48c7563"
+    },
+    {
+      "id": "social-party",
+      "label": "Social / Party / Amigos",
+      "file": "social-party.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12158,
+      "sha256": "091144dd61239913493370b415c63b472c56a137d0e3a938bde29c140b344c95"
+    },
+    {
+      "id": "communication",
+      "label": "Mensagens / Avisos",
+      "file": "communication.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 13026,
+      "sha256": "e2e394f975f571dd5c69376eb1e1d8f591ec063a4afbcc3c39ae37a584840f44"
+    },
+    {
+      "id": "mail",
+      "label": "Correio",
+      "file": "mail.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9130,
+      "sha256": "de14561ab92e95a1f7b5d3900767d31943f235b680cc7dcda74bcdc38c12e667"
+    },
+    {
+      "id": "trade",
+      "label": "Troca",
+      "file": "trade.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12418,
+      "sha256": "487f34e56f54642b1c10dae22cada3b066242ba810c6ec1ee88e0491e406bbcf"
+    },
+    {
+      "id": "market",
+      "label": "Mercado dos Mares",
+      "file": "market.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12016,
+      "sha256": "78f1610daf72d163da6f976cd0c84144b442523877ac0627caca990dc76870cf"
+    },
+    {
+      "id": "profession",
+      "label": "Profissão",
+      "file": "profession.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 14214,
+      "sha256": "539ab6bc6d57d044878b311371673d50d91cd979199a19a5b7c9ac896ba78d58"
+    },
+    {
+      "id": "impel-down",
+      "label": "Impel Down",
+      "file": "impel-down.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12714,
+      "sha256": "7db6dbf511d53108a4d7b944e98c439b4986bcd8756156f71f854d3d2f757d5e"
+    },
+    {
+      "id": "boss-dungeon",
+      "label": "Masmorras / Chefe",
+      "file": "boss-dungeon.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12210,
+      "sha256": "20e210dffbfd6c27cc77fbfffaed6bf113f331fc1d4ade2e3bb05faa501c431d"
+    },
+    {
+      "id": "weekly-boss",
+      "label": "Chefe semanal",
+      "file": "weekly-boss.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11182,
+      "sha256": "302f45a9f9539b59d9bd45742761991fec4ad8a06414f44d11d2cde908cab450"
+    },
+    {
+      "id": "seven-blades",
+      "label": "Sete Lâminas",
+      "file": "seven-blades.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11232,
+      "sha256": "27860bea024e98f2eeb8c85bf8609e169796598f916e02fb97071907ee31c873"
+    },
+    {
+      "id": "god-valley",
+      "label": "God Valley",
+      "file": "god-valley.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12290,
+      "sha256": "af691090265d2973822730b4dc822e64241a0248d281edc19b38578360c4990f"
+    },
+    {
+      "id": "kingdom-war",
+      "label": "Guerra dos Reinos",
+      "file": "kingdom-war.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12226,
+      "sha256": "317310b7a2e3dd3094c835ed34baa79f52a99aed6cafcccbf71c6dd14dbe00a4"
+    },
+    {
+      "id": "coliseum",
+      "label": "Coliseu",
+      "file": "coliseum.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12784,
+      "sha256": "8490e5058931cce88653ea4e6d4fd72508a87fd9c3fab5bf91dce411d0ca8cb5"
+    },
+    {
+      "id": "daily-login",
+      "label": "Login diário",
+      "file": "daily-login.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12120,
+      "sha256": "2fc12dc4a49f9150134853341710bc8c1421c6b9973e4204e25eaa7d03731626"
+    },
+    {
+      "id": "faction-pirate",
+      "label": "Facção · Pirata",
+      "file": "faction-pirate.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11504,
+      "sha256": "242d6109984739fd1b466c7b6018d9f307087bbf511174c7b41f68d3ffc243f9"
+    },
+    {
+      "id": "faction-marine",
+      "label": "Facção · Marinha",
+      "file": "faction-marine.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 6914,
+      "sha256": "17ed61df1b6efd823bfb6bbf73db642fd094b2cf2124f8b1e604d8d54926044e"
+    },
+    {
+      "id": "faction-revolutionary",
+      "label": "Facção · Revolucionários",
+      "file": "faction-revolutionary.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 10318,
+      "sha256": "7517dcd4af9cf875054f70945aa99609ca6dd0f933d9c4b14f7ca24a680946ad"
+    },
+    {
+      "id": "faction-government",
+      "label": "Facção · Governo",
+      "file": "faction-government.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 6914,
+      "sha256": "4ae9f7a53497ac985d37e3f287df98351b75b8205c39b48c8241727ea560c0ff"
+    },
+    {
+      "id": "skill-sword-1",
+      "label": "Corte de Maré",
+      "file": "skill-sword-1.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 7000,
+      "sha256": "d161c1eaef52c1f696e427c3066386a5a261c687e3b828af4091bb93a20cbc0e"
+    },
+    {
+      "id": "skill-sword-2",
+      "label": "Arco do Horizonte",
+      "file": "skill-sword-2.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9182,
+      "sha256": "7177024906549ee5a7cb3c67e56b979f289df4294cb8e83994773e37bc0edcc4"
+    },
+    {
+      "id": "skill-brawler-1",
+      "label": "Impacto de Âncora",
+      "file": "skill-brawler-1.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11298,
+      "sha256": "a4704e83885ebe125692c7eacd50837d5fde84a281cec2ae9460654ee9ac292e"
+    },
+    {
+      "id": "skill-brawler-2",
+      "label": "Fôlego de Ferro",
+      "file": "skill-brawler-2.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11210,
+      "sha256": "91b8b9784dd086a6ee429cdace82f3b4da646f929ca1dcb9e0e0e645049e69cf"
+    },
+    {
+      "id": "skill-gunner-1",
+      "label": "Disparo Preciso",
+      "file": "skill-gunner-1.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 8488,
+      "sha256": "7c2dbe471a607c88afc3a34bb77554885fffc8f37bd1a8cf5659546749ade309"
+    },
+    {
+      "id": "skill-gunner-2",
+      "label": "Rajada de Estilhaços",
+      "file": "skill-gunner-2.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 8892,
+      "sha256": "a4f2230e3e7cd4faab5b4be3dc5b067e0aa2f9f7a524e6f7dc006996dea49d34"
+    },
+    {
+      "id": "skill-rogue-1",
+      "label": "Ataque ao Ponto Fraco",
+      "file": "skill-rogue-1.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9446,
+      "sha256": "b3b03653ffcf38c50f81ae85beea6075a586f4b51c95f87febda8016e3fc569f"
+    },
+    {
+      "id": "skill-rogue-2",
+      "label": "Dança das Adagas",
+      "file": "skill-rogue-2.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 10990,
+      "sha256": "744005e6d6bc6e2909436ed749b18dea0e74fc8a56042fc103565330eaedab1f"
+    },
+    {
+      "id": "skill-cyborg-1",
+      "label": "Protocolo de Provocação",
+      "file": "skill-cyborg-1.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11378,
+      "sha256": "1e46ddf89c30e71bb6f9c1f53488da9c9a7f8bdccc5655c0a8cf5a84562c18c6"
+    },
+    {
+      "id": "skill-cyborg-2",
+      "label": "Blindagem Ativa",
+      "file": "skill-cyborg-2.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 12074,
+      "sha256": "b605cc7b01e78542c90ce2efa580e184fde89d655880d30442643b04a74166fc"
+    },
+    {
+      "id": "skill-strategist-1",
+      "label": "Chama Concentrada",
+      "file": "skill-strategist-1.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 8510,
+      "sha256": "c49aa5237ca2654e386d45cc59cdb13a32167040d5afce4c31e71651d336ee87"
+    },
+    {
+      "id": "skill-strategist-2",
+      "label": "Tempestade das Correntes",
+      "file": "skill-strategist-2.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 9342,
+      "sha256": "49ed481924549ab04415650d1878fdaf4523c86ee4ebaf2ba5e28b5d17a67a44"
+    },
+    {
+      "id": "skill-healer-1",
+      "label": "Maré Restauradora",
+      "file": "skill-healer-1.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 11646,
+      "sha256": "97a3c5b6fac6cd6bbdac487bbe7a971c79fe0f63499ccc1de36e356a092fd33d"
+    },
+    {
+      "id": "skill-healer-2",
+      "label": "Bênção do Farol",
+      "file": "skill-healer-2.webp",
+      "width": 96,
+      "height": 96,
+      "bytes": 13408,
+      "sha256": "27aa48589ddb28ee73cbe746f007b132fc03fd37222b6f9d75c04ff62acfef09"
+    }
+  ]
+}

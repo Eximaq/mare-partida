@@ -33,7 +33,7 @@ def talent_snapshot(q):
  return {'saved':{key:value for key,value in state.items() if key.startswith('talent')},
          'available':q.evaluate('__mareDiagnostics().talentPoints'),
          'selected':q.locator('[data-talent-select].is-selected').evaluate_all('nodes=>nodes.map(n=>n.dataset.talentSelect)')}
-def check_targets(q):
+def check_targets(q,cls='sword'):
  dialog=q.locator('#panelOverlay .dialog').bounding_box()
  if q.viewport_size['width']>=1024:
   assert dialog['width']<=1180 and dialog['height']<=702,dialog
@@ -47,7 +47,7 @@ def check_targets(q):
  assert styles['readable'],styles
  if styles['detail']:assert styles['detail']=='center',styles
  rows=q.locator('[data-talent-select]').evaluate_all("""nodes=>{const c=document.querySelector('.constellation-canvas').getBoundingClientRect(),scale=c.width/parseFloat(document.querySelector('.constellation-canvas').style.width);return nodes.map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),p=getComputedStyle(e,'::after');return {id:e.dataset.talentSelect,covered:e.classList.contains('ui-button')||s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.borderImageSource!=='none'||getComputedStyle(e.firstElementChild).display!=='none',outline:s.outlineStyle,before:getComputedStyle(e,'::before').content,dx:r.x+r.width/2-(c.x+Number(e.dataset.nodeX)*scale),dy:r.y+r.height/2-(c.y+Number(e.dataset.nodeY)*scale),ring:[p.left,p.top,p.right,p.bottom]}})}""")
- assert len(rows)==21
+ assert len(rows)==(22 if cls=='gunner' else 21)
  for r in rows:
   assert not r['covered'],r
   assert r['outline']=='none' and r['before']=='none',r
@@ -60,7 +60,7 @@ with sync_playwright() as p:
  for cls in ['sword','brawler','gunner','rogue','cyborg','strategist','healer']:
   seed=copy.deepcopy(template);seed.update(level=100,classId=cls)
   c,q=page_for(b,seed);q.on('pageerror',lambda e:errors.append(str(e)));tree(q)
-  check_targets(q)
+  check_targets(q,cls)
   if cls=='sword':
    sea=q.locator('.talent-sea')
    assert sea.evaluate(r'''async e=>{
@@ -79,9 +79,9 @@ with sync_playwright() as p:
   pause_game_clock(q)
   before=saved(q)
   q.locator('[data-tree-zoom=fit]').click();assert scale(q)>=58
-  check_targets(q)
+  check_targets(q,cls)
   n=q.locator('[data-talent-select="'+cls+'-0-3"]')
-  n.focus();n.click(modifiers=['Shift']);check_targets(q)
+  n.focus();n.click(modifiers=['Shift']);check_targets(q,cls)
   assert q.locator('.constellation-node.is-selected').count()==1
   assert n.evaluate("(e)=>getComputedStyle(e,'::after').borderTopColor")!='rgba(0, 0, 0, 0)'
   assert_saved_unchanged(q,before,'Inspection must not persist talent changes')

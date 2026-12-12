@@ -52,7 +52,9 @@ test('Imbue consumes one pearl, only free sockets, equipped-only aggregation and
 test('Removal exact fee, insufficient gold/full bag protection and return without duplication',()=>{
  let g=seed();g.equipment.weapon.sockets[0]='pearl_esp_5';const fee=F.removalCost(g.equipment.weapon,F.pearlById.pearl_esp_5);assert.equal(fee,Math.ceil((20+10*4)*1.7*(1+5*.75)));
  const t=run(g,{type:'remove',itemId:'weapon',socket:0});assert(t.ok);assert.equal(t.state.gold,g.gold-fee);assert.equal(t.state.inventory.length,1);assert.equal(t.state.inventory[0].pearlId,'pearl_esp_5');assert.equal(t.state.equipment.weapon.sockets[0],null);
- assert(!run(t.state,{type:'remove',itemId:'weapon',socket:0}).ok);g.gold=fee-1;assert(!run(g,{type:'remove',itemId:'weapon',socket:0}).ok);g.gold=100000;g.inventory=Array.from({length:250},(_,i)=>pearl('pearl_for_1',i));assert(!run(g,{type:'remove',itemId:'weapon',socket:0}).ok);
+ assert(!run(t.state,{type:'remove',itemId:'weapon',socket:0}).ok);g.gold=fee-1;assert(!run(g,{type:'remove',itemId:'weapon',socket:0}).ok);
+ // Equal pearls now compact; use genuinely occupied unique equipment slots.
+ g.gold=100000;g.inventory=Array.from({length:250},(_,i)=>({...original.equipment.weapon,id:'full-gear-'+i}));assert(!run(g,{type:'remove',itemId:'weapon',socket:0}).ok);
 });
 test('Four fusion tiers: exact probabilities, success/failure consume five and money, no Nv6 or locked inputs',()=>{
  for(let level=1;level<5;level++){
@@ -103,7 +105,10 @@ test('Migration preserves +20 and saved metadata, capped persistent history, bud
 });
 test('Pearl slots validate exact owned instances, duplicates, mixed attributes/levels, locked/equipped and replay',()=>{
  const g=seed();g.inventory=Array.from({length:7},(_,i)=>pearl('pearl_for_1',i));const ids=g.inventory.slice(1,6).map(i=>i.id),before=JSON.stringify(g);
- const t=run(g,{type:'fuse',itemIds:ids});assert(t.ok);assert.equal(t.state.inventory.filter(i=>ids.includes(i.id)).length,0);assert(t.state.inventory.some(i=>i.id==='p-0'));assert(t.state.inventory.some(i=>i.id==='p-6'));assert.equal(JSON.stringify(g),before);
+ const t=run(g,{type:'fuse',itemIds:ids});assert(t.ok);assert.equal(t.state.inventory.filter(i=>ids.includes(i.id)).length,0);assert(t.state.inventory.some(i=>i.id==='p-0'));
+ const remaining=t.state.inventory.filter(i=>i.pearlId==='pearl_for_1');assert.equal(remaining.length,1);
+ assert.equal(remaining.reduce((total,i)=>total+(i.qty??1),0),2,'the two unselected units survive, even when their equivalent stacks merge');
+ for(const key of ['def','pearlId','level','plus','binding','boundToCharacter'])assert.equal(remaining[0][key],g.inventory[0][key]);assert.equal(JSON.stringify(g),before);
  for(const bad of [ids.slice(0,4),[ids[0],ids[0],...ids.slice(2)],[...ids.slice(0,4),'missing']])assert(!run(g,{type:'fuse',itemIds:bad}).ok);
  for(const pearlId of ['pearl_des_1','pearl_for_2']){const mixed=structuredClone(g);mixed.inventory[1]=pearl(pearlId,1);assert(!run(mixed,{type:'fuse',itemIds:ids}).ok);}
  const locked=structuredClone(g);locked.inventory[1].locked=true;assert(!run(locked,{type:'fuse',itemIds:ids}).ok);
@@ -161,7 +166,7 @@ test('Compact Forge uses dedicated attribute icons and shows only changed reforg
  const view=UI.render({game:g,defs,item,ui:{tab:'reforge'},
   result:{type:'reforgeLine',before,after:item.extras},derive:()=>({}),
   icon:id=>'<img data-item-art="'+id+'">',escapeHTML:String,fmt:String});
- for(const stat of F.keys)assert(view.includes('assets/ui/character-studio/attributes/'+stat+'.png'));
+ for(const stat of F.keys)assert(view.includes('assets/ui/character-studio/attributes/'+stat+'.webp'));
  assert(!view.includes('data-item-art="pearl_'));
  assert(!/Saldo previsto|Faixa primária|Tentativas nesta peça/.test(view));
  assert(view.includes('<b>'+cost.gold+'</b> Berry'));

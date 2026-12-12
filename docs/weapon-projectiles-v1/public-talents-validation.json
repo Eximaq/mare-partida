@@ -1,0 +1,253 @@
+{
+  "kind": "public-talents-final-validation",
+  "date": "2026-12-11",
+  "baseCommit": "b406c6091ab19e72723b6ddcfbc235df4b54003f",
+  "predecessorHeads": {
+    "standalone": "15eb6bf6b8f7cb5ec34e060f9044cce2136023ef",
+    "combined": "c23bebffb077c5f7bfd49a7a9a57dbcdace13c11"
+  },
+  "sourceSha256": {
+    "standalone": {
+      "talent-visuals.cjs": "d42c82b958d26265ebfeace1b9196c261bb071fdf15ae1b65e1a04259e0e45d4",
+      "world-battle.cjs": "56896dd6836ecd088991dcfddbfb106df58dd92aaabd78671c47e3ed40ed1725",
+      "apps/game-server/src/characters/peer-appearance.ts": "4f92f6abe01c9fe257c2f755cc4d6d8e6418b756d3d7a01079a69d5979d02ff0",
+      "apps/game-server/src/characters/coliseu-presentation.ts": "9e0815c3cf3f1bee1df42867c347e540dc0fe1c60edee446dd998ad8ff6135d5",
+      "apps/game-server/src/characters/battle.ts": "00ed7e036355729dc145c5c4f1369460af542b195ba51ed63d2fa4a7381a2567",
+      "apps/game-server/src/characters/party.ts": "4fcf6ced521cf9a4a014ead721ba29c8044c834ed52dfb1c777b7d36b0ec1e41",
+      "apps/game-server/src/characters/weekly-boss.ts": "fe33aead8566269bb451b993373b38abaa7a28c26c09fe3702dfb1af2384b9dc",
+      "apps/game-server/src/characters/chronicles.ts": "9c39206dd46cc238cd5dab3f06e8b2b01cb57bb226cf8a54e8716cab7476b829",
+      "apps/game-server/src/characters/god-valley.ts": "e8f33d07b697edb7f8b20bbaed4347572fbaa9c413ae17e0aa32d80ed5ff0c08",
+      "apps/game-server/src/characters/duel.ts": "8471e26919d3f1e8d327c3a3d87b9a864145214404a943671a501a1d1d8e8c4b",
+      "apps/game-server/src/characters/kingdom-war.ts": "91ab4f543e9e806a5fcffeedbca91c6cc03933dd042f50f891ca629ba05abeec",
+      "packages/shared/src/schemas/talents.ts": "44cde7fd8b81ef9d35e9c22085e89dcd3db8561d8552ae3539588766cd8e4d76",
+      ".dockerignore": "0a02d70ee0331153bd48da94f13bb305c9115e24068a8ce8722fd53f67922302",
+      "infra/docker/game-server.Dockerfile": "b1813ed81087ab14cddbe9f41a9cbe9b2d426d349ab5968546095de2b3b0e8da",
+      "tests/foundation/talent-visuals.test.mts": "3750ff3f2c34763c550a580433794c6b20d47722322c985a41960e16840c2f43",
+      "tests/talent-visuals-packaging.test.cjs": "27d8f8561843e24c61ab2e1f553fe9df7cb42989fae272a5429a77f631e33ecf",
+      "extra-combat-vfx.js": "af76977dd545292742e241492d492d6959537f5213005242199358e6f0248d42",
+      "game.js": "e952ae0928fcc3a4235bcb79ac12c9f460f8bfd2a1760bfd2aebf65834ade64d",
+      "coliseu-arena.js": "bca4bb74b587a1ec492e6175839ab58d11fa632919e4f241dbbba394bef0c212",
+      "kingdom-war-presentation.js": "8bf78b73e51a0fb40dd89d6365492ead7055481f0943dbd220774b5b591cc648",
+      "tests/extra-peer-vfx.test.cjs": "d951aec1c8a57b0acd9725934b56791bb43ca56da160f982d9edc16e204a6ecd",
+      "tests/extra-combat-vfx.test.cjs": "b406be15ca818500db33de8c7db7539cf61ea14d6ced5df77212b1f24d3f67c8",
+      "tests/fixtures/weapon-extra-vfx-browser.js": "65d8384923eb73fa079851f190b84149b129d8675a8c516fc1170e87ac703af0",
+      "tests/weapon-extra-vfx-browser.cjs": "62c74126c22530cda36cc83a67641236a220f31220cbcc4933917097d27734aa"
+    },
+    "combined": {
+      "talent-visuals.cjs": "d42c82b958d26265ebfeace1b9196c261bb071fdf15ae1b65e1a04259e0e45d4",
+      "world-battle.cjs": "d017aded5b36054dc86fb2c128c15ee27fa2714ddce3a2004ae7710c6ef866a3",
+      "apps/game-server/src/characters/peer-appearance.ts": "4f92f6abe01c9fe257c2f755cc4d6d8e6418b756d3d7a01079a69d5979d02ff0",
+      "apps/game-server/src/characters/coliseu-presentation.ts": "9e0815c3cf3f1bee1df42867c347e540dc0fe1c60edee446dd998ad8ff6135d5",
+      "apps/game-server/src/characters/battle.ts": "00ed7e036355729dc145c5c4f1369460af542b195ba51ed63d2fa4a7381a2567",
+      "apps/game-server/src/characters/party.ts": "4fcf6ced521cf9a4a014ead721ba29c8044c834ed52dfb1c777b7d36b0ec1e41",
+      "apps/game-server/src/characters/weekly-boss.ts": "fe33aead8566269bb451b993373b38abaa7a28c26c09fe3702dfb1af2384b9dc",
+      "apps/game-server/src/characters/chronicles.ts": "9c39206dd46cc238cd5dab3f06e8b2b01cb57bb226cf8a54e8716cab7476b829",
+      "apps/game-server/src/characters/god-valley.ts": "e8f33d07b697edb7f8b20bbaed4347572fbaa9c413ae17e0aa32d80ed5ff0c08",
+      "apps/game-server/src/characters/duel.ts": "8471e26919d3f1e8d327c3a3d87b9a864145214404a943671a501a1d1d8e8c4b",
+      "apps/game-server/src/characters/kingdom-war.ts": "91ab4f543e9e806a5fcffeedbca91c6cc03933dd042f50f891ca629ba05abeec",
+      "packages/shared/src/schemas/talents.ts": "44cde7fd8b81ef9d35e9c22085e89dcd3db8561d8552ae3539588766cd8e4d76",
+      ".dockerignore": "0a02d70ee0331153bd48da94f13bb305c9115e24068a8ce8722fd53f67922302",
+      "infra/docker/game-server.Dockerfile": "b1813ed81087ab14cddbe9f41a9cbe9b2d426d349ab5968546095de2b3b0e8da",
+      "tests/foundation/talent-visuals.test.mts": "8e1f8121cdc54cf6311f90b0bf018bc5bb2ced17798c9d32b007ef4b11a50c9d",
+      "tests/talent-visuals-packaging.test.cjs": "27d8f8561843e24c61ab2e1f553fe9df7cb42989fae272a5429a77f631e33ecf",
+      "extra-combat-vfx.js": "af76977dd545292742e241492d492d6959537f5213005242199358e6f0248d42",
+      "game.js": "79d121e3bc49ff196cbf4a7465c8eba9b0329084bf9f393cd30d78a0bd15ef49",
+      "coliseu-arena.js": "72dd4e86efbc64e7f084203c203132accf8812a5c25addcf26ba9d1543fd107e",
+      "kingdom-war-presentation.js": "89065a39088bdb2bffae8b71ea34fdea72d4e977f0f2fac513dc04ac183762c3",
+      "tests/extra-peer-vfx.test.cjs": "d951aec1c8a57b0acd9725934b56791bb43ca56da160f982d9edc16e204a6ecd",
+      "tests/extra-combat-vfx.test.cjs": "b406be15ca818500db33de8c7db7539cf61ea14d6ced5df77212b1f24d3f67c8",
+      "tests/fixtures/weapon-extra-vfx-browser.js": "65d8384923eb73fa079851f190b84149b129d8675a8c516fc1170e87ac703af0",
+      "tests/weapon-extra-vfx-browser.cjs": "62c74126c22530cda36cc83a67641236a220f31220cbcc4933917097d27734aa",
+      "tests/skill-remake-chronicles.test.cjs": "ab4a9b374be9ce5327ecf7f6f2e2a0e11d473af909f14fa5658290c5799fbf34"
+    }
+  },
+  "rulesHash": {
+    "standalone": "a6eabdef3f934bc7cbca12a8517a25c4d245cfe1a5f9bf078d0a1b550094611c",
+    "combined": "1a9dc056c69caa8a580aa803be7d4479cc73c6091022e2466662757c2d76c0cb"
+  },
+  "verified": {
+    "client": {
+      "combined": {
+        "passed": 215,
+        "failed": 0
+      },
+      "standalone": {
+        "passed": 92,
+        "failed": 0
+      }
+    },
+    "serverFocused": {
+      "combined": {
+        "passed": 135,
+        "failed": 0
+      },
+      "standalone": {
+        "passed": 134,
+        "failed": 0
+      }
+    },
+    "talentProjectionAndMigrationIncludedInServer": {
+      "combined": 18,
+      "standalone": 17
+    },
+    "dockerRuntimePackaging": {
+      "combined": {
+        "passed": 1,
+        "failed": 0
+      },
+      "standalone": {
+        "passed": 1,
+        "failed": 0
+      },
+      "actualDockerImageBuild": false
+    },
+    "foundation": {
+      "passed": 245,
+      "failed": 0
+    },
+    "legacy": {
+      "passedFiles": 82,
+      "totalFiles": 88,
+      "failedFiles": [
+        "approved-item-art.test.cjs",
+        "icon-identity.test.cjs",
+        "rank-c-art.test.cjs",
+        "talent-canvas.test.cjs",
+        "talent-hd.test.cjs",
+        "talent-system.test.cjs"
+      ],
+      "sameFailuresReproducedOnMain": true
+    },
+    "npmTestExitCode": 1,
+    "buildCommands": {
+      "npm run build": 0,
+      "npm run typecheck": 0,
+      "npm run build:client": 0
+    },
+    "browser": {
+      "report": "public-talents-browser-validation.json",
+      "reportSha256": "32c52324e4a1a5c755e67f0a1b4fc29906af91cf96992758e10753afa9cb62a2",
+      "viewports": [
+        {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "weapons": 16,
+          "extras": 12,
+          "publicTalents": 9,
+          "failures": 0,
+          "errors": 0,
+          "legacyPngRequests": 0,
+          "overflow": false
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "weapons": 16,
+          "extras": 12,
+          "publicTalents": 9,
+          "failures": 0,
+          "errors": 0,
+          "legacyPngRequests": 0,
+          "overflow": false
+        }
+      ]
+    }
+  },
+  "blocksOverlap": true,
+  "publicContract": {
+    "version": 1,
+    "triggers": 7,
+    "fields": 2,
+    "maxEvents": 16,
+    "maxFields": 16,
+    "maxHistoryBytes": 8192,
+    "historyMs": 2000
+  },
+  "scopeChecks": [
+    "confirmed position and elapsed time",
+    "no restart after duplicate snapshots, pause or replay seek",
+    "field continuity during cancellation",
+    "history reset on actual runtime reset",
+    "death, map and instance isolation",
+    "no combat/RNG changes",
+    "predecessor upgrade preserves live state and is idempotent"
+  ],
+  "localLogDigests": {
+    "combinedClient": {
+      "sha256": "8ff9fea9f7dcda3abae4dfcf03a9493cddb124744a9f6b7c18bbfc14610ea782",
+      "finalSummary": [
+        "# tests 215",
+        "# pass 215",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ]
+    },
+    "standaloneClient": {
+      "sha256": "e5b620549e20fd6d090f4dd19127429abe5bdf56685fd36e008dace09242aba6",
+      "finalSummary": [
+        "# tests 92",
+        "# pass 92",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ]
+    },
+    "combinedServer": {
+      "sha256": "776a3babcafa39f4c23a4e63024802a7896737a0173067942107c586bc9612a1",
+      "finalSummary": [
+        "ℹ tests 135",
+        "ℹ pass 135",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ]
+    },
+    "standaloneServer": {
+      "sha256": "bacb356f3fac0a004116900168ac66e7d91c57538b0f8588ce1503ba1506aecb",
+      "finalSummary": [
+        "ℹ tests 134",
+        "ℹ pass 134",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ]
+    },
+    "npmTest": {
+      "sha256": "55e48c6ec739ff269e655394c755cac17bd7958597f26f72763eb457e35a93c6",
+      "finalSummary": [
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ tests 2",
+        "ℹ pass 1",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "82/88 legacy Node files passed; supa-browser.test.cjs requires its separate browser harness."
+      ]
+    },
+    "clientBuild": {
+      "sha256": "e157bc713c416cb0a7ec73a991f7c67910c51b6b31b75ea8a142f53b30611214",
+      "finalSummary": []
+    }
+  },
+  "limits": {
+    "fullCheckoutVerified": false,
+    "authenticatedTwoAccountCombatVerified": false,
+    "deviceFpsVerified": false,
+    "publicDeploymentPerformed": false,
+    "globalTestSuitePassed": false
+  },
+  "commands": {
+    "combinedClient": "node --test --test-concurrency=1 tests/extra-*.test.cjs tests/weapon-projectile*.test.cjs tests/skill-remake-*.test.cjs tests/duel-peer-combat.test.cjs tests/coliseu-arena.test.cjs",
+    "standaloneClient": "node --test --test-concurrency=1 tests/extra-*.test.cjs tests/weapon-projectile*.test.cjs tests/duel-peer-combat.test.cjs tests/coliseu-arena.test.cjs",
+    "server": "node --import tsx --test --test-concurrency=1 tests/foundation/talent-visuals.test.mts tests/foundation/world-talents.test.mts tests/foundation/coliseu-presentation.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/peer-fruit-visuals.test.mts tests/foundation/peer-lower-fruit-visuals.test.mts tests/foundation/duel-protocol.test.mts",
+    "packaging": "node --test tests/talent-visuals-packaging.test.cjs",
+    "browser": "CHROMIUM_PATH=/path/to/chromium node tests/weapon-extra-vfx-browser.cjs"
+  },
+  "environmentNote": "This environment provides native canvas through NODE_PATH=$CODEX_PRIMARY_RUNTIME_NODE_MODULES. Normal checkouts should install their declared dependencies."
+}

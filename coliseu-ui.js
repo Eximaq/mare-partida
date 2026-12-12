@@ -8,6 +8,12 @@
   const fmt=value=>number.format(whole(value));
   const signed=value=>Number(value)>0?'+'+fmt(value):Number(value)<0?'−'+fmt(-value):'0';
   const stamp=value=>Number.isFinite(Date.parse(value))?date.format(new Date(value)):'—';
+  function healthView(fighter={}){
+    const maxHP=Number.isFinite(fighter.maxHP)?Math.max(0,fighter.maxHP):0;
+    const hp=Number.isFinite(fighter.hp)?Math.max(0,Math.min(maxHP,fighter.hp)):0;
+    const available=maxHP>0;
+    return {hp,maxHP,percent:available?hp/maxHP*100:0,available,defeated:available&&hp===0};
+  }
   function countdown(endsAt,serverTime){
     const end=Date.parse(endsAt);
     if(!Number.isFinite(end)||!Number.isFinite(serverTime))return '—';
@@ -48,7 +54,7 @@
   const factionId=value=>value==='revolution'?'revolutionary':factions.some(([id])=>id===value)?value:'all';
   const tierId=value=>Object.hasOwn(tiers,value)?value:'bronze';
   const title=elo=>elo?.label||[elo?.name||tiers[tierId(elo?.id)],elo?.division].filter(Boolean).join(' ');
-  const badge=(elo,large=false)=>'<img class="coliseu-elo-badge'+(large?' is-large':'')+'" src="assets/ui/crew/elos/'+tierId(elo?.id)+'.png" alt="" width="'+(large?156:44)+'" height="'+(large?156:44)+'">';
+  const badge=(elo,large=false)=>'<img class="coliseu-elo-badge'+(large?' is-large':'')+'" src="assets/ui/crew/elos/'+tierId(elo?.id)+'.webp" alt="" width="'+(large?156:44)+'" height="'+(large?156:44)+'">';
   const eloText=elo=>'<strong class="coliseu-elo" data-elo="'+tierId(elo?.id)+'">'+esc(title(elo))+'</strong>';
   const playerText=p=>'<strong class="coliseu-player-name" data-faction="'+factionId(p?.factionId)+'">'+esc(p?.name||'Navegante')+'</strong><small class="coliseu-player-details"><span data-class="'+esc(p?.classId)+'">'+esc(classes[p?.classId]||p?.classId||'')+'</span> · Nv. '+fmt(p?.level)+(p?.hierarchy?' · <span data-faction="'+factionId(p.factionId)+'">'+esc(p.hierarchy)+'</span>':'')+'</small>';
   const portrait=(p,kind='self',match='')=>'<span class="coliseu-profile-face"'+(root.MareSocialUI?.playerMenuAttributes?.(p)||'')+'><span aria-hidden="true">'+esc(Array.from(p?.name||'?')[0])+'</span><canvas aria-hidden="true" data-coliseu-portrait="'+esc(p?.id||'')+'" data-portrait-kind="'+kind+'"'+(match?' data-portrait-match="'+esc(match)+'"':'')+' width="96" height="104"></canvas></span>';
@@ -259,7 +265,7 @@
       }
     };
   }
-  const API={render,createController,createPresentation,challengeState,countdown};
+  const API={render,createController,createPresentation,challengeState,countdown,healthView};
   root.MareColiseuUI=API;
   if(typeof module==='object'&&module.exports)module.exports=API;
   if(!root.document)return;
@@ -268,7 +274,7 @@
     const doc=root.document,menu=doc.getElementById('modesQuickMenu');
     if(!menu)return;
     const entry=doc.createElement('button');entry.type='button';entry.id='coliseuMenu';entry.setAttribute('role','menuitem');
-    entry.innerHTML='<img src="assets/ui/crew/elos/ouro.png" alt="" width="28" height="28"><span>Liga do Coliseu</span>'+rewardDot.replace('class="','hidden class="');menu.append(entry);
+    entry.innerHTML='<img src="assets/ui/hud-icons/coliseum.webp" alt="" width="28" height="28"><span>Liga do Coliseu</span>'+rewardDot.replace('class="','hidden class="');menu.append(entry);
     const dialog=doc.createElement('dialog');dialog.className='coliseu-dialog';dialog.id='coliseuDialog';dialog.setAttribute('aria-labelledby','coliseuTitle');
     dialog.innerHTML='<header class="coliseu-header"><span>Kaizoku Idle</span><h2 id="coliseuTitle">Liga do Coliseu</h2><button type="button" data-coliseu-close aria-label="Fechar Liga do Coliseu">×</button></header>'+
       '<nav class="coliseu-tabs" role="tablist" aria-label="Seções do Coliseu">'+[['arena','Arena'],['ranking','Ranking'],['history','Histórico'],['rewards','Recompensas']].map(([id,label],i)=>'<button type="button" role="tab" id="coliseuTab-'+id+'" data-coliseu-tab="'+id+'" aria-selected="'+!i+'" aria-controls="coliseuContent" tabindex="'+(i?-1:0)+'">'+label+(id==='rewards'?rewardDot.replace('class="','hidden class="'):'')+'</button>').join('')+'</nav>'+
@@ -377,14 +383,17 @@
         const fighter=state?.fighters?.[index];
         if(!fighter){if(slot.dataset.fighterId){slot.replaceChildren();delete slot.dataset.fighterId;}continue;}
         if(slot.dataset.fighterId!==fighter.id){
-          slot.dataset.fighterId=fighter.id;slot.innerHTML=portrait(fighter,'battle')+'<div class="coliseu-combatant-info"><strong data-fighter-name></strong><div class="coliseu-combatant-life" role="meter" aria-label="Vida" aria-valuemin="0"><i></i></div><small data-fighter-health></small></div>';portraitsChanged=true;
+          slot.dataset.fighterId=fighter.id;slot.innerHTML=portrait(fighter,'battle')+'<div class="coliseu-combatant-info"><div class="coliseu-combatant-caption"><strong data-fighter-name></strong><span data-fighter-state aria-hidden="true"></span></div><div class="coliseu-combatant-life" role="meter" aria-label="Vida" aria-valuemin="0"><i aria-hidden="true"></i></div><small data-fighter-health></small></div>';portraitsChanged=true;
         }
         const name=slot.querySelector('[data-fighter-name]'),hp=slot.querySelector('.coliseu-combatant-life');
         name.textContent=fighter.name;name.title=fighter.name;
-        hp.setAttribute('aria-valuemax',String(fighter.maxHP));hp.setAttribute('aria-valuenow',String(fighter.hp));hp.setAttribute('aria-label','Vida de '+fighter.name);
-        hp.querySelector('i').style.width=Math.max(0,Math.min(100,fighter.hp/fighter.maxHP*100))+'%';
-        slot.querySelector('[data-fighter-health]').textContent=fmt(fighter.hp)+' / '+fmt(fighter.maxHP);
-        slot.classList.toggle('is-defeated',fighter.hp<=0);
+        const health=healthView(fighter),healthText=health.available?fmt(health.hp)+' / '+fmt(health.maxHP):'Vida indisponível';
+        hp.setAttribute('aria-valuemax',String(Math.max(1,health.maxHP)));hp.setAttribute('aria-valuenow',String(health.hp));hp.setAttribute('aria-label','Vida de '+fighter.name);
+        hp.setAttribute('aria-valuetext',healthText+(health.defeated?' · K.O.':''));
+        hp.querySelector('i').style.width=health.percent+'%';
+        slot.querySelector('[data-fighter-health]').textContent=healthText;
+        slot.querySelector('[data-fighter-state]').textContent=health.defeated?'K.O.':'';
+        slot.classList.toggle('is-defeated',health.defeated);
       }
       if(portraitsChanged||!viewerPanel.hidden&&viewerPanel.querySelector('[data-coliseu-portrait]:not([data-ready])'))paintPortraits();
       const pause=viewerPanel.querySelector('[data-coliseu-op="pause"]'),speed=viewerPanel.querySelector('[data-coliseu-op="speed"]');

@@ -1,6 +1,26 @@
 'use strict';
 /* Explicit receipt buffer only; never watches inventory or persisted saves. */
 ((root)=>{
+ // Compare only explicit before/after snapshots from a confirmed reward command.
+ // Repacking pre-existing units is not loot; acquisition identity follows stacking.
+ function inventoryGains(before,after,defs){
+  const batch=root.MareInventoryBatch||(typeof module!=='undefined'?require('./inventory-batch.js'):null);
+  const group=items=>{
+   const groups=new Map();
+   for(const item of items||[]){
+    const quantity=batch.quantity(item);if(!Number.isSafeInteger(quantity)||quantity<=0)continue;
+    const stack=batch.stackKey(item,defs),key=stack===null?'item:'+item.id:'stack:'+stack,prior=groups.get(key);
+    if(prior)prior.quantity+=quantity;else groups.set(key,{item,quantity});
+   }
+   return groups;
+  };
+  const previous=group(before),gains=[];
+  for(const [key,row] of group(after)){
+   const quantity=row.quantity-(previous.get(key)?.quantity||0);
+   if(quantity>0)gains.push({item:row.item,quantity});
+  }
+  return gains;
+ }
  function create({limit=24,history=256}={}){
   const pending=new Map(),seen=new Set();const overflow=new Map();
   function push({id,gains=[]}={}){
@@ -13,5 +33,5 @@
   function drain(max=Infinity){const rows=[];for(const [key,row] of pending){if(rows.length>=max)break;rows.push(row);pending.delete(key);}if(!pending.size)for(const [key,row] of overflow){if(rows.length>=max)break;rows.push(row);overflow.delete(key);}return rows;}
   return {push,drain,get size(){return pending.size+overflow.size;},get remembered(){return seen.size;}};
  }
- root.MareAcquisitionNotices={create};if(typeof module!=='undefined')module.exports=root.MareAcquisitionNotices;
+ root.MareAcquisitionNotices={create,inventoryGains};if(typeof module!=='undefined')module.exports=root.MareAcquisitionNotices;
 })(globalThis);

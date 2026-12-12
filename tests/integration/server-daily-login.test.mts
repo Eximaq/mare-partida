@@ -10,7 +10,7 @@ import {authDatabase} from './auth-support.mjs';
 
 async function actor(service:any){
   const login=await service.login(randomUUID()+'@example.invalid','fixture');
-  const c=await service.createCharacter(login.token,{name:'Login semanal',classId:'sword',factionId:'pirate'});
+  const c=await service.createCharacter(login.token,{name:'Login semanal '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
   let lease=await service.acquireControl(login.token,c.id);
   const read=()=>service.onlineState(login.token,c.id);
   const input=async(action='dailyLogin.claim',payload={})=>characterCommandSchema.parse({action,payload,requestId:randomUUID(),expectedVersion:(await read()).state.version,control:{epoch:lease.epoch,token:lease.token}});

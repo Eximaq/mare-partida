@@ -45,6 +45,7 @@ function coliseuHarness(){
   h.scope.MareRankA={has:()=>true,preload:async()=>true,draw(c,state,seconds,enemies,layer){h.order.push(layer);}};
   const stroke=ctx.strokeText.bind(ctx);
   ctx.strokeText=(text,...rest)=>{if(['Coruja','Aurora'].includes(text))h.order.push('label:'+text);else if(text.startsWith('−'))h.order.push('damage');stroke(text,...rest);};
+  vm.runInNewContext(source('combat-feedback.js'),h.scope);
   vm.runInNewContext(source('coliseu-arena.js'),h.scope);
   const viewer=h.scope.MareColiseuArena.create({canvas,document:h.scope.document,
     loadMap:async()=>({layout,createRenderer:()=>stage}),requestFrame:fn=>{frames.set(++handle,fn);return handle;},cancelFrame:id=>frames.delete(id)});

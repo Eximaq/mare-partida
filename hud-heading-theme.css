@@ -14,6 +14,10 @@
 :is(#weeklyBossDialog, #swordEventDialog, #weeklyBossAdminDialog).event-dialog .event-header,
 #godValleyDialog.gv-dialog .gv-header,
 :is(#cobyOfferDialog, #betaAnnouncementDialog) .v4-offer-header,
+#coliseuDialog > .coliseu-header,
+#duelDialog > header,
+#chroniclesDialog > .event-header,
+#dailyLoginDialog > .daily-login-heading,
 body .ui-window-header {
   height: auto;
   min-height: 60px;
@@ -57,6 +61,10 @@ body .ui-window-header {
 .confirmation-overlay.haki-requirements-v4 .confirmation-card > header > #confirmationTitle,
 body .ui-window-header > h2,
 #titlePicker > header > h2,
+#coliseuDialog #coliseuTitle,
+#duelDialog #duelTitle,
+#chroniclesDialog #chroniclesTitle,
+#dailyLoginDialog #dailyLoginTitle,
 .forge-presentation > .forge-presentation-eyebrow,
 #app.hud-nautical :is(#floatingStatus, #floatingExpedition, #floatingChat) .floating-title > span,
 #app #potionSettingsForm > strong {
@@ -88,6 +96,10 @@ body .ui-window-header > h2,
 .confirmation-card > header > #confirmationTitle::before,
 body .ui-window-header > h2::before,
 #titlePicker > header > h2::before,
+#coliseuDialog #coliseuTitle::before,
+#duelDialog #duelTitle::before,
+#chroniclesDialog #chroniclesTitle::before,
+#dailyLoginDialog #dailyLoginTitle::before,
 .forge-presentation > .forge-presentation-eyebrow::before,
 #app.hud-nautical :is(#floatingStatus, #floatingExpedition, #floatingChat) .floating-title > span::before,
 #app #potionSettingsForm > strong::before {
@@ -121,6 +133,10 @@ body .ui-window-header > h2::before,
 #godValleyDialog .gv-close,
 .kingdom-war.event-dialog .war-close,
 :is(#cobyOfferDialog, #betaAnnouncementDialog) .v4-offer-header button,
+#coliseuDialog .coliseu-header > [data-coliseu-close],
+#duelDialog > header > [data-duel-close],
+#chroniclesDialog .event-header [data-chronicles-close],
+#dailyLoginDialog .daily-login-heading > [data-login-close],
 body .ui-window-header > .ui-close {
   position: static;
   inset: auto;
@@ -146,6 +162,34 @@ body .ui-window-header > .ui-close {
 }
 #godValleyDialog.gv-dialog .gv-header > h2 {
   flex: 1 1 auto;
+}
+
+/* Standalone dialogs use the same title without squeezing their controls. */
+#duelDialog #duelTitle,
+:is(#chroniclesDialog, #dailyLoginDialog) > header > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+#chroniclesDialog > .event-header {
+  align-items: center;
+}
+#chroniclesDialog .event-header-tools {
+  flex: none;
+  gap: 4px;
+}
+#dailyLoginDialog #dailyLoginTitle {
+  display: block;
+}
+#dailyLoginDialog #dailyLoginTitle > .hud-help-trigger {
+  vertical-align: middle;
+}
+#coliseuDialog > .coliseu-header {
+  grid-template-columns: auto minmax(0, 1fr) 44px;
+  position: relative;
+}
+/* Only the tabs remain pinned: a wrapped heading has no fixed scroll height. */
+#coliseuDialog > .coliseu-tabs {
+  top: 0;
 }
 
 /* The war window has a mode name and a region; both remain actual text. */
@@ -206,15 +250,40 @@ body .ui-window-header > .ui-close {
   :is(#weeklyBossDialog, #swordEventDialog, #weeklyBossAdminDialog).event-dialog .event-header,
   #godValleyDialog.gv-dialog .gv-header,
   :is(#cobyOfferDialog, #betaAnnouncementDialog) .v4-offer-header,
+  #coliseuDialog > .coliseu-header,
+  #duelDialog > header,
+  #chroniclesDialog > .event-header,
+  #dailyLoginDialog > .daily-login-heading,
   body .ui-window-header {
     min-height: 56px;
     padding: 6px 10px;
     gap: 8px;
+  }
+  #coliseuDialog > .coliseu-header {
+    grid-template-columns: minmax(0, 1fr) 44px;
   }
 }
 @media (max-width: 860px) {
   .kingdom-war.event-dialog .war-header {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto;
+  }
+}
+@media (max-width: 480px) {
+  /* Put the help/close tools beside the eyebrow, leaving the title a full row. */
+  #chroniclesDialog > .event-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #chroniclesDialog > .event-header > div:first-child {
+    display: contents;
+  }
+  #chroniclesDialog .event-header-tools {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #chroniclesDialog #chroniclesTitle {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }

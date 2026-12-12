@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8');
  const hook="  window.__hakiQA={get game(){return game},set game(v){game=v},get rt(){return session.haki},get world(){return world},get session(){return session},open:openPanel,close:closePanel,update:updateUI,visualReady(){const nav=navigator();if(!nav.ready)nav.buildCells(1024);return mapArtState()==='ready'},save:saveGame,stats:getDerived,make:newItem,defs:itemDefs,travel:worldChange,port:returnLobby,attack:heroAttack,damage:takeDamage,spawn:devSpawn,initialize:initializeSession,draw:drawPlayerSprite,hakiScale:hakiVisualScale,get scene(){return scene},set auto(v){autoPlay=v;autoSkills=v},toggle:toggleHaki,cast:castHakiKing};window.__mareDiagnostics=";
  await page.route('**/game.js*',r=>r.fulfill({contentType:'application/javascript',body:source.replace('  window.__mareDiagnostics=',hook)}));
- await page.goto(process.env.MARE_TEST_URL);await page.waitForFunction(()=>window.__hakiQA);
+ await page.addLocatorHandler(page.locator('[data-kaizoku-guide=skip]'),button=>button.click());await page.goto(process.env.MARE_TEST_URL);await page.waitForFunction(()=>window.__hakiQA);
  await page.locator('#characterName').fill('Papacapim');await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();await page.locator('#gameLoading').waitFor({state:'hidden'});await page.waitForFunction(()=>__hakiQA.game);
  await page.clock.install({time:new Date('2026-11-01T12:00:00Z')});await page.clock.pauseAt(new Date('2026-11-01T12:00:01Z'));
  // Saved characters reveal the HUD after the first scene has actually painted.
@@ -39,7 +39,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 
  await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(500);
  const dialog=await page.locator('#panelOverlay .dialog').boundingBox();
- assert(dialog.width<=1180&&dialog.height<=702,'inventory-sized mastery window');
+ const viewport=page.viewportSize();
+ assert(dialog.x>=0&&dialog.y>=0&&dialog.x+dialog.width<=viewport.width+1&&dialog.y+dialog.height<=viewport.height+1,'the complete mastery window fits the viewport');
  assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1));
  const colors=await page.locator('.hm-tree>.hm-branch').evaluateAll(es=>es.map(e=>getComputedStyle(e).getPropertyValue('--hm-accent').trim()));
  assert.equal(new Set(colors).size,3);
@@ -103,7 +104,24 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.evaluate(()=>{const q=__hakiQA;q.travel('beach');q.auto=false;q.world.mobs=[];q.world.spawnClock=1000;q.game.haki.current=100;q.game.haki.auto=null;q.game.haki.kingReadyAt=0;q.update();q.close();});
  await waitVisual();await page.keyboard.press('k');assert.equal(await page.evaluate(()=>__hakiQA.game.haki.current),50);assert(await page.evaluate(()=>__hakiQA.rt.kingFX>0));await page.clock.runFor(900);assert.equal(await page.evaluate(()=>__hakiQA.rt.kingFX),0);
  // Actual player compositor and actual exported effect renderer, all four facings.
- await page.waitForFunction(()=>Object.values(MareHakiArt.stats()).length===3&&Object.values(MareHakiArt.stats()).every(i=>i.loaded));
+ // The renderer lazily loads directional clips and may evict previous
+ // facings. Verify each set while it is active instead of requiring all
+ // sheets to remain in memory at once.
+ const waitEffects=async target=>target.evaluate(async()=>{
+  const modes={armament:['armament-south','armament-west','armament-north'],observation:['focus-south','focus-west','dodge-north-back','dodge-south-back','dodge-south-front','dodge-west-back','dodge-west-front'],conqueror:['conqueror']};
+  const verified={};
+  for(const [mode,clips] of Object.entries(modes)){
+   for(const direction of ['north','west','south']){
+    await MareHakiArt.preload(mode,direction);
+    for(const id of clips.filter(id=>mode==='conqueror'||id.includes('-'+direction))){
+     if(!MareSkillRemake.ready('haki:'+id))throw Error('Missing decoded Haki clip: '+id);
+     verified[mode]=true;
+    }
+   }
+  }
+  return verified;
+ });
+ await waitEffects(page);
  await page.evaluate(()=>{const q=__hakiQA;MareHaki.stop(q.rt);q.toggle('armament');});await page.clock.runFor(50);await page.screenshot({path:process.env.MARE_QA_DIR+'/haki-live-map.png'});
  for(const gender of ['masculino','feminino']){
   await page.evaluate(gender=>{const q=__hakiQA;q.game=MareCharacterAppearance.apply(q.game,{...MareCharacterAppearance.read(q.game),gender});q.update();},gender);
@@ -156,7 +174,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await nativePage.route('**/game.js*',r=>r.fulfill({contentType:'application/javascript',body:source.replace('  window.__mareDiagnostics=',hook)}));
  await nativePage.goto(process.env.MARE_TEST_URL);await nativePage.waitForFunction(()=>window.__hakiQA?.game);
  await nativePage.evaluate(()=>{const q=__hakiQA;q.travel('beach');q.auto=false;q.world.mobs=[];q.world.fx=[];q.world.projectiles=[];q.world.spawnClock=1000;q.game.hp=q.stats().maxHP;q.game.haki.auto=null;q.game.haki.current=100;MareHaki.stop(q.rt);q.close();});
- await nativePage.waitForFunction(()=>Object.keys(MareHakiArt.stats()).length===3&&Object.values(MareHakiArt.stats()).every(x=>x.loaded));await nativePage.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.state==='ready',{},{timeout:90000});
+ const loadedEffects=await waitEffects(nativePage);await nativePage.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.state==='ready',{},{timeout:90000});
 
  const performanceMatrix=await nativePage.evaluate(async()=>{
   const q=__hakiQA,rows=[],canvasCount=document.querySelectorAll('canvas').length;
@@ -165,11 +183,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    const times=[];await new Promise(resolve=>{let start=0,last=0;function frame(t){if(!start)start=t;if(last)times.push(t-last);last=t;if(t-start<2500)requestAnimationFrame(frame);else resolve()}requestAnimationFrame(frame)});
    times.sort((a,b)=>a-b);const at=p=>+times[Math.floor((times.length-1)*p)].toFixed(2);rows.push({phase,frames:times.length,p50:at(.5),p95:at(.95),p99:at(.99),max:at(1)});
   }
-  MareHaki.stop(q.rt);return {rows,canvasCount,canvasAfter:document.querySelectorAll('canvas').length,loadedEffects:MareHakiArt.stats(),entities:{mobs:q.world.mobs.length,fx:q.world.fx.length,projectiles:q.world.projectiles.length}};
+  MareHaki.stop(q.rt);return {rows,canvasCount,canvasAfter:document.querySelectorAll('canvas').length,entities:{mobs:q.world.mobs.length,fx:q.world.fx.length,projectiles:q.world.projectiles.length}};
  });
- assert.equal(performanceMatrix.canvasAfter,performanceMatrix.canvasCount);assert.equal(Object.keys(performanceMatrix.loadedEffects).length,3);
+ assert.equal(performanceMatrix.canvasAfter,performanceMatrix.canvasCount);assert.deepEqual(loadedEffects,{armament:true,observation:true,conqueror:true});
  await nativePage.close();
- fs.writeFileSync(process.env.MARE_QA_DIR+'/performance.json',JSON.stringify({kills, ...performanceMatrix},null,2));
+ fs.writeFileSync(process.env.MARE_QA_DIR+'/performance.json',JSON.stringify({kills,loadedEffects,...performanceMatrix},null,2));
  }
 
  await page.setViewportSize({width:1672,height:1086});

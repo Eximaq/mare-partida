@@ -233,7 +233,15 @@ test('floors 14, 15, 29 and 30 persist the expected character-bound boxes and pe
   assert.deepEqual(...await Promise.all([a.send(open),a.send(open)]));
   const stock=(await a.read()).originalInventory.inventory;
   assert(!stock.some((i:any)=>i.id===id));
-  const pearls=stock.filter((i:any)=>i.id==='pearl-from-'+id);
+  // Opening a stack can increase an existing pearl stack without creating a new ID.
+  const previous=won.originalInventory.inventory;
+  const pearlCount=(items:any[])=>items.reduce((n,i)=>n+(i.pearlId?(i.qty??1):0),0);
+  assert.equal(pearlCount(stock),pearlCount(previous)+1);
+  const pearls=stock.filter((i:any)=>{
+   if(!i.pearlId)return false;
+   const old=previous.find((item:any)=>item.id===i.id);
+   return (i.qty??1)===(old?(old.qty??1):0)+1;
+  });
   assert.equal(pearls.length,1);
   assert.equal(Number(pearls[0].pearlId.split('_').at(-1)),expected);
   assert.equal(pearls[0].binding,'character');assert.equal(pearls[0].boundToCharacter,a.c.id);

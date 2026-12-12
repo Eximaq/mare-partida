@@ -37,7 +37,7 @@ function harness(classId='sword',{controller=true,skin='visual_completo_luffy',t
   lobby96:{combatVisualState:()=>box.artReady===false?'loading':'ready',walkPose:hero=>({moving:hero.walking>0,time:box.world.time}),draw(_ctx,_player,options){draws.push(options);return options;}},
   heroAttack(...args){impacts.push({target:args[0].id,multiplier:args[1],skill:args[2]?.name,commit:args[4]});return true;},
   livingMobs:()=>box.world.mobs.filter(m=>m.alive),chooseTarget:()=>target?one:null,combatLine:()=>true,distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
-  emitCombatVfx(kind,actor){effects.push({kind,actor:actor.id||'hero'});},spawnVisual(){},playOrangeSfx(){},orangeBasicSfx:()=> 'basic',applyUltimateActions(){},
+  emitCombatVfx(kind,actor){effects.push({kind,actor:actor.id||'hero'});},spawnVisual(){},spawnCombatFeedback(){},playOrangeSfx(){},orangeBasicSfx:()=> 'basic',applyUltimateActions(){},
   hoyaActive:()=>false,ryuSkillActive:()=>false,wolfSkillActive:()=>false,ushiSkillActive:()=>false,nekoSkillActive:()=>false,
   isRyuForm:()=>false,isWolfForm:()=>false,isNekoForm:()=>false,isUshiForm:()=>false,equippedZoan:()=>box.game.zoanTransformed?{id:'test-zoan'}:null,
   betaEquipped:()=>false,primePlayerWorldVisual(){},drawUpdatedZoan:()=>({transformed:true}),

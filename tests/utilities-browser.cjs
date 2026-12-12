@@ -80,6 +80,7 @@ async function run() {
         const definition = q.defs.find(item => item.slot === 'weapon' && item.type === 'sword');
         const item = q.newItem(definition, 21, false, 'epic');
         item.plus = 4; item.sockets = ['pearl_int_1', null, null];
+        item.socketBindings = [game.characterId, null, null];
         game.inventory = [item]; game.warehouse = [];
         q.save(); q.refresh();
         return JSON.parse(JSON.stringify(item));

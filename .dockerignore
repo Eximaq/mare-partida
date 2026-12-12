@@ -35,6 +35,8 @@
 !haki-system.js
 !haki-progression.js
 !akuma-system.js
+!awakening-catalog.js
+!awakening-system.js
 !supa-art.js
 !fruit-art-cache.js
 !neko-system.js
@@ -138,6 +140,7 @@
 !contract-system.js
 
 !talent-runtime.cjs
+!talent-visuals.cjs
 !talent-system.js
 !talent-combat.js
 !ultimate-system.js

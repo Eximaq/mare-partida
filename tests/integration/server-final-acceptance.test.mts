@@ -10,7 +10,7 @@ import {characterCommandSchema} from '@mare/shared';
 import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';
 const require=createRequire(import.meta.url),A=require('../../character-appearance.js'),T=require('../../talent-system.js');
 async function actor(f:any,cls='sword'){
- const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(login.token,{name:'Navegante',classId:cls,factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
+ const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(login.token,{name:'Navegante '+randomUUID().slice(0,8),classId:cls,factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>characterCommandSchema.parse({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}}),send=async(action:string,payload:any={})=>f.service.command(login.token,c.id,await input(action,payload));
  await send('items.initialize');await send('world.initialize');await send('battle.start');return{login,c,lease,read,input,send};
 }
@@ -38,6 +38,13 @@ test('every command rejects injected authority, foreign character, absent CSRF a
   'crew.leave':{},'crew.dissolve':{confirmed:true},'crew.donate':{amount:100},'crew.upgrade':{facility:'hull',expectedLevel:1},
   'crew.profession':{profession:'navigator'},
   'crew.claim-coins':{missionId:randomUUID()},'crew.buy-fragment':{},'crew.appearance':{appearance:'classic'},
+  'chronicles.execute':{op:'leave'},'duel.execute':{op:'leave'},
+  'fruit.awaken':{fruitId:'akuma_mera_mera',expectedTier:1},
+  'items.split':{itemId:'fixture-owned-item',quantity:1},'items.merge':{itemId:'fixture-owned-item'},
+  'party.configure':{targetPolicy:'lowest_hp'},'party.member':{memberId:b.c.id,role:'mage'},
+  'party.preferences':{autoFollow:true},'party.rejoin':{},
+  'profession.daily.step':{attemptId:randomUUID(),sequence:0,action:{type:'place',slot:0,item:'iron'}},
+  'profile.rename':{name:'Novo Nome'},
   'weeklyBoss.execute':{op:'test'},
   'friend.request':{targetId:b.c.id},'friend.remove':{targetId:b.c.id},'friend.respond':{requestId:randomUUID(),accept:true},'friend.cancel':{requestId:randomUUID()},
   'contact.block':{targetId:b.c.id,blocked:true},'message.send':{targetId:b.c.id,body:'Olá'},'message.read':{targetId:b.c.id,throughId:'1'},
@@ -84,7 +91,7 @@ test('navigation upgrade reanchors only known maps and preserves all other rows'
  const tables=(await f.pool.query("SELECT tablename FROM pg_tables WHERE schemaname='mare_game' ORDER BY tablename")).rows.map(r=>r.tablename);
  const snapshot=async()=>{const out:Record<string,any[]>={};for(const t of tables){assert.match(t,/^[a-z_]+$/);const order=t==='character_world'?'t.character_id':'to_jsonb(t)::text';out[t]=(await f.pool.query(`SELECT to_jsonb(t) row FROM mare_game.${t} t ORDER BY ${order}`)).rows.map(r=>r.row);}return out;};
  const expected=await snapshot(),known=expected.character_world!.find(row=>row.character_id===a.c.id);
- Object.assign(known,world.maps.lobby.spawn,{rules_hash:world.rulesHash,path:[],speed:0,motion_until:known.started_at});
+ Object.assign(known,world.maps.lobby.spawn,{rules_hash:'a24fd0cc9dd735b8be11a4103dc358877599de95a45c8c0036b841c254e5f6c8',path:[],speed:0,motion_until:known.started_at});
  const migrations=['0030_navigation_broadphase.sql','0031_navigation_terminal_edges.sql','0033_navigation_memo.sql','0034_navigation_open_mask.sql','0035_skypiea_catalog.sql','0036_skypiea_map_refresh.sql','0041_progression_hud_balance.sql','0052_world_map_exports.sql','0053_syrup_boundary.sql','0061_skypiea_multi_maps.sql','0062_enies_lobby.sql','0063_late_archipelago.sql'];
  const sql=(await Promise.all(migrations.map(name=>readFile(new URL('../../apps/game-server/migrations/'+name,import.meta.url),'utf8')))).join('\n');
  const swords=await readFile(new URL('../../apps/game-server/migrations/0064_sword_compendium.sql',import.meta.url),'utf8');
@@ -107,5 +114,14 @@ test('navigation upgrade reanchors only known maps and preserves all other rows'
  const currentSql=[sql,swordWorld,skypiea,arrival,loguetown,arlong,baratie,syrup,rare,dawn,conchas,orange,alabasta,alubarna,bossArena,marineford].join('\n');
  await f.pool.query(currentSql);assert.deepEqual(await snapshot(),expected);
  await f.pool.query(currentSql);assert.deepEqual(await snapshot(),expected);
+ // Replay later world signature updates before using the current runtime.
+ for(const file of ['0082_impel_down_hd_map.sql','0094_east_blue_modular_maps.sql','0101_good_valley_map.sql','0125_navigation_origin_escape.sql','0130_chronicles.sql']){
+  const source=await readFile(new URL('../../apps/game-server/migrations/'+file,import.meta.url),'utf8');
+  const steps=source.match(/UPDATE mare_game\.character_world\s+SET rules_hash\s*=[\s\S]*?;/g);
+  assert(steps?.length,file);
+  await f.pool.query(steps.join('\n'));
+ }
+ known.rules_hash=world.rulesHash;
+ assert.deepEqual(await snapshot(),expected);
  await a.read();await assert.rejects(b.read(),{code:'world_rules_changed'});
 }));

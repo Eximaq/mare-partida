@@ -1,0 +1,622 @@
+{
+  "style": "hydraulic-impact",
+  "weaponId": 119,
+  "weaponName": "Punho Hidr\u00e1ulico do Colosso",
+  "mode": "beam",
+  "generator": "image_gen.imagegen built-in",
+  "generationSource": "/workspace/scratch/c11e9c06eaa9/generated_images/exec-3282453f-6b5e-404d-bc01-6b7101a46da4.png",
+  "source": "docs/weapon-projectiles-v1/art-sources/hydraulic-impact.png",
+  "sourceSha256": "82f92821e4d602c3952227be6918f373bb4fedf69621feda543a09c8c6c6dde0",
+  "sourceBytes": 759722,
+  "runtime": "assets/effects/weapon-projectiles-v1/hydraulic-impact.webp",
+  "runtimeSha256": "d5b0c3552054f835061e1b1cad853bc2ac537f730e77d0fe82d20568e679b6e2",
+  "runtimeBytes": 534510,
+  "sheet": [
+    1774,
+    887
+  ],
+  "canvas": [
+    201,
+    69
+  ],
+  "anchor": [
+    0,
+    34.5
+  ],
+  "frameCount": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "rgbaIdentical": true,
+  "edgeAlphaMax": 3,
+  "minimumVisiblePadding": 4,
+  "visiblePaddingThreshold": 5,
+  "cellCrop": [
+    11,
+    85,
+    212,
+    154
+  ],
+  "checks": [
+    {
+      "frame": 0,
+      "bboxAlphaAbove5": [
+        5,
+        14,
+        197,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        14,
+        4,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8084
+    },
+    {
+      "frame": 1,
+      "bboxAlphaAbove5": [
+        5,
+        13,
+        194,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        13,
+        7,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8121
+    },
+    {
+      "frame": 2,
+      "bboxAlphaAbove5": [
+        6,
+        14,
+        194,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        14,
+        7,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8042
+    },
+    {
+      "frame": 3,
+      "bboxAlphaAbove5": [
+        5,
+        14,
+        196,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        14,
+        5,
+        10
+      ],
+      "edgeAlphaMax": 0,
+      "visiblePixels": 8024
+    },
+    {
+      "frame": 4,
+      "bboxAlphaAbove5": [
+        6,
+        13,
+        196,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        13,
+        5,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8122
+    },
+    {
+      "frame": 5,
+      "bboxAlphaAbove5": [
+        5,
+        14,
+        194,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        14,
+        7,
+        10
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 8026
+    },
+    {
+      "frame": 6,
+      "bboxAlphaAbove5": [
+        7,
+        14,
+        195,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        7,
+        14,
+        6,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8040
+    },
+    {
+      "frame": 7,
+      "bboxAlphaAbove5": [
+        5,
+        14,
+        195,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        14,
+        6,
+        10
+      ],
+      "edgeAlphaMax": 0,
+      "visiblePixels": 8046
+    },
+    {
+      "frame": 8,
+      "bboxAlphaAbove5": [
+        5,
+        13,
+        196,
+        60
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        13,
+        5,
+        9
+      ],
+      "edgeAlphaMax": 0,
+      "visiblePixels": 8011
+    },
+    {
+      "frame": 9,
+      "bboxAlphaAbove5": [
+        5,
+        13,
+        194,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        13,
+        7,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8026
+    },
+    {
+      "frame": 10,
+      "bboxAlphaAbove5": [
+        6,
+        13,
+        194,
+        61
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        13,
+        7,
+        8
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8073
+    },
+    {
+      "frame": 11,
+      "bboxAlphaAbove5": [
+        4,
+        13,
+        196,
+        60
+      ],
+      "paddingAlphaAbove5": [
+        4,
+        13,
+        5,
+        9
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8080
+    },
+    {
+      "frame": 12,
+      "bboxAlphaAbove5": [
+        5,
+        12,
+        196,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        12,
+        5,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8105
+    },
+    {
+      "frame": 13,
+      "bboxAlphaAbove5": [
+        5,
+        13,
+        194,
+        61
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        13,
+        7,
+        8
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 8143
+    },
+    {
+      "frame": 14,
+      "bboxAlphaAbove5": [
+        6,
+        12,
+        195,
+        61
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        12,
+        6,
+        8
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8165
+    },
+    {
+      "frame": 15,
+      "bboxAlphaAbove5": [
+        4,
+        12,
+        194,
+        60
+      ],
+      "paddingAlphaAbove5": [
+        4,
+        12,
+        7,
+        9
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8072
+    },
+    {
+      "frame": 16,
+      "bboxAlphaAbove5": [
+        5,
+        8,
+        196,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        8,
+        5,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8276
+    },
+    {
+      "frame": 17,
+      "bboxAlphaAbove5": [
+        5,
+        12,
+        194,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        12,
+        7,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8146
+    },
+    {
+      "frame": 18,
+      "bboxAlphaAbove5": [
+        6,
+        10,
+        194,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        10,
+        7,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8175
+    },
+    {
+      "frame": 19,
+      "bboxAlphaAbove5": [
+        5,
+        11,
+        195,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        11,
+        6,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8210
+    },
+    {
+      "frame": 20,
+      "bboxAlphaAbove5": [
+        6,
+        12,
+        196,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        12,
+        5,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8218
+    },
+    {
+      "frame": 21,
+      "bboxAlphaAbove5": [
+        6,
+        12,
+        194,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        12,
+        7,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8165
+    },
+    {
+      "frame": 22,
+      "bboxAlphaAbove5": [
+        7,
+        11,
+        195,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        7,
+        11,
+        6,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8098
+    },
+    {
+      "frame": 23,
+      "bboxAlphaAbove5": [
+        5,
+        10,
+        194,
+        59
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        10,
+        7,
+        10
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8153
+    },
+    {
+      "frame": 24,
+      "bboxAlphaAbove5": [
+        5,
+        11,
+        196,
+        58
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        11,
+        5,
+        11
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8189
+    },
+    {
+      "frame": 25,
+      "bboxAlphaAbove5": [
+        5,
+        12,
+        196,
+        58
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        12,
+        5,
+        11
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 8144
+    },
+    {
+      "frame": 26,
+      "bboxAlphaAbove5": [
+        6,
+        11,
+        194,
+        58
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        11,
+        7,
+        11
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8211
+    },
+    {
+      "frame": 27,
+      "bboxAlphaAbove5": [
+        5,
+        11,
+        196,
+        58
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        11,
+        5,
+        11
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8217
+    },
+    {
+      "frame": 28,
+      "bboxAlphaAbove5": [
+        6,
+        12,
+        196,
+        58
+      ],
+      "paddingAlphaAbove5": [
+        6,
+        12,
+        5,
+        11
+      ],
+      "edgeAlphaMax": 0,
+      "visiblePixels": 8128
+    },
+    {
+      "frame": 29,
+      "bboxAlphaAbove5": [
+        5,
+        12,
+        194,
+        58
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        12,
+        7,
+        11
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 8168
+    },
+    {
+      "frame": 30,
+      "bboxAlphaAbove5": [
+        7,
+        10,
+        195,
+        58
+      ],
+      "paddingAlphaAbove5": [
+        7,
+        10,
+        6,
+        11
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8203
+    },
+    {
+      "frame": 31,
+      "bboxAlphaAbove5": [
+        5,
+        12,
+        194,
+        58
+      ],
+      "paddingAlphaAbove5": [
+        5,
+        12,
+        7,
+        11
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8130
+    }
+  ],
+  "frameHashes": [
+    "7d17a3a7d35148b3ca2a89f3a5d791785b52bd79270b9b3c74fb50d2a9cd5589",
+    "352694c17bc5cec41be5ebc348da67825368b3689f7b41a3a68b1accfc492af4",
+    "667bc53e636ce0557b2ee74746e7fa7a25d66094b6405f2cde52782484e21127",
+    "6bc7b9fb0cb77361d74c1600e7440d0accf5557f454dbb8e87d57a0fc0d30094",
+    "f47f2f558c28c18ed987cdb1fff711f41b65d41c80eb828ff59633d553c822f9",
+    "047be28756b9f5d781d4f29e8c77d11256def2f9e22ce9f63f96a86241fa31e5",
+    "676581f73407977989018480f8d6b2e2cc09448b404f3a57481ff16ba2316f9c",
+    "52ac9f21cc86955bb9867ce924797868506a75d1ce56f3cbb125abafb1e89afb",
+    "40051e9ee5b026af517332417cd099f3079044a70617cce3e0c1b22b47b7bef8",
+    "93e35ee515b4aeb5b48d1bc02a3583f0049ab8106a738dfb7728fa8398296949",
+    "78f9e890b2bbbd48c17171335a1211cad1b3ef48b80db40c3843c1ae47aea966",
+    "adfa62f0d1c1677d07dc1f31b8c3f4b925be50f6a24688f4c54fc855df475529",
+    "78dc7666f7772bd0db9dc6e93b7e73fe8047b6dd4c064e0ff96cd166d8570a5e",
+    "f61a83dc833fc12a7701be9d746a4a8dbf6dc008698bd7c9c816cbdca4f0ee16",
+    "96faa20a4a9a2749437b883f317b30074ff2f3abf3e7a7f7e6e543160b0b4742",
+    "faed0b9be15d0327371681f93e806eb611fe3e99660cafd6c0d09486dbb8cb57",
+    "534f25baa14f28b7d390c462eb13c148e2116ccd0116dd6d31687ff1f4fcac3a",
+    "4590b991dff99462eb51923d021b776fd17df1f36e036869c03e98a5bb553e83",
+    "1712a1c45949dab9e887694d973bc8bf2172e28e534bdbbef728d83b934f0afd",
+    "83d4c4b95bcf78eab46efdb0ebe1f3aa54b77a3cb40d0814dba3ecb34eb53a60",
+    "bbfff712fd459b0abdc3693811f7e585a1519ba3c523cee87280142aa672272e",
+    "06b2d8567a5799e0335d4312a46b5032a818aafc3f0d063ac99a5a5c3a86470d",
+    "8f391e9a6c3554d9c379fad5ab1a372f3257a2664bbd839632a6137089cb1c36",
+    "e8e9e6d5f3e0aa7e7210b4d4e47383035df4531f325c5203b04c42a8c8f38b18",
+    "15f70bab3b052ef51d217a964551ff12a4e7b6d3b6e29e120a06af36abbbc10a",
+    "a67c39a2386e12b199349c1faffc684e77266fd0a0e86ba07052bbaa5ce84b81",
+    "180bb025cea041f7bb33a84e5f4917eb51531d1524ae4d15a10be27d98d7e873",
+    "eae47a2346b1895e4deaf5b31bd6756082eb34c2d69d3e929b2bae25ccbc8916",
+    "e2f5ae01cdc480f57da56d55a0e6fc70e4c321cd8b9f593a0f1df282b9228909",
+    "c2bf07d13c0e779b2416fc309c6aa43c5d76ff9a7c654edee77fedb098663c19",
+    "580c871a910092a303b4123268cc4cb458aed48e1a154d34b1dff7888658402c",
+    "8a238be0685ced3cf5bc7a58d0a59cad15170da3bbd37b707d56c77d78ff2b69"
+  ],
+  "status": "generated-packaged",
+  "reference": null,
+  "prompt": "Use case: stylized-concept. Kaizoku Idle 2D HD pixel-art game asset. Create ONE transparent spritesheet of a CONTINUOUS HORIZONTAL CONNECTING BEAM animation for Punho Hidr\u00e1ulico do Colosso (hydraulic-impact). Exactly 32 distinct consecutive frames arranged in exactly 8 equal columns and 4 equal rows, sheet aspect ratio 2:1, ideally 1536x768. All cells equal square size. In EACH CELL draw a continuous bronze-gold hydraulic pressure beam, palette #d9b16a, a pale warm center and deep bronze edge rails. A straight narrow uninterrupted pressure strip with dense parallel compression waves and a few tiny brass glints. Fluid force flows inside this connected band. Both ends are flat soft-edged cross-sections of the same band; neither end has a bullet head, point, bulb, explosion, hand or fist. Each band stretches horizontally from x=18 to x=174 inside its 192x192 cell and is centered exactly at y=96, with a maximum thickness of about 36 pixels including the glow. Empty transparent space surrounds it. This texture will be stretched by the game BETWEEN the source and the target, so it must be a uniform continuous energy strip, never a traveling object or a comet. HD pixel art, crisp deliberate pixel clusters, sophisticated glowing material, clean silhouette, limited palette. Animate bronze compression lines and gold highlights propagate from LEFT to RIGHT inside the stable beam, becoming momentarily denser and then relaxing in a smooth 32-frame cycle; constant length and thickness, with flowing pressure texture redrawn each phase. Exactly 32 genuinely different consecutive drawings of internal motion, not identical cells, no global rotation, no scale animation, no head moving through the cell. The same length, position and horizontal angle in every frame. Fully transparent RGBA background with true alpha=0 empty areas. Keep all visible pixels inside each cell with transparent padding. No white, black or checkerboard background; no text, labels, numbers, grid, borders, shadow, ground, character, weapon, fist, impact or explosion.",
+  "processing": "Source PNG byte-for-byte copied. Whole source RGBA serialized as exact lossless WebP. No alpha cleanup, resizing, or redrawing. Grid frame rectangles and optional shared integer beam crop are metadata only."
+}

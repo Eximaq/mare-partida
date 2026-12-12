@@ -44,8 +44,14 @@ function instrument(source){
  approachReturn(){const r=activeMap().returnPoint,n=navigator();
   const p=[[96,0],[-96,0],[0,-96],[0,96]].map(([dx,dy])=>({x:r.x+dx,y:r.y+dy})).find(p=>n.walkable(p.x,p.y)&&n.clear(p,r)&&n.path(world.hero,p).length);
   if(!p)throw Error('No accessible return marker approach');return this.walk(p);},
- returnScreen(){this.snap();const p=activeMap().returnPoint,r=canvas.getBoundingClientRect(),s=camera.worldToScreen(p.x,p.y);
-  return {x:r.left+s.x*r.width/W,y:r.top+s.y*r.height/H};},
+ returnScreen(){this.snap();const p=activeMap().returnPoint,r=canvas.getBoundingClientRect();
+  // Local development controls can cover the center. Click a visible point inside the actual exit.
+  for(const offset of [0,-.45,.45,-.8,.8]){
+   const s=camera.worldToScreen(p.x,p.y+p.radius*offset);
+   const point={x:r.left+s.x*r.width/W,y:r.top+s.y*r.height/H};
+   if(document.elementFromPoint(point.x,point.y)===canvas)return point;
+  }
+  throw Error('No visible click target inside the return marker');},
  stageCombat(){this.stop();const m=world.mobs.find(m=>m.alive&&m.hp>0);if(!m)throw Error('No live Arlong opponent');
   const n=navigator(),p=[[-48,0],[48,0],[0,48],[0,-48]].map(([dx,dy])=>({x:m.x+dx,y:m.y+dy})).find(p=>n.walkable(p.x,p.y)&&n.clear(p,m));
   if(!p)throw Error('No walkable combat fixture');Object.assign(world.hero,p);m.attackClock=10;this.snap();return m.spawnId;},
@@ -280,10 +286,12 @@ function assertWalk(w,label){
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__arlongQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot('arlong-park-combat');
+  await page.waitForFunction(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return v?.state==='ready'&&v.displayed?.exact===true&&v.preparation?.essentialReady===true;});await shot('arlong-park-combat');
   const combat=await page.evaluate(()=>__arlongQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Arlong hunt ledgers');assert(combat.respawns[opponent]>0,'the defeated stable slot must retain its respawn deadline');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__arlongQA;q.save();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.arlong.kills,respawns:{...q.game.hunts.areas.arlong.respawns}};});
   await page.reload({waitUntil:'domcontentloaded'});await ready();
+  // Reload starts in port. Request the lazy atlas before checking that it decodes again.
+  await page.evaluate(()=>MareArlongPark.prepare().then(()=>true));
   await page.waitForFunction(()=>globalThis.MareArlongPark?.state()==='ready',null,{timeout:60000});
   const reloaded=await page.evaluate(()=>{const q=__arlongQA;q.stop();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.arlong.kills,respawns:{...q.game.hunts.areas.arlong.respawns}};});
   assert.deepEqual(reloaded,saved,'reload must retain the current area, kills and original slot deadlines');results.reload=true;
@@ -308,15 +316,29 @@ function assertWalk(w,label){
   assert.deepEqual(results.mobile.screenshot,[786,1704],'the mobile evidence must contain the actual DPR 2 screenshot');
   await tour('mobile');results.mobileReturn=await returnByClick('mobile');
   phase='failed atlas fallback';
-  await page.route('**/'+modularAssets+'atlas.json',route=>route.abort('failed'));
+  // An installed service worker may answer before Playwright's network route.
+  // Fail only the atlas fetch at the renderer boundary, including warm-cache reloads.
+  await page.addInitScript(file=>{
+   const fetchAsset=window.fetch.bind(window);
+   window.__failedAtlasRequests=0;
+   window.fetch=(request,opts)=>{
+    const url=new URL(request instanceof Request?request.url:request,location.href);
+    if(url.origin===location.origin&&url.pathname.endsWith('/'+file)){
+     window.__failedAtlasRequests++;
+     return Promise.reject(new TypeError('Simulated atlas outage'));
+    }
+    return fetchAsset(request,opts);
+   };
+  },atlasFile);
   await page.reload({waitUntil:'domcontentloaded'});await ready();await travel({fallback:true});
+  assert(await page.evaluate(()=>window.__failedAtlasRequests>0),'the simulated outage must intercept the atlas request');
   const fallbackRoute=await page.evaluate(()=>__arlongQA.district('palacio'));assertWalk(fallbackRoute,'failed atlas fallback');
   results.fallback={frame:await page.evaluate(()=>__arlongQA.renderSources()),route:fallbackRoute,returnByClick:await returnByClick('fallback')};
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);results.viewports=['1366x768 @ DPR1','393x852 @ DPR2'];results.returnByClick=true;
   fs.writeFileSync(path.join(out,'arlong-park-browser-results.json'),JSON.stringify({...results,errors,missing},null,2)+'\n');
   console.log(JSON.stringify({...results,errors,missing}));
  }catch(error){
-  const player=page?await page.evaluate(()=>({hero:window.__arlongQA?.world.hero,renderer:window.__mareDiagnostics?.().lobby96})).catch(()=>null):null;
+  const player=page?await page.evaluate(()=>({art:window.MareArlongPark?.state(),map:window.__mareDiagnostics?.().map?.id,ready:window.__arlongQA?.state(),hero:window.__arlongQA?.world.hero,renderer:window.__mareDiagnostics?.().lobby96})).catch(()=>null):null;
   fs.writeFileSync(path.join(out,'failure-results.json'),JSON.stringify({...results,phase,message:error.message,player,errors,missing},null,2)+'\n');
   if(page)await page.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({phase,errors,missing});throw error;
  }

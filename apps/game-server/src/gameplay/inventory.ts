@@ -128,11 +128,12 @@ export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
   if(item.socketBindings&&(item.socketBindings.length!==(item.sockets?.length??0)||item.socketBindings.some((binding,index)=>binding&&(!item.sockets?.[index]||owner&&binding!==owner))))throw new AuthFault(503,'original_inventory_unavailable');
   const def=defs[item.def];
   if(inventoryBatch.isStackable(def)&&inventoryBatch.quantity(item)>inventoryBatch.stackLimitFor(def))throw new AuthFault(503,'original_inventory_unavailable');
+  if(def?.kind==='pet-fragment'&&(item.petSpecies!==def.petSpecies||item.materialId!==def.materialId||!item.qty||item.quantity!==undefined||item.binding!=='character'||!item.boundToCharacter||owner&&item.boundToCharacter!==owner))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='sword-fragment'&&(!item.qty||item.binding||item.boundToCharacter||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
   if((item.type==='akuma_no_mi'||item.fruitId!==undefined)&&(def?.type!=='akuma_no_mi'||item.fruitId!==def.fruitId))throw new AuthFault(503,'original_inventory_unavailable');
-  if(def?.kind==='weapon-fragment'&&(item.materialId!==def.materialId||!item.quantity||(def.materialId==='epic_weapon_fragment'&&(!item.boundToCharacter||item.binding!=='character'))))throw new AuthFault(503,'original_inventory_unavailable');
+  if(def?.kind==='weapon-fragment'&&(item.materialId!==def.materialId||!item.quantity||item.qty!==undefined||(def.materialId==='epic_weapon_fragment'&&(!item.boundToCharacter||item.binding!=='character'))))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='sword-collection'&&(item.binding||item.boundToCharacter||item.materialId!==undefined||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
-  if(inventoryBatch.isStackable(def)&&def?.kind!=='akuma-fragment'&&item.quantity!==undefined)throw new AuthFault(503,'original_inventory_unavailable');
+  if(inventoryBatch.isStackable(def)&&!['akuma-fragment','weapon-fragment'].includes(String(def?.kind))&&item.quantity!==undefined)throw new AuthFault(503,'original_inventory_unavailable');
   if((item.binding==='character')!==!!item.boundToCharacter || (item.binding==='account'&&def?.id!=='kairoseki-drop-boost'))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='akuma-fragment'&&(item.materialId!==def.materialId||item.rank!==def.rank||!item.quantity||item.qty!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
 }
@@ -613,13 +614,12 @@ export async function mutateOriginalInventory(
       await assertEquipmentTransferReady(client,id,[box.id]);
       const quantity=input.payload.quantity??1;
       if(quantity!==1&&defs[box.def]?.kind!=='pearl-box'&&!rewardItems.isBox(defs[box.def]))throw new AuthFault(400,'invalid_request');
-      if(defs[box.def]?.kind==='pearl-box'&&i.inventory.length+quantity-Number(quantity===(box.qty??1))>catalog.capacity)throw new AuthFault(409,'inventory_full');
-      const boxState={...i,characterId:id,level:state.level,gold:0};
+      const boxState={...i,characterId:id,level:state.level,gold:0,...(defs[box.def]?.kind==='pearl-box'?{reservedItemIds:[...await reservedInventoryItems(client,id)]}:{})};
       const result=rewardItems.isBox(defs[box.def])?rewardItems.openBox(boxState,box.id,defs,random,Date.now(),quantity)
         :defs[box.def]?.kind==='epic-equipment-box'
           ?require('../../../../boss-dungeon-system.js').openEpicBox(boxState,box.id,defs,random,Date.now())
           :prison.openBox(boxState,box.id,defs,random,Date.now(),quantity);
-      if(!result.ok)throw new AuthFault(409,box.locked?'item_protected':'box_unavailable');
+      if(!result.ok)throw new AuthFault(409,box.locked?'item_protected':result.error==='inventory_full'?'inventory_full':'box_unavailable');
       i={...i,inventory:result.state.inventory};delta=BigInt(result.goldReward??0);outcome={consumed:box.id,quantity,goldReward:result.goldReward??0,created:result.items?.map((item:OriginalItemInstance)=>item.id)??[result.item.id]};
     } else if (input.action === "items.unequip") {
       const slot = input.payload.slot,
@@ -683,6 +683,8 @@ export async function mutateOriginalInventory(
       if (BigInt(state.gold) > BigInt(Number.MAX_SAFE_INTEGER))
         throw new AuthFault(409, "original_currency_limit");
       const operation=input.payload.operation;
+      const reserved=await reservedInventoryItems(client,id);
+      if('itemId' in operation && reserved.has(operation.itemId))throw new AuthFault(409,"trade_item_reserved");
       if(operation.type==="dismantle"||operation.type==="fuseEquipment")await assertEquipmentTransferReady(client,id,operation.itemIds);
       if(operation.type==="transfer")await assertEquipmentTransferReady(client,id,[operation.itemId,operation.targetItemId]);
       const result = forge.execute(
@@ -690,7 +692,7 @@ export async function mutateOriginalInventory(
           ...i,
           gold: Number(state.gold),
           characterId:id,level:state.level,
-          ...(operation.type==='transfer'?{reservedItemIds:[...await reservedInventoryItems(client,id)]}:{}),
+          reservedItemIds:[...reserved],
           classId: (
             await client.query(
               "SELECT class_id FROM mare_game.characters WHERE id=$1",

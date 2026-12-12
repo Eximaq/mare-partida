@@ -16,7 +16,7 @@ import {lockPeer,presence} from './party.js';
 import {assertKingdomWarAllowed} from './kingdom-war.js';
 import {assertGodValleyAllowed} from './god-valley.js';
 import {assertColiseuAllowed} from './coliseu.js';
-import {publicAttackPose,publicBariBarriers,publicFruitVisual,publicRecentAttackPoses,publicRecentImpacts,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicBariBarriers,publicFruitVisual,publicTalentVisual,publicRecentAttackPoses,publicRecentImpacts,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
 import {rewardBoosts} from './kairoseki.js';
@@ -173,7 +173,7 @@ export async function executeChronicles(c:PoolClient,id:string,input:Command,sta
 
 export async function readChronicles(c:PoolClient,id:string,sessionId?:string,options:{readOnly?:boolean}={}){
  const at=(await c.query('SELECT clock_timestamp() now')).rows[0].now as Date;
- const catalog=R.guardians.map((guardian:any)=>({id:guardian.id,name:guardian.name,title:guardian.title,regionId:guardian.regionId,level:guardian.level,materialDef:guardian.materialDef,fragmentDef:guardian.fragmentDef,...R.rewards(guardian.id,xpNeeded),poneglyphDef:definition(guardian.id),poneglyphChance:R.policy.poneglyphDropChance,materialChance:R.policy.materialDropChance,fragmentChance:R.policy.weaponFragmentDropChance}));
+ const catalog=R.guardians.map((guardian:any)=>({id:guardian.id,name:guardian.name,title:guardian.title,regionId:guardian.regionId,level:guardian.level,materialDef:guardian.materialDef,fragmentDef:guardian.fragmentDef,awakeningEssenceDef:guardian.awakeningEssenceDef,awakeningEssenceQty:guardian.awakeningEssenceQty,...R.rewards(guardian.id,xpNeeded),poneglyphDef:definition(guardian.id),poneglyphChance:R.policy.poneglyphDropChance,materialChance:R.policy.materialDropChance,fragmentChance:R.policy.weaponFragmentDropChance,awakeningEssenceChance:R.policy.awakeningEssenceDropChance}));
  if(!await chroniclesAvailable(c))return {catalog,encounter:null,peers:[],serverNow:at.toISOString()};
  if(sessionId&&!options.readOnly)await touchChroniclesPresence(c,id,sessionId);
  const owner=await chroniclesMembership(c,id),row=owner?await chroniclesRoom(c,owner.encounter_id):null;
@@ -194,7 +194,7 @@ export async function readChronicles(c:PoolClient,id:string,sessionId?:string,op
    peers.push({id:member.character_id,displayTitle:titles.get(member.character_id),name:member.name,classId:member.class_id,factionId:member.faction_id,
     hierarchyTier:tiers.get(member.character_id)??null,level:member.level,hp:Math.max(0,b.hp),maxHp:f.maxHp,connected:true,world:w,instanceId:row.id,
     ...publicOutfit(input.appearance,input.preferences,input.inventory?.equipment??null,input.cosmetics),attackPose,attackPoses:publicRecentAttackPoses(b,w,member.class_id),
-    impacts:publicRecentImpacts(b,w),fruitVisual:publicFruitVisual(b,w),bariBarriers:publicBariBarriers(b,w),action:attackPose?'attack':'idle',
+    impacts:publicRecentImpacts(b,w),fruitVisual:publicFruitVisual(b,w),talentVisual:publicTalentVisual(b,w),bariBarriers:publicBariBarriers(b,w),action:attackPose?'attack':'idle',
     fruitId:f.rulesetId==='original-character-v1'?f.fruitId:null,zoanTransformed:b.fruit?.transformed===true,
     haki:b.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
   }

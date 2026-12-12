@@ -57,8 +57,9 @@ function sharedPlayers(source){const start=source.indexOf('  function sharedLobb
    assert.ok(dimensions.width<=dimensions.viewportWidth,viewport.name+' dialog fits horizontally');
    const action=page.locator('[data-god-valley-op="register"]');assert.ok(await action.isEnabled());
    const before=await action.evaluate(el=>getComputedStyle(el).backgroundImage);await action.hover();
-   assert.equal(await action.evaluate(el=>getComputedStyle(el).backgroundImage),before,'hover preserves original gold artwork');
-   assert.match(before,/register\.webp/);await action.click();
+   assert.equal(await action.evaluate(el=>getComputedStyle(el).backgroundImage),before,'hover preserves the register surface');
+   assert.equal(before,'none');
+   assert.ok(await action.evaluate(el=>getComputedStyle(el).borderStyle==='solid'&&getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'));await action.click();
    await page.locator('[data-god-valley-op="unregister"]:enabled').waitFor();
    await page.locator('[data-god-valley-op="unregister"]').click();
    await page.locator('[data-god-valley-op="register"]:enabled').waitFor();

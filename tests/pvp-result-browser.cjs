@@ -15,13 +15,13 @@ const html='<!doctype html><meta name="viewport" content="width=device-width,ini
       const name=new URL(req.url,'http://qa.invalid').pathname;
       if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}
       const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep))throw Error('path');
-      res.setHeader('Content-Type',({'.gif':'image/gif','.png':'image/png','.js':'text/javascript','.css':'text/css'})[path.extname(file)]||'application/octet-stream');
+      res.setHeader('Content-Type',({'.gif':'image/gif','.png':'image/png','.webp':'image/webp','.js':'text/javascript','.css':'text/css'})[path.extname(file)]||'application/octet-stream');
       res.end(await fs.readFile(file));
     }catch{res.writeHead(404);res.end();}
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
   try{
-    browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
+    browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||process.env.CHROME_PATH});
     const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
@@ -48,7 +48,7 @@ const html='<!doctype html><meta name="viewport" content="width=device-width,ini
     assert.equal(await page.evaluate(()=>MarePvpResult.isOpen()),false);
     await page.emulateMedia({reducedMotion:'reduce'});await show('loss','reduced');
     await page.locator('[data-pvp-result][data-art=ready]').waitFor();
-    assert.match(await page.locator('.pvp-result-art').getAttribute('src'),/defeat\.png/);
+    assert.match(await page.locator('.pvp-result-art').getAttribute('src'),/defeat\.webp/);
     assert.equal(await page.locator('.pvp-result-content').evaluate(e=>getComputedStyle(e).animationName),'none');
     await page.locator('[data-pvp-result]').waitFor({state:'detached',timeout:5000});
     assert.deepEqual(errors,[]);console.log('PvP result browser: animated GIFs, native modal layering, Escape, Continue, reduced motion and automatic cleanup passed (1440×900 / 390×844).');

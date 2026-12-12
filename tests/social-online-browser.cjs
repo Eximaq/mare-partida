@@ -139,6 +139,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
       }
       return reply({});
     });
+    await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(page);
     await page.goto(url);
     await page.waitForFunction(()=>window.MareGameSession?.controlled&&document.querySelector('#socialMenuTrigger'),{},{timeout:12000}).catch(async e=>{console.error(await page.evaluate(()=>({text:document.body.innerText.slice(0,300),control:window.MareGameSession?.controlled,available:window.MareGameSession?.available,data:window.MareGameSession?.data?.character,title:document.title})));throw e;});
     await page.locator('#gameLoading').waitFor({state:'hidden'});
@@ -189,14 +190,16 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     ),['partyOpen','crewOpen','friends','mail','trade','marketOpen','kairosekiOpen']);
     await screenshot('01-social.png');
     await page.locator('#socialQuickMenu [data-social-open="friends"]').click();
-    await page.getByText('1 de 1 online',{exact:false}).waitFor();
+    const overview=page.locator('.friends-overview');
+    await overview.getByText('1 online',{exact:true}).waitFor();
+    await overview.getByText('1 no total',{exact:true}).waitFor();
     await page.waitForFunction(()=>{
       const canvas=document.querySelector('canvas[data-social-portrait][data-ready=true]');
       return canvas&&Array.from(canvas.getContext('2d').getImageData(0,0,48,26).data).filter((n,i)=>i%4===3&&n>64).length>90;
     });
     assert.equal(await page.getByRole('button',{name:'Convidar para Party'}).isDisabled(),true);
     const friendsGlass=await socialFrame();
-    assert(Math.abs(friendsGlass.width-400)<2&&friendsGlass.height<400,'Friends uses a compact vertical frame: '+JSON.stringify(friendsGlass));
+    assert(Math.abs(friendsGlass.width-560)<2&&friendsGlass.height<400,'Friends uses the compact contact frame: '+JSON.stringify(friendsGlass));
     assert.ok(Math.abs(friendsGlass.border-1)<.01);assert.equal(friendsGlass.image,'none');assert.equal(friendsGlass.radius,'12px');assert.match(friendsGlass.blur,/blur/);
     await screenshot('02-amigos.png');
     assert.equal(await page.locator('[data-social-action=profile] svg').count(),1,'Friends controls use labeled vectors');
@@ -205,7 +208,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     const publicProfile=page.locator('[data-social-profile="'+peer.id+'"]');
     await publicProfile.getByRole('heading',{name:/Lia do Farol \[FAR\]/}).waitFor();
     await publicProfile.getByText('5.450.750 Berry',{exact:true}).waitFor();
-    assert.match(await publicProfile.locator('.social-profile-faction').innerText(),/Marinha\s*—\s*Tenente/i);
+    assert.match(await publicProfile.locator('.social-profile-faction').innerText(),/^Marinha$/i);
     assert.equal(await publicProfile.locator('.social-profile-title').innerText(),'Tenente');
     assert.match(await publicProfile.locator('.social-profile-class').innerText(),/Curandeiro|Suporte/);
     assert.match(await publicProfile.locator('.social-profile-power').innerText(),/18\.490/);
@@ -239,7 +242,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
         const dialog=el.closest('.dialog').getBoundingClientRect(),list=el.querySelector('.friends-list');
         return {left:dialog.left,right:dialog.right,bottom:dialog.bottom,width:dialog.width,overflow:el.scrollWidth>el.clientWidth+1,listHeight:list.clientHeight};
       });
-      assert(box.width<=401&&box.left>=0&&box.right<=width&&box.bottom<=height&&!box.overflow&&box.listHeight>80,'Compact Friends fits '+width+': '+JSON.stringify(box));
+      assert(box.width<=561&&box.left>=0&&box.right<=width&&box.bottom<=height&&!box.overflow&&box.listHeight>80,'Compact Friends fits '+width+': '+JSON.stringify(box));
       if(width===390||width===844)await screenshot('02a-amigos-'+width+'.png');
     }
     await page.setViewportSize({width:1440,height:900});
@@ -365,7 +368,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     await page.locator('.trade-steps [aria-current="step"]').getByText('Propor itens').waitFor();
     await page.locator('.social-offer[data-trade-tone="proposed"]').first().waitFor();
     const glass=await socialFrame();
-    assert(Math.abs(glass.width-1180)<2&&Math.abs(glass.height-702)<2,'Trade shares inventory dimensions: '+JSON.stringify(glass));
+    assert(Math.abs(glass.width-820)<2&&glass.height>0&&glass.height<=720,'Active trade fits its compact frame: '+JSON.stringify(glass));
     assert.ok(Math.abs(glass.border-1)<.01);assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.match(glass.blur,/blur/);assert.match(await page.locator('.trade-desk').evaluate(el=>getComputedStyle(el).fontFamily),/Inter|system-ui/);
     assert.equal(await page.locator('.trade-steps svg').count(),3,'Steps use crisp vector icons');
     await screenshot('05a-troca-proposta.png');
@@ -409,7 +412,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     await screenshot('06-social-mobile.png');
     completed=true;
     await page.locator('.trade-outcome[data-trade-tone="confirmed"]').getByText('Troca concluída').waitFor();
-    await page.getByText('Histórico de trocas',{exact:true}).click();
+    await page.locator('[data-trade-details="history"] > summary').filter({hasText:/^Histórico$/}).click();
     await page.locator('.social-receipt').getByText('Lia do Farol',{exact:false}).first().waitFor();
     completed=false;
     accepted=false;

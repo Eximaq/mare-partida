@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import sys
 import tempfile
 from types import SimpleNamespace
 from html.parser import HTMLParser
@@ -27,7 +28,7 @@ def run_nodes(nodes, scope):
 def writes_list(node):
     if isinstance(node, (ast.Assign, ast.AugAssign)):
         targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-        return any(isinstance(t, ast.Name) and t.id in ('web_files', 'review_scripts') for t in targets)
+        return any(isinstance(t, ast.Name) and t.id in ('web_files', 'review_scripts', 'living_world_modules') for t in targets)
     if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
         call = node.value.func
         return isinstance(call, ast.Attribute) and isinstance(call.value, ast.Name) and call.value.id == 'web_files'
@@ -50,7 +51,14 @@ class Scripts(HTMLParser):
 
 def verify():
     nodes = ast.parse(BUILDER.read_text(encoding='utf-8')).body
-    scope = dict(Path=Path, shutil=shutil, hashlib=hashlib, re=re, include_reviews=False,
+    sys.path.insert(0, str(BUILDER.parent))
+    from player_v6_release import MODULES as player_modules
+    from runtime_image_delivery import load_runtime_images, retired_runtime_sources
+    item_art = json.loads((ROOT/'assets/ui/items-approved/manifest.json').read_text(encoding='utf8'))
+    ui_art = json.loads((ROOT/'assets/ui/icon-formats/manifest.json').read_text(encoding='utf8'))
+    scope = dict(PLAYER_V6_MODULES=player_modules, retired_item_inputs=set(item_art['retiredRuntimePaths']),
+                 retired_ui_icon_inputs={icon['source'] for icon in ui_art['entries'] if icon['source'] != icon['runtime']},
+                 retired_runtime_inputs=retired_runtime_sources(load_runtime_images(ROOT)), Path=Path, shutil=shutil, hashlib=hashlib, re=re, include_reviews=False,
                  args=SimpleNamespace(static_demo=True))
     run_nodes([n for n in nodes if writes_list(n)], scope)
     listed = scope['web_files']
@@ -65,12 +73,12 @@ def verify():
                        and 'assets' in [v.value for v in n.iter.elts if isinstance(v, ast.Constant)])
     with tempfile.TemporaryDirectory(prefix='impel-package-') as work:
         base = Path(work); out = base / 'out'; out.mkdir()
-        pages = ['index.html', 'ui-preview.html', 'bancada-hd.html']
+        pages = ['index.html', 'ui-preview.html']
         scope.update(ROOT=ROOT, OUT=out, web_files=MODULES + pages, asset_versions={})
         run_nodes([copy_loop, version_fn, page_loop], scope)
         for name in MODULES:
             assert (out / name).read_bytes() == (ROOT / name).read_bytes(), f'Module changed while copying: {name}'
-        for name in pages[:2]:
+        for name in pages:
             parser = Scripts(); parser.feed((out / name).read_text(encoding='utf-8'))
             module_urls = [f'{m}?v={hashlib.sha256((ROOT / m).read_bytes()).hexdigest()[:16]}' for m in MODULES]
             for url in module_urls:

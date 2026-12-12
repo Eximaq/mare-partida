@@ -277,7 +277,7 @@ function step(match,end,disconnectAt=()=>Infinity,roll=random){
     const pvp=hooks(a,counters);
     pvp.received=(source,amount)=>{
      const attacker=match.actors[source?.id];
-     if(attacker?.battle.hp>0&&impact.lifesteal>0)attacker.battle.hp=Math.min(views.get(attacker.id).maxHP,attacker.battle.hp+positive(amount)*impact.lifesteal);
+     if(attacker?.battle.hp>0&&impact.lifesteal>0){const before=attacker.battle.hp;attacker.battle.hp=Math.min(views.get(attacker.id).maxHP,attacker.battle.hp+positive(amount)*impact.lifesteal);E.recordRecovery(attacker.battle,'heal',attacker.battle.hp-before,now);}
     };
     if(pass)pvp.hit=()=>0;
     pvp.impacts=[impact];
@@ -299,6 +299,7 @@ function step(match,end,disconnectAt=()=>Infinity,roll=random){
   }
   if(actors.some(a=>a.battle.hp<=0)){for(const a of actors)cancelApproach(a);break;}
  }
+ if(match.tick>=(match.endsAt??Infinity)||actors.some(a=>a.battle.hp<=0))for(const a of actors)E.flushRecovery(a.battle,match.tick,{force:true});
  return match;
 }
 module.exports={create,step,act,context,targets,motion,navigation:C.navigation};

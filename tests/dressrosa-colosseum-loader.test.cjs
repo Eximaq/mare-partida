@@ -175,7 +175,7 @@ with tempfile.TemporaryDirectory() as temp:
     for name in [*files, 'world-ambient-motion.js']:
         (root / name).write_text(name)
     (root / art / 'arena.png').write_bytes(b'first image')
-    scope = dict(ROOT=root, OUT=root, web_files=files, asset_versions={}, hashlib=hashlib, dressrosa_colosseum_modules=files, dressrosa_colosseum_assets=art)
+    scope = dict(ROOT=root, OUT=root, retired_runtime_inputs=set(), web_files=files, asset_versions={}, hashlib=hashlib, dressrosa_colosseum_modules=files, dressrosa_colosseum_assets=art)
     exec(compile(ast.Module(body=[version_function], type_ignores=[]), 'tools/build_pages.py', 'exec'), scope)
     def rendered_url():
         scope['asset_versions'].clear()

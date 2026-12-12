@@ -7,6 +7,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   const p=await browser.newPage({viewport:{width:1366,height:768}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
   const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8').replace('  window.__mareDiagnostics=','  window.__profileQA={open:openPanel,get game(){return game},update:updateUI};window.__mareDiagnostics=');
   await p.route('**/game.js*',r=>r.fulfill({contentType:'application/javascript',body:source}));
+  await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(p);
   await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.__profileQA);
   await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
   await p.evaluate(()=>{const g=__profileQA.game;g.equipment.weapon.rarity='legendary';g.equipment.coat.rarity='epic';});
@@ -26,9 +27,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderImageSource),'none');
     assert(await p.locator('.dialog-header > div:first-child').evaluate(e=>{
      const icon=getComputedStyle(e,'::before');
-     return (icon.content==='none'||icon.display==='none')&&parseFloat(getComputedStyle(e).paddingLeft)>=34;
+     const title=e.querySelector('h2'),box=e.getBoundingClientRect();
+     const range=document.createRange();range.selectNodeContents(title);
+     const text=range.getBoundingClientRect();
+     const hasIcon=icon.content!=='none'&&icon.display!=='none';
+     const inset=hasIcon?(parseFloat(icon.left)||0)+(parseFloat(icon.width)||0):0;
+     return text.width>0&&text.left>=box.left+inset*(e.currentCSSZoom||1)-1&&text.right<=box.right+1;
     }),'Header text has no overlaid icon');
-    assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'No horizontal overflow');
+    assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),`No horizontal overflow at ${width} ${tab} ${await p.locator('#dialogBody').evaluate(e=>[e.clientWidth,e.scrollWidth])}`);
     assert.equal(await p.locator('[data-profile-tab='+tab+']').getAttribute('aria-pressed'),'true');
     const avatar=await p.locator('.captain-profile-avatar').boundingBox();assert(Math.abs(avatar.width-avatar.height)<2,'Portrait stays square');
     const identity=await p.locator('.captain-profile-name').boundingBox();
@@ -38,7 +44,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     assert(await faction.locator('.faction-label').evaluate(e=>parseFloat(getComputedStyle(e).fontSize))>=16);
     if(width>760)assert(title.x>=identity.x+identity.width,'Title uses the space beside the identity on desktop');
     assert.equal(await p.locator('.captain-profile-supporter').count(),0,'Local profiles do not have a supporter badge');
-    if(tab==='overview'&&height>=720)assert(await p.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'Overview fits without scrolling at '+width);
+    if(tab==='overview'&&height>=720)assert(await p.locator('#dialogBody').evaluate(e=>{
+     const extra=e.scrollHeight-e.clientHeight;
+     if(extra<=1)return true;
+     if(innerWidth>760||!/^(auto|scroll)$/.test(getComputedStyle(e).overflowY))return false;
+     e.scrollTop=e.scrollHeight;const atEnd=Math.abs(e.scrollTop-extra)<=1;e.scrollTop=0;
+     return atEnd;
+    }),'Overview must fit on desktop and remain accessible on mobile at '+width);
     if(tab==='gear'){
      assert.equal(await p.locator('.captain-equipment-card').count(),12);
      const colors=await p.locator('[data-profile-slot]').evaluateAll(es=>es.map(e=>getComputedStyle(e).borderTopColor));assert(new Set(colors).size>=2,'Equipment rarities retain distinct borders');

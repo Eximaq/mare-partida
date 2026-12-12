@@ -67,6 +67,7 @@ const html='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="
           const frame=map.getBoundingClientRect();
           return [...map.querySelectorAll('.war-pin')].every(pin=>{const r=pin.getBoundingClientRect();return r.left>=frame.left&&r.right<=frame.right&&r.bottom<=frame.bottom;});
         }),'every island caption stays inside the map');
+        await waitForFleets();
         const sails=await page.locator('.war-voyage .crew-ship-sails').evaluateAll(async layers=>{
           await Promise.all(layers.map(async layer=>{
             const url=getComputedStyle(layer).maskImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
@@ -89,6 +90,8 @@ const html='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="
       await page.screenshot({path:path.join(OUT,name+'.png'),animations:'disabled'});
     };
     assert.equal(await page.locator('[data-war-island]').count(),9);
+    const waitForFleets=()=>page.waitForFunction(()=>document.querySelectorAll('.war-voyage .crew-ship-sails').length===2,null,{timeout:10000});
+    await waitForFleets();
     assert.equal(await page.locator('.war-voyage .crew-ship-scene').count(),2);
     assert.equal(await page.locator('[data-war-island=loguetown] .war-owner-faction').textContent(),'Marinha');
     await fit();await snap('kingdom-map-desktop');

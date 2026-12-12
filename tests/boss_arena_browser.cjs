@@ -67,14 +67,16 @@ function instrument(source){
   try{canvas.width=W=activeMap().width;canvas.height=H=activeMap().height;ctx.imageSmoothingEnabled=false;camera.width=W;camera.height=H;camera.x=0;camera.y=0;drawWorld();return canvas.toDataURL('image/png');}
   finally{canvas.width=previous.width;canvas.height=previous.height;W=previous.W;H=previous.H;Object.assign(camera,previous.camera);ctx.imageSmoothingEnabled=false;this.snap();}}
  };
- const arenaDrawImage=ctx.drawImage.bind(ctx);ctx.drawImage=function(im,...args){const q=window.__arenaQA;if(q.tracking)q.draws.push({src:im.src||null,natural:[im.naturalWidth||im.width,im.naturalHeight||im.height],smooth:this.imageSmoothingEnabled});return arenaDrawImage(im,...args);};
- const arenaDepthDraw=MareWorldDepth.draw;MareWorldDepth.draw=function(c,p,actors,...rest){const q=window.__arenaQA;
-  const event=q.tracking&&c===ctx?{kind:'scenery',id:p.id,type:p.type,drawn:false}:null;if(event)q.events.push(event);
+ const arenaDrawImage=ctx.drawImage.bind(ctx);ctx.drawImage=function(im,...args){const q=window.__arenaQA;if(q.tracking)q.draws.push({prop:q.renderingProp,src:im.src||null,natural:[im.naturalWidth||im.width,im.naturalHeight||im.height],smooth:this.imageSmoothingEnabled});return arenaDrawImage(im,...args);};
+ const arenaDepthDraw=MareBossArenaLiving.prop;MareBossArenaLiving.prop=function(c,p,...rest){const q=window.__arenaQA;
+  const event=q.tracking&&c===ctx?{kind:'scenery',id:p.id,type:p.kind,drawn:false}:null;if(event)q.events.push(event);
   let sample=null;
   if(event&&p.id===q.depthTarget){const s=camera.worldToScreen(world.hero.x,world.hero.y),size=Math.ceil(combatVisualHeight(world.hero));
    const x=Math.max(0,Math.floor(s.x-size/2)),y=Math.max(0,Math.floor(s.y-size)),w=Math.min(size,W-x),h=Math.min(size,H-y);
    if(w>0&&h>0)sample={x,y,w,h,before:c.getImageData(x,y,w,h).data};}
-  const drawn=arenaDepthDraw.call(this,c,p,actors,...rest);if(event)event.drawn=!!drawn;
+  q.renderingProp=p.id;let drawn;
+  try{drawn=arenaDepthDraw.call(this,c,p,...rest);}finally{q.renderingProp=null;}
+  if(event)event.drawn=!!drawn;
   if(sample){const after=c.getImageData(sample.x,sample.y,sample.w,sample.h).data;let changed=0;
    for(let i=0;i<after.length;i+=4)if([0,1,2].some(channel=>Math.abs(after[i+channel]-sample.before[i+channel])>3))changed++;
    event.changedHeroPixels=changed;}
@@ -108,8 +110,15 @@ function assertWalk(route,label){
    const frame=await page.evaluate(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return {state:v.state,displayed:v.displayed,essentialReady:v.preparation.essentialReady};});results.playerFrames.push({label,...frame});
   };
   const shot=async name=>{await readyHero(name);await page.mouse.move(page.viewportSize().width-1,1);await page.screenshot({path:path.join(out,name+'.png')});};
+  const selectBoss=async id=>{
+   await page.evaluate(()=>__arenaQA.open('dungeons'));
+   const picker=page.locator('[data-dungeon-picker]');
+   if(await picker.isVisible())await picker.selectOption(id);
+   else await page.locator('[data-dungeon-select="'+id+'"]').click();
+   assert.equal(await page.locator('[data-dungeon-select="'+id+'"]').getAttribute('aria-pressed'),'true');
+  };
   const enter=async(id,{resume=false}={})=>{
-   phase='enter '+id;await page.evaluate(()=>__arenaQA.open('dungeons'));await page.locator('[data-dungeon-select="'+id+'"]').click();
+   phase='enter '+id;await selectBoss(id);
    await page.locator('[data-dungeon-enter="'+id+'"]').click();
    await page.waitForFunction(id=>__arenaQA.run?.id===id&&__arenaQA.state()==='ready',id,{timeout:60000});
    const actual=await page.evaluate(()=>{const q=__arenaQA;q.stop();q.snap();const s=MareMapExports.get('quest-dungeons'),m=q.map();return {map:m.id,width:m.width,height:m.height,groundUrl:s.groundUrl,spawn:{x:q.world.hero.x,y:q.world.hero.y},enemySpawn:MareQuestDungeonWorld.enemySpawn,chest:MareQuestDungeonWorld.chest,returnPoint:m.returnPoint||null,mobs:q.world.mobs.map(x=>({type:x.type,id:x.dungeonId,level:x.level,x:x.x,y:x.y}))};});
@@ -124,8 +133,9 @@ function assertWalk(route,label){
   const walkWorld=async(label,goal)=>{phase=label;const route=await page.evaluate(goal=>__arenaQA.walk(goal),goal);assertWalk(route,label);results.routes.push({label,...route});return route;};
   const chestFrame=async label=>{
    await readyHero(label);const actual=await page.evaluate(()=>__arenaQA.frame());
-   assert(actual.draws.some(x=>x.src&&new URL(x.src).pathname.endsWith('/'+chestSprite)),label+' renders the preserved independent chest sprite');
-   results.chestFrames.push({label,draws:actual.draws.filter(x=>x.src&&new URL(x.src).pathname.endsWith('/'+chestSprite)),events:actual.events.filter(e=>e.id===chestVisualId)});
+   assert(actual.events.some(e=>e.id===chestVisualId&&e.type==='rewardChest'&&e.drawn),label+' renders the independent chest');
+   assert(actual.draws.some(x=>x.prop===chestVisualId&&x.natural.every(n=>n>0)),label+' draws the prepared chest sprite');
+   results.chestFrames.push({label,draws:actual.draws.filter(x=>x.prop===chestVisualId),events:actual.events.filter(e=>e.id===chestVisualId)});
   };
   const claimByClick=async label=>{
    await walkWorld(label+' chest approach',{x:1536,y:660});await readyHero(label+' chest');await chestFrame(label+' pending chest');
@@ -139,7 +149,7 @@ function assertWalk(route,label){
    assert.equal(after.bossDungeons.records[id].phase,'claimed');
    await page.evaluate(()=>{__arenaQA.claim();__arenaQA.claim();});
    assert.deepEqual(await page.evaluate(()=>__arenaQA.progress()),after,'claiming twice cannot duplicate a reward');
-   await page.evaluate(()=>__arenaQA.open('dungeons'));await page.locator('[data-dungeon-select="'+id+'"]').click();
+   await selectBoss(id);
    assert(await page.locator('[data-dungeon-enter="'+id+'"]').isDisabled(),'the claimed dungeon cannot be entered again');await page.locator('#closePanel').click();
    return {id,screen,returned,phase:after.bossDungeons.records[id].phase,berry:after.gold-before.gold,items:after.inventory.length-before.inventory.length,doubleClaimBlocked:true};
   };
@@ -193,7 +203,7 @@ function assertWalk(route,label){
    const frame=await page.evaluate(id=>__arenaQA.frame(id),id),heroIndex=frame.events.findIndex(e=>e.kind==='hero'),sceneryIndex=frame.events.findIndex(e=>e.id===id),scenery=frame.events[sceneryIndex];
    assert(heroIndex>=0&&sceneryIndex>heroIndex&&scenery.drawn,'painted structure occludes a hero walking behind it: '+id);
    assert(scenery.changedHeroPixels>10,'painted depth replaces visible body pixels: '+id);
-   assert(frame.draws.some(d=>d.src&&new URL(d.src).pathname.endsWith('/'+sourceFile)&&d.smooth===false),'depth retains native painting detail');
+   assert(frame.draws.some(d=>d.prop===id&&d.smooth===false&&d.natural.every(n=>n>0)),'depth retains native painting detail');
    results.depth.push({id,heroIndex,sceneryIndex,...scenery});
   }
   await walkWorld('desktop boss approach',enemySpawn);await shot('boss-arena-combat');

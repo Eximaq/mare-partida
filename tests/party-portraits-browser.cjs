@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),out=process.env.MARE_QA_DIR||path.join(os.tmpdir(),'kaizoku-party-portraits');
 const skin='assets/skins/visual-completo/luffy/',atlas=JSON.parse(fs.readFileSync(path.join(root,skin,'atlas.json'),'utf8'));
-const source=atlas.sources[atlas.clips.idle_brawler_bare.directions.south.source];
+const source=atlas.sources[atlas.clips.idle_brawler_gauntlets.directions.south.source];
 assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,skin,source.file))).digest('hex'),source.sha256,'Use the authored production atlas pixels');
 const styles=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<link[^>]*href="([^"?]+\.css)"[^>]*>/g)].map(m=>m[1]);
 const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles.map(f=>'<link rel="stylesheet" href="/'+f+'">').join('')+'<style>body{margin:0;background:#182a34}#app{width:100vw;height:100dvh}#panelOverlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}.hidden{display:none!important}</style><main id="app" class="hud-nautical"><section id="panelOverlay" class="overlay hud-density party-mode" data-ui-panel="party" role="dialog" aria-modal="true"><div class="dialog"><header class="dialog-header"><h2>Grupo de Caçada</h2></header><div id="dialogBody" class="dialog-body"></div></div></section><aside id="partyCompact"></aside></main>';
@@ -54,16 +54,28 @@ const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="
    assert.ok(portrait.displayWidth>=40&&portrait.displayHeight>=44,'Portrait remains readable at compact display size');
   }
   const pose=await page.evaluate(()=>MareLuffyVisual.snapshot().last);
-  assert.equal(pose.skinId,'visual_completo_luffy');assert.equal(pose.action,'idle_brawler_bare');assert.equal(pose.direction,'south');assert.equal(pose.consumer,'social-portrait');
+  assert.equal(pose.skinId,'visual_completo_luffy');assert.equal(pose.action,'idle_brawler_gauntlets');assert.equal(pose.direction,'south');assert.equal(pose.consumer,'social-portrait');
   assert.ok((await page.locator('#party-pane-members img').evaluateAll(images=>images.map(image=>image.complete&&image.naturalWidth>0))).every(Boolean),'All faction emblems decode');
   await page.screenshot({path:path.join(out,'party-portraits-full.png')});
   await page.locator('#panelOverlay .dialog').screenshot({path:path.join(out,'party-portraits-panel.png')});
   await page.evaluate(()=>{document.getElementById('panelOverlay').classList.add('hidden');document.getElementById('partyCompact').innerHTML=MarePartyUI.compact(fixtureGroup,false);drawPartyPortraits();});
   for(const [width,height]of [[1366,900],[390,844]]){
    await page.setViewportSize({width,height});
+   await page.waitForFunction(()=>document.querySelectorAll('#partyCompact canvas[data-ready="true"]').length===4);
    const compact=await pixelReport('#partyCompact canvas');
    assert.equal(compact.length,4);
-   for(const portrait of compact){assert.equal(portrait.data,panel[0].data,'The HUD reuses the same correct crop as the full panel');assert.equal(portrait.opacity,'1');assert.ok(portrait.displayWidth>=40&&portrait.displayHeight>=44);}
+   const comparison=await page.evaluate(()=>{
+     const canvas=document.createElement('canvas');canvas.width=96;canvas.height=104;
+     const ctx=canvas.getContext('2d',{willReadFrequently:true});
+     const pixels=node=>{ctx.clearRect(0,0,96,104);ctx.drawImage(node,0,0);return ctx.getImageData(0,0,96,104).data;};
+     const panels=[...document.querySelectorAll('#party-pane-members canvas')];
+     return [...document.querySelectorAll('#partyCompact canvas')].map((node,i)=>{
+       const before=pixels(panels[i]),after=pixels(node);
+       return before.every((value,channel)=>value===after[channel]);
+     });
+   });
+   assert.deepEqual(comparison,[true,true,true,true],'Corresponding panels render the same pixels');
+   for(const portrait of compact){assert.ok(portrait.opaque>1000&&portrait.colors>40);assert.equal(portrait.opacity,'1');assert.ok(portrait.displayWidth>=40&&portrait.displayHeight>=44);}
    await page.waitForFunction(()=>[...document.querySelectorAll('#partyCompact img')].every(image=>image.complete&&image.naturalWidth>0));
    await page.screenshot({path:path.join(out,'party-portraits-compact-'+width+'x'+height+'.png')});
    await page.locator('#partyCompact').screenshot({path:path.join(out,'party-portraits-hud-'+width+'x'+height+'.png')});

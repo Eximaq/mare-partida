@@ -1,5 +1,5 @@
 'use strict';
-// Real contract board: inventory dimensions, period controls and professional ledger at standard device sizes.
+// Real contract board: shared frame width, bounded height, period controls and professional ledger at standard device sizes.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -19,6 +19,7 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       await route.fulfill({response, body:(await response.text()).replace('  window.__mareDiagnostics=',
         '  window.__characterGlassQA={get game(){return game},openPanel,render:renderPanel,refresh:updateUI,stats:getDerived,make:newItem};\n  window.__mareDiagnostics=')});
     });
+    await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(page);
     await page.goto(process.env.MARE_TEST_URL || 'http://127.0.0.1:8179/');
     await page.waitForFunction(()=>window.__characterGlassQA&&__mareDiagnostics().lobby96.state==='ready',null,{timeout:90000});
     await page.locator('#characterName').fill('Nauta Vidro');
@@ -39,7 +40,13 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       const box=await page.waitForFunction(()=>{const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();return r?.width&&r?.height?r.toJSON():false;});
       const inventory=await box.jsonValue();await box.dispose();await open('contracts');
       const dialog=await page.locator('#panelOverlay > .dialog').boundingBox();
-      assert(Math.abs(dialog.width-inventory.width)<2&&Math.abs(dialog.height-inventory.height)<2,'inventory frame parity '+width+' '+JSON.stringify({inventory,dialog}));
+      const expectedHeight=await page.locator('#panelOverlay > .dialog').evaluate(el=>{
+        const ruler=document.createElement('div');
+        ruler.style.cssText='position:absolute;visibility:hidden;height:calc(var(--glass-window-limit) - 18px)';
+        el.append(ruler);
+        try{return ruler.getBoundingClientRect().height;}finally{ruler.remove();}
+      });
+      assert(Math.abs(dialog.width-inventory.width)<2&&Math.abs(dialog.height-expectedHeight)<2&&dialog.y>=-1&&dialog.y+dialog.height<=height+1,'contract frame '+width+' '+JSON.stringify({inventory,dialog,expectedHeight}));
       for(const period of ['daily','weekly','journey','monthly']) {
         await page.locator('[data-contract-period='+period+']').click();
         await noOverflow();
@@ -68,6 +75,6 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       assert(await page.locator('.crew-objective').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+1)),'professional cards fit '+width);
       await page.screenshot({path:path.join(out,'professional-'+width+'.png')});
     }
-    assert.deepEqual(errors,[]);console.log('PASS contracts glass: inventory frame parity, all periods, professional cards, no clipped content in 8 viewports.');
+    assert.deepEqual(errors,[]);console.log('PASS contracts glass: inventory width and bounded height, all periods, professional cards, no clipped content in 8 viewports.');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exit(1);});

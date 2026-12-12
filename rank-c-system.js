@@ -11,10 +11,10 @@
   entity.isRooted=false;entity.isStunned=false;entity.isFrozen=false;entity.isImmobilized=false;
   if(entity.debuffs instanceof Map||entity.debuffs instanceof Set)entity.debuffs.clear();else if(entity.debuffs)entity.debuffs=Array.isArray(entity.debuffs)?[]:{};
  }
- function healParty(self,members,view,now=Date.now()){
+ function healParty(self,members,view,now=Date.now(),utilityMultiplier=1){
   const selected=[self],seen=new Set([String(self.id)]);
   if(self.partyId)for(const m of members||[])if(m&&m.id!=null&&!seen.has(String(m.id))&&m.partyId===self.partyId&&m.instance===self.instance&&m.alive!==false&&m.hp>0&&visible(m,view)){selected.push(m);seen.add(String(m.id));}
-  for(const m of selected){const status=m.status||m;cleanse(status);m.hp=Math.min(m.maxHP,m.hp+Math.max(0,m.maxHP)*rules.horu.heal);status.horuSpeedUntil=now+rules.horu.speedDuration;}
+  for(const m of selected){const status=m.status||m;cleanse(status);m.hp=Math.min(m.maxHP,m.hp+Math.max(0,m.maxHP)*rules.horu.heal*utilityMultiplier);status.horuSpeedUntil=now+rules.horu.speedDuration;status.horuSpeedUtility=utilityMultiplier;}
   return selected;
  }
  function mark(target,now=Date.now()){target.hasMatoMark=true;target.matoMarkUntil=now+rules.mato.markDuration;target.matoMarkedAt=now;target.matoCharges=rules.mato.charges;}

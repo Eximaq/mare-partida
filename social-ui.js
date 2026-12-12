@@ -3,7 +3,7 @@
   'use strict';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tabs = {friends:'Amigos',messages:'Mensagens',mail:'Correio',trade:'Trocas'};
-  const icons = {friends:'assets/ui/social/party.png',messages:'assets/ui/port-chat/send.png',mail:'assets/ui/hud-expedition/contract.png',trade:'assets/ui/inventory-final/icons/equipment.png'};
+  const icons = {friends:'assets/ui/hud-icons/social-party.webp',messages:'assets/ui/hud-icons/communication.webp',mail:'assets/ui/hud-icons/mail.webp',trade:'assets/ui/hud-icons/trade.webp'};
   const badgeKey = {friends:'friendRequests',mail:'pending',trade:'tradeInvites'};
   const reasons = {
     social_unavailable:'O servidor ainda não disponibiliza o Social.', social_contact_blocked:'Contato bloqueado.',
@@ -163,9 +163,9 @@
     inviteTray.className='incoming-activity-invites';inviteTray.hidden=true;
     inviteTray.setAttribute('aria-label','Convites recebidos');document.getElementById('app').append(inviteTray);
     const inviteTypes={
-      trade:{label:'Convite de troca',icon:'assets/ui/crew/tabs/store.svg',action:'trade.respond',key:'tradeId'},
-      party:{label:'Convite de Party',icon:'assets/ui/social/party.png',action:'party.respond',key:'inviteId'},
-      crew:{label:'Convite de tripulação',icon:'assets/ui/crew/tabs/ship.svg',action:'crew.respond',key:'requestId'},
+      trade:{label:'Convite de troca',icon:'assets/ui/hud-icons/trade.webp',action:'trade.respond',key:'tradeId'},
+      party:{label:'Convite de Party',icon:'assets/ui/hud-icons/social-party.webp',action:'party.respond',key:'inviteId'},
+      crew:{label:'Convite de tripulação',icon:'assets/ui/hud-icons/anchor.webp',action:'crew.respond',key:'requestId'},
     };
     let invitations=[],inviteStamp='',inviteBusy=false;
     function observeActiveTrade(id){
@@ -270,7 +270,7 @@
     function person(p){
       if(!p)return '';
       const faction=o.faction(p.factionId);
-      return '<div class="social-person">'+portrait(p)+'<span class="social-person-meta"><b>'+(p.crew?.tag?o.identity(p.crew,p.name):esc(p.name))+'</b><small>'+(faction?'<img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt="">':'')+'Nv. '+esc(p.level)+' · '+esc(o.className(p.classId))+(faction&&root.MareUI?.factionLabel?' · '+root.MareUI.factionLabel(p.factionId):'')+'</small><small'+(p.online?' class="social-online"':'')+'>'+esc(status(p))+'</small></span></div>';
+      return '<div class="social-person">'+portrait(p)+'<span class="social-person-meta"><b>'+(p.crew?.tag?o.identity(p.crew,p.name):esc(p.name))+'</b><small>'+(faction?'<img src="assets/ui/hud-icons/faction-'+esc(p.factionId)+'.webp" alt="">':'')+'Nv. '+esc(p.level)+' · '+esc(o.className(p.classId))+(faction&&root.MareUI?.factionLabel?' · '+root.MareUI.factionLabel(p.factionId):'')+'</small><small'+(p.online?' class="social-online"':'')+'>'+esc(status(p))+'</small></span></div>';
     }
     const explain=value=>reasons[value]||'Indisponível para este contato.';
     function contactActions(p,{friend=false,trade=true,showProfile=true}={}){
@@ -294,7 +294,7 @@
       const titleOptions=Array.isArray(info?.titles?.options)?info.titles.options.filter(item=>typeof item?.id==='string'&&typeof item?.label==='string'):[];
       const selectedTitle=titleOptions.find(item=>item.id===info?.titles?.selected);
       const banner=['ocean','ember','forest'].includes(info?.bannerId)?info.bannerId:'ocean';
-      const badge=faction?'<span class="social-profile-faction"><img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt="" width="18" height="18">'+(root.MareUI?.factionLabel(p.factionId)||'<span>'+esc(faction)+'</span>')+'</span>':'';
+      const badge=faction?'<span class="social-profile-faction"><img src="assets/ui/hud-icons/faction-'+esc(p.factionId)+'.webp" alt="" width="18" height="18">'+(root.MareUI?.factionLabel(p.factionId)||'<span>'+esc(faction)+'</span>')+'</span>':'';
       const titleIcon=item=>root.MareDisplayTitleUI?.icon(item,p.factionId)||'';
       const activeTitle=info?.title?'<div class="social-profile-active-title"><small>Título em uso</small><span class="profile-title-display">'+titleIcon(selectedTitle||p.displayTitle)+'<strong class="social-profile-title'+(selectedTitle?.gold?' golden-display-title':'')+'">'+esc(info.title)+'</strong></span></div>':'';
       const bounty=typeof info?.bounty==='string'&&/^\d+$/.test(info.bounty)?profileNumber.format(BigInt(info.bounty)):null;
@@ -302,7 +302,7 @@
         (Number.isFinite(info?.power)?'<div class="social-profile-power"><dt>Poder</dt><dd>'+profileNumber.format(info.power)+'</dd></div>':'')+
         '<div class="social-profile-bounty"><dt>Recompensa</dt><dd>'+
         (bounty==null?'<small role="status">'+(profilePhase==='loading'?'Consultando…':'Indisponível')+'</small>':
-          '<img src="assets/ui/inventory-final/berry.png" alt=""><span>'+bounty+' Berry</span>')+'</dd></div></dl>';
+          '<img src="assets/ui/inventory-final/berry.webp" alt=""><span>'+bounty+' Berry</span>')+'</dd></div></dl>';
       const portraitHeader='<header class="social-profile-banner" data-profile-banner="'+banner+'">'+portrait(p)+'<div class="social-profile-identity">'+
         '<h3><span>'+esc(p.name)+'</span> '+tag+'</h3><span class="social-profile-class">'+
         (classIcon?'<img src="'+esc(classIcon)+'" alt="">':'')+esc(o.className(p.classId))+' · Nv. '+esc(p.level)+'</span>'+
@@ -332,7 +332,7 @@
     const group=(title,content)=>'<section class="social-group"><h3>'+esc(title)+'</h3>'+content+'</section>';
     function friends(data){
       const f=data.friends.length>1?friendsFilter.toLocaleLowerCase('pt-BR'):'',list=data.friends.filter(p=>p.name.toLocaleLowerCase('pt-BR').includes(f));
-      const help='<button type="button" class="hud-help-trigger" data-hud-help="friendsCompactHelp" aria-label="Ajuda de Amigos" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="friendsCompactHelp" data-hud-help-title="Amigos"><p>Busque pelo nome público do personagem para enviar uma solicitação. A amizade começa quando o outro jogador aceitar.</p><p>Os botões de cada contato abrem o perfil, a mensagem ou os convites. O clique direito no retrato também abre o menu do jogador.</p><p>Use o filtro para encontrar quem já está na sua lista.</p></template>';
+      const help='<button type="button" class="hud-help-trigger" data-hud-help="friendsCompactHelp" aria-label="Ajuda de Amigos" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true"><img src="assets/ui/hud-icons/help.webp" width="14" height="14" alt="" draggable="false"></span></button><template id="friendsCompactHelp" data-hud-help-title="Amigos"><p>Busque pelo nome público do personagem para enviar uma solicitação. A amizade começa quando o outro jogador aceitar.</p><p>Os botões de cada contato abrem o perfil, a mensagem ou os convites. O clique direito no retrato também abre o menu do jogador.</p><p>Use o filtro para encontrar quem já está na sua lista.</p></template>';
       const section=(id,title,content)=>'<section class="social-group" data-friends-section="'+id+'"><h3>'+esc(title)+'</h3>'+content+'</section>';
       const matches=search?section('search','Resultados da busca',data.matches.map(p=>line(p,p.friendState==='none'?button('Adicionar amigo','add',p.id,{disabled:!canWrite()}):'<small>'+esc({accepted:'Já é seu amigo',incoming:'Solicitação recebida',outgoing:'Solicitação enviada'}[p.friendState])+'</small>')).join('')||blank('Nenhum personagem encontrado.')):'';
       const incoming=data.incoming.map(r=>line(r.character,'<div class="social-actions">'+button('Aceitar','friend-accept',r.id,{primary:true,disabled:!canWrite()})+button('Recusar','friend-decline',r.id,{disabled:!canWrite()})+'</div>'));
@@ -356,14 +356,15 @@
       const item=entry.item||entry, qty=entry.quantity??item.qty??item.quantity??1, detail=o.item(item);
       if(!detail)return '';
       const key=scope+':'+item.id;tileItems.set(key,{item,qty});
-      const title=detail.name+' · LV '+(detail.level||1)+(qty>1?' ×'+qty:'');
+      const fruit=detail.slot==='akuma_no_mi'||detail.type==='akuma_no_mi'||item.type==='akuma_no_mi';
+      const title=detail.name+(fruit?'':' · LV '+(detail.level||1))+(qty>1?' ×'+qty:'');
       return '<button type="button" class="social-tile rarity-'+esc(detail.rarity||'common')+'"'+attr('data-social-item',key)+(action?attr('data-social-action',action)+attr('data-social-id',item.id)+(action==='offer-add'?(selectingOffers?attr('aria-pressed',String(tradeSelection.has(item.id))):' draggable="true"'):''):'')+attr('aria-label',title)+attr('title',title)+'>'+
         (detail.icon?'<img'+attr('src',detail.icon)+' alt="" draggable="false" loading="lazy">':'<span aria-hidden="true">✦</span>')+(qty>1?'<small>×'+qty+'</small>':'')+(detail.binding?'<i aria-label="Vinculado">◆</i>':'')+'</button>';
     }
     function mail(data){
       const current=mailTab==='pending';
       const rewardDot='<span class="reward-pending-dot" role="img" aria-label="Recompensa disponível" title="Recompensa disponível"></span>';
-      const envelope='<svg class="mail-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
+      const envelope='<img class="mail-icon" width="24" height="24" src="assets/ui/hud-icons/mail.webp" alt="" aria-hidden="true" draggable="false">';
       const chevron='<svg class="mail-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';
       const tab=(label,id,selected)=>button(label,'mail-tab',id,{primary:selected}).replace('type="button"','type="button" aria-pressed="'+selected+'"').replace('</button>',(id==='pending'&&data.pending?rewardDot:'')+'</button>');
       const letter=l=>{
@@ -411,7 +412,7 @@
         '<button class="social-button social-primary"'+(!canWrite()?' disabled':'')+'>Aplicar</button>'+button('Fechar','offer-close')+
         (t.ownItems.some(row=>row.item.id===slotEdit.item.id)?'<small>Use 0 para retirar o item.</small>':'')+'</form>':'';
       const selects=(id,label,options,value)=>'<label class="social-field">'+esc(label)+' <select id="'+id+'" data-social-filter="'+id+'">'+options.map(([k,label])=>'<option value="'+k+'"'+(k===value?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>';
-      const help='<button type="button" class="hud-help-trigger" data-hud-help="tradeCompactHelp" aria-label="Como funciona a troca" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="tradeCompactHelp" data-hud-help-title="Troca de itens"><p>Convide pelo nome do personagem. Ao aceitar, a negociação abre para os dois jogadores.</p><p>Selecione os itens, revise os dois lados e trave sua oferta. A transferência só ocorre depois que os dois confirmam. Destravar invalida as confirmações anteriores.</p><p>Fechar a janela não cancela a negociação. Use Cancelar para encerrá-la. A janela permanece aberta ao concluir ou encerrar a troca.</p></template>';
+      const help='<button type="button" class="hud-help-trigger" data-hud-help="tradeCompactHelp" aria-label="Como funciona a troca" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true"><img src="assets/ui/hud-icons/help.webp" width="14" height="14" alt="" draggable="false"></span></button><template id="tradeCompactHelp" data-hud-help-title="Troca de itens"><p>Convide pelo nome do personagem. Ao aceitar, a negociação abre para os dois jogadores.</p><p>Selecione os itens, revise os dois lados e trave sua oferta. A transferência só ocorre depois que os dois confirmam. Destravar invalida as confirmações anteriores.</p><p>Fechar a janela não cancela a negociação. Use Cancelar para encerrá-la. A janela permanece aberta ao concluir ou encerrar a troca.</p></template>';
       const receipts='<details class="trade-history" data-trade-details="history"><summary>Histórico</summary>'+
         (history.map(r=>'<details class="social-receipt" data-trade-tone="confirmed"'+attr('data-trade-details','receipt-'+r.id)+'><summary>'+
           esc(r.partnerName)+' · '+esc(stamp(r.completedAt))+' '+pill('✓','Concluída')+'</summary><small>Comprovante '+esc(r.id)+'</small><p>Entregou: '+

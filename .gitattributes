@@ -51,3 +51,6 @@ assets/akuma/ito/*.json -text
 
 assets/akuma/yami/*.json -text
 assets/akuma/mera/*.json -text
+
+# SVG delivery hashes use the committed bytes across checkouts.
+assets/ui/interface-icons/*.svg text eol=lf

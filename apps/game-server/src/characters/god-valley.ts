@@ -8,7 +8,7 @@ import {sendOfficialMail} from './mail.js';
 import {readBattle,readBattleRows,storeBattle} from './battle.js';
 import {readWorld,storeWorld} from './world.js';
 import {weeklyInputs} from './weekly-boss.js';
-import {publicAttackPose,publicPartyAttackPoses,publicRecentImpacts,publicFruitVisual,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicPartyAttackPoses,publicRecentImpacts,publicFruitVisual,publicTalentVisual,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
 import {readEventWindow} from './extra-event-window.js';
@@ -132,9 +132,15 @@ async function lockMembers(c:PoolClient,members:any[],options:{transition?:boole
  const ids=members.map(m=>m.character_id).sort();
  // Full-state readers legitimately hold authorization locks for more than a
  // combat tick. Only start/settle may wait longer for their member batch;
- // keep this below PostgreSQL's ordinary 1 s deadlock probe so the worker
- // yields to a command waiting on this room instead of extending the cycle.
- if(options.transition)await c.query("SET LOCAL lock_timeout='750ms'");
+ // a player command waiting on this room already has its deadlock timer
+ // running. Retain the short tick bound in that case, even during a transition.
+ if(options.transition){
+  const {rows:[queue]}=await c.query(`SELECT EXISTS (
+   SELECT 1 FROM pg_locks WHERE locktype='transactionid'
+    AND transactionid=pg_current_xact_id_if_assigned()::xid AND NOT granted
+  ) AS waiting`);
+  if(!queue.waiting)await c.query("SET LOCAL lock_timeout='750ms'");
+ }
  // Command catch-up already owns its caller's authorization and the room.
  // A peer may own its session while awaiting that room: never wait backwards
  // for peer authorization here. Roster validity and character locks still apply.
@@ -243,6 +249,7 @@ async function projectActors(c:PoolClient,room:any,now:Date,onlyId?:string){
   FROM jsonb_to_recordset($1::jsonb) AS v(id uuid,battle jsonb,world jsonb) WHERE w.character_id=v.id`,[JSON.stringify(rows),now]);
 }
 async function returnLobby(c:PoolClient,id:string,actor:any,now:Date){
+ if(actor?.battle)E.flushRecovery(actor.battle,now.getTime(),{force:true});
  const rule=maps(),nav=rule.navigation('lobby');
  let b=await readBattle(c,id);
  if(b){
@@ -353,7 +360,7 @@ function publicActor(actor:any,room:any,now:Date){
   hp:Math.max(0,actor.battle.hp),maxHp:stats.maxHP,
   energy:Math.max(0,actor.battle.energy),maxEnergy:stats.maxEnergy,connected:actor.connected!==false,
   world:w,instanceId:room.id,attackPose:pose,attackPoses:publicPartyAttackPoses(actor.battle,poseWorld,actor.classId,projectiles),impacts:publicRecentImpacts(actor.battle,poseWorld,projectiles),action:pose?'attack':'idle',
-  fruitId:actor.fruitId??null,zoanTransformed:actor.battle.fruit?.transformed===true,fruitVisual:publicFruitVisual(actor.battle,poseWorld),
+  fruitId:actor.fruitId??null,zoanTransformed:actor.battle.fruit?.transformed===true,fruitVisual:publicFruitVisual(actor.battle,poseWorld),talentVisual:publicTalentVisual(actor.battle,poseWorld),
   haki:actor.battle.hakiRuntime?{active:actor.battle.hakiRuntime.active,eyeFX:actor.battle.hakiRuntime.eyeFX,dodgeFX:actor.battle.hakiRuntime.dodgeFX,kingFX:actor.battle.hakiRuntime.kingFX,kingOrigin:actor.battle.hakiRuntime.kingOrigin}:null,
   respawnAt:actor.diedAt==null?null:actor.diedAt+R.policy.respawnSeconds*1000,protectedUntil:actor.protectedUntil??null};
 }

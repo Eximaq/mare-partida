@@ -29,9 +29,9 @@ test('rewards are fixed by guardian and independent rolls admit both rewards',()
   const calls=[],xp=level=>{calls.push(level);return 12349;};
   assert.deepEqual(R.rewardsForGuardian('benn-beckman',xp),{xp:2469,berry:20000});
   assert.deepEqual(calls,[40]);
-  const rolls=[.0049,.0499];
+  const rolls=[.0049,.0499,.05];
   assert.deepEqual(R.rollRewards('benn-beckman',()=>rolls.shift()),[{def:269,qty:1},{def:229,quantity:1}]);
-  const miss=[.005,.05];assert.deepEqual(R.rollRewards('benn-beckman',()=>miss.shift()),[]);
+  const miss=[.005,.05,.05];assert.deepEqual(R.rollRewards('benn-beckman',()=>miss.shift()),[]);
   assert.equal(R.eligibleContribution({damage:0,healing:5,support:0,combatMs:50}),true);
   assert.equal(R.eligibleContribution({damage:0,healing:0,support:0,combatMs:60000}),false);
 });

@@ -108,7 +108,7 @@
   const feePercent = bps => count.format(Number(bps) / 100) + '%';
   const validAmount = value => /^[1-9]\d{0,14}$/.test(String(value ?? '')) && Number(value) <= maxBerry;
   const exists = value => value !== null && value !== undefined && value !== '';
-  const menu = () => '<button type="button" role="menuitem" data-market-open><img src="assets/ui/boss-dungeons/berry-reward.png" alt="" draggable="false"><span><b>Mercado dos Mares</b></span><span class="social-badge" data-market-badge hidden></span></button>';
+  const menu = () => '<button type="button" role="menuitem" data-market-open><img src="assets/ui/hud-icons/market.webp" alt="" draggable="false"><span><b>Mercado dos Mares</b></span><span class="social-badge" data-market-badge hidden></span></button>';
   const defaultFilters = () => ({market:{sort:'newest'}, inventory:{sort:'newest'}, sales:{},exchange:{exchangeMode:'buy',exchangeSort:'rate'}});
   const modeOptions = {...modes, auction:'Leilões'};
   const rankOptions = Object.fromEntries(['E','D','C','B','A','S'].map(rank => [rank, 'Rank ' + rank]));
@@ -152,7 +152,7 @@
     const statePill=(text,tone='quiet')=>'<span class="market-operation-state" data-tone="'+tone+'">'+escape(text)+'</span>';
     const operationHelp=(text)=>'<details class="market-operation-help"><summary aria-label="Ajuda desta seção">?</summary><p>'+escape(text)+'</p></details>';
     const bankIcon=(kind)=>{
-      const paths={balance:'assets/ui/rebrand-v4/requirement-chest.webp',growth:'assets/ui/inventory-final/icons/up.png',pending:'assets/ui/inventory-final/icons/lock.png',cycle:'assets/ui/contracts-hd/weekly.png',deposit:'assets/ui/character-hud/hd/kairoseki.webp',withdraw:'assets/ui/inventory-final/icons/down.png'};
+      const paths={balance:'assets/ui/rebrand-v4/requirement-chest.webp',growth:'assets/ui/hud-icons/up.webp',pending:'assets/ui/hud-icons/lock.webp',cycle:'assets/ui/contracts-hd/weekly.webp',deposit:'assets/ui/hud-icons/kairoseki.webp',withdraw:'assets/ui/hud-icons/down.webp'};
       return '<img class="market-bank-icon" src="'+paths[kind]+'" width="20" height="20" alt="" aria-hidden="true">';
     };
     const operationDetails=(key,content,label='Detalhes')=>'<details class="market-operation-details" data-market-details="'+escape(key)+'"><summary>'+escape(label)+'</summary><div>'+content+'</div></details>';
@@ -194,7 +194,8 @@
     const quantity = (item, listing) => Math.max(1, Number(listing?.quantity ?? item?.quantity ?? item?.qty) || 1);
     const getItem = row => row?.item ?? row;
     const itemId = row => String(getItem(row)?.instanceId ?? getItem(row)?.id ?? '');
-    const itemTitle = item => [item?.name || 'Item', item?.level != null ? 'LV '+item.level : ''].filter(Boolean).join(' · ');
+    const isFruit = item => item?.category==='fruits'||item?.slot==='akuma_no_mi';
+    const itemTitle = item => [item?.name || 'Item', !isFruit(item)&&item?.level != null ? 'LV '+item.level : ''].filter(Boolean).join(' · ');
     const isStack = item => item?.stackable === true || item?.category === 'materials' || item?.category === 'fragments' || quantity(item) > 1;
     function itemIcon(item) {
       if (!item) return '';
@@ -284,7 +285,7 @@
     const otherCurrency=currency=>currency==='berry'?'kairoseki':'berry';
     const coin=(amount,currency)=>{
       currency=currency==='kairoseki'?'kairoseki':'berry';
-      const icon=currency==='berry'?'assets/ui/boss-dungeons/berry-reward.png':'assets/ui/character-hud/hd/kairoseki.webp';
+      const icon=currency==='berry'?'assets/ui/hud-icons/berry.webp':'assets/ui/hud-icons/kairoseki.webp';
       return '<span class="market-coin" data-market-currency="'+escape(currency)+'"><img width="16" height="16" alt="" src="'+icon+'"><b>'+count.format(BigInt(amount))+' '+currencyNames[currency]+'</b></span>';
     };
     const exchangeQuote=(berry,kairoseki)=>'1 Kairoseki = '+new Intl.NumberFormat('pt-BR',{maximumSignificantDigits:10}).format(Number(berry)/Number(kairoseki))+' Berry';
@@ -440,7 +441,7 @@
       const rows = entries().map(listing=>{
         const qty = quantity(listing.item, listing);
         const item = listing.item, rarity = item?.rarity || 'common';
-        const level = item?.level != null ? 'LV. '+item.level : item?.rank ? 'Rank '+item.rank : '';
+        const level = !isFruit(item)&&item?.level != null ? 'LV. '+item.level : item?.rank ? 'Rank '+item.rank : '';
         const className = item?.classId ? options.className?.(item.classId) || classOptions[item.classId] : '';
         const priceLabel = listing.mode === 'direct' ? 'Venda direta' : exists(listing.buyNow) ? 'Leilão · Compra imediata' : 'Leilão · Proposta mínima';
         const remaining = timeLeft(listing.expiresAt);

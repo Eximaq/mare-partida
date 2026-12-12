@@ -30,8 +30,8 @@ async function actor(f:any,level=60,classId='sword'){
  return {id,character,login,lease,stone,read,input,send,doit,event:(p:any)=>doit('chronicles.execute',p)};
 }
 const quantity=(v:any)=>v.originalInventory.inventory.filter((i:any)=>i.def===262).reduce((n:number,i:any)=>n+(i.qty??1),0);
-async function prepare(a:any){await a.event({op:'prepare',guardianId:'benn-beckman'});return (await a.read()).chronicles.encounter;}
-async function start(a:any,others:any[]=[]){const room=await prepare(a);for(const who of [a,...others])await who.event({op:'ready',nonce:room.nonce,ready:true});await a.event({op:'start',nonce:room.nonce});return (await a.read()).chronicles.encounter;}
+async function prepare(a:any,guardianId='benn-beckman'){await a.event({op:'prepare',guardianId});return (await a.read()).chronicles.encounter;}
+async function start(a:any,others:any[]=[],guardianId='benn-beckman'){const room=await prepare(a,guardianId);for(const who of [a,...others])await who.event({op:'ready',nonce:room.nonce,ready:true});await a.event({op:'start',nonce:room.nonce});return (await a.read()).chronicles.encounter;}
 async function party(a:any,b:any){await a.doit('party.create');await a.doit('party.invite',{name:b.character.name});const v=await b.read();await b.doit('party.respond',{inviteId:v.party.invites[0].id,accept:true});}
 async function settle(f:any,id:string,contributions:any,random:()=>number){
  const c=await f.pool.connect();try{await c.query('BEGIN');const row=(await c.query('SELECT *,clock_timestamp() now FROM mare_game.chronicles_encounters WHERE id=$1 FOR UPDATE',[id])).rows[0];
@@ -143,8 +143,11 @@ test('A mixed-level Party admits a member below the guardian level and credits t
  await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{auto}','false') WHERE character_id=$1",[leader.id]);
  await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',speed=0 WHERE character_id=$1",[member.id,boss.x-20,boss.y]);
  await f.pool.query("UPDATE mare_game.chronicles_encounters SET simulation=jsonb_set(simulation,'{mobs,0,hp}',to_jsonb(1)) WHERE id=$1",[room.id]);
- let status='active';for(let n=0;n<8&&status==='active';n++){
-  await f.pool.query("UPDATE mare_game.chronicles_encounters SET tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[room.id]);await tickChroniclesBattles(f.pool);
+ // Allow the real attack windup to elapse before polling for settlement.
+ const deadline=Date.now()+12000;
+ let status='active';while(status==='active'&&Date.now()<deadline){
+  await new Promise(resolve=>setTimeout(resolve,150));
+  await tickChroniclesBattles(f.pool);
   status=(await f.pool.query('SELECT status FROM mare_game.chronicles_encounters WHERE id=$1',[room.id])).rows[0].status;
  }
  assert.equal(status,'won');
@@ -160,12 +163,12 @@ test('Victory credits damage and support independently exactly once, with mail f
  const full=Array.from({length:250},()=>({id:randomUUID(),def:0,level:1,plus:0,locked:false,obtainedAt:Date.now(),rarity:'common'}));
  await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1',[b.id,JSON.stringify(full)]);
  const contribution={[a.id]:{damage:25,healing:0,support:0},[b.id]:{damage:0,healing:15,support:1}};
- let rolls=0;await settle(f,room.id,contribution,()=>{rolls++;return 0;});assert.equal(rolls,4,'two independent rolls per eligible participant');
+ let rolls=0;await settle(f,room.id,contribution,()=>{rolls++;return 0;});assert.equal(rolls,6,'three independent rolls per eligible participant');
  await settle(f,room.id,contribution,()=>{throw Error('already settled reward must never reroll');});
  const xp=BigInt(Math.floor(require('../../character-catalog.js').xpNeeded(40)*.2));
- for(const [who,before] of [[a,beforeA],[b,beforeB]]){const v=await who.read();assert.equal(BigInt(v.state.experience)-BigInt(before.experience),xp);assert.equal(BigInt(v.state.gold)-BigInt(before.gold),20000n);assert.equal(v.chronicles.encounter.rewards.eligible,true);assert.equal(v.chronicles.encounter.rewards.drops.length,2);}
+ for(const [who,before] of [[a,beforeA],[b,beforeB]]){const v=await who.read();assert.equal(BigInt(v.state.experience)-BigInt(before.experience),xp);assert.equal(BigInt(v.state.gold)-BigInt(before.gold),20000n);assert.equal(v.chronicles.encounter.rewards.eligible,true);assert.equal(v.chronicles.encounter.rewards.drops.length,3);}
  const mail=(await f.pool.query("SELECT attachments FROM mare_game.social_mail WHERE character_id=$1 AND source_id=$2 AND reward_id='chronicles-victory'",[b.id,room.id])).rows;
- assert.equal(mail.length,1);assert.deepEqual(mail[0].attachments.map((i:any)=>i.def).sort((x:number,y:number)=>x-y),[229,269]);
+ assert.equal(mail.length,1);assert.deepEqual(mail[0].attachments.map((i:any)=>i.def).sort((x:number,y:number)=>x-y),[229,269,282]);
  const v=await a.read();assert.equal(v.originalInventory.inventory.find((i:any)=>i.def===269).qty,1);assert.equal(v.originalInventory.inventory.find((i:any)=>i.def===229).quantity,1);
 }));
 
@@ -281,7 +284,7 @@ test('A participant absent at victory does not receive rewards, even with earlie
  const before=(await b.read()).state;
  await f.pool.query("UPDATE mare_game.chronicles_members SET last_seen=clock_timestamp()-interval '11 seconds' WHERE character_id=$1",[b.id]);
  let rolls=0;await settle(f,room.id,{[a.id]:{damage:1},[b.id]:{damage:20}},()=>{rolls++;return .99;});
- assert.equal(rolls,2);const view=await b.read();assert.equal(view.chronicles.encounter.rewards.eligible,false);assert.equal(view.chronicles.encounter.rewards.reason,'absent');assert.equal(view.state.gold,before.gold);assert.equal(view.state.experience,before.experience);
+ assert.equal(rolls,3);const view=await b.read();assert.equal(view.chronicles.encounter.rewards.eligible,false);assert.equal(view.chronicles.encounter.rewards.reason,'absent');assert.equal(view.state.gold,before.gold);assert.equal(view.state.experience,before.experience);
 }));
 
 test('The additive migration follows main 0129, preserves data, and upgrades only the audited world signature',async()=>{
@@ -347,4 +350,20 @@ test('A newly provisioned runtime can start and settle Chronicles but cannot res
    'UPDATE mare_game.chronicles_encounters SET guardian_id=\'marco\'','DELETE FROM mare_game.character_commands'])await assert.rejects(pool.query(sql),{code:'42501'});
   await a.event({op:'return'});assert.equal((await a.read()).world.mapId,'lobby');
  }finally{await pool?.end();await f.pool.query('DROP OWNED BY "'+role+'"; DROP ROLE "'+role+'"');}
+}));
+
+test('every Poneglyph guardian persists an independent 5 percent essence trial, quantity, and replayed misses without reroll',async()=>authDatabase(async f=>{
+ const cases=[['benn-beckman',262,1],['bon-clay',263,2],['enel',264,2],['franky',265,3],['brook',266,3],['eustass-kid',267,4],['marco',268,5]] as const;
+ const count=(view:any)=>view.originalInventory.inventory.filter((i:any)=>i.def===282).reduce((n:number,i:any)=>n+i.qty,0);
+ const receipt=async(id:string,characterId:string)=>(await f.pool.query('SELECT result,reward_request_id FROM mare_game.chronicles_members WHERE encounter_id=$1 AND character_id=$2',[id,characterId])).rows[0];
+ for(const [guardianId,def,qty] of cases){
+  const a=await actor(f,180);await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1',[a.id,JSON.stringify([{...a.stone,def}])]);
+  const hit=await start(a,[],guardianId);let rolls=0;await settle(f,hit.id,{[a.id]:{damage:1}},()=>[.99,.99,.049999][rolls++]!);assert.equal(rolls,3);
+  const won=await a.read(),hitReceipt=await receipt(hit.id,a.id);assert.equal(count(won),qty,guardianId);assert.deepEqual(hitReceipt.result.drops,[{defIndex:282,name:'Essência do Despertar',qty,mailbox:false}]);
+  await settle(f,hit.id,{[a.id]:{damage:1}},()=>{throw Error('a committed hit must never reroll');});assert.deepEqual(await receipt(hit.id,a.id),hitReceipt);assert.deepEqual((await a.read()).originalInventory,won.originalInventory);assert.deepEqual((await a.read()).state,won.state);
+  await a.event({op:'return'});const miss=await start(a,[],guardianId);rolls=0;await settle(f,miss.id,{[a.id]:{damage:1}},()=>[.99,.99,.05][rolls++]!);assert.equal(rolls,3);
+  const missed=await a.read(),missReceipt=await receipt(miss.id,a.id);assert.equal(missReceipt.result.eligible,true);assert.deepEqual(missReceipt.result.drops,[]);assert.equal(count(missed),qty,'5% is a chance, never a guaranteed item');
+  await settle(f,miss.id,{[a.id]:{damage:1}},()=>{throw Error('a committed miss must never reroll');});assert.deepEqual(await receipt(miss.id,a.id),missReceipt);assert.deepEqual((await a.read()).originalInventory,missed.originalInventory);assert.deepEqual((await a.read()).state,missed.state);
+ }
+ assert.equal((await f.pool.query("SELECT count(*)::int n FROM mare_game.game_inventory_events WHERE action='chronicles.victory'")).rows[0].n,14);
 }));
