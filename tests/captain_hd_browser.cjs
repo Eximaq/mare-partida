@@ -105,7 +105,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.waitForFunction(()=>document.querySelector('.captain-private'));
  assert.equal(await page.locator('[data-profile-slot]').count(),0);assert(await page.locator('#gameTooltip').evaluate(e=>e.classList.contains('hidden')),'a visible old tooltip must close when privacy changes');
  assert(!(await page.locator('#dialogBody').textContent()).includes(privateName));
- assert.equal(await page.locator('#dialogBody img[src*="items-approved"]').count(),0);
+ // The class badge uses the same asset library and remains public.
+ assert.deepEqual(await page.locator('#dialogBody img[src*="items-approved"]').evaluateAll(images=>images.map(img=>[img.className,img.getAttribute('src')===MareItemArt.classPath(__captainQA.game.classId)])),[['captain-class-icon',true]]);
  await page.waitForFunction(()=>document.querySelector('#captainPortraitState')?.hidden);await shot('profile-private');
  await page.evaluate(()=>{__captainQA.game.preferences.hideItems=false;__captainQA.update();});await page.waitForFunction(()=>document.querySelector('[data-profile-slot=weapon]'));
  await page.locator('[data-profile-tab=wall]').click();
