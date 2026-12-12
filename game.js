@@ -627,12 +627,13 @@
     const fruit=MareAkuma.itemData(game?.equipment?.akuma_no_mi,itemDefs);
     const data=MareCombatVfx.data;
     const kinds=new Set(['heal','stun','bind','armorDown','armorUp','buff']);
-    const forms=new Set();
+    const forms=new Set(),bodyAuras=new Set();
     for(const fighter of [{classId:game?.classId,fruitId:fruit?.id,haki:session?.haki,direction:world.hero.direction},...peers]){
       const form=MareSpriteCombatV2.fruits[fighter.fruitId];
       if(form)forms.add(form);
       if(fighter.fruitId&&MareRankA.has(fighter.fruitId))void MareRankA.preload(fighter.fruitId);
       if(fighter.fruitId)void globalThis.MarePeerFruitArt?.preload(fighter.fruitId);
+      if(globalThis.MareFruitBodyAura?.has?.(fighter.fruitId))bodyAuras.add(fighter.fruitId);
       const kind=data.classHits[fighter.classId];
       kinds.add(kind);kinds.add(data.beamEffects?.[kind]);
       for(const skill of data.classSkills[fighter.classId]||[]){kinds.add(skill);if(skill!=='mareRestauradora')void globalThis.MareSkillRemake?.preloadFallback('class:'+skill,()=>preloadLegacyClassSkill(skill));}
@@ -644,6 +645,7 @@
       }
     }
     for(const form of forms)MareSpriteCombatV2.preload(form);
+    for(const fruitId of bodyAuras)void globalThis.MareFruitBodyAura?.preload?.(fruitId);
     MareCombatVfx.preload(kinds,world.hero.direction);
     const weaponArt=globalThis.MareWeaponProjectileArt;
     if(weaponArt){

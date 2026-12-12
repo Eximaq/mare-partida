@@ -328,6 +328,28 @@ async function withPresentation(overrides,run){
   try{return await run();}finally{for(const [key,value] of saved){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
 }
 
+for(const outcome of ['pending','failed'])test('replay entry remains ready while its distinct body aura images are '+outcome,async()=>{
+  const requested=[],battle=replay(),h=controllerHarness();
+  battle.actors[0].fruitId='akuma_yami_yami';
+  battle.actors[1].fruitId='akuma_beri_beri';
+  for(const frame of battle.frames)frame.actors[1].fruitId='akuma_mera_mera';
+  const before=JSON.stringify(battle);
+  let finish;const pending=new Promise(resolve=>{finish=resolve;});
+  await withPresentation({MareFruitBodyAura:{has:id=>['akuma_yami_yami','akuma_mera_mera'].includes(id),
+    preload(id){requested.push(id);return outcome==='pending'?pending:Promise.resolve(false);}}},async()=>{
+    const viewer=V.create(h.options);let loading;
+    try{
+      loading=viewer.load(battle);
+      const ready=await Promise.race([loading,new Promise(resolve=>setImmediate(()=>resolve(false)))]);
+      assert.equal(ready,true,'cosmetic material downloads cannot delay the duel');
+      assert.deepEqual(requested,['akuma_yami_yami','akuma_mera_mera']);
+      assert.equal(viewer.snapshot().paintedActors,2);
+      assert.equal(viewer.play(),true);
+      assert.equal(JSON.stringify(battle),before,'preloading must leave the recorded battle unchanged');
+    }finally{finish(false);await loading;viewer.dispose();}
+  });
+});
+
 test('transformed replay waits for the current Zoan sprite pack without requiring a human wardrobe',async()=>{
   let finish,prepared=false;
   const ready=new Promise(resolve=>{finish=()=>{prepared=true;resolve(true);};});
