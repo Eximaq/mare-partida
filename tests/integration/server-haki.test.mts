@@ -16,9 +16,10 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {authDatabase} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
+import {seedHistoricalCharacter,seedHistoricalOriginalState} from './historical-fixtures.mjs';
 async function actor(service:any,classId='sword'){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'Talents',classId,factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'Talents '+randomUUID().slice(0,8),classId,factionId:'pirate'});
  let lease=await service.acquireControl(login.token,c.id);
  const read=()=>service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
@@ -30,7 +31,7 @@ async function actor(service:any,classId='sword'){
 const require=createRequire(import.meta.url),H=require('../../haki-system.js'),E=require('../../world-battle.cjs');
 const defs=require('../../item-catalog.js').create({forge:require('../../forge-system.js'),prison:require('../../prison-system.js'),haki:H,akuma:require('../../akuma-system.js'),hakiProgression:H.progression}).items;
 async function seed(f:any,a:any,level=50){
- await f.pool.query('UPDATE mare_game.character_progression SET level=$2 WHERE character_id=$1',[a.c.id,level]);
+ await f.pool.query('UPDATE mare_game.character_progression SET level=$2,gold=10000000 WHERE character_id=$1',[a.c.id,level]);
  const i=(await a.read()).originalInventory,template=i.inventory[0];i.inventory.push({...template,id:'will-book-fixture',def:defs.findIndex((d:any)=>d.kind==='haki-book')});
  await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(i.inventory)]);
 }
@@ -107,12 +108,25 @@ test('runtime role can unlock through its own session without acquiring schema o
 }));
 
 test('Haki upgrade preserves original stock and character state while only upgrading the known battle hash',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'mare-haki-migrations-')),source=new URL('../../apps/game-server/migrations/',import.meta.url);
+ const migration='0026_original_haki.sql',dir=await mkdtemp(join(tmpdir(),'mare-haki-migrations-')),source=new URL('../../apps/game-server/migrations/',import.meta.url);
  try{
-  for(const name of (await readdir(source)).filter(n=>n<'0026'))await copyFile(new URL(name,source),join(dir,name));
+  for(const name of (await readdir(source)).filter(n=>n<migration))await copyFile(new URL(name,source),join(dir,name));
   await authDatabase(async f=>{
-   const a=await actor(f.service),before=await a.read();await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{rulesHash}',to_jsonb($2::text)) WHERE character_id=$1",[a.c.id,'11d7e176c6e0b3c8ed5fb1f6ddf43f0b023bedfba5c042fb2bb5621771871679']);
-   assert.deepEqual(await applyMigrations(f.pool),['0026_original_haki.sql','0027_original_hierarchy.sql','0028_original_fruits.sql','0029_original_profile.sql','0030_navigation_broadphase.sql','0031_navigation_terminal_edges.sql','0032_parties.sql','0033_navigation_memo.sql','0034_navigation_open_mask.sql','0035_skypiea_catalog.sql','0036_skypiea_map_refresh.sql','0037_achievement_only_talent_points.sql','0038_combat_action_compatibility.sql','0039_equipment_potential_compatibility.sql','0040_daily_contracts.sql', '0041_progression_hud_balance.sql', '0042_crews.sql', '0043_crew_professions.sql', '0044_social_contacts.sql', '0045_social_mail.sql', '0046_social_trade.sql', '0047_market.sql', '0048_merchant_potions.sql', '0049_market_wallet_grants.sql', '0050_character_xp_curve.sql', '0051_bounty_victories.sql', '0052_world_map_exports.sql', '0053_syrup_boundary.sql', '0054_akainu_weekly_boss.sql', '0055_prison_floor_rewards.sql', '0056_weekly_contracts.sql', '0057_crew_contribution_coins.sql', '0058_weekly_boss_loot.sql', '0059_boss_dungeon_rewards.sql','0060_attribute_builds.sql','0061_skypiea_multi_maps.sql','0062_enies_lobby.sql']);assert.deepEqual(await applyMigrations(f.pool),[]);const after=await a.read();assert.deepEqual(after.state,before.state);assert.deepEqual(after.originalInventory,{...before.originalInventory,manaPotions:0});assert.deepEqual(after.battle,before.battle);assert.equal(after.haki.state.unlocked,false);
+   const legacy=await seedHistoricalCharacter(f.pool,f.provider,{gold:120,version:7});
+   const battle=E.create(null,{maxHP:100,maxEnergy:70},1000,()=>.5);Object.assign(battle,{hp:77,energy:29,seq:4,rulesHash:'11d7e176c6e0b3c8ed5fb1f6ddf43f0b023bedfba5c042fb2bb5621771871679'});
+   const original=await seedHistoricalOriginalState(f.pool,legacy.id,{worldHash:require('../../world-catalog.cjs').load().rulesHash,battle});
+   const snapshot=async()=>({state:(await f.pool.query('SELECT c.state_version,p.level,p.experience::text,p.gold::text FROM mare_game.characters c JOIN mare_game.character_progression p ON p.character_id=c.id WHERE c.id=$1',[legacy.id])).rows[0],inventory:(await f.pool.query('SELECT inventory,equipment,materials,potions,forge_seq,forge_history FROM mare_game.game_inventory WHERE character_id=$1',[legacy.id])).rows[0],battle:(await f.pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[legacy.id])).rows[0].simulation});
+   const before=await snapshot();
+   await copyFile(new URL(migration,source),join(dir,migration));
+   assert.deepEqual(await applyMigrations(f.pool,dir),[migration]);assert.deepEqual(await applyMigrations(f.pool,dir),[]);
+   assert.deepEqual(await snapshot(),{...before,battle:{...before.battle,rulesHash:'dda97ea842c4df922f59eecda3fa8ea09c62d915ed74fc2033af719a12df52ce'}});
+   const remaining=(await readdir(source)).filter(n=>n>migration&&n.endsWith('.sql')).sort();
+   assert.deepEqual(await applyMigrations(f.pool),remaining);assert.deepEqual(await applyMigrations(f.pool),[]);
+   const login=await f.service.login(legacy.email,'fixture'),after=await f.service.onlineState(login.token,legacy.id);
+   assert.equal(after.state.gold,'120');assert.equal(after.state.level,1);assert.equal(after.state.experience,'0');
+   assert.deepEqual(after.originalInventory.inventory,original.inventory.inventory);assert.deepEqual(after.originalInventory.equipment,{...original.inventory.equipment,visual_completo:null});
+   assert.equal(after.originalInventory.materials,original.inventory.materials);assert.equal(after.originalInventory.potions,original.inventory.potions);assert.equal(after.originalInventory.manaPotions,0);
+   assert.equal(after.battle.hp,77);assert.equal(after.battle.energy,29);assert.equal(after.battle.seq,4);assert.equal(after.haki.state.unlocked,false);
   },dir);
  }finally{assert.equal(dirname(resolve(dir)),resolve(tmpdir()));assert(resolve(dir).startsWith(join(resolve(tmpdir()),'mare-haki-migrations-')));await rm(dir,{recursive:true,force:true});}
 });

@@ -68,13 +68,13 @@ test('prison progression, fallback and installation caps preserve earned profess
   assert.equal(crewMonsterBerry(100,1.1,effectiveProfession('navigator',10,5)),138);
 });
 
-test('each base project triples and the existing ceiling uses the active Carpenter discount',()=>{
-  assert.deepEqual([1,2,3,4].map(level=>crewProject('hull',level,0).baseCost),[72000,150000,300000,510000]);
-  assert.deepEqual([1,2,3,4].map(level=>crewProject('infirmary',level,0).baseCost),[36000,75000,150000,255000]);
-  assert.equal(crewProject('infirmary',1,.25).cost,27000);
-  assert.equal(crewProject('infirmary',1,.90).cost,27000);
-  assert.equal(crewProject('workshop',1,effectiveProfession('carpenter',10,1)).cost,34200);
-  assert.equal(crewProject('infirmary',2,.125).cost,65625);
+test('each project doubles its legacy price and preserves the active Carpenter discount',()=>{
+  assert.deepEqual([1,2,3,4].map(level=>crewProject('hull',level,0).baseCost),[144000,300000,600000,1020000]);
+  assert.deepEqual([1,2,3,4].map(level=>crewProject('infirmary',level,0).baseCost),[72000,150000,300000,510000]);
+  assert.equal(crewProject('infirmary',1,.25).cost,54000);
+  assert.equal(crewProject('infirmary',1,.90).cost,54000);
+  assert.equal(crewProject('workshop',1,effectiveProfession('carpenter',10,1)).cost,68400);
+  assert.equal(crewProject('infirmary',2,.125).cost,131250);
 });
 
 test('map deployment clears obsolete movement and preserves progress and Doctor potion healing',()=>{

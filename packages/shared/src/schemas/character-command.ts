@@ -19,7 +19,7 @@ import { renewControlSchema,characterIdentitySchema,characterCreateSchema } from
 import { characterStateSchema } from "./character-state.js";
 import { combatSnapshotSchema } from "./combat.js";
 
-import {attributeAllocationSchema,attributeSnapshotSchema,attributeBuildProfileSchema} from "./attributes.js";
+import {attributeAllocationSchema,attributeSnapshotSchema,attributeBuildProfileSchema,attributeGoldBudgetSchema} from "./attributes.js";
 
 import {coliseuPayloadSchema,coliseuReceiptSchema} from './coliseu.js';
 import {duelPayloadSchema,duelReceiptSchema} from './duel.js';
@@ -99,6 +99,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('crew.claim-coins'),payload:z.strictObject({missionId:z.uuid()})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.buy-fragment'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.profession'),payload:z.strictObject({profession:z.enum(crewProfessions)})}),
+ z.strictObject({...commandEnvelope,action:z.literal('crew.profession-promote'),payload:z.strictObject({expectedLevel:z.number().int().min(1).max(9)})}),
  z.strictObject({...commandEnvelope,action:z.enum(['party.create','party.leave','party.rejoin']),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('party.invite'),payload:inviteTarget}),
  z.strictObject({...commandEnvelope,action:z.literal('party.respond'),payload:z.strictObject({inviteId:z.uuid(),accept:z.boolean()})}),
@@ -141,7 +142,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('items.merge'),payload:z.strictObject({itemId:instanceIdSchema,targetId:instanceIdSchema.optional()})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.sell-batch'),payload:z.strictObject({items:z.array(z.strictObject({itemId:instanceIdSchema,quantity:z.number().int().min(1).max(99999),unitPrice:z.number().int().min(0).max(1000000000)})).min(1).max(ORIGINAL_INVENTORY_CAPACITY)})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.lock-batch'),payload:z.strictObject({itemIds:z.array(instanceIdSchema).min(1).max(ORIGINAL_INVENTORY_CAPACITY),locked:z.boolean()})}),
- z.strictObject({...commandEnvelope,action:z.literal("attributes.build"),payload:z.strictObject({profile:attributeBuildProfileSchema,automatic:z.boolean()})}),
+ z.strictObject({...commandEnvelope,action:z.literal("attributes.build"),payload:z.strictObject({profile:attributeBuildProfileSchema,automatic:z.boolean(),goldBudget:attributeGoldBudgetSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal("attributes.distribute"),payload:z.strictObject({profile:attributeBuildProfileSchema,count:z.number().int().min(1).max(1000000)})}),
  z.strictObject({...commandEnvelope,action:z.enum(["inventory.buy","inventory.sell"]),payload:inventoryTradeSchema}),
  z.strictObject({...commandEnvelope,action:z.literal("equipment.equip"),payload:z.strictObject({itemId:equipmentItemSchema})}),

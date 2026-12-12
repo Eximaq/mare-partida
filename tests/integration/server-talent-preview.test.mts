@@ -18,6 +18,7 @@ async function actor(f:any){
  const act=async(action:string,payload:object={})=>send(await input(action,payload));
  for(const action of ['items.initialize','world.initialize','battle.start'])await act(action);
  await f.pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,60)',[c.id]);
+ await f.pool.query('UPDATE mare_game.character_progression SET gold=10000000 WHERE character_id=$1',[c.id]);
  return {login,c,read,input,send,act};
 }
 
@@ -28,7 +29,7 @@ test('a confirmed multi-tier preview is one persistent investment and cannot be 
  assert.equal(after.state.version,before.state.version+1);
  // 5.5 percentage points from the two nodes, with the existing 1% tier-one hierarchy bonus.
  assert(Math.abs(after.combatPreview.stats.crit-before.combatPreview.stats.crit-.05555)<1e-9);
- assert.equal(after.state.gold,before.state.gold);
+ assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-3594500n);
  assert.equal(after.state.experience,before.state.experience);
  assert.deepEqual(after.originalInventory,before.originalInventory);
  assert.deepEqual(after.attributes,before.attributes);

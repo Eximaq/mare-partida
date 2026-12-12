@@ -2,6 +2,7 @@
 /* Data-driven passive trees. Future points come only from claimed achievements; legacy balances are frozen. */
 ((root)=>{
   const U=root.MareUltimates||(typeof require==='function'?require('./ultimate-system.js'):null),A=root.MareAchievements||(typeof require==='function'?require('./achievement-system.js'):null);
+  const B=root.MareBerryCosts||(typeof require==='function'?require('./berry-costs.js'):null);
   const VERSION=3,MAX_RANK=10,KEYSTONE_COST=1,KEYSTONE_GATE=10,ULTIMATE_COST=3,ULTIMATE_GATE=50;
   const clone=x=>JSON.parse(JSON.stringify(x)),integer=n=>Number.isSafeInteger(n)&&n>=0?n:0;
   const earned=level=>integer(level),empty=()=>({nodes:{},keystone:null,ultimate:null});
@@ -93,11 +94,20 @@
   }
   const invest=(g,build,id)=>propose(g,build,id,totalEarned(g));
   const eligibility=(g,build,id)=>propose(g,build,id,Infinity);
+  function berryCost(classId,next,prior=empty()){
+    let cost=0;
+    for(const node of nodes(classId))for(let rank=integer(prior.nodes?.[node.id])+1;rank<=integer(next.nodes?.[node.id]);rank++)cost+=B.talentRank(node.tier+1,rank);
+    if(next.keystone&&!prior.keystone)cost+=B.talentSpecial('intermediate');
+    if(next.ultimate&&!prior.ultimate)cost+=B.talentSpecial('ultimate');
+    return cost;
+  }
   function commit(g,{classId,expectedSeq,build}){
     if(classId!==g.classId||expectedSeq!==integer(g.talentSeq))return {ok:false,message:'A árvore mudou. Reabra a prévia antes de confirmar.'};
     const message=validate(classId,build,totalEarned(g),buildFor(g));if(message)return {ok:false,message};
     const old=buildFor(g);if(nodes(classId).some(n=>(build.nodes[n.id]||0)<(old.nodes[n.id]||0))||(old.keystone&&old.keystone!==build.keystone)||(old.ultimate&&old.ultimate!==build.ultimate)||spent(build)<=spent(old))return {ok:false,message:'Não é possível remover pontos nesta confirmação.'};
-    const state=migrate(g);state.talentBuilds[classId]=clone(build);state.talentSeq++;return {ok:true,state};
+    const goldCost=berryCost(classId,build,old);
+    if(!Number.isSafeInteger(g.gold)||g.gold<goldCost)return {ok:false,message:'Berry insuficientes para confirmar esta prévia.'};
+    const state=migrate(g);state.gold-=goldCost;state.talentBuilds[classId]=clone(build);state.talentSeq++;return {ok:true,state,goldCost};
   }
   function reset(g){const state=migrate(g);state.talentBuilds[g.classId]=empty();state.talentSeq++;return state;}
   const bonuses=g=>{const result={};for(const n of nodes(g.classId)){const rank=integer(buildFor(g).nodes[n.id]);if(rank)result[n.stat]=(result[n.stat]||0)+rank*n.value;}return result;};
@@ -118,6 +128,6 @@
     d.power=Math.round(d.attack*8+d.defense*5+d.maxHP*.22+d.maxEnergy*.1+d.crit*100+d.evasion*100+(g.classId==='healer'?d.healing*2:0));return d;
   }
   const describeNode=n=>'+'+(percent.has(n.stat)?Number((n.value*100).toFixed(2))+'%':n.value)+' '+statNames[n.stat]+' por ponto';
-  const api={VERSION,MAX_RANK,KEYSTONE_GATE,ULTIMATE_COST,ULTIMATE_GATE,totalEarned,commonSpent,trees,effects,getTree,nodes,empty,earned,spent,branchCount,validate,migrate,buildFor,available,invest,eligibility,commit,reset,bonuses,keystone,applyStats,describeNode};
+  const api={VERSION,MAX_RANK,KEYSTONE_GATE,ULTIMATE_COST,ULTIMATE_GATE,totalEarned,commonSpent,trees,effects,getTree,nodes,empty,earned,spent,branchCount,validate,migrate,buildFor,available,invest,eligibility,berryCost,commit,reset,bonuses,keystone,applyStats,describeNode};
   root.MareTalents=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -28,7 +28,7 @@ test('only unique possessed and unregistered fruits are pending, including the e
 });
 
 test('fruit fragment notices require a complete usable recipe and enough output space',()=>{
- const g=game();g.inventory=[fragment('D',19),fragment('D',20,{locked:true}),fragment('D',20,{binding:'character',boundToCharacter:'other'})];
+ const g=game();g.gold=15000;g.inventory=[fragment('D',19),fragment('D',20,{locked:true}),fragment('D',20,{binding:'character',boundToCharacter:'other'})];
  assert.equal(N.progression(g,defs).inventory,0);g.inventory[0].quantity=20;assert.equal(N.progression(g,defs).inventory,1);
  g.bossDungeons.reveal={itemId:'previous-fruit'};assert.equal(N.progression(g,defs).inventory,0);g.bossDungeons.reveal=null;
  g.inventory=[fragment('D',21)];fill(g);assert.equal(N.progression(g,defs).inventory,0,'a partial stack cannot free the output slot');
@@ -49,7 +49,7 @@ test('Haki awakening points to the inventory only when a usable book and the req
 });
 
 test('Haki mastery notices honor the real costs, branch dependencies, Conqueror gate and legacy holds',()=>{
- const g=game();g.has_haki_unlocked=true;g.inventory=[item(d=>d.id==='haki-fragment-armament',{qty:1}),item(d=>d.id==='haki-fragment-conqueror',{qty:50})];
+ const g=game();g.gold=40000;g.has_haki_unlocked=true;g.inventory=[item(d=>d.id==='haki-fragment-armament',{qty:1}),item(d=>d.id==='haki-fragment-conqueror',{qty:50})];
  assert.equal(N.progression(g,defs).haki,1);const result=P.invest(g,'coating',0,defs,()=>true);assert.equal(result.ok,true);assert.equal(N.progression(result.state,defs).haki,0);
  g.inventory.push(item(d=>d.id==='haki-fragment-observation',{qty:1}));assert.equal(N.progression(g,defs).haki,2);
  g.haki.mastery.migration={status:'pending-owner-policy'};assert.equal(N.progression(g,defs).haki,0);
@@ -65,9 +65,16 @@ test('sword notices count real activation opportunities once, including online f
 });
 
 test('read-only and unavailable online systems do not advertise actions, and cache invalidates on relevant state changes',()=>{
- const g=game();g.inventory=[fragment('E',9)];const cache=N.createProgression();
+ const g=game();g.gold=5000;g.inventory=[fragment('E',9)];const cache=N.createProgression();
  const first=cache.update(g,defs);g.hp=1;assert.strictEqual(cache.update(g,defs),first,'combat frames must reuse the calculated progression notices');
  g.inventory[0].quantity=10;assert.equal(cache.update(g,defs).inventory,1);g.inventory[0].locked=true;assert.equal(cache.update(g,defs).inventory,0);
  g.inventory[0].locked=false;assert.deepEqual(cache.update(g,defs,{writable:false}),zero);assert.deepEqual(cache.update(g,defs,{online:true,dungeons:false}),zero);
  assert.equal(cache.update(g,defs,{online:true,dungeons:true}).inventory,1);
+});
+
+test('fragment notices refresh when the wallet crosses the formation cost',()=>{
+ const g=game(),cache=N.createProgression();g.inventory=[fragment('E',10)];g.gold=4999;
+ assert.equal(cache.update(g,defs).inventory,0);
+ g.gold=5000;assert.equal(cache.update(g,defs).inventory,1);
+ g.gold=0;assert.equal(cache.update(g,defs).inventory,0);
 });

@@ -8,7 +8,7 @@ context.data=require('../character-catalog.js').create({characters:model});
 const {classes,factions}=context.data,gear={attack:8,defense:4,hp:17};
 let checks=0;
 function test(name,fn){fn();checks++;console.log(name+': passed');}
-const make=(classId,level=20)=>model.migrate({classId,level,equipment:{},inventory:[{id:'old',def:4,plus:3}],gold:777,xp:41});
+const make=(classId,level=20,gold=777)=>model.migrate({classId,level,equipment:{},inventory:[{id:'old',def:4,plus:3}],gold,xp:41});
 const derived=g=>model.derive(g,classes[g.classId],factions.pirate,gear);
 
 test('Every class has its exact immutable 50-point birth allocation',()=>{
@@ -27,19 +27,19 @@ test('Old level 1, 2 and 20 saves receive 0, 5 and 95 points',()=>{
   for(const [level,expected] of [[1,0],[2,5],[20,95]])assert.equal(make('sword',level).attributePoints,expected);
 });
 test('Repeated migration preserves inventory, progress and exact point budget',()=>{
-  let g=make('gunner',12),draft=model.empty();draft.dexterity=13;draft.strength=7;
+  let g=make('gunner',12,20777),draft=model.empty();draft.dexterity=13;draft.strength=7;
   assert(model.commit(g,draft));
   for(let i=0;i<20;i++)g=model.migrate(JSON.parse(JSON.stringify(g)));
   assert.equal(g.attributePoints,35);assert.equal(g.attributes.dexterity,13);assert.equal(g.inventory[0].id,'old');assert.equal(g.gold,777);assert.equal(g.xp,41);
 });
 test('Unconfirmed drafts do not change the save; insufficient and invalid points cannot commit',()=>{
-  const g=make('sword',2),before=JSON.stringify(g),draft=model.empty();draft.strength=6;
+  const g=make('sword',2,5000),before=JSON.stringify(g),draft=model.empty();draft.strength=6;
   assert.equal(model.commit(g,draft),false);assert.equal(JSON.stringify(g),before);
   draft.strength=-1;assert.equal(model.commit(g,draft),false);draft.strength=.5;assert.equal(model.commit(g,draft),false);
   draft.strength=5;assert(model.commit(g,draft));assert.equal(g.attributePoints,0);assert.equal(model.commit(g,draft),false);
 });
 test('Level gain adds exactly five unallocated points; loading cannot grant them twice',()=>{
-  let g=make('rogue',2),draft=model.empty();draft.dexterity=5;assert(model.commit(g,draft));
+  let g=make('rogue',2,5000),draft=model.empty();draft.dexterity=5;assert(model.commit(g,draft));
   g.level++;g=model.migrate(g);assert.equal(g.attributePoints,5);assert.equal(model.migrate(g).attributePoints,5);
 });
 test('Corrupt allocations are bounded by the earned budget',()=>{

@@ -9,7 +9,7 @@ const character={id:'11111111-1111-4111-8111-111111111111',name:'Navegante',clas
 const allocated={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
 const original={catalogId:'original-game-v1',inventory:[make(8,'server-boots')],equipment:Object.fromEntries([...catalog.inventorySlotsLeft,...catalog.inventorySlotsRight].map(k=>[k,null])),potions:4,materials:3,forgeVersion:4,forgeSeq:0,forgeHistory:[]};
 original.equipment.weapon=make(0,'server-weapon');original.equipment.coat=make(6,'server-coat');
-const wire={state:{characterId:character.id,version:1,level:20,experience:'80',gold:'120'},originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:5},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},combatPreview:{maxHp:65,attackMin:19,armor:4,cooldownMs:1860,total:{strength:15,dexterity:14,vitality:9,intelligence:6,spirit:6}}};
+const wire={state:{characterId:character.id,version:1,level:20,experience:'80',gold:'5000'},originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:5},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},combatPreview:{maxHp:65,attackMin:19,armor:4,cooldownMs:1860,total:{strength:15,dexterity:14,vitality:9,intelligence:6,spirit:6}}};
 function refreshFighter(){
  const stats=chars.derive({classId:'sword',level:wire.state.level,attributes:wire.attributes.allocated},birth.classes.sword,birth.factions.pirate,forge.aggregate(wire.originalInventory.equipment,catalog.items));
  wire.combatPreview={rulesetId:'original-character-v1',stats,maxHp:stats.maxHP};
@@ -46,7 +46,7 @@ const D=require('../boss-dungeon-system.js'),chest=maps.maps['quest-dungeons'].i
      if(v.action==='dungeon.claim'){
       assert.deepEqual(v.payload,{dungeonId:wire.battle.dungeon.id});const r=D.claim(base(),v.payload.dungeonId,{runId:wire.battle.dungeon.record.runId,position:wire.world.position,chest,defs:catalog.items,applyXP:()=>{},commit:()=>true});assert(r.ok);wire.dungeons=r.state.bossDungeons;wire.originalInventory.inventory=r.state.inventory;wire.state.gold=String(BigInt(wire.state.gold)+BigInt(r.reward.berry));
      }
-     if(v.action==='dungeon.craft'){assert.deepEqual(v.payload,{expectedSeq:wire.dungeons.seq,rank:'E'});const r=D.craft(base(),{expectedSeq:v.payload.expectedSeq,defs:catalog.items,catalog:require('../akuma-system.js').catalog,random:()=>0,commit:()=>true});assert(r.ok);wire.dungeons=r.state.bossDungeons;wire.originalInventory.inventory=r.state.inventory;}
+     if(v.action==='dungeon.craft'){assert.deepEqual(v.payload,{expectedSeq:wire.dungeons.seq,rank:'E'});const r=D.craft({...base(),gold:Number(wire.state.gold)},{expectedSeq:v.payload.expectedSeq,defs:catalog.items,catalog:require('../akuma-system.js').catalog,random:()=>0,commit:()=>true});assert(r.ok);wire.state.gold=String(r.state.gold);wire.dungeons=r.state.bossDungeons;wire.originalInventory.inventory=r.state.inventory;}
      if(v.action==='dungeon.acknowledge'){assert.deepEqual(v.payload,{itemId:wire.dungeons.reveal.itemId});const r=D.acknowledge(base(),v.payload.itemId,()=>true);assert(r.ok);wire.dungeons=r.state.bossDungeons;}
      wire.state.version++;receipts.add(v.requestId);
     }

@@ -36,6 +36,11 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Economia global de Berry e progressão paga
+        run: |
+          node --test tests/berry-*.test.cjs
+          node --import tsx --test tests/foundation/berry-*.test.mts
+          node --import tsx --test --test-concurrency=1 tests/integration/server-berry-*.test.mts
       - name: Continuidade das mensagens privadas e personalização dos perfis
         env:
           NODE_PATH: ${{ runner.temp }}/profile-dom/node_modules

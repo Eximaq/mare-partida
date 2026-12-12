@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'g
 const out=process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-character-controls');
 function extract(name){const start=new RegExp('  (?:async )?function '+name+'\\(').exec(source);assert(start,name);const next=source.slice(start.index+start[0].length).search(/\n  (?:async )?function /);return source.slice(start.index,start.index+start[0].length+next);}
 const stylesheet=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m=>m[1]);
-const scripts=['forge-system.js','inventory-batch.js','visual-completo.js','loot-automation.js','loot-automation-ui.js','prison-system.js','voyage-ui.js','ui-system.js'];
+const scripts=['berry-costs.js','forge-system.js','inventory-batch.js','visual-completo.js','loot-automation.js','loot-automation-ui.js','prison-system.js','voyage-ui.js','ui-system.js'];
 const fixture=`
 const $=id=>document.getElementById(id),escapeHTML=MareUI.escape,itemDefs=[{name:'Livro',kind:'haki-book',slot:'consumable'}];
 let game={inventory:Array.from({length:51},(_,i)=>({id:'item-'+i,def:0,level:1,plus:0,qty:1})),equipment:{}};

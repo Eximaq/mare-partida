@@ -192,7 +192,7 @@ test('Brasília expiry preserves partial work and settles its original day exact
 test('professional level ten clips partial XP and keeps a zero-XP terminal receipt',()=>authDatabase(async({service,pool})=>{
  for(const [experience,award] of [[10790,10],[10800,0]]){
   const a=await actor(service,'doctor');
-  await pool.query('UPDATE mare_game.character_professions SET experience=$2 WHERE character_id=$1',[a.id,experience]);
+  await pool.query('UPDATE mare_game.character_professions SET experience=$2,trained_level=10 WHERE character_id=$1',[a.id,experience]);
   const attempt=(await a.act('profession.daily.start')).professionDaily!.attempt!;
   await perform(a,attempt.id,solve('doctor',attempt.seed).slice(0,4));
   const payload={attemptId:attempt.id};

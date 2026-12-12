@@ -13,12 +13,13 @@ test('original HUD uses the authorized formulas and does not alias the server sn
 });
 test('native attribute confirmation sends only the draft and never commits local progress',async()=>{
  const calls:any[]=[],draft={...chars.empty(),strength:5};
- const box:any={attributeBuildPreview:null,ONLINE_GAME:{},attributeDraft:draft,performance:{now:()=>1},allocationMessage:'',attributeSuccessUntil:0,
-  MareCharacters:{empty:chars.empty,commit(){throw Error('Local mutation forbidden');}},
+ const box:any={attributeBuildPreview:null,ONLINE_GAME:{},game:{gold:5000,attributes:chars.empty()},attributeDraft:draft,performance:{now:()=>1},allocationMessage:'',attributeSuccessUntil:0,
+  MareBerryCosts:require('../../berry-costs.js'),MareCharacters:{empty:chars.empty,spent:chars.spent,commit(){throw Error('Local mutation forbidden');}},
   onlineItemCommand:async(a:string,p:any)=>{calls.push([a,JSON.parse(JSON.stringify(p))]);return true;},renderPanel(){},toast(){}};
  const a=source.search(/  (?:async )?function confirmAttributes\(/),b=source.indexOf('  let mapReturnFocus',a);
  runInNewContext(source.slice(a,b)+';globalThis.confirm=confirmAttributes;',box);await box.confirm();
  assert.deepEqual(calls,[['attributes.allocate',{allocation:draft}]]);assert.deepEqual(JSON.parse(JSON.stringify(box.attributeDraft)),chars.empty());
+ assert.equal(box.game.gold,5000,'the server command owns the debit');
 });
 test('higher-level attribute intentions remain bounded and reject injected authority',()=>{
  const allocation={...chars.empty(),strength:100};assert.equal(validIntent('attributes.allocate',{allocation}),true);

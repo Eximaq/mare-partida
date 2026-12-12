@@ -17,10 +17,10 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
    return route.fulfill({status:204,body:''});
   });await page.goto('https://kaizoku.test/');
   await page.addScriptTag({content:'globalThis.MareArchipelago='+JSON.stringify({islands:require('../archipelago.js').islands})+';'});
-  for(const file of ['ui-system.js','hud-context-help.js','achievement-system.js','ultimate-system.js','talent-system.js','item-art-data.js','item-art.js','talent-ui.js'])await page.addScriptTag({path:path.join(root,file)});
+  for(const file of ['ui-system.js','hud-context-help.js','berry-costs.js','achievement-system.js','ultimate-system.js','talent-system.js','item-art-data.js','item-art.js','talent-ui.js'])await page.addScriptTag({path:path.join(root,file)});
   await page.addScriptTag({content:`(()=>{
    const $=id=>document.getElementById(id),escapeHTML=value=>String(value).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
-   let game=MareTalents.migrate({characterId:'gunner-owner',classId:'gunner',level:30,talentVersion:3,talentLegacyBudget:10}),talentDraft=null,talentDraftSeq=0,talentDraftKey=null,selectedTalent=null,talentSelection=null,talentMessage='',talentCommitPending=false;
+   let game=MareTalents.migrate({characterId:'gunner-owner',classId:'gunner',level:30,gold:10000,talentVersion:3,talentLegacyBudget:10}),talentDraft=null,talentDraftSeq=0,talentDraftKey=null,selectedTalent=null,talentSelection=null,talentMessage='',talentCommitPending=false;
    const currentPanel='character',characterTab='talents',ONLINE_GAME={available:true,controlled:true,busy:false,pending:null},commands=[];
    function renderPanel(){MareTalentUI.unmount();renderTalentPanel($('dialogBody'));MareUI.upgrade($('dialogBody'));}
    async function onlineItemCommand(action,payload){commands.push({action,payload});const result=MareTalents.commit(game,{classId:game.classId,expectedSeq:game.talentSeq,build:payload.build});if(!result.ok)throw Error(result.message);game=result.state;return true;}
@@ -41,6 +41,7 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
   }
   await page.locator('[data-talent-confirm]').click();await page.waitForFunction(()=>fixture.snapshot().commands.length===1);
   state=await page.evaluate(()=>fixture.snapshot());assert.deepEqual(state.game.talentBuilds.gunner.nodes,{'gunner-2-5':1});assert.equal(state.commands[0].action,'talents.commit');
+  assert.equal(state.game.gold,0);
   assert.deepEqual(errors,[]);console.log('Gunner talents: new icon visible; one-point preview and single confirmation; desktop, 390px and 320px passed. '+out);
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

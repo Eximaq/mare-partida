@@ -40,8 +40,8 @@ test('Version-one builds and cooldowns survive; new advanced investments require
 });
 test('Every class has three unique finals; one final, 50 common PT and final-tier prerequisite; no stale commit',()=>{
  const ids=new Set();for(const [cls,tree] of Object.entries(T.trees)){assert.equal(tree.ultimates.length,3);tree.ultimates.forEach(u=>ids.add(u.id));
-  const g=built(cls,null);assert(!T.invest(g,T.empty(),tree.ultimates[0].id).ok);let draft=T.invest(g,T.buildFor(g),tree.ultimates[0].id);assert(draft.ok);assert.equal(T.spent(draft.build),54);assert(!T.invest(g,draft.build,tree.ultimates[1].id).ok);
-  const r=T.commit(g,{classId:cls,expectedSeq:g.talentSeq,build:draft.build});assert(r.ok);assert.equal(T.migrate(r.state).talentBuilds[cls].ultimate,tree.ultimates[0].id);
+  const g=built(cls,null);g.gold=300120;assert(!T.invest(g,T.empty(),tree.ultimates[0].id).ok);let draft=T.invest(g,T.buildFor(g),tree.ultimates[0].id);assert(draft.ok);assert.equal(T.spent(draft.build),54);assert(!T.invest(g,draft.build,tree.ultimates[1].id).ok);
+  const r=T.commit(g,{classId:cls,expectedSeq:g.talentSeq,build:draft.build});assert(r.ok);assert.equal(T.migrate(r.state).talentBuilds[cls].ultimate,tree.ultimates[0].id);assert.equal(r.state.gold,120);
   const claimed=A.claim(g,'level-0');assert(claimed.ok);assert(!T.commit(claimed.state,{classId:cls,expectedSeq:g.talentSeq,build:draft.build}).ok);
  }assert.equal(ids.size,21);
 });

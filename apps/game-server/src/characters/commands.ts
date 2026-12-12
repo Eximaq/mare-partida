@@ -13,7 +13,7 @@ import {activateSword} from './sword-collection.js';
 import {mutateTrade,cancelBlockedTrade} from './trade.js';
 import {isPartyAction,mutateParty,mutatePartyWorld} from './party.js';
 import {executeCrew} from './crew.js';
-import {chooseProfession} from './crew-professions.js';
+import {chooseProfession,promoteProfession} from './crew-professions.js';
 import {executeProfessionDaily} from './profession-daily.js';
 import {lockParty} from './party-store.js';
 import {ensureLobbyChannel} from './lobby-channels.js';
@@ -140,6 +140,8 @@ export async function executeCharacterCommand(
     case 'crew.profession':
       await chooseProfession(client,characterId,input.payload.profession);
       await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[characterId]);break;
+    case 'crew.profession-promote':
+      await promoteProfession(client,characterId,input.requestId,state,input.payload.expectedLevel);break;
   }
   state=await readCharacterState(client,characterId);
   const before=state,powerBefore=social||cosmetic||input.action==='state.sync'?0:await permanentAchievementPower(client,characterId,state);
@@ -174,7 +176,7 @@ export async function executeCharacterCommand(
     await mutateHunt(client, characterId, input.requestId, input.action, state);
     state = await readCharacterState(client, characterId);
   }
-  if(input.action==='items.buy-coby'){await buyCobyVisual(client,characterId,state);state=await readCharacterState(client,characterId);}
+  if(input.action==='items.buy-coby'){await buyCobyVisual(client,characterId,state,input.requestId);state=await readCharacterState(client,characterId);}
   if(!duelHandled&&isOriginalAction(input.action)){await mutateOriginalInventory(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   let world;
   if(!valleyHandled&&isWorldAction(input.action)){world=await mutatePartyWorld(client,characterId,input,state)??await mutateWorld(client,characterId,input,state);state=await readCharacterState(client,characterId);}
@@ -185,7 +187,7 @@ export async function executeCharacterCommand(
   }
   let attributes;
   if(input.action==='attributes.reset'){attributes=await resetAttributes(client,characterId,input.requestId,state,input.payload.itemId);state=await readCharacterState(client,characterId);}
-  if(input.action==='attributes.build'){await configureAttributeBuild(client,characterId,input.payload.profile,input.payload.automatic);await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[characterId]);state=await readCharacterState(client,characterId);attributes=await readAttributes(client,characterId,state);}
+  if(input.action==='attributes.build'){await configureAttributeBuild(client,characterId,input.payload.profile,input.payload.automatic,input.payload.goldBudget);await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[characterId]);state=await readCharacterState(client,characterId);attributes=await readAttributes(client,characterId,state);}
   if(input.action==='attributes.distribute'){attributes=await distributeAttributes(client,characterId,input.requestId,state,input.payload.profile,input.payload.count);state=await readCharacterState(client,characterId);}
   if(input.action === "attributes.allocate") {
     attributes=await allocateAttributes(client,characterId,input.requestId,state,input.payload.allocation);

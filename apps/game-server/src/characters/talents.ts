@@ -9,8 +9,9 @@ import {AuthFault} from '../auth/errors.js';
 import {readWorld} from './world.js';
 import {readBattle,storeBattle} from './battle.js';
 import {assertPointResetIdle,consumePointReset} from './point-resets.js';
+import {recordBerrySpend} from './berry-economy.js';
 const require=createRequire(import.meta.url),T=require('../../../../talent-system.js');
-export const talentRulesHash=createHash('sha256').update(['talent-system.js','talent-combat.js','ultimate-system.js'].map(f=>readFileSync(new URL('../../../../'+f,import.meta.url),'utf8').replaceAll('\r\n','\n')).join('\0')).digest('hex');
+export const talentRulesHash=createHash('sha256').update(['talent-system.js','talent-combat.js','ultimate-system.js','berry-costs.js'].map(f=>readFileSync(new URL('../../../../'+f,import.meta.url),'utf8').replaceAll('\r\n','\n')).join('\0')).digest('hex');
 export async function readTalents(client:PoolClient,id:string,state:CharacterState){
  if(!(await client.query("SELECT to_regclass('mare_game.character_talents') present")).rows[0].present)return null;
  // Historical-schema reads are used while rehearsing migrations. Startup readiness requires all migrations.
@@ -41,6 +42,10 @@ export async function mutateTalents(client:PoolClient,id:string,input:CharacterC
   const parsed=talentBuildSchema.safeParse(input.payload.build);if(!parsed.success)throw new AuthFault(400,'invalid_request');
   const next=parsed.data,old=before.build;
   if(T.validate(classId,next,before.earned,old)||T.nodes(classId).some((n:any)=>(next.nodes[n.id]??0)<(old.nodes[n.id]??0))||(old.keystone&&next.keystone!==old.keystone)||(old.ultimate&&next.ultimate!==old.ultimate)||T.spent(next)<=before.spent)throw new AuthFault(409,'talent_build_invalid');
+  const goldCost=T.berryCost(classId,next,old);
+  const paid=await client.query('UPDATE mare_game.character_progression SET gold=gold-$2 WHERE character_id=$1 AND gold>=$2 RETURNING character_id',[id,goldCost]);
+  if(!paid.rowCount)throw new AuthFault(409,'gold_insufficient');
+  await recordBerrySpend(client,id,input.requestId,'talents.commit',goldCost);
   after=next;
  }
  await client.query('INSERT INTO mare_game.character_talent_events(character_id,request_id,action,revision_before,build_before,build_after,earned,rules_hash) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,input.requestId,input.action,before.revision,JSON.stringify(before.build),JSON.stringify(after),before.earned,talentRulesHash]);

@@ -10,6 +10,7 @@ const catalog=require('../item-catalog.js').create({forge,prison:require('../pri
 const chars=require('../character-system.js');
 const birth=require('../character-catalog.js').create({characters:chars});
 const T=require('../talent-system.js');
+const costs=require('../berry-costs.js');
 const maps=require('../world-catalog.cjs').load();
 const engine=require('../world-battle.cjs');
 const kingdomWar=require('../kingdom-war.js');
@@ -19,9 +20,9 @@ const original={catalogId:'original-game-v1',inventory:[make(8,'server-boots')],
 original.equipment.weapon=make(0,'server-weapon');
 original.equipment.coat=make(6,'server-coat');
 const wire={
-  state:{characterId:character.id,version:1,level:20,experience:'80',gold:'120'},
+  state:{characterId:character.id,version:1,level:20,experience:'80',gold:'500000'},
   originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],
-  attributes:{allocated:{strength:12,dexterity:8,vitality:15,intelligence:3,spirit:2},available:55,build:{profile:'sword',automatic:true,credits:{strength:12,dexterity:-8,vitality:-4,intelligence:0,spirit:0}}},
+  attributes:{allocated:{strength:12,dexterity:8,vitality:15,intelligence:3,spirit:2},available:55,build:{profile:'sword',automatic:true,goldBudget:0,credits:{strength:12,dexterity:-8,vitality:-4,intelligence:0,spirit:0}}},
   progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},
   combat:{status:'locked',playerHp:65,playerMaxHp:65},
   talents:{rulesetId:'original-talents-v1',revision:0,earned:10,spent:4,available:6,build:{nodes:{'sword-0-0':4},keystone:null,ultimate:null}},
@@ -85,17 +86,23 @@ const products=['reset-talents','reset-attributes'];
             const product=action==='talents.reset'?'reset-talents':'reset-attributes';
             assert.equal(payload.itemId,product+':token');
             const item=token(product);assert.ok(item&&!item.locked&&item.qty>0);assert.equal(wire.world.mapId,'lobby');
+            const fee=costs.reset(action==='talents.reset'?'talents':'attributes');assert.ok(BigInt(wire.state.gold)>=BigInt(fee));wire.state.gold=String(BigInt(wire.state.gold)-BigInt(fee));
             if(action==='talents.reset'){
               assert.ok(wire.talents.spent>0);
               Object.assign(wire.talents,{build:T.empty(),spent:0,available:10,revision:wire.talents.revision+1});
             }else{
               assert.ok(Object.values(wire.attributes.allocated).some(value=>value>0));
-              wire.attributes={allocated:chars.empty(),available:95,build:{profile:'sword',automatic:false,credits:chars.empty()}};
+              wire.attributes={allocated:chars.empty(),available:95,build:{profile:'sword',automatic:false,goldBudget:wire.attributes.build.goldBudget,credits:chars.empty()}};
             }
             item.qty--;if(!item.qty)original.inventory.splice(original.inventory.indexOf(item),1);
           }else if(action==='attributes.allocate'){
             assert.deepEqual(payload,{allocation:{strength:1,dexterity:0,vitality:0,intelligence:0,spirit:0}});
+            wire.state.gold=String(BigInt(wire.state.gold)-BigInt(costs.attributeRange(chars.spent(wire.attributes.allocated),1)));
             wire.attributes.allocated.strength++;wire.attributes.available--;
+          }else if(action==='attributes.build'){
+            assert.deepEqual(Object.keys(payload).sort(),['automatic','goldBudget','profile']);
+            assert.ok(Number.isSafeInteger(payload.goldBudget)&&payload.goldBudget>=0);
+            Object.assign(wire.attributes.build,payload);
           }else throw Error('Unexpected command '+action);
           refreshFighter();wire.state.version++;receipts.add(command.requestId);
         }
@@ -163,11 +170,23 @@ const products=['reset-talents','reset-attributes'];
     // An old recommended-build preview must not survive an attribute reset.
     await status();await p.locator('.attribute-build summary').click();
     assert.ok(await p.locator('#attributeAuto').isChecked());
+    await p.locator('#attributeGoldBudget').fill('2000');await p.locator('#attributeGoldBudget').press('Tab');await idle();
+    assert.equal(wire.attributes.build.goldBudget,2000);assert.equal(count('attributes.build'),1);
     await p.locator('[data-build-preview]').click();assert.equal(await p.locator('#confirmAttributes').isDisabled(),false);
+    assert.equal(await p.locator('[data-attribute-berry-cost]').textContent(),'61.750 Berry');
+    for(const width of [393,320]){
+      await p.setViewportSize({width,height:852});await p.locator('label[for="studio-view-allocation"]').click();
+      await p.locator('#attributeGoldBudget').scrollIntoViewIfNeeded();assert.ok(await p.locator('#attributeGoldBudget').isVisible());
+      assert.ok(await p.locator('#dialogBody').evaluate(element=>element.scrollWidth<=element.clientWidth+1));
+      await p.locator('[data-attribute-berry-cost]').scrollIntoViewIfNeeded();assert.ok(await p.locator('[data-attribute-berry-cost]').isVisible());
+      await p.screenshot({path:path.join(out,'attribute-budget-'+width+'.png')});
+    }
+    const beforeResetGold=BigInt(wire.state.gold);
     await inventory();await select('reset-attributes');await p.setViewportSize({width:393,height:852});
     await p.locator('[data-inv-section=detail]').click();
     await use('reset-attributes').click();assert.equal(count('attributes.reset'),0);
     assert.match(await p.locator('.confirmation-overlay').textContent(),/distribuição automática/);
+    assert.match(await p.locator('.confirmation-overlay').textContent(),/50\.000/);
     await p.screenshot({path:path.join(out,'attribute-confirmation-mobile.png')});
     wire.attributes.allocated.strength=13;wire.attributes.available=54;await snapshot();
     await confirm().click();
@@ -179,6 +198,7 @@ const products=['reset-talents','reset-attributes'];
     await use('reset-attributes').dispatchEvent('click');assert.equal(count('attributes.reset'),1);
     assert.equal(wire.attributes.available,95);assert.deepEqual(wire.attributes.allocated,chars.empty());
     assert.equal(wire.attributes.build.automatic,false);
+    assert.equal(BigInt(wire.state.gold),beforeResetGold-50000n);
     assert.ok(await p.locator('#dialogBody').evaluate(element=>element.scrollWidth<=element.clientWidth+1));
     await p.screenshot({path:path.join(out,'attribute-item-mobile.png')});
 

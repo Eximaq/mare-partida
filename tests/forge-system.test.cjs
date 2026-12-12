@@ -50,7 +50,7 @@ test('Imbue consumes one pearl, only free sockets, equipped-only aggregation and
  const common=seed('common');common.inventory=[pearl('pearl_for_1',1)];assert(!run(common,{type:'imbue',itemId:'weapon',pearlItemId:'p-1',socket:0}).ok);
 });
 test('Removal exact fee, insufficient gold/full bag protection and return without duplication',()=>{
- let g=seed();g.equipment.weapon.sockets[0]='pearl_esp_5';const fee=F.removalCost(g.equipment.weapon,F.pearlById.pearl_esp_5);assert.equal(fee,Math.ceil((20+10*4)*1.7*(1+5*.75)));
+ let g=seed();g.equipment.weapon.sockets[0]='pearl_esp_5';const fee=F.removalCost(g.equipment.weapon,F.pearlById.pearl_esp_5);assert.equal(fee,5000);
  const t=run(g,{type:'remove',itemId:'weapon',socket:0});assert(t.ok);assert.equal(t.state.gold,g.gold-fee);assert.equal(t.state.inventory.length,1);assert.equal(t.state.inventory[0].pearlId,'pearl_esp_5');assert.equal(t.state.equipment.weapon.sockets[0],null);
  assert(!run(t.state,{type:'remove',itemId:'weapon',socket:0}).ok);g.gold=fee-1;assert(!run(g,{type:'remove',itemId:'weapon',socket:0}).ok);g.gold=100000;g.inventory=Array.from({length:250},(_,i)=>pearl('pearl_for_1',i));assert(!run(g,{type:'remove',itemId:'weapon',socket:0}).ok);
 });
@@ -68,7 +68,7 @@ test('Reforge changes extras only for six rarities and charges exact scalable re
  for(const rarity of Object.keys(F.rarity)){
   const g=seed(rarity);if(g.equipment.weapon.sockets.length)g.equipment.weapon.sockets[0]='pearl_vit_2';const before=structuredClone(g.equipment.weapon),cost=F.reforgeCost(before),t=run(g,{type:'reforge',itemId:'weapon'},()=>.99);assert(t.ok);const after=structuredClone(t.state.equipment.weapon);delete before.extras;delete after.extras;assert.equal(after.reforgeAttempts,before.reforgeAttempts+1);delete before.reforgeAttempts;delete after.reforgeAttempts;assert.deepEqual(after,before);assert.equal(t.state.gold,g.gold-cost.gold);assert.equal(t.state.materials,g.materials-cost.materials);assert.equal(t.state.equipment.weapon.extras.length,F.rarity[rarity].extras);
  }
- assert(F.reforgeCost(seed('supreme').equipment.weapon).gold>F.reforgeCost(seed('common').equipment.weapon).gold);
+ assert(F.reforgeCost({...seed('supreme').equipment.weapon,level:200}).gold>F.reforgeCost({...seed('common').equipment.weapon,level:200}).gold);
 });
 test('Seven classes apply primary extras and pearl effects once; derived caps and persistence remain safe',()=>{
  for(const id of Object.keys(box.data.classes)){
@@ -82,9 +82,9 @@ test('RNG failure and unknown commands do not consume resources or mutate origin
 
 
 test('Individual reforge preserves other lines, unique stats and fixed item data; +30% next cost',()=>{
- const g=seed('epic'),before=structuredClone(g),item=g.equipment.weapon,cost=F.reforgeCost(item,true),t=run(g,{type:'reforgeLine',itemId:'weapon',line:1},()=>.99);assert(t.ok);
+ const g=seed('epic');g.equipment.weapon.reforgeAttempts=12;const before=structuredClone(g),item=g.equipment.weapon,cost=F.reforgeCost(item,true),t=run(g,{type:'reforgeLine',itemId:'weapon',line:1},()=>.99);assert(t.ok);
  const output=t.state.equipment.weapon;for(const index of [0,2,3])assert.deepEqual(output.extras[index],item.extras[index]);assert.equal(new Set(output.extras.map(x=>x.stat)).size,4);
- for(const key of ['id','def','level','rarity','plus','baseStats','sockets'])assert.deepEqual(output[key],item[key]);assert(F.reforgeCost(output,true).gold>=Math.floor(cost.gold*1.3));assert.deepEqual(g,before);
+ for(const key of ['id','def','level','rarity','plus','baseStats','sockets'])assert.deepEqual(output[key],item[key]);assert.equal(F.reforgeCost(output,true).gold,23552);assert.deepEqual(g,before);
  assert(!run(g,{type:'reforgeLine',itemId:'weapon',line:99}).ok);item.locked=true;for(const type of ['upgrade','reforge','reforgeLine','remove','imbue'])assert(!run(g,{type,itemId:'weapon',line:0,socket:0}).ok);
 });
 test('Equipment fusion consumes exactly six unlocked bag items, minimum level, compatible weapon; no Supreme shortcut',()=>{
@@ -115,7 +115,7 @@ test('New material conversion, restricted dismantling, rates, costs and replay',
  const check=(v,m)=>{if(!v)throw Error(m);};
  const defs=[{name:'Espada de Ferro Salgado',slot:'weapon',type:'sword',attack:6,rarity:'common'}];
  check(F.upgradeChance({plus:1})===.7,'+1 → +2 should be 70%');
- check(F.upgradeCost({plus:1,level:1}).gold===2000,'Berry should be 10×');
+ check(F.upgradeCost({plus:1,level:1}).gold===5000,'Berry respects the 5000 refinement floor');
  const a=F.migrate({gold:1e7,materials:1e4,characterId:'own',inventory:[{id:'one',def:0,level:1,plus:4},{id:'two',def:0,level:41,plus:20,rarity:'epic',boundToCharacter:'own'}],equipment:{weapon:{id:'worn',def:0,level:1,plus:5}}},defs);
  const run=(g,op,rng=.999)=>F.execute(g,{expectedSeq:g.forgeSeq,...op},defs,()=>rng,0);
  const lose=run(a,{type:'upgrade',itemId:'worn'});

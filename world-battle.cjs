@@ -254,6 +254,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Berry prices change purchase rules, not existing combat. Resume the exact
+ // ada5b32 main state without repricing builds, restarting timers or loot.
+ if(b.rulesHash==='65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca'){b.rulesHash=rulesHash;return;}
  // Secondary class targeting keeps the verified main's live resources,
  // pending actions, encounter identities and reward receipts intact.
  if(b.rulesHash==='60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b'){b.rulesHash=rulesHash;return;}

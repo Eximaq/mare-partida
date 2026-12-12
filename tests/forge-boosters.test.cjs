@@ -17,13 +17,13 @@ test('the star guarantees a real +6 upgrade and consumes exactly one selected un
  const g=make(),snapshot=structuredClone(g),out=run(g,{successItemId:'star'});
  assert.equal(out.ok,true);assert.equal(out.result.success,true);assert.equal(out.state.equipment.weapon.plus,6);
  assert.equal(out.state.inventory.find(i=>i.id==='star').qty,1);assert.equal(out.state.inventory.find(i=>i.id==='anchor').quantity,2);
- assert.equal(out.state.gold,968320);assert.equal(out.state.materials,965);assert.deepEqual(g,snapshot);
+ assert.equal(out.state.gold,936640);assert.equal(out.state.materials,965);assert.deepEqual(g,snapshot);
 });
 test('the anchor preserves +5 on failure and costs one unit while normal forge costs still apply',()=>{
  const g=make(),out=run(g,{protectionItemId:'anchor'});
  assert.equal(out.ok,true);assert.equal(out.result.success,false);assert.equal(out.state.equipment.weapon.plus,5);
  const anchor=out.state.inventory.find(i=>i.id==='anchor');assert.equal(anchor.qty,1);assert.equal(anchor.quantity,undefined);
- assert.equal(out.state.gold,968320);assert.equal(out.state.materials,965);
+ assert.equal(out.state.gold,936640);assert.equal(out.state.materials,965);
 });
 test('the selected anchor is consumed on a successful risky attempt as well',()=>{
  const out=run(make(),{protectionItemId:'anchor'},()=>0);

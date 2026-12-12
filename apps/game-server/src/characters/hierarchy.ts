@@ -6,6 +6,7 @@ import {publicOutfit} from './peer-appearance.js';
 import {crewAvailable} from './crew-store.js';
 import {permanentCharacterPower} from './power.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
+import {recordBerrySpend} from './berry-economy.js';
 import {inventoryBatch,readOriginalInventory,reservedInventoryItems,writeInventory} from '../gameplay/inventory.js';
 const H=createRequire(import.meta.url)('../../../../hierarchy-system.js');
 const coinDef=()=>getGameCatalog().items.findIndex(item=>item.id===H.coin.id);
@@ -34,15 +35,19 @@ export async function readHierarchy(client:PoolClient,id:string,state:CharacterS
  await refreshHierarchyPower(client,id,power??await permanentCharacterPower(client,id,state));
  const r=(await client.query('SELECT h.tier,h.power,c.faction_id FROM mare_game.character_hierarchy h JOIN mare_game.characters c ON c.id=h.character_id WHERE h.character_id=$1',[id])).rows[0];
  const balance=H.costs[r.tier+1]?await coinStock(client,id):null;
- return {rulesetId:'original-hierarchy-v1',tier:r.tier,title:H.title(r.faction_id,r.tier),power:r.power,bonusPercent:H.bonus(r.tier),next:{...H.next(r.tier,state.level,balance?.count),...(balance?{total:balance.total}:{})}};
+ return {rulesetId:'original-hierarchy-v1',tier:r.tier,title:H.title(r.faction_id,r.tier),power:r.power,bonusPercent:H.bonus(r.tier),next:{...H.next(r.tier,state.level,balance?.count,Number(state.gold)),...(balance?{total:balance.total}:{})}};
 }
 export async function promoteHierarchy(client:PoolClient,id:string,requestId:string,state:CharacterState,expectedTier:number){
  const view=await readHierarchy(client,id,state);if(!view)throw new AuthFault(503,'hierarchy_unavailable');
  if(view.tier!==expectedTier)throw new AuthFault(409,'hierarchy_tier_conflict');
  if(view.next.state==='locked')throw new AuthFault(409,'hierarchy_locked');
  if(view.next.state==='items')throw new AuthFault(409,'hierarchy_items_required');
+ if(view.next.state==='gold')throw new AuthFault(409,'hierarchy_gold_required');
  if(view.next.state!=='ready')throw new AuthFault(409,'hierarchy_level_required');
  if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
+ const paid=await client.query('UPDATE mare_game.character_progression SET gold=gold-$2 WHERE character_id=$1 AND gold>=$2',[id,String(view.next.goldCost)]);
+ if(!paid.rowCount)throw new AuthFault(409,'hierarchy_gold_required');
+ await recordBerrySpend(client,id,requestId,'hierarchy.promote',view.next.goldCost);
  if(view.next.cost){
   const {stock,eligible,count}=await coinStock(client,id);
   if(!stock||count<view.next.cost)throw new AuthFault(409,'hierarchy_items_required');

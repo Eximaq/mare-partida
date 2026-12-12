@@ -1,6 +1,7 @@
 'use strict';
 /* Pure, versioned forge transitions. RNG and expected revision are explicit inputs. */
 ((root)=>{
+  const B=root.MareBerryCosts||(typeof require==='function'?require('./berry-costs.js'):null);
   const VERSION=5,CAPACITY=250,keys=['strength','dexterity','vitality','intelligence','spirit'];
   const rarity=Object.freeze({common:{name:'Comum',color:'#9b968b',extras:1,sockets:0,mult:1},uncommon:{name:'Incomum',color:'#62ac7c',extras:2,sockets:1,mult:1.3},rare:{name:'Raro',color:'#65a7d6',extras:3,sockets:2,mult:1.7},epic:{name:'Épico',color:'#b182db',extras:4,sockets:3,mult:2.4},legendary:{name:'Lendário',color:'#e7c64c',extras:5,sockets:4,mult:4},supreme:{name:'Supremo',color:'#e66c62',extras:6,sockets:5,mult:6}});
   const names={strength:'Força',dexterity:'Destreza',vitality:'Vitalidade',intelligence:'Inteligência',spirit:'Espírito',hp:'Vida',energy:'Energia',crit:'Crítico',attackSpeedPercent:'Velocidade de ataque',critDamage:'Dano crítico'};
@@ -32,7 +33,7 @@
     iconKey:'material',iconPath:'assets/ui/items-hd/material.png',
     description:'Obtido ao desmontar equipamentos. Utilizado para aprimorar itens na forja.'
   });
-  const transferMedal=Object.freeze({itemId:'transfer-medal',name:'Medalha de Transferência',price:50000,
+  const transferMedal=Object.freeze({itemId:'transfer-medal',name:'Medalha de Transferência',price:B.transferMedalPrice,
     iconPath:'assets/ui/items-hd/medalha-de-transferencia.png'});
   const fragmentYield=Object.freeze({common:2,uncommon:5,rare:10,epic:20,legendary:35,supreme:60});
   const fragmentCapacity=1_000_000_000;
@@ -42,7 +43,7 @@
     const base=refinementBonuses[step],next=refinementBonuses[step+1]||base;
     return base.map((value,i)=>value+(next[i]-value)*fraction);
   }
-  const fusion=Object.freeze([{chance:.8,gold:40},{chance:.5,gold:160},{chance:.1,gold:650},{chance:.05,gold:2500}]);
+  const fusion=Object.freeze([.8,.5,.1,.05].map((chance,index)=>Object.freeze({chance,gold:B.pearlFusionCost(index+1)})));
   const int=n=>Number.isSafeInteger(n)&&n>=0?n:0,clone=v=>JSON.parse(JSON.stringify(v));
   function draw(random){const n=random();if(!Number.isFinite(n)||n<0||n>=1)throw Error('RNG inválido');return n;}
   function range(lo,hi,random){return lo+Math.floor(draw(random)*(hi-lo+1));}
@@ -91,7 +92,7 @@
     const denominator = 10000n*BigInt(maxDurability);
     const numerator = base * BigInt(repairRarity[item.rarity] ?? repairRarity[def.rarity] ?? 100)
       * BigInt(repairWeights[def.slot]) * BigInt(maxDurability-durabilityOf(item));
-    return Number((numerator + denominator - 1n)/denominator);
+    return B.serviceCost('repair',Number((numerator + denominator - 1n)/denominator));
   }
 
   function repairPlan(game,type,id,defs) {
@@ -246,12 +247,13 @@
     return gear;
   }
   const fragmentLevelFactor=item=>1000+15*(Math.max(1,int(item.level))-1);
-  function upgradeCost(item){
+  function legacyUpgradeCost(item){
     const plus=int(item.plus),base=refinement.fragmentCosts[plus];
     if(base===undefined)return {gold:0,materials:0};
     const oldLevelFactor=1+(Math.max(1,item.level||1)-1)*.04;
     return {gold:10*Math.ceil(50*(plus+1)**2*oldLevelFactor),materials:Math.ceil(base*fragmentLevelFactor(item)/1000)};
   }
+  function upgradeCost(item){const cost=legacyUpgradeCost(item);return cost.gold?{...cost,gold:B.serviceCost('refine',cost.gold)}:cost;}
   const upgradeChance=item=>refinement.chances[int(item.plus)]||0;
   const failedRefinement=item=>Math.max(0,int(item.plus)-(int(item.plus)>=5?1:0));
   const boosterQuantity=item=>item?.quantity??item?.qty??1;
@@ -260,8 +262,8 @@
   const availableItem=(g,item)=>ownsItem(g,item)&&!item.locked&&!item.reserved&&!g.reservedItemIds?.includes(item.id);
   function transferCost(item){
     let gold=0;
-    for(let plus=0;plus<Math.min(refinement.max,int(item?.plus));plus++)gold+=upgradeCost({...item,plus}).gold;
-    return {gold};
+    for(let plus=0;plus<Math.min(refinement.max,int(item?.plus));plus++)gold+=legacyUpgradeCost({...item,plus}).gold;
+    return {gold:B.serviceCost('transfer',gold)};
   }
   function transferFamily(item,defs){
     if(!isGear(item,defs))return null;
@@ -352,8 +354,8 @@
       return {error:'O saldo de Fragmento de Item está no limite.'};
     return {items,total};
   }
-  function removalCost(item,p){return Math.ceil((20+item.level*4)*rarity[item.rarity].mult*(1+p.level*.75));}
-  function reforgeCost(item,line=false){const r=rarity[item.rarity],factor=1.3**int(item.reforgeAttempts),portion=line?.45:1;return {gold:Math.ceil((30+item.level*12)*r.mult*(1+r.extras*.35)*factor*portion),materials:Math.ceil(((1+item.level/8)*Math.sqrt(r.mult)+r.extras)*factor*portion)};}
+  function removalCost(item,p){return B.serviceCost('pearlRemoval',Math.ceil((20+item.level*4)*rarity[item.rarity].mult*(1+p.level*.75)));}
+  function reforgeCost(item,line=false){const r=rarity[item.rarity],factor=1.3**int(item.reforgeAttempts),portion=line?.45:1;return {gold:B.serviceCost('reforge',Math.ceil((30+item.level*12)*r.mult*(1+r.extras*.35)*factor*portion)),materials:Math.ceil(((1+item.level/8)*Math.sqrt(r.mult)+r.extras)*factor*portion)};}
   const equipmentFusionCount=6;
   function equipmentFusion(g,ids,slot,defs){
     if(!Array.isArray(ids)||ids.length!==equipmentFusionCount||new Set(ids).size!==equipmentFusionCount)return {error:'Selecione '+equipmentFusionCount+' equipamentos diferentes.'};
@@ -365,7 +367,7 @@
     const def=defs.map((d,i)=>({...d,index:i})).filter(d=>d.slot===slot&&!d.kind&&d.rarity==='common'&&!d.fixedRarity&&d.type!=='akuma_no_mi'&&(slot!=='weapon'||d.type===g.classId)).sort((a,b)=>((a.attack||0)+(a.defense||0)+(a.hp||0))-((b.attack||0)+(b.defense||0)+(b.hp||0))||a.index-b.index)[0];
     if(!def)return {error:'Escolha um tipo de equipamento compatível com sua classe.'};
     const level=Math.min(...items.map(i=>i.level)),target=order[rank+1],mult=rarity[target].mult;
-    return {items,source,target,level,def:def.index,cost:{gold:Math.ceil((100+level*25)*mult),materials:3*Math.ceil((3+level/5)*Math.sqrt(mult))}};
+    return {items,source,target,level,def:def.index,cost:{gold:B.serviceCost('equipmentFusion',Math.ceil((100+level*25)*mult)),materials:3*Math.ceil((3+level/5)*Math.sqrt(mult))}};
   }
   function pearlFusion(g,ids,defs){
     if(!Array.isArray(ids)||ids.length!==5||new Set(ids).size!==5)return {error:'Preencha os cinco slots com unidades diferentes.'};

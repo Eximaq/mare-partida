@@ -23,8 +23,8 @@ test('Third branch, missing prerequisites, overdraft, malformed ranks and second
  assert(T.validate('sword',{nodes:{[tree.branches[0].nodes[0].id]:-1},keystone:null},30));
 });
 test('Commit is atomic, stale confirmations fail and class switches never apply another tree',()=>{
- const g=make(),id=T.nodes('sword')[0].id,build=T.invest(g,T.empty(),id).build,before=JSON.stringify(g);
- const r=T.commit(g,{classId:'sword',expectedSeq:0,build});assert(r.ok);assert.equal(JSON.stringify(g),before);assert.equal(T.available(r.state),29);
+ const g=make();g.gold=10300;const id=T.nodes('sword')[0].id,build=T.invest(g,T.empty(),id).build,before=JSON.stringify(g);
+ const r=T.commit(g,{classId:'sword',expectedSeq:0,build});assert(r.ok);assert.equal(JSON.stringify(g),before);assert.equal(T.available(r.state),29);assert.equal(r.state.gold,300);
  assert(!T.commit(r.state,{classId:'sword',expectedSeq:0,build}).ok);assert(!T.commit(g,{classId:'rogue',expectedSeq:0,build}).ok);
  const changed={...r.state,classId:'rogue'};assert.equal(T.available(changed),30);assert.deepEqual(T.bonuses(changed),{});
  assert.equal(T.spent(T.buildFor(T.reset(r.state))),0);

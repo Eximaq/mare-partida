@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..'),out=process.env.MARE_QA_DIR||'/tmp/kaizo
 const F=require('../forge-system.js'),A=require('../akuma-system.js'),H=require('../haki-system.js'),P=require('../haki-progression.js'),D=require('../boss-dungeon-system.js'),S=require('../sword-compendium.js');
 const defs=require('../item-catalog.js').create({forge:F,prison:require('../prison-system.js'),haki:H,akuma:A,hakiProgression:P,bossDungeons:D}).items;
 const fruit=A.catalog.find(f=>f.rank==='E'),sword=S.catalog.find(s=>s.rank==='E');
-const game={characterId:'captain',classId:'gunner',level:50,gold:0,materials:0,attributePoints:0,talentVersion:3,talentLegacyBudget:0,talentBuilds:{gunner:{nodes:{},keystone:null,ultimate:null}},onlineAchievements:{entries:[]},
+const game={characterId:'captain',classId:'gunner',level:50,gold:40000,materials:0,attributePoints:0,talentVersion:3,talentLegacyBudget:0,talentBuilds:{gunner:{nodes:{},keystone:null,ultimate:null}},onlineAchievements:{entries:[]},
  onlineFruits:true,akumaCompendium:[],swords:{[sword.id]:{active:false,fragments:sword.required}},has_haki_unlocked:true,haki:{mastery:P.empty()},bossDungeons:{seq:0,reveal:null,records:{}},equipment:{akuma_no_mi:null},
  inventory:[{id:'fruit',def:defs.findIndex(d=>d.fruitId===fruit.id),fruitId:fruit.id,type:'akuma_no_mi'},{id:'fragment',def:defs.findIndex(d=>d.id==='akuma_fragment_e'),materialId:'akuma_fragment_e',quantity:9},{id:'haki',def:defs.findIndex(d=>d.id==='haki-fragment-armament'),qty:1}]};
 const source=fs.readFileSync(path.join(root,'game.js'),'utf8'),index=fs.readFileSync(path.join(root,'index.html'),'utf8');
@@ -29,7 +29,7 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
    return route.fulfill({status:204,body:''});
   });await page.goto('https://kaizoku.test/');
   await page.addScriptTag({content:'globalThis.MareArchipelago='+JSON.stringify({islands:require('../archipelago.js').islands})+';'});
-  for(const file of [...fruitScripts,'ui-system.js','achievement-system.js','ultimate-system.js','talent-system.js','forge-system.js','haki-progression.js','haki-system.js','inventory-batch.js','cp9-monsters.js','thriller-monsters.js','sabaody-monsters.js','prepared-dungeon-bosses.js','boss-dungeon-system.js','sword-compendium.js','compendium-ui.js','notification-system.js','profession-panel.js'])await page.addScriptTag({path:path.join(root,file)});
+  for(const file of ['berry-costs.js',...fruitScripts,'ui-system.js','achievement-system.js','ultimate-system.js','talent-system.js','forge-system.js','haki-progression.js','haki-system.js','inventory-batch.js','cp9-monsters.js','thriller-monsters.js','sabaody-monsters.js','prepared-dungeon-bosses.js','boss-dungeon-system.js','sword-compendium.js','compendium-ui.js','notification-system.js','profession-panel.js'])await page.addScriptTag({path:path.join(root,file)});
   assert.deepEqual(errors,[],'the production rules must initialize before testing counters');
   await page.addScriptTag({content:`(()=>{
    const $=id=>document.getElementById(id),itemDefs=${JSON.stringify(defs)},listeners=new Set();

@@ -2,9 +2,10 @@
 /* Canonical catalog assembly shared by the original game and the authoritative server.
    Numeric definition indexes are persisted identities: append only, never reorder. */
 ((root)=>{
+ const berryCosts=root.MareBerryCosts||(typeof require==='function'?require('./berry-costs.js'):null);
  const potions=Object.freeze({
-   health:Object.freeze({id:"potion",name:"Poção de Vida",resource:"Vida",stock:"potions",price:35,icon:"assets/ui/items-hd/potion.png",key:"Q"}),
-   mana:Object.freeze({id:"mana-potion",name:"Porção de Energia",resource:"Energia",stock:"manaPotions",price:35,icon:"assets/ui/items-hd/mana-potion.svg",key:"E"}),
+   health:Object.freeze({id:"potion",name:"Poção de Vida",resource:"Vida",stock:"potions",price:berryCosts.potionPrice,icon:"assets/ui/items-hd/potion.png",key:"Q"}),
+   mana:Object.freeze({id:"mana-potion",name:"Porção de Energia",resource:"Energia",stock:"manaPotions",price:berryCosts.potionPrice,icon:"assets/ui/items-hd/mana-potion.svg",key:"E"}),
  });
  const potionRules=Object.freeze({restorePercent:25,cooldownMs:9000,dungeonCooldownMs:15000,maxPurchase:9999,maxStock:1000000000,merchantReach:80});
  const potionCooldownMs=mode=>mode==='boss-dungeon'?potionRules.dungeonCooldownMs:potionRules.cooldownMs;

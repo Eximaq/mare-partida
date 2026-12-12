@@ -11,6 +11,7 @@ RUN npm run build
 FROM node:24.15.0-bookworm-slim AS runtime
 WORKDIR /app
 COPY combat-balance.js ./
+COPY berry-costs.js berry-economy.js ./
 ENV NODE_ENV=development
 COPY package.json package-lock.json ./
 COPY apps/game-server/package.json apps/game-server/package.json

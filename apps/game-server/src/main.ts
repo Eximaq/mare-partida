@@ -16,6 +16,12 @@ async function main() {
   const config = readConfig(process.env);
   const auth = readAuthConfig(process.env);
   const pool = createPool(config.databaseUrl);
+  // Readiness alone cannot prevent direct requests or autonomous workers from
+  // reaching historical compatibility paths. Never start with a partial schema.
+  if(!await isDatabaseReady(pool)){
+    await pool.end();
+    throw new Error('Apply all database migrations before starting the game server');
+  }
   const vault = auth ? new Vault(auth.encryptionKey) : undefined;
   const service =
     auth && vault

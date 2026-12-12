@@ -145,7 +145,7 @@ test("warehouse round trips complete locked, bound and stacked instances across 
     let view = await f.read();
     assert.deepEqual(view.originalInventory.inventory, [stack]);
     assert.deepEqual(view.originalInventory.warehouse, [equipment]);
-    assert.equal(view.state.gold, "120");
+    assert.equal(view.state.gold, "0");
     assert.equal(view.state.version, 2);
     assert.deepEqual(await f.send(f.body("items.store", {itemId: stack.id}, 1)),
       {status: 409, body: {error: "state_version_conflict"}});
@@ -349,15 +349,20 @@ test("fresh original starter kit is granted exactly once and purchase replay can
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
     let o = await f.read();
-    assert.equal(o.state.gold, "120");
+    assert.equal(o.state.gold, "0");
     assert.equal(o.originalInventory.inventory.length, 1);
+    assert.equal(o.originalInventory.inventory[0].boundToCharacter, f.c.id);
+    assert.deepEqual(await f.send(f.body("potions.buy", {}, 1)), {
+      status: 409, body: {error: "gold_insufficient"},
+    });
+    await f.pool.query("UPDATE mare_game.character_progression SET gold=250 WHERE character_id=$1", [f.c.id]);
     await placeAtMerchant(f.pool, f.c.id);
     const purchase = f.body("potions.buy", {}, 1),
       responses = await Promise.all([f.send(purchase), f.send(purchase)]);
     assert.equal(responses[0].status, 200);
     assert.deepEqual(responses[0], responses[1]);
     o = await f.read();
-    assert.equal(o.state.gold, "85");
+    assert.equal(o.state.gold, "150");
     assert.equal(o.originalInventory.potions, 5);
     const raced = await Promise.all([
       f.send(f.body("potions.buy", {}, 2)),
@@ -382,38 +387,39 @@ test("fresh original starter kit is granted exactly once and purchase replay can
 test("the merchant buys 9999 of each potion atomically and replays without a second debit or stock grant", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
-    await f.pool.query("UPDATE mare_game.character_progression SET gold=700000 WHERE character_id=$1", [f.c.id]);
+    await f.pool.query("UPDATE mare_game.character_progression SET gold=2000000 WHERE character_id=$1", [f.c.id]);
     const health=f.body("potions.buy", {kind:"health",quantity:9999}, 1);
     const responses=await Promise.all([f.send(health),f.send(health)]);
     assert.equal(responses[0].status,200);
     assert.deepEqual(responses[1],responses[0]);
     let current=await f.read();
-    assert.equal(current.state.gold,"350035");
+    assert.equal(current.state.gold,"1000100");
     assert.equal(current.originalInventory.potions,10003);
     assert.equal(current.originalInventory.manaPotions,0);
     const mana=f.body("potions.buy",{kind:"mana",quantity:9999},2);
     assert.equal((await f.send(mana)).status,200);
     current=await f.read();
-    assert.equal(current.state.gold,"70");
+    assert.equal(current.state.gold,"200");
     assert.equal(current.originalInventory.manaPotions,9999);
     assert.equal((await f.send(f.body("potions.buy",{kind:"health",quantity:10000},3))).status,400);
     assert.deepEqual(await f.send(f.body("potions.buy",{kind:"mana",quantity:9999},3)),{
       status:409,body:{error:"gold_insufficient"},
     });
     const unchanged=await f.read();
-    assert.equal(unchanged.state.gold,"70");
+    assert.equal(unchanged.state.gold,"200");
     assert.equal(unchanged.originalInventory.potions,10003);
     assert.equal(unchanged.originalInventory.manaPotions,9999);
     const events=await f.pool.query("SELECT gold_delta,outcome FROM mare_game.game_inventory_events WHERE character_id=$1 AND action='potions.buy' ORDER BY version_before",[f.c.id]);
     assert.equal(events.rowCount,2);
     assert.deepEqual(events.rows.map((row:any)=>[String(row.gold_delta),row.outcome.quantity,row.outcome.unitPrice]),[
-      ["-349965",9999,35],["-349965",9999,35],
+      ["-999900",9999,100],["-999900",9999,100],
     ]);
   }));
 
 test("Utilities sells potions away from the merchant and Mana keeps the shared nine-second cooldown", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
+    await f.pool.query("UPDATE mare_game.character_progression SET gold=250 WHERE character_id=$1", [f.c.id]);
     const purchase = f.body("potions.buy", {kind: "mana", quantity: 2}, 1);
     const receipt = await f.send(purchase);
     assert.equal(receipt.status, 200);
@@ -426,8 +432,8 @@ test("Utilities sells potions away from the merchant and Mana keeps the shared n
       "SELECT gold_delta,outcome FROM mare_game.game_inventory_events WHERE character_id=$1 AND request_id=$2",
       [f.c.id,purchase.requestId],
     )).rows[0];
-    assert.equal(String(event.gold_delta), "-70");
-    assert.deepEqual(event.outcome, {itemId: "mana-potion", quantity: 2, unitPrice: 35});
+    assert.equal(String(event.gold_delta), "-200");
+    assert.deepEqual(event.outcome, {itemId: "mana-potion", quantity: 2, unitPrice: 100});
     assert.deepEqual(await f.send(f.body("potions.buy", {kind: "mana", quantity: 2}, 2)), {
       status: 409, body: {error: "gold_insufficient"},
     });
@@ -547,7 +553,8 @@ test("automatic potions spend server stock once and share the manual cooldown", 
 test("original equip, lock, sale and unequip are owned-instance operations with original prices", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
-    const boots = (await f.read()).originalInventory.inventory[0];
+    const boots = gear(defs.findIndex(d => d.slot === "boots"));
+    await f.pool.query("UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1", [f.c.id, JSON.stringify([boots])]);
     assert.equal(
       (await f.send(f.body("items.equip", { itemId: boots.id }, 1))).status,
       200,
@@ -587,7 +594,7 @@ test("original equip, lock, sale and unequip are owned-instance operations with 
     assert.equal((await f.send(sale)).status, 200);
     assert.equal((await f.send(sale)).status, 200);
     o = await f.read();
-    assert.equal(o.state.gold, "141", "14 + level1*7 + plus0*18 = 21");
+    assert.equal(o.state.gold, "21", "14 + level1*7 + plus0*18 = 21");
     assert.equal(o.originalInventory.inventory.length, 0);
     const event = (
       await f.pool.query(
@@ -637,7 +644,7 @@ test("original forge uses persisted gear and server costs, is replay-safe, and r
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
     const item = (await f.read()).originalInventory.equipment.weapon;
     await f.pool.query("UPDATE mare_game.game_inventory SET materials=11 WHERE character_id=$1",[f.c.id]);
-    await f.pool.query("UPDATE mare_game.character_progression SET gold=570 WHERE character_id=$1",[f.c.id]);
+    await f.pool.query("UPDATE mare_game.character_progression SET gold=5070 WHERE character_id=$1",[f.c.id]);
     const upgrade = f.body(
       "forge.execute",
       { operation: { type: "upgrade", itemId: item.id, expectedSeq: 0 } },
@@ -778,12 +785,12 @@ test("combat rewards credit materials to canonical inventory and never write the
     assert.equal((await f.send(claim)).status, 200);
     assert.equal((await f.send(claim)).status, 200);
     const o = await f.read();
-    assert.equal(o.state.gold, "140");
+    assert.equal(o.state.gold, "20");
     assert.equal(o.originalInventory.materials, 1);
     assert.equal(o.inventory.items.length, 0);
   }));
 
-test("original sockets and reforge charge original costs and preserve unaffected lines", async () =>
+test("original sockets and reforge charge scarcity costs and preserve unaffected lines", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
     const weapon = gear(0, "rare"),
@@ -793,7 +800,7 @@ test("original sockets and reforge charge original costs and preserve unaffected
       [f.c.id, JSON.stringify([p]), JSON.stringify(weapon)],
     );
     await f.pool.query(
-      "UPDATE mare_game.character_progression SET gold=500 WHERE character_id=$1",
+      "UPDATE mare_game.character_progression SET gold=50000 WHERE character_id=$1",
       [f.c.id],
     );
     const send = async (operation: any, version: number) =>
@@ -819,7 +826,7 @@ test("original sockets and reforge charge original costs and preserve unaffected
       o.originalInventory.equipment.weapon.sockets[0],
       "pearl_for_1",
     );
-    assert.equal(o.state.gold, "500");
+    assert.equal(o.state.gold, "50000");
     assert.equal(
       (
         await send(
@@ -830,7 +837,7 @@ test("original sockets and reforge charge original costs and preserve unaffected
       200,
     );
     o = await f.read();
-    assert.equal(o.state.gold, "428");
+    assert.equal(o.state.gold, "45000");
     assert.equal(o.originalInventory.inventory.length, 1);
     assert.equal(o.originalInventory.equipment.weapon.sockets[0], null);
     const unchanged = o.originalInventory.equipment.weapon.extras.slice(1);
@@ -844,7 +851,7 @@ test("original sockets and reforge charge original costs and preserve unaffected
       200,
     );
     o = await f.read();
-    assert.equal(o.state.gold, "362");
+    assert.equal(o.state.gold, "35000");
     assert.equal(o.originalInventory.materials, 97);
     assert.deepEqual(
       o.originalInventory.equipment.weapon.extras.slice(1),
@@ -856,12 +863,12 @@ test("original sockets and reforge charge original costs and preserve unaffected
       200,
     );
     o = await f.read();
-    assert.equal(o.state.gold, "171");
+    assert.equal(o.state.gold, "25000");
     assert.equal(o.originalInventory.materials, 91);
     assert.equal(o.originalInventory.equipment.weapon.reforgeAttempts, 2);
   }));
 
-test("equipment fusion consumes six owned pieces and pearl fusion consumes five with their original costs and outcomes", async () =>
+test("equipment fusion consumes six owned pieces and pearl fusion consumes five with scarcity fees and original outcomes", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
     const six = Array.from({ length: 6 }, () => gear()),
@@ -871,7 +878,7 @@ test("equipment fusion consumes six owned pieces and pearl fusion consumes five 
       [f.c.id, JSON.stringify([...six, ...pearls])],
     );
     await f.pool.query(
-      "UPDATE mare_game.character_progression SET gold=500 WHERE character_id=$1",
+      "UPDATE mare_game.character_progression SET gold=50000 WHERE character_id=$1",
       [f.c.id],
     );
     const fusion = f.body(
@@ -889,7 +896,7 @@ test("equipment fusion consumes six owned pieces and pearl fusion consumes five 
     assert.equal((await f.send(fusion)).status, 200);
     assert.equal((await f.send(fusion)).status, 200);
     let o = await f.read();
-    assert.equal(o.state.gold, "337");
+    assert.equal(o.state.gold, "25000");
     assert.equal(o.originalInventory.materials, 88);
     const output = o.originalInventory.inventory.find((x: any) => !x.pearlId);
     assert.equal(output.rarity, "uncommon");
@@ -910,7 +917,7 @@ test("equipment fusion consumes six owned pieces and pearl fusion consumes five 
     assert.equal((await f.send(fusePearls)).status, 200);
     assert.equal((await f.send(fusePearls)).status, 200);
     o = await f.read();
-    assert.equal(o.state.gold, "297");
+    assert.equal(o.state.gold, "20000");
     const success = o.originalInventory.forgeHistory.at(-1).success;
     assert.equal(typeof success, "boolean");
     assert.equal(o.originalInventory.inventory.length, success ? 2 : 1);
@@ -1009,6 +1016,7 @@ test("a full original bag permits a swap, rejects unequip and enforces class com
 test("a late SQL failure rolls back wallet, inventory, version, journal and receipt together", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
+    await f.pool.query("UPDATE mare_game.character_progression SET gold=100 WHERE character_id=$1", [f.c.id]);
     const before = await f.read();
     await f.pool.query(
       "CREATE FUNCTION mare_game.fail_inventory_fixture() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'isolated rollback fixture'; END $$; CREATE TRIGGER fail_inventory_fixture BEFORE INSERT ON mare_game.game_inventory_events FOR EACH ROW EXECUTE FUNCTION mare_game.fail_inventory_fixture()",
@@ -1058,12 +1066,13 @@ test("runtime can execute original inventory commands but cannot rewrite its mig
         origin: "https://localhost:9443",
       });
       await service.command(f.a.token, f.c.id, f.body("items.initialize"));
+      await f.pool.query("UPDATE mare_game.character_progression SET gold=100 WHERE character_id=$1", [f.c.id]);
       await placeAtMerchant(f.pool, f.c.id);
       const purchase = f.body("potions.buy", {kind: "mana"}, 1);
       await service.command(f.a.token, f.c.id, purchase);
       assert.equal(
         (await service.onlineState(f.a.token, f.c.id)).state.gold,
-        "85",
+        "0",
       );
       const stock = (await service.onlineState(f.a.token, f.c.id)).originalInventory!;
       const itemId = stock.inventory[0]!.id;
@@ -1144,7 +1153,7 @@ test("a full potion stock refuses purchase as a conflict and preserves the walle
     );
     await placeAtMerchant(f.pool, f.c.id);
     assert.equal((await f.send(f.body("potions.buy", {}, 1))).status, 409);
-    assert.equal((await f.read()).state.gold, "120");
+    assert.equal((await f.read()).state.gold, "0");
   }));
 
 test("original forge dismantles owned gear once with a stable balance across retries", async () =>

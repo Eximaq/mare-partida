@@ -135,7 +135,11 @@
       }
       const chosen=draft[item.kind==='mid'?'keystone':'ultimate'];req('Somente um exclusivo '+(item.kind==='mid'?'intermediário.':'final.'),!chosen||chosen===item.id);
     }
-    if(!max)req('Custo: '+(item.kind==='final'?T.ULTIMATE_COST:1)+' PT.',T.totalEarned(game)-T.spent(draft)>=(item.kind==='final'?T.ULTIMATE_COST:1));
+    if(!max){
+      req('Custo: '+(item.kind==='final'?T.ULTIMATE_COST:1)+' PT.',T.totalEarned(game)-T.spent(draft)>=(item.kind==='final'?T.ULTIMATE_COST:1));
+      const costs=root.MareBerryCosts||(typeof require==='function'?require('./berry-costs.js'):null),nextCost=common?costs.talentRank(item.tier+1,rank+1):costs.talentSpecial(item.kind==='mid'?'intermediate':'ultimate');
+      req('Próximo nível: '+nextCost.toLocaleString('pt-BR')+' Berry.',Number.isSafeInteger(game.gold)&&game.gold>=T.berryCost(game.classId,draft,saved)+nextCost);
+    }
     return {item,rank,savedRank,max,plan,removal:removePreviewPoint(game,draft,item.id),requirements,changed:rank!==savedRank,branch:common?tree.branches[item.branch].name:'Especialização '+(item.kind==='mid'?'intermediária':'final'),tier:common?'Tier '+(item.tier+1):item.kind==='mid'?'Intermediário':'Final',bonus:common?bonusText(item,rank):rank?savedRank?'Passiva ativa':'Passiva na prévia':'Não adquirido',savedBonus:common?bonusText(item,savedRank):savedRank?'Passiva ativa':'Não adquirido',nextBonus:common?bonusText(item,Math.min(item.maxLevel,rank+1)):item.description,description:common?'Aprimora '+item.name.replace(/ [IVX]+$/,'').toLowerCase()+' no combate.':item.description};
   }
   function inspectorHTML(model,E,message,armed,busy){
@@ -155,6 +159,7 @@
   let renderedConfig=null;
   function render({game,draft,selected,armed=null,busy=false,message,escapeHTML:E}){
     const T=root.MareTalents,tree=T.getTree(game.classId),saved=T.buildFor(game),available=T.totalEarned(game)-T.spent(draft),pending=T.spent(draft)-T.spent(saved),all=T.nodes(game.classId),positions=layout(tree);
+    const goldCost=T.berryCost(game.classId,draft,saved),affordable=Number.isSafeInteger(game.gold)&&game.gold>=goldCost;
     const node=all.find(n=>n.id===selected),exclusive=tree.keystones.find(k=>k.id===selected),ultimate=tree.ultimates.find(k=>k.id===selected),item=node||exclusive||ultimate;
     const plan=item?T.invest(game,draft,item.id):null,rank=node?(draft.nodes[node.id]||0):0;
     const trained=id=>id==='root'||(draft.nodes[id]||0)>0||draft.keystone===id||draft.ultimate===id;
@@ -178,8 +183,8 @@
       <section class="talent-tree-panel"><div class="constellation-toolbar"><span>Árvore da classe ${selected?'<button type="button" data-talent-details>Detalhes</button>':''}</span><div><button type="button" data-tree-zoom="out" aria-label="Diminuir zoom">−</button><output data-tree-scale>100%</output><button type="button" data-tree-zoom="in" aria-label="Aumentar zoom">+</button><button type="button" data-tree-zoom="actual">96 px</button><button type="button" data-tree-zoom="fit">Visão geral</button><button type="button" data-tree-zoom="root">Tronco</button></div></div>
       <div class="constellation-viewport" data-tree-class="${game.classId}" tabindex="0" aria-label="Árvore interativa. Arraste, use zoom ou navegue nos talentos com Tab."><div class="talent-sea" aria-hidden="true"></div><div class="constellation-canvas" style="width:${WIDTH}px;height:${HEIGHT}px">${plaques}<canvas class="talent-tree-surface" width="${WIDTH}" height="${HEIGHT}" aria-hidden="true"></canvas><div class="constellation-root" style="left:${positions.root.x}px;top:${positions.root.y}px"><strong>Tronco central</strong><small>Fundação inata · Nível 1</small></div>${all.map(n=>button(n,'common')).join('')}${tree.keystones.map(n=>button(n,'mid')).join('')}${tree.ultimates.map(n=>button(n,'final')).join('')}</div></div></section>
       <aside class="talent-inspector">${selected?'<button type="button" data-talent-return>← Voltar à árvore</button>':''}${inspectorHTML(model,E,message,armed,busy)}<p class="talent-message" role="status">${E(message||'')}</p>${game.classId==='healer'?'<small class="talent-solo-note">Efeitos de grupo aguardam aliados reais.</small>':''}</aside></div>
-      <footer class="talent-actions"><div class="talent-preview-total"><strong data-talent-pending>${pending} PT na prévia</strong><small>${pending?'Só confirmar aplica os bônus.':'Selecione um talento para começar.'}</small></div>
-      <div class="talent-preview-buttons"><button type="button" data-talent-discard ${!pending||busy?'disabled':''}>Descartar</button><button type="button" data-talent-confirm ${!pending||busy?'disabled':''}>${busy?'Aguarde…':'Confirmar prévia'}</button></div>
+      <footer class="talent-actions"><div class="talent-preview-total"><strong data-talent-pending>${pending} PT na prévia</strong><strong data-talent-berry-cost>${goldCost.toLocaleString('pt-BR')} Berry</strong><small>${pending?affordable?'Saldo após confirmar: '+(game.gold-goldCost).toLocaleString('pt-BR')+' Berry.':'Berry insuficientes para confirmar esta prévia.':'Selecione um talento para começar.'}</small></div>
+      <div class="talent-preview-buttons"><button type="button" data-talent-discard ${!pending||busy?'disabled':''}>Descartar</button><button type="button" data-talent-confirm ${!pending||busy||!affordable?'disabled':''}>${busy?'Aguarde…':'Confirmar prévia'}</button></div>
       ${pending?`<details class="talent-preview-changes"><summary>Revisar ${changes.length} ${changes.length===1?'talento':'talentos'} · ${available} PT restantes</summary><ul>${changes.map(n=>`<li><div><strong>${E(n.name)}</strong><span>${n.savedLevel} → ${n.currentLevel}/${n.maxLevel}</span></div><small>${E(n.kind==='common'?bonusText(n,n.savedLevel).split(' ')[0]+' → '+bonusText(n,n.currentLevel).split(' ')[0]:n.description)}</small></li>`).join('')}</ul></details>`:''}
       <div class="talent-reset-note"><span>${T.spent(saved)} PT aplicados</span>${help('talentResetHelp','Redefinição de Talentos','<p>A prévia permite remover apenas os pontos que ainda não foram aplicados. Use o item Redefinição de Talentos no inventário para devolver os pontos aplicados nesta classe.</p>')}</div></footer></section>`;
   }

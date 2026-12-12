@@ -12,10 +12,10 @@ const source=file=>baseRef&&['hierarchy-ui.js','rebrand-progression.css'].includ
 const styles=[...source('index.html').matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/g)].map(m=>m[0]);
 const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles.join('\n')}</head><body>
 <div id="app" class="app-shell hud-nautical"><div id="panelOverlay" class="overlay hud-density honors-hd-mode hierarchy-hd-mode" data-ui-panel="character" role="dialog" aria-modal="true" aria-label="Hierarquia dos Mares"><div class="dialog"><header class="dialog-header"><div><small>KAIZOKU IDLE — MENU</small><h2 id="dialogTitle">Hierarquia dos Mares</h2></div><button id="closePanel" class="close-button" aria-label="Fechar janela">×</button><p id="honorsHeaderNote">Consulte as quatro facções, conheça seus patamares e acompanhe o ranking dos mares.</p></header><div id="dialogBody" class="dialog-body"></div></div></div></div>
-<script src="character-catalog.js"></script><script src="ui-system.js"></script><script src="hierarchy-system.js"></script><script src="hierarchy-ui.js"></script><script>
-const fixtureGame={name:'Capitão das Correntes',factionId:'pirate',hierarchyTier:5,hierarchyPlayerId:'self',level:170,displayTitles:{selected:'hierarchy-2',options:[{id:'hierarchy-2',label:'Pirata Promissor'},{id:'hierarchy-5',label:'Shichibukai'}]}};
+<script src="berry-costs.js"></script><script src="character-catalog.js"></script><script src="ui-system.js"></script><script src="hierarchy-system.js"></script><script src="hierarchy-ui.js"></script><script>
+const fixtureGame={name:'Capitão das Correntes',factionId:'pirate',hierarchyTier:5,hierarchyPlayerId:'self',level:170,gold:2000000,displayTitles:{selected:'hierarchy-2',options:[{id:'hierarchy-2',label:'Pirata Promissor'},{id:'hierarchy-5',label:'Shichibukai'}]}};
 const fixtureBoard=Array.from({length:10},(_,i)=>({player_id:i?'sailor-'+i:'self',name:i===1?'Revolucionário dos Mares Distantes':i?'Navegante da Grand Line '+i:fixtureGame.name,faction:i%3===1?'revolutionary':i%3===2?'government':'pirate',class_id:i%2?'gunner':'sword',tier:i%3===1?6:5,level:170-i,power:2540039-i*13457,portrait:''}));
-window.renderHierarchyFixture=(overrides={})=>{const view={status:'ready',scope:'all',faction:'pirate',tier:5,board:fixtureBoard,promotion:{...MareHierarchy.next(5,170,4),total:15},...overrides};const body=document.querySelector('#dialogBody');body.innerHTML=MareHierarchyUI.render({game:fixtureGame,view});MareUI.upgrade(body);};renderHierarchyFixture();
+window.renderHierarchyFixture=(overrides={})=>{const view={status:'ready',scope:'all',faction:'pirate',tier:5,board:fixtureBoard,promotion:{...MareHierarchy.next(5,170,4,fixtureGame.gold),total:15},...overrides};const body=document.querySelector('#dialogBody');body.innerHTML=MareHierarchyUI.render({game:fixtureGame,view});MareUI.upgrade(body);};renderHierarchyFixture();
 </script></body></html>`;
 const mime={'.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const missing=[];
@@ -58,7 +58,7 @@ async function geometry(page){return page.evaluate(()=>{
   await page.evaluate(()=>renderHierarchyFixture());
   assert(await page.locator('[data-hierarchy-promote]').isDisabled(),'Only 4 of 15 required eligible coins cannot authorize a promotion');
   assert.equal(await page.locator('.hierarchy-wallet-progress').innerText(),'4 / 15');
-  await page.evaluate(()=>renderHierarchyFixture({promotion:{...MareHierarchy.next(5,170,15),total:15}}));
+  await page.evaluate(()=>renderHierarchyFixture({promotion:{...MareHierarchy.next(5,170,15,fixtureGame.gold),total:15}}));
   assert(await page.locator('[data-hierarchy-promote]').isEnabled(),'Authoritative ready state keeps the existing promotion action available');
   const original=await page.evaluate(()=>JSON.stringify(fixtureGame));
   for(const faction of ['pirate','marine','revolutionary','government']){

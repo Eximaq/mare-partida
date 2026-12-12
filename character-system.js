@@ -2,6 +2,7 @@
 /* Character balance and point accounting, shared by combat, previews and saves. */
 (() => {
   const R=globalThis.MareAttributeRules||(typeof require==='function'?require('./attribute-rules.js'):null);
+  const B=globalThis.MareBerryCosts||(typeof require==='function'?require('./berry-costs.js'):null);
   const attributes={
     strength:{name:'Força',short:'FOR',description:'Dano físico, principalmente em golpes corpo a corpo.'},
     dexterity:{name:'Destreza',short:'DES',description:'Velocidade de ataque, precisão, esquiva, crítico e redução de recarga de habilidades de dano.'},
@@ -30,8 +31,10 @@
     if(keys.some(k=>!Number.isSafeInteger(draft?.[k])||draft[k]<0))return false;
     const normalized=migrate(g),cost=spent(draft);
     if(cost<=0||cost>normalized.attributePoints)return false;
+    let goldCost;try{goldCost=B.attributeRange(spent(normalized.attributes),cost);}catch{return false;}
+    if(!Number.isSafeInteger(g.gold)||g.gold<goldCost)return false;
     g.attributes=Object.fromEntries(keys.map(k=>[k,normalized.attributes[k]+draft[k]]));
-    g.attributeVersion=2;g.attributePoints=normalized.attributePoints-cost;return true;
+    g.gold-=goldCost;g.attributeVersion=2;g.attributePoints=normalized.attributePoints-cost;return true;
   }
   const roles={
     sword:{role:'DPS físico',primary:'strength',secondary:'dexterity',physical:[1.6,.45,0],huntSpeed:126},

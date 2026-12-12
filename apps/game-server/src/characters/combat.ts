@@ -2,6 +2,7 @@ import {enterPilotWorld,requirePilotReach} from './world.js';
 import {awardCombatDrop} from "./inventory.js";
 import { randomInt } from "node:crypto";
 import type { PoolClient } from "pg";
+import {issueBerry} from './berry-economy.js';
 import { combatSnapshotSchema, type CharacterState, type Fighter } from "@mare/shared";
 import {readFighter} from "./fighter.js";
 import { advanceLevel } from "./progression.js";
@@ -89,10 +90,11 @@ export async function mutateCombat(client:PoolClient,id:string,requestId:string,
       next_attack_at=clock_timestamp()+$7::int*interval '1 millisecond',last_request_id=$5,closed_at=CASE WHEN $4='lost' THEN clock_timestamp() END
       WHERE character_id=$1 AND encounter_id=$6`,[id,round.playerHp,round.enemyHp,round.status,requestId,combat.encounterId,combat.fighter?.cooldownMs??2000]);
   } else {
-    await client.query(`INSERT INTO mare_game.combat_rewards(character_id,request_id,version_before,experience_before,gold_before,encounter_id)
-      VALUES($1,$2,$3,$4,$5,$6)`,[id,requestId,state.version,state.experience,state.gold,combat.encounterId]);
-    const credited=await client.query(`UPDATE mare_game.character_progression SET experience=experience+$4,gold=gold+12
-      WHERE character_id=$1 AND experience=$2 AND gold=$3 RETURNING character_id`,[id,state.experience,state.gold,(await boostXp(client,id,30n)).toString()]);
+    const berry=await issueBerry(client,id,requestId,'combat.claim',12,{kill:true,capKey:combat.encounterId!});
+    await client.query(`INSERT INTO mare_game.combat_rewards(character_id,request_id,version_before,experience_before,gold_before,encounter_id${berry.enabled?',berry_awarded':''})
+      VALUES($1,$2,$3,$4,$5,$6${berry.enabled?',$7':''})`,[id,requestId,state.version,state.experience,state.gold,combat.encounterId,...(berry.enabled?[berry.amount.toString()]:[])]);
+    const credited=await client.query(`UPDATE mare_game.character_progression SET experience=experience+$4,gold=gold+$5
+      WHERE character_id=$1 AND experience=$2 AND gold=$3 RETURNING character_id`,[id,state.experience,state.gold,(await boostXp(client,id,30n)).toString(),berry.amount.toString()]);
     if(!credited.rowCount) throw new AuthFault(409,"state_version_conflict");
     await advanceLevel(client,id,requestId,state);
     await awardCombatDrop(client,id,requestId,state.version,combat.encounterId!);
