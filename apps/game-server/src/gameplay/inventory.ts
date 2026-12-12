@@ -683,6 +683,8 @@ export async function mutateOriginalInventory(
       if (BigInt(state.gold) > BigInt(Number.MAX_SAFE_INTEGER))
         throw new AuthFault(409, "original_currency_limit");
       const operation=input.payload.operation;
+      const reserved=await reservedInventoryItems(client,id);
+      if('itemId' in operation && reserved.has(operation.itemId))throw new AuthFault(409,"trade_item_reserved");
       if(operation.type==="dismantle"||operation.type==="fuseEquipment")await assertEquipmentTransferReady(client,id,operation.itemIds);
       if(operation.type==="transfer")await assertEquipmentTransferReady(client,id,[operation.itemId,operation.targetItemId]);
       const result = forge.execute(
@@ -690,7 +692,7 @@ export async function mutateOriginalInventory(
           ...i,
           gold: Number(state.gold),
           characterId:id,level:state.level,
-          reservedItemIds:[...await reservedInventoryItems(client,id)],
+          reservedItemIds:[...reserved],
           classId: (
             await client.query(
               "SELECT class_id FROM mare_game.characters WHERE id=$1",

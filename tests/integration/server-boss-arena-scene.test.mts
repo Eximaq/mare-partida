@@ -75,6 +75,9 @@ test('boss arena migration preserves dungeon victories, claims and other maps wh
  const before=await progression(f.pool),oldRows=await rows(f.pool,'character_world');
  // Migration 0118 adds empty storage without changing any prior inventory field.
  for(const row of before.game_inventory)row.warehouse=[];
+ // Existing reward mail predates the optional journal link introduced in 0083.
+ for(const row of before.social_mail)row.journal_update_id=null;
+ for(const row of before.character_progression)Object.assign(row,{drop_boost_until:null,xp_boost_percent:100});
  await applyMigrations(f.pool);
  const afterRows=await rows(f.pool,'character_world');
  for(const old of oldRows){
@@ -137,6 +140,7 @@ test('private rehearsal migration keeps shared boss health and restores compatib
  }
  const economic=await progression(f.pool);
  for(const row of economic.game_inventory)row.warehouse=[];
+ for(const row of economic.character_progression)Object.assign(row,{drop_boost_until:null,xp_boost_percent:100});
  await applyMigrations(f.pool);
  for(const [i,a] of people.entries()){
   const row=(await f.pool.query('SELECT * FROM mare_game.weekly_boss_events WHERE id=$1',[events[i].id])).rows[0],boss=row.simulation.mobs[0],before=events[i];
