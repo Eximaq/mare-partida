@@ -87,9 +87,11 @@ with sync_playwright() as p:
             page.screenshot(path=str(OUT / f'chat-{width}.png'))
             page.keyboard.press('l')
         if height<500:
-            page.locator('#journeyToggle').click()
+            launcher=page.locator('#journeyToggle')
+            if launcher.get_attribute('aria-expanded')!='true':launcher.click()
             page.clock.run_for(100)
-            assert page.locator('.journey-content').is_visible(), 'landscape diary must expand'
+            expect(launcher).to_have_attribute('aria-expanded','true')
+            expect(page.locator('#floatingExpedition.hud-open')).to_be_visible()
             results.append(check_layout(page,'landscape-diary-expanded'))
             page.locator('#floatingExpedition [data-close-window]').click()
     # Presentation fixture: simultaneous third skill, transformation and Haki.
