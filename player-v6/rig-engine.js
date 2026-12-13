@@ -42,10 +42,11 @@
    this.frameOrigin=[160,64];this.width+=this.frameOrigin[0]*2;this.height+=this.frameOrigin[1]*2;
    this.partCache=new Map();this.partCachePixels=0;this.partCachePixelLimit=options.partCachePixelLimit??options.cachePixelLimit??16*1024*1024;
    this.rigSkeletons={south:skeletonFrom(manifest,'south'),east:skeletonFrom(manifest,'east'),north:skeletonFrom(manifest,'north')};
+   this.motionManifest=manifest.rig?.skeletons?manifest:{...manifest,rig:{...manifest.rig,skeletons:Object.fromEntries(Object.entries(this.rigSkeletons).map(([view,bones])=>[view,{bones}]))}};
   }
   getFrameAnchor(name='ground'){const p=this.manifest.anchors?.[name]||[this.bindFrame.width/2,this.manifest.rig?.skeletons?.south?.groundY||858];return[p[0]+this.frameOrigin[0],p[1]+this.frameOrigin[1]];}
   normalizeState(state={}){const s=super.normalizeState(state);s.action=Motion.resolve(s.action);s.classId=Motion.classes?.[state.classId]?state.classId:'sword';return s;}
-  _motionContext(state={}){const slot=this.slotMap.get('weapon'),weapon=slot?this.optionFor(slot,state).option:null;return Motion.context({classId:state.classId,weaponFamily:weapon?.weaponFamily,gripMode:weapon?.gripMode,carryAimByView:weapon?.carryAimByView,fireAimByView:weapon?.fireAimByView,carryAimByHand:weapon?.carryAimByHand,fireAimByHand:weapon?.fireAimByHand,supportHandPolicy:weapon?.supportHandPolicy});}
+  _motionContext(state={}){const slot=this.slotMap.get('weapon'),weapon=slot?this.optionFor(slot,state).option:null;return Motion.context({classId:state.classId,weaponFamily:weapon?.weaponFamily,gripMode:weapon?.gripMode,carryAimByView:weapon?.carryAimByView,fireAimByView:weapon?.fireAimByView,carryAimByHand:weapon?.carryAimByHand,fireAimByHand:weapon?.fireAimByHand,supportHandPolicy:weapon?.supportHandPolicy,anatomyRevision:state.anatomyRevision,rigManifest:this.motionManifest,weaponGeometry:this._weaponGeometry(state,state.view==='west'?'east':(state.view||'south'))});}
   getActions(state={}){return Motion.actionsForClass(this._motionContext(this.normalizeState(state))).map(clone);}
   getActionMeta(id,state={}){const a=Motion.meta(id,this._motionContext(this.normalizeState(state)));return a?clone(a):null;}
   getDirections(){return ['south','east','north','west'];}
@@ -116,12 +117,30 @@
    }
    return result;
   }
+  _applyDaggerGrip(pose,state,geometry,skeleton){
+   if(state.anatomyRevision!=='v7'||state.view!=='south'||geometry?.family!=='dagger')return pose;
+   const weaponTransforms={...pose.weaponTransforms},weaponGripRotation={};
+   for(const [side,g]of Object.entries(geometry.hands||{})){
+    const bone='hand'+side,hand=pose.transforms[bone],rest=skeleton[bone]?.position;
+    if(!hand||!rest)continue;
+    const anchor=[rest[0]+g.offset[0],rest[1]+g.offset[1]],palm=point(hand,anchor);
+    // Only the requested south view needs the reverse grip. Other directions
+    // retain their approved orientation, including west's mirrored east art.
+    // Reverse the blade around the existing palm socket, not around the wrist
+    // or artwork centre. The hand and its animation remain exactly unchanged.
+    // A fixed half-turn also preserves the corrected short dagger trajectories.
+    const halfTurn=[-1,0,0,-1,2*palm[0],2*palm[1]];
+    weaponTransforms[side]=mul(halfTurn,weaponTransforms[side]||hand);
+    weaponGripRotation[side]=180;
+   }
+   return {...pose,weaponTransforms,weaponGripRotation};
+  }
   _pose(state){
    const view=state.view==='west'?'east':state.view,skeleton=this.rigSkeletons[view]||this.rigSkeletons.south;
    const geometry=this._weaponGeometry(state,view),options={allSkeletons:this.rigSkeletons,weapon:geometry,elevationDegrees:this.manifest.rig?.projection?.elevationDegrees??20},transition=state.transition;
    const motion=Motion.sample(state.action,this._time(state),view,this._motionContext(state)),to=ProjectedPose.pose(skeleton,motion,state.view,options);
-   if(!transition?.from)return to;
-   const duration=Math.max(1,Number(transition.durationMs)||160),elapsed=Math.max(0,Number(transition.elapsedMs)||0);if(elapsed>=duration)return to;
+   if(!transition?.from)return this._applyDaggerGrip(to,state,geometry,skeleton);
+   const duration=Math.max(1,Number(transition.durationMs)||160),elapsed=Math.max(0,Number(transition.elapsedMs)||0);if(elapsed>=duration)return this._applyDaggerGrip(to,state,geometry,skeleton);
    const prior=this.normalizeState({...state,...transition.from,transition:null}),fromMotion=Motion.sample(prior.action,this._time(prior)+elapsed,view,this._motionContext(prior));
    const from=ProjectedPose.pose(skeleton,fromMotion,state.view,{...options,weapon:this._weaponGeometry(prior,view)}),u=clamp(elapsed/duration,0,1),t=u*u*(3-2*u),mix=(x,y)=>x+(y-x)*t;
    // Blend complete solved poses, not discrete IK mode strings. Switching from
@@ -155,7 +174,7 @@
    }
    result.root={x:mix(from.root.x,to.root.x),y:mix(from.root.y,to.root.y)};
    if(to.supportMetric&&geometry?.hands.R?.supportOffset){const rest=skeleton.handR.position,g=geometry.hands.R,lp=geometry.hands.L?.offset||(view==='north'?[-8.36,31.16]:view==='east'?[5.32,28.12]:[-3.8,30.4]),target=point(result.transforms.handR,[rest[0]+g.supportOffset[0],rest[1]+g.supportOffset[1]]),leftRest=skeleton.handL.position,actual=point(result.transforms.handL,[leftRest[0]+lp[0],leftRest[1]+lp[1]]);result.supportMetric={...to.supportMetric,target,actual,error:Math.hypot(actual[0]-target[0],actual[1]-target[1]),mix:to.supportMetric.mix*t};}
-   return result;
+   return this._applyDaggerGrip(result,state,geometry,skeleton);
   }
   _sortFitLayers(plan){
    const pose=plan.pose;if(!pose)return plan;
@@ -404,7 +423,7 @@
    const a=Motion.meta(plan.state.action,this._motionContext(plan.state)),geometry=this._weaponGeometry(plan.state,plan.pose.sourceView),weaponGrips={};
    for(const [side,g]of Object.entries(geometry?.hands||{})){const bone='hand'+side,rest=this.rigSkeletons[plan.pose.sourceView][bone].position,palm=point(mirror,point(plan.pose.transforms[bone],[rest[0]+g.offset[0],rest[1]+g.offset[1]])),grip=drawn.find(l=>l.slot==='weapon'&&l.bone===bone)?.sourceGrip;weaponGrips[side]={wrist:point(mirror,plan.pose.joints[bone]),palm,grip:grip||null,error:grip?Math.hypot(grip[0]-palm[0],grip[1]-palm[1]):null,method:'rendered-sourceAnchor versus posed-hand-palm'};}
    const supportGrip=plan.pose.supportMetric?{...plan.pose.supportMetric,target:point(mirror,plan.pose.supportMetric.target),actual:point(mirror,plan.pose.supportMetric.actual)}:null;
-   return{ok:!plan.diagnostics.length,diagnostics:plan.diagnostics,warnings:plan.warnings,hidden:plan.hidden,hiddenBodyBones:plan.hiddenBodyBones,drawn,coverage:plan.coverage,state:plan.state,frameOrigin:this.frameOrigin.slice(),frameAnchor:this.getFrameAnchor(),bindFrame:{...this.bindFrame},animation:{id:a.id,kind:a.kind,classId:a.classId,weaponFamily:a.weaponFamily,durationMs:a.durationMs,timeMs:plan.pose.timeMs,phase:plan.pose.phase,phaseLabel:plan.pose.phaseLabel,frame:Math.min(a.frameCount-1,Math.floor(plan.pose.phase*a.frameCount)),method:plan.pose.method,contact:plan.pose.contact,effect:weaponEffects.some(e=>e.active)?'muzzle-flash':plan.pose.effect,muzzleFlashes:weaponEffects,handPose:plan.pose.handPose,handPoses:plan.pose.handPoses,transitionWeight:plan.pose.transitionWeight??1},joints:plan.pose.joints,frameJoints:Object.fromEntries(Object.entries(plan.pose.joints).map(([k,v])=>[k,point(mirror,v)])),depths:plan.pose.depths,boneScales:plan.pose.boneScales,legMetrics:plan.pose.legMetrics,armMetrics:plan.pose.armMetrics,weaponGrips,supportGrip,jointBridges:plan.jointBridges||0};
+   return{ok:!plan.diagnostics.length,diagnostics:plan.diagnostics,warnings:plan.warnings,hidden:plan.hidden,hiddenBodyBones:plan.hiddenBodyBones,drawn,coverage:plan.coverage,state:plan.state,frameOrigin:this.frameOrigin.slice(),frameAnchor:this.getFrameAnchor(),bindFrame:{...this.bindFrame},animation:{id:a.id,kind:a.kind,classId:a.classId,weaponFamily:a.weaponFamily,durationMs:a.durationMs,timeMs:plan.pose.timeMs,phase:plan.pose.phase,phaseLabel:plan.pose.phaseLabel,frame:Math.min(a.frameCount-1,Math.floor(plan.pose.phase*a.frameCount)),method:plan.pose.method,contact:plan.pose.contact,effect:weaponEffects.some(e=>e.active)?'muzzle-flash':plan.pose.effect,muzzleFlashes:weaponEffects,handPose:plan.pose.handPose,handPoses:plan.pose.handPoses,transitionWeight:plan.pose.transitionWeight??1},joints:plan.pose.joints,boneRotations:{...plan.pose.rotations},frameJoints:Object.fromEntries(Object.entries(plan.pose.joints).map(([k,v])=>[k,point(mirror,v)])),depths:plan.pose.depths,boneScales:plan.pose.boneScales,legMetrics:plan.pose.legMetrics,armMetrics:plan.pose.armMetrics,weaponGrips,supportGrip,jointBridges:plan.jointBridges||0};
   }
   exportConfiguration(input={}){const config=super.exportConfiguration(input);config.animationMethod='directional-refinement-v6';config.cosmeticEffects={muzzleFlash:input.showMuzzleFlash!==false,projectileSpawned:false};config.classId=this.normalizeState(input).classId;config.actions=this.getActions(input);config.bindFrame={...this.bindFrame};config.frameOrigin=this.frameOrigin.slice();config.frameAnchor=this.getFrameAnchor();return config;}
   clearCache(){super.clearCache();if(this.partCache)this.partCache.clear();this.partCachePixels=0;}

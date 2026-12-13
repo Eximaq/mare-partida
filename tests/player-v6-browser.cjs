@@ -23,6 +23,25 @@ const hook=`window.__v6BrowserQA={
     let pixels=0;for(let i=3;i<rgba.length;i+=4)if(rgba[i])pixels++;
     return{drawn,pixels,png:c.toDataURL(),pose:lobby96.snapshot().lastPose};
   },
+  async sampleV7({classId,action,direction,progress=.4,equipped=true,profile='desktop'}){
+    const visual=this.v7Visual??=MarePlayerVisual.create({profile});await visual.ready;
+    const weapon={sword:0,brawler:2,gunner:4,rogue:12,cyborg:15,strategist:17,healer:31}[classId];
+    const actor={id:'v7-browser-'+classId+'-'+equipped,classId,hp:100,zoanTransformed:false,
+      appearance96:{...game.appearance96},equipment:equipped?
+        {weapon:{def:weapon},coat:{def:6},legs:{def:21},boots:{def:8},gloves:{def:25}}:{}};
+    const options={action,direction,progress,time:progress*1.44,x:320,y:280,scale:1.5,consumer:'shared-lobby'};
+    const prepared=await visual.prepareVisual(actor,options);
+    const c=document.createElement('canvas');c.width=640;c.height=400;
+    const drawn=visual.drawPeer(c.getContext('2d'),actor,options),snapshot=visual.snapshot();
+    const rgba=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+    let pixels=0,left=c.width,top=c.height,right=-1,bottom=-1;
+    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(rgba[(y*c.width+x)*4+3]){
+      pixels++;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=y;
+    }
+    return{prepared,drawn,pixels,bounds:[left,top,right,bottom],png:c.toDataURL(),
+      pose:snapshot.lastPose,runtime:snapshot.runtime.last,errors:snapshot.errors,
+      deathDuration:visual.actionDuration(actor,{action:'death'})};
+  },
   social(){const c=document.createElement('canvas');c.id='v6SocialProbe';
     c.width=96;c.height=96;document.body.append(c);drawContactPortrait(c,game);return c.id;},
   refreshSocial(){return drawContactPortrait(document.getElementById('v6SocialProbe'),game);}
@@ -92,6 +111,7 @@ async function captureCanvas(page,selector,name){
       await page.waitForFunction(()=>window.__v6BrowserQA&&window.__mareDiagnostics().lobby96.state==='ready');
       surface.release=await page.evaluate(()=>window.MarePlayerV6Release);
       assert.match(surface.release.revision,/^player-v6-[a-f0-9]+$/);
+      assert.equal(surface.release.visualRevision,'v7');
       await page.locator('#characterName').fill('V6 '+name);
       await page.locator('#nextToClass').click();
       await page.locator('#nextToAppearance').click();
@@ -146,6 +166,45 @@ async function captureCanvas(page,selector,name){
         if(action==='death'&&direction==='south')await fs.writeFile(path.join(output,name+'-world-death.png'),Buffer.from(sample.png.split(',')[1],'base64'));
         delete sample.png;surface.worldFrames.push({action,direction,...sample});
       }
+      // Exercise the published V7 facade with real sources in both image LODs.
+      // Actors here are isolated fixtures: the created character/save is never edited.
+      surface.v7Frames=[];
+      for(const classId of ['sword','brawler','gunner','rogue','cyborg','strategist','healer']){
+        for(const direction of ['south','north','east','west']){
+          const skills=[];
+          for(const action of ['skill-1','skill-2','dodge']){
+            const sample=await page.evaluate(input=>__v6BrowserQA.sampleV7(input),{classId,action,direction,profile:name});
+            assert.equal(sample.prepared,true,classId+' '+action+' '+direction+' preparation');
+            assert.equal(sample.drawn,true,classId+' '+action+' '+direction+' paint');
+            assert.equal(sample.runtime.state,'rendered');
+            assert.equal(sample.runtime.action,action==='dodge'?'dodge':'skill');
+            assert.equal(sample.runtime.anatomyRevision,'v7');
+            assert.equal(sample.runtime.animationId,action==='dodge'?'dodge_'+classId:'skill_'+classId+'_'+(Number(action.slice(-1))-1));
+            assert.equal(sample.runtime.direction,direction);assert.ok(sample.pixels>100);
+            assert.deepEqual(sample.errors,[]);assert.equal(sample.deathDuration,1.44);
+            assert.ok(sample.bounds[0]>0&&sample.bounds[1]>0&&sample.bounds[2]<639&&sample.bounds[3]<399,'V7 frame cannot clip');
+            if(action!=='dodge')skills.push(sample.png);
+            if(classId==='rogue'&&action!=='dodge')await fs.writeFile(path.join(output,name+'-v7-rogue-'+action+'-'+direction+'.png'),Buffer.from(sample.png.split(',')[1],'base64'));
+            delete sample.png;surface.v7Frames.push({classId,action,direction,...sample});
+          }
+          assert.notEqual(skills[0],skills[1],classId+' must keep distinct skill gestures in '+direction);
+        }
+      }
+      for(const equipped of [false,true])for(const direction of ['south','north','east','west']){
+        const stages=[];
+        for(const progress of [0,.5,1]){
+          const sample=await page.evaluate(input=>__v6BrowserQA.sampleV7(input),{classId:'rogue',action:'death',direction,progress,equipped,profile:name});
+          assert.equal(sample.prepared,true);assert.equal(sample.drawn,true);assert.equal(sample.runtime.action,'death');
+          assert.equal(sample.runtime.animationId,'death');assert.equal(sample.runtime.durationMs,1440);
+          assert.equal(sample.runtime.phase,progress);assert.ok(sample.pixels>100);assert.deepEqual(sample.errors,[]);
+          assert.ok(sample.bounds[0]>0&&sample.bounds[1]>0&&sample.bounds[2]<639&&sample.bounds[3]<399,'death must fit the foot-anchored consumer');
+          if(progress===1)assert.ok(sample.bounds[2]-sample.bounds[0]>sample.bounds[3]-sample.bounds[1],'the terminal pose must lie down');
+          stages.push(sample.png);
+          if(direction==='south')await fs.writeFile(path.join(output,name+'-v7-death-'+(equipped?'equipped':'base')+'-'+progress+'.png'),Buffer.from(sample.png.split(',')[1],'base64'));
+          delete sample.png;surface.v7Frames.push({classId:'rogue',action:'death',direction,progress,equipped,...sample});
+        }
+        assert.equal(new Set(stages).size,3,'death must articulate through three visibly different stages');
+      }
       surface.diagnostics=await page.evaluate(()=>__mareDiagnostics().lobby96);
       assert.equal(surface.diagnostics.runtime.state,'ready');
       assert.deepEqual(surface.diagnostics.errors,[]);
@@ -158,7 +217,7 @@ async function captureCanvas(page,selector,name){
     }
     report.status='passed';
     await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2));
-    console.log(JSON.stringify({status:report.status,browser:report.browser,surfaces:report.surfaces.map(s=>({name:s.name,creation:s.creation.length,worldFrames:s.worldFrames.length,missingUnrelated:s.missing.length})),output}));
+    console.log(JSON.stringify({status:report.status,browser:report.browser,surfaces:report.surfaces.map(s=>({name:s.name,creation:s.creation.length,worldFrames:s.worldFrames.length,v7Frames:s.v7Frames.length,missingUnrelated:s.missing.length})),output}));
   }catch(error){
     report.status='failed';report.error=error.stack;
     if(page){await page.screenshot({path:path.join(output,'failure.png'),fullPage:true}).catch(()=>{});

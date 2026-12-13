@@ -1,4 +1,4 @@
-name: Personagem V6 — aparência completa e regressão visual
+name: Personagem V7 — aparência completa e regressão visual
 on:
   pull_request:
     branches: [main]
@@ -23,6 +23,8 @@ on:
       - 'index.html'
       - 'ui-preview.html'
       - 'tests/player-v6*'
+      - 'tests/player-v7*'
+      - 'tests/player_v6_pages_test.py'
       - 'tests/current-player*'
       - 'tests/character-*'
       - 'tests/visual-completo*'
@@ -59,7 +61,7 @@ jobs:
           python-version: '3.13'
       - run: npm ci --ignore-scripts
       - name: Matriz real de classes, equipamentos, cores, direções, skins e consumidores
-        run: npm run test:player-v6
+        run: npm run test:player-v7
       - name: Identidade persistida e fechamento íntegro dos três perfis de imagem
         run: |
           node --import tsx --test tests/foundation/profile-v6-hair.test.mts

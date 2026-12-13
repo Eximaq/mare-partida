@@ -5430,13 +5430,16 @@
   function drawRuin(x,y){px(ctx,x-10,y-18,23,24,'#52635c');px(ctx,x-12,y-25,27,9,'#859385');px(ctx,x-8,y-19,5,25,'#98a18a');px(ctx,x+8,y-19,5,25,'#3e594d');px(ctx,x-18,y+6,39,9,'#53695e');}
   function drawPaperDoll(c,x,y,action,direction,time,scale=null,progress=null,timing=null,worldView=false,mapSilhouette=false){
     const unarmed=!!fruitPunchPose(),canShowSkill=!['hurt','death'].includes(action);let skillIndex=null;
-    if((worldView||mapSilhouette)&&MareVisualCompletoRenderer.equipped(game)){
-      const classVisual=['visual_completo_luffy','visual_completo_coby'].includes(MareVisualCompletoRenderer.skinId?.(game));
+    if(worldView||mapSilhouette){
+      const full=MareVisualCompletoRenderer.equipped(game);
+      const classVisual=!full||['visual_completo_luffy','visual_completo_coby'].includes(MareVisualCompletoRenderer.skinId?.(game));
       const visualClock=world.hero.combat?.locked()?world.hero.combat:session.basicAttack?.clock?.locked()?session.basicAttack:null;
       const visualClip=visualClock?.visualClip;
-      if(action==='hurt'){const reaction=MareSpriteCombatV2.hurtProgress(world.hero,world.time);action=reaction===null?'idle':'hurt';progress=reaction??0;}
-      else if(!classVisual&&!unarmed&&timing?.locked&&visualClip&&!['hurt','death'].includes(action))action=visualClip;
-      else if(!timing?.locked&&!session.fruitAction&&game.hp>0&&!session.zoanTransition?.effect){const reaction=MareSpriteCombatV2.hurtProgress(world.hero,world.time);if(reaction!==null){action='hurt';progress=reaction;}}
+      if(full){
+        if(action==='hurt'){const reaction=MareSpriteCombatV2.hurtProgress(world.hero,world.time);action=reaction===null?'idle':'hurt';progress=reaction??0;}
+        else if(!classVisual&&!unarmed&&timing?.locked&&visualClip&&!['hurt','death'].includes(action))action=visualClip;
+        else if(!timing?.locked&&!session.fruitAction&&game.hp>0&&!session.zoanTransition?.effect){const reaction=MareSpriteCombatV2.hurtProgress(world.hero,world.time);if(reaction!==null){action='hurt';progress=reaction;}}
+      }
       if(classVisual){
         const self=session.classSkillPose;
         if(self&&((scene!=='hunt'&&!isOnlinePvpCombat())||self.area!==game.area||self.classId!==game.classId||world.time<self.started||world.time>=self.started+self.duration||game.hp<=0||unarmed||session.zoanTransition?.effect))session.classSkillPose=null;
@@ -5447,8 +5450,14 @@
             timing={action,locked:true,direction,elapsed:time,duration:presentation.duration,progress,hitFrameRatio:.5};
           }else if(timing?.locked&&visualClock?.visualClassId===game.classId&&(visualClock.visualSkillIndex===0||visualClock.visualSkillIndex===1)){
             skillIndex=visualClock.visualSkillIndex;direction=visualClock.visualDirection||direction;
+            if(!full)action='skill';
           }
         }
+      }
+      // The existing confirmed evasion timer owns this brief visual override.
+      // It does not pause the attack clock or move the collision body.
+      if(!full&&!unarmed&&game.hp>0&&!['hurt','death'].includes(action)&&!session.zoanTransition?.effect&&session.haki?.dodgeFX>0){
+        action='dodge';skillIndex=null;time=Math.max(0,.35-session.haki.dodgeFX);progress=Math.min(1,time/.35);timing=null;
       }
     }
     const options={scene,classId:game.classId,skillIndex,action:unarmed&&!['hurt','death'].includes(action)?'attack-unarmed':action,direction,time,progress,timing,x,y,scale,worldView,walkPhase:action==='walk'?lobby96.walkPose(world.hero).phase:undefined,weaponless:unarmed,freeHandPower:unarmed,consumer:mapSilhouette?'world-silhouette':worldView?'world':c.canvas.id||'preview'};
@@ -5543,6 +5552,7 @@
     const hero=world.hero,attack=hero.attackAnim>0&&(scene==='hunt'||isOnlinePvpCombat()),moving=hero.walking>0&&!betaEquipped();
     const zoan=game.zoanTransformed?equippedZoan():null;
     if(zoan)return drawUpdatedZoan(c,zoan,x,y,moving);
+    if(game.hp<=0)return drawPaperDoll(c,x,y,'death',hero.direction,world.time,null,null,null,c===ctx,mapSilhouette);
     const combat=classCombatController(),classPose=combat?.snapshot(),pose=fruitPunchPose()||(classPose?.locked?classPose:basicAttackPose()||classPose),requested=pose?.locked?pose.action:attack?'attack':moving?'walk':'idle';
     const gait=lobby96.walkPose(hero);
     const dollAction=requested==='walk'&&gait&&!gait.moving?'idle':requested,dollTime=dollAction==='walk'&&gait?gait.time:pose?.locked?pose.elapsed:world.time;
@@ -5952,15 +5962,16 @@
     ctx.save();if(isOnlinePvpCombat()&&peer.hp<=0)ctx.globalAlpha*=.35;ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(peer.x,peer.y,18,6,0,0,Math.PI*2);ctx.fill();
     const fruit=MareAkuma.byId(peer.fruitId),key=peer.zoanTransformed&&MareSpriteCombatV2.fruits[peer.fruitId],entry=key&&MareSpriteCombatV2Data[key];
     const clock=peer.attackTimeline?peer.sampledAttack:peer.attackPose,elapsed=clock?(clock.elapsed??(peer.visualServerNow+peer.hakiVisualAge*1000-clock.startedAt)/1000):null;
-    const classVisual=['visual_completo_luffy','visual_completo_coby'].includes(MareVisualCompletoRenderer.skinId?.(peer));
+    const full=MareVisualCompletoRenderer.equipped(peer),classVisual=!full||['visual_completo_luffy','visual_completo_coby'].includes(MareVisualCompletoRenderer.skinId?.(peer));
     const attacking=!(Number.isFinite(peer.hp)&&peer.hp<=0)&&(clock?elapsed>=0&&elapsed<clock.duration&&(!clock.self||classVisual):!peer.attackTimeline&&peer.action==='attack');
     const weaponless=attacking&&clock?.weaponless===true,direction=attacking&&clock?.direction||peer.direction;
+    const haki=MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),dodging=!full&&!entry&&!weaponless&&peer.hp>0&&haki?.dodgeFX>0;
     Object.assign(peer.gait,{x:peer.x,y:peer.y});
     const gait=lobby96.stepWalk(peer.gait,world.time,!attacking&&peer.moving,{context:scene+':'+mapKey()});
-    const action=attacking?(weaponless?'attack-unarmed':'attack'):gait.moving?'walk':'idle';
-    const time=attacking&&elapsed!=null?elapsed:action==='walk'?gait.time:world.time;
-    const progress=attacking&&clock?Math.min(.999,elapsed/clock.duration):null;
-    const skillIndex=attacking?clock?.skillIndex:null;
+    const action=dodging?'dodge':attacking?(weaponless?'attack-unarmed':'attack'):gait.moving?'walk':'idle';
+    const time=dodging?Math.max(0,.35-haki.dodgeFX):attacking&&elapsed!=null?elapsed:action==='walk'?gait.time:world.time;
+    const progress=dodging?Math.min(1,time/.35):attacking&&clock?Math.min(.999,elapsed/clock.duration):null;
+    const skillIndex=attacking&&!dodging?clock?.skillIndex:null;
     const skillClip=skillIndex==null?null:classVisual?'skill':peer.classId==='sword'&&MareVisualCompletoRenderer.equipped(peer)?({'Corte de Maré':'specialTide','Arco do Horizonte':'specialHorizon'})[classes.sword.skills[skillIndex]?.name]:null;
     const baseBody=(c,x,y)=>entry?drawPeerForm(c,x,y):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,walkPhase:action==='walk'?gait.phase:undefined,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,upcoming:peer.nextAttack,clipStartedAt:clock?.startedAt,x,y});
     const body=(c,x,y)=>globalThis.MarePeerFruitArt?MarePeerFruitArt.drawBody(c,peer.sampledFruit,peer,baseBody,x,y):baseBody(c,x,y);
@@ -5970,7 +5981,6 @@
         MareSpriteCombatV2.draw(c,key,x,y,{...visual,action:'idle',progress:null});
     }
     const hakiScale=entry?Math.max(.65,Math.min(2.5,(entry.world_header_height||entry.worldHeight*(entry.world_scale||1)||96)/96)):1;
-    const haki=MareHakiArt.presentation(peer.haki,peer.hakiVisualAge);
     MareHakiArt.drawBack(ctx,haki,peer,reducedFX,hakiScale,body);
     if(body(ctx,peer.x,peer.y)!==false)MareFruitBodyAura.draw(ctx,fruit?.id,peer.x,peer.y,world.time,hakiScale,body,{reduced:reducedFX});
     MareHakiArt.draw(ctx,haki,peer,world.time,reducedFX,null,hakiScale);
@@ -5988,8 +5998,8 @@
       const full=globalThis.MareVisualCompletoRenderer?.equipped(peer);
       const facing=MarePlayerVisual.directionOf(peer.world?.direction||peer.direction||'south');
       const directions=[facing,...['south','north','west','east'].filter(direction=>direction!==facing)];
-      const variants=[{action:'attack'},...(peer.fruitId?[{action:'attack-unarmed',weaponless:true}]:[])];
-      if(full)variants.push({action:'skill',skillIndex:0},{action:'skill',skillIndex:1});
+      const variants=[{action:'attack'},{action:'skill',skillIndex:0},{action:'skill',skillIndex:1},...(peer.fruitId?[{action:'attack-unarmed',weaponless:true}]:[])];
+      if(!full)variants.push({action:'dodge'},{action:'reload'});
       for(const variant of variants)for(const direction of directions){
         const options={...variant,direction,consumer:full?'shared-lobby':'world'};
         lobby96.requestWorldVisual(peer,options,{publish:false,peer:true});

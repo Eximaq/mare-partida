@@ -168,8 +168,11 @@
     function paintActor(actor,sample){
       if(options.drawActor)return options.drawActor(ctx,actor,sample)!==false;
       const player=actorPlayer(actor),pose=actor.pose,hero=actor.hero,form=formFor(actor);
-      const action=actorAction(actor);
-      const facing=direction(pose?.direction||hero.direction),progress=pose?.progress||0;
+      const dodge=actor.hp>0&&!actor.transformed&&!pose?.weaponless&&!root.MareVisualCompletoRenderer?.equipped?.(player)&&
+        sample.events.find(event=>event.type==='miss'&&(event.targetId||event.id)===actor.id&&event.ageMs<350);
+      const action=dodge?'dodge':actorAction(actor);
+      const facing=direction(pose?.direction||hero.direction),progress=dodge?dodge.ageMs/350:pose?.progress||0;
+      const deathDuration=action==='death'?(doll?.actionDuration?.(player,{action:'death',direction:facing})||.9):null;
       const next=battle.frames.find(f=>f.atMs>sample.elapsedMs&&f.atMs<=sample.elapsedMs+700&&f.actors.some(a=>a.id===actor.id&&a.pose));
       const upcoming=next?.actors.find(a=>a.id===actor.id)?.pose;
       const body=(context,x,y)=>{
@@ -182,10 +185,10 @@
         // A transformed actor must never flash a human fallback while loading.
         if(actor.transformed)return false;
         return !!doll?.drawPeer(context,player,{scene:'hunt',action,direction:facing,time:sample.elapsedMs/1000,
-          progress:action==='death'?actor.defeatProgress:pose?progress:null,
-          clipStartedAt:action==='death'?actor.defeatStartedAt:pose?.startedAt,
+          progress:action==='death'?(sample.complete?1:clamp((sample.elapsedMs-actor.defeatStartedAt)/(deathDuration*1000),0,1)):dodge||pose?progress:null,
+          clipStartedAt:action==='death'?actor.defeatStartedAt:dodge?dodge.atMs:pose?.startedAt,
           weaponless:pose?.weaponless,freeHandPower:pose?.weaponless,
-          skillIndex:pose?.skillIndex,classId:actor.classId,x,y,upcoming});
+          skillIndex:dodge?null:pose?.skillIndex,classId:actor.classId,x,y,upcoming});
       };
       ctx.save();
       if(actor.hp<=0)ctx.globalAlpha=.42;
@@ -378,6 +381,9 @@
                 freeHandPower:!!pose?.weaponless,...(pose?.skillIndex!=null?{skillIndex:pose.skillIndex}:{})};
               const key=[options.action,options.direction,options.weaponless,options.skillIndex??''].join(':');
               if(!clips.has(key))clips.set(key,options);
+              if(!pose?.weaponless&&!root.MareVisualCompletoRenderer?.equipped?.(player)&&frame.events?.some(event=>event.type==='miss'&&(event.targetId||event.id)===actor.id)){
+                const dodge={action:'dodge',direction:options.direction};clips.set('dodge:'+dodge.direction,dodge);
+              }
             }
             for(const clip of clips.values())preparations.push(async()=>{
               const prepared=await doll.prepareVisual?.(player,{...clip,consumer:'shared-lobby'});

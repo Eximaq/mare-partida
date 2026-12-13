@@ -1,4 +1,4 @@
-/* Approved V6 character presentation. Saved identity and combat clocks remain
+/* Approved V7 character presentation on the established V6 equipment runtime. Saved identity and combat clocks remain
  * owned by the game. All coordinates exposed to consumers use a foot anchor. */
 (function(root){
   'use strict';
@@ -10,7 +10,13 @@
   const LOD=node?require('./player-v6/lod.js'):root.KaizokuLOD;
   const Motion=node?require('./player-v6/timelines.js'):root.KaizokuTimelines;
   const ProjectedPose=node?require('./player-v6/pose-v3.js'):root.KaizokuProjectedPose;
+  const Expansion=node?require('./player-v6/motion-expansion.js'):root.KaizokuExpansion;
+  const BaseBodies=node?require('./player-v6/base-body-refinement.js'):root.KaizokuBaseBodies;
+  const Arms=node?require('./player-v6/v7-arm-motion.js'):root.KaizokuV7Arms;
+  const Proportions=node?require('./player-v6/v7-body-proportions.js'):root.KaizokuV7Proportions;
+  const Lifecycle=node?require('./player-v6/v7-lifecycle.js'):root.KaizokuV7Lifecycle;
   const FittedRig=Rig?.fitEnabled?Rig:Fit?.decorateRenderer(Rig,Base);
+  const PresentationRig=Lifecycle.decorateRenderer(Proportions.decorateRenderer(BaseBodies.decorateRenderer(FittedRig)));
   const manifests=new Map(),pools=new WeakMap();
   const WORLD_HEIGHT=105;
   const directions={front:'south',back:'north',left:'west',right:'east'};
@@ -18,16 +24,26 @@
   const actionIds={idle:'idle_sword_sabre',walk:'walk_sword_sabre',run:'run_sword_sabre',attack:'attack_sword_sabre',cast:'cast_palm_shared',hurt:'hurt_sword_sabre'};
   const itemId=item=>item==null?'none':String(item?.def??item);
   const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
-  const smooth=v=>{const t=clamp(v);return t*t*(3-2*t);};
 
   function actionFor(requested='idle',options={}){
-    if(['death','dead','dying'].includes(requested))return{action:actionIds.hurt,presentationAction:'death'};
+    if(['death','dead','dying'].includes(requested))return{action:'death',presentationAction:'death'};
     if(['hurt','hit','damage',actionIds.hurt].includes(requested))return{action:actionIds.hurt,presentationAction:'hurt'};
     if(options.weaponless||options.freeHandPower||['heal','castPalm','casting','channel'].includes(requested)||/^cast(?:[-_]|$)/.test(requested))return{action:actionIds.cast,presentationAction:'cast'};
-    if(['combat-idle','guard','reload','dodge'].includes(requested))return{action:actionIds.idle,presentationAction:'idle'};
+    const authored=Expansion?.getAction(requested);
+    if(authored)return{action:authored.id,presentationAction:authored.kind};
+    const classId=Object.hasOwn(Expansion?.classes||{},options.classId)?options.classId:'sword';
+    if(requested==='dodge')return{action:'dodge_'+classId,presentationAction:'dodge'};
+    if(requested==='reload')return{action:'reload',presentationAction:'reload'};
+    const alias=/^skill[-_]([12])$/.exec(requested),skillIndex=alias?Number(alias[1])-1:options.skillIndex;
+    if((skillIndex===0||skillIndex===1)&&/^(attack|skill)(?:[-_]|$)/.test(requested))return{action:`skill_${classId}_${skillIndex}`,presentationAction:'skill'};
+    if(['combat-idle','guard'].includes(requested))return{action:actionIds.idle,presentationAction:'idle'};
     if(/^(attack|skill|combo|special)(?:[-_]|$)/.test(requested))return{action:actionIds.attack,presentationAction:'attack'};
     for(const [kind,id]of Object.entries(actionIds))if(requested===kind||requested===id)return{action:id,presentationAction:kind};
     return{action:requested,presentationAction:requested};
+  }
+
+  function actionMeta(requested='idle',options={}){
+    return Motion.meta(actionFor(requested,options).action,Motion.context({...options,anatomyRevision:'v7'}));
   }
 
   function sampleClock(meta,options={}){
@@ -68,8 +84,8 @@
       if(color&&!color.preserveOriginal){palettes[group]=color.ramp.slice();colors[group]=color.ramp[Math.floor(color.ramp.length/2)];}
     }
     if(options.weaponless||options.freeHandPower)selection.weapon='none';
-    const pose=actionFor(options.action||'idle',options);
-    return{classId:player.classId||'sword',selection,appearance:{...look,gender:female?'feminino':'masculino'},colors,palettes,view:directions[options.direction]||options.direction||'south',...pose,frame:0,hideHeadgear:(player.preferences?.hideHeadgear??player.hideHeadgear)===true,cosmeticSelection:projected?.shown||chosen||null,showMuzzleFlash:options.showMuzzleFlash!==false};
+    const pose=actionFor(options.action||'idle',{...options,classId:player.classId});
+    return{classId:player.classId||'sword',anatomyRevision:'v7',selection,appearance:{...look,gender:female?'feminino':'masculino'},colors,palettes,view:directions[options.direction]||options.direction||'south',...pose,frame:0,hideHeadgear:(player.preferences?.hideHeadgear??player.hideHeadgear)===true,cosmeticSelection:projected?.shown||chosen||null,showMuzzleFlash:options.showMuzzleFlash!==false};
   }
 
   const makeCanvas=(w,h)=>{
@@ -102,18 +118,15 @@
     pool.decorationImages.set(file,image);
   }
   function decorateFrame({pool,canvas,report,state}){
-    const fall=state.presentationAction==='death'?smooth((clamp(state.timeMs/900)-.28)/.62):0;
-    if(fall&&!state.cosmeticUnfallen){
-      // Paint the same clothed receptor before the fall and rotate the whole
-      // result together. A screen-aligned hat/vest must never stay upright on
-      // a defeated actor. The gameplay clock and the reported pose stay intact.
+    if(report.deathFrameTransform&&!state.cosmeticUnfallen){
+      // Decorate the already articulated receptor before its global fall.
+      // The lifecycle supplies that exact transform once; no separate death
+      // clock or second rotation can detach cosmetics from the defeated body.
       const source=pool.deathDecorationScratch??=pool.createCanvas(canvas.width,canvas.height);
       const unfalled={...state,cosmeticUnfallen:true},sourceReport=pool.engine.render(source,unfalled);
       if(!sourceReport.ok)throw Error('V6 cosmetic death receptor unavailable');
       const decorated=decorateFrame({pool,canvas:source,report:sourceReport,state:unfalled});
-      const M=ProjectedPose.matrices,foot=pool.engine.getFrameAnchor('foot');
-      const angle=(['north','west'].includes(state.view)?-1:1)*83*fall*Math.PI/180;
-      const transform=M.multiply(M.translate(foot[0],foot[1]-28*fall),M.multiply(M.rotate(angle),M.translate(-foot[0],-foot[1])));
+      const M=ProjectedPose.matrices,transform=report.deathFrameTransform;
       const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();
       try{ctx.setTransform(...transform);ctx.drawImage(source,0,0);}finally{ctx.restore();}
       if(decorated.bounds){
@@ -134,7 +147,7 @@
     for(const [name,bone]of Object.entries(names)){
       const point=report.frameJoints[bone];if(point)pose[name]={x:point[0]/density,y:point[1]/density};
     }
-    const anchor=pool.engine.getFrameAnchor('foot'),info={density,pivot:{x:anchor[0],y:anchor[1]},pose};
+    const anchor=report.frameFootAnchor||pool.engine.getFrameAnchor('foot'),info={density,pivot:{x:anchor[0],y:anchor[1]},pose};
     const file=art.hatFile(record),image=file&&pool.decorationImages.get(file);
     let hairless=null;
     if(image&&state.selection.hair!=='none'){
@@ -143,8 +156,28 @@
       if(!result.ok)throw Error('V6 cosmetic hair receptor unavailable');
       hairless={canvas:bare,info};
     }
-    const result=art.compose({canvas,info},record,report.animation.frame,pool.createCanvas,null,image?{image,hairless}:null);
-    const passes=result.info.cosmeticPasses||[];
+    const articulatedHead=state.presentationAction==='death'&&record.cosmeticLayers.head&&report.frameJoints.head;
+    const bodyRecord=articulatedHead?{...record,cosmeticLayers:Object.fromEntries(Object.entries(record.cosmeticLayers).filter(([slot])=>slot!=='head'))}:record;
+    const result=art.compose({canvas,info},bodyRecord,report.animation.frame,pool.createCanvas,null,!articulatedHead&&image?{image,hairless}:null);
+    const passes=[...(result.info.cosmeticPasses||[])];
+    let headTransform=null;
+    if(articulatedHead){
+      // Head cosmetics live in the neck's local frame. Draw their original
+      // artwork once, then carry it with the same independent neck release
+      // as the face and hair before the lifecycle applies the whole fall.
+      const overlay=pool.headDecorationScratch??=pool.createCanvas(canvas.width,canvas.height);
+      if(overlay.width!==canvas.width)overlay.width=canvas.width;
+      if(overlay.height!==canvas.height)overlay.height=canvas.height;
+      overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height);
+      const headRecord={...record,cosmeticLayers:{head:record.cosmeticLayers.head}};
+      const head=art.compose({canvas:overlay,info},headRecord,report.animation.frame,pool.createCanvas,null,image?{image}:null);
+      const M=ProjectedPose.matrices,neck=report.frameJoints.head;
+      const angle=(report.boneRotations?.head||0)*(state.view==='west'?-1:1)*Math.PI/180;
+      headTransform=M.multiply(M.translate(...neck),M.multiply(M.rotate(angle),M.translate(-neck[0],-neck[1])));
+      const ctx=canvas.getContext('2d');ctx.save();
+      try{ctx.setTransform(...headTransform);ctx.drawImage(overlay,0,0);}finally{ctx.restore();}
+      passes.push(...(head.info.cosmeticPasses||[]));
+    }
     let bounds=null;
     if(passes.includes('head')){
       // A decoration may rise outside all of the base body's drawn layers.
@@ -162,6 +195,10 @@
         bounds=[imageBounds[0]+placement.x,imageBounds[1]+placement.y,imageBounds[2]+placement.x,imageBounds[3]+placement.y];
       }else if(neck)bounds=[neck[0]-76,neck[1]-156,neck[0]+76,neck[1]+20];
     }
+    if(bounds&&headTransform){
+      const [l,t,r,b]=bounds,points=[[l,t],[r,t],[r,b],[l,b]].map(p=>ProjectedPose.matrices.point(headTransform,p));
+      bounds=[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))];
+    }
     return{bounds,passes};
   }
   async function prepareDecorations(pool,state){
@@ -176,7 +213,7 @@
   }
   const decorationsReady=(pool,state)=>!decorationKey(state)||pool.decorations.has(decorationKey(state));
 
-  class RuntimeRig extends FittedRig{
+  class RuntimeRig extends PresentationRig{
     // The public renderer loads an entire wardrobe for its standalone editor.
     // The game explicitly prepares the selected sources instead.
     load(){return Promise.resolve({loaded:0,failed:[]});}
@@ -184,32 +221,10 @@
       const context=super._motionContext(state);
       return state.selection.weapon==='none'&&state.presentationAction==='attack'?Motion.context({...context,weaponFamily:'gauntlet',gripMode:'dual'}):context;
     }
-    _pose(state){
-      if(state.presentationAction!=='death')return super._pose(state);
-      const phase=clamp(state.timeMs/900),view=state.view==='west'?'east':state.view;
-      const skeleton=this.rigSkeletons[view],context=this._motionContext(state);
-      const motion=Motion.sample('hurt',smooth(phase/.22)*120,view,context);
-      const c=motion.controls,crouch=smooth((phase-.12)/.46),fall=smooth((phase-.28)/.62);
-      c.root.up-=.30*crouch;c.body.lean+=14*crouch;
-      for(const side of ['R','L']){c.arms[side].swing+=20*crouch;c.arms[side].elbow+=17*crouch;}
-      c.secondary.hair=0;c.v6JointContinuity=true;
-      const pose=ProjectedPose.pose(skeleton,{...motion,kind:'death',phase,timeMs:phase*900,durationMs:900,loop:false},state.view,{allSkeletons:this.rigSkeletons,weapon:this._weaponGeometry(state,view),elevationDegrees:this.manifest.rig?.projection?.elevationDegrees??20});
-      if(state.cosmeticUnfallen)return pose;
-      // Every fitted layer and socket receives the same final fall transform.
-      // The terminal pose holds indefinitely; the combat owner decides respawn.
-      const M=ProjectedPose.matrices,angle=(view==='north'?-1:1)*83*fall;
-      const foot=this.manifest.anchors?.foot||[this.bindFrame.width/2,858];
-      const transform=M.multiply(M.translate(foot[0],foot[1]-28*fall),M.multiply(M.rotate(angle*Math.PI/180),M.translate(-foot[0],-foot[1])));
-      for(const map of [pose.transforms,pose.weaponTransforms])for(const key of Object.keys(map))map[key]=M.multiply(transform,map[key]);
-      for(const map of [pose.joints,pose.projectedEnds])for(const key of Object.keys(map))map[key]=M.point(transform,map[key]);
-      for(const key of Object.keys(pose.rotations))pose.rotations[key]+=angle;
-      if(pose.supportMetric){pose.supportMetric.target=M.point(transform,pose.supportMetric.target);pose.supportMetric.actual=M.point(transform,pose.supportMetric.actual);}
-      pose.deathProgress=phase;pose.deathTerminal=phase===1;return pose;
-    }
   }
 
   function createPool(master,profile,options,assetBase){
-    const manifest=master.lods?.[profile]?LOD.prepare(master,profile):master;
+    const manifest=BaseBodies.prepareManifest(master,profile);
     const pixelLimit=options.cachePixelLimit??(profile==='desktop'?8*1024*1024:profile==='mobile'?3*1024*1024:1024*1024);
     const createCanvas=options.createCanvas||options.makeCanvas||makeCanvas;
     const engine=new RuntimeRig(manifest,{createCanvas,cachePixelLimit:manifest.runtime?.cachePixelLimit||pixelLimit});
@@ -256,7 +271,6 @@
   }
 
   function metaFor(pool,state){
-    if(state.presentationAction==='death')return{kind:'death',loop:false,durationMs:900,frameCount:48,contactPhases:[]};
     const meta=pool.engine.getActionMeta(state.action,state);
     if(!meta)throw Error('V6 action unavailable: '+state.presentationAction);
     return meta;
@@ -276,7 +290,7 @@
     const sampled={...state,timeMs:phase*meta.durationMs};
     const report=pool.engine.render(pool.scratch,sampled);
     if(!report.ok)throw Error(report.diagnostics.map(d=>d.message||d.code).join('; '));
-    if(state.presentationAction==='death')Object.assign(report.animation,{kind:'death',durationMs:900,phase,loop:false,terminal:phase===1});
+    if(state.presentationAction==='death')Object.assign(report.animation,{kind:'death',durationMs:meta.durationMs,phase,loop:false,terminal:phase===1});
     const boxes=report.drawn.map(d=>d.bounds).filter(Boolean);
     if(!boxes.length)throw Error('V6 produced an empty avatar.');
     if(decorationKey(state)){
@@ -291,7 +305,7 @@
     const width=Math.max(1,right-left),height=Math.max(1,bottom-top),worldScale=WORLD_HEIGHT/(pool.manifest.rig?.bodyHeight||630.04),factor=worldScale*density;
     const canvas=pool.createCanvas(Math.max(1,Math.ceil(width*factor)),Math.max(1,Math.ceil(height*factor)));
     const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(pool.scratch,left,top,width,height,0,0,canvas.width,canvas.height);
-    const frame={canvas,report,meta,phase,bounds:[left,top,width,height],anchor:pool.engine.getFrameAnchor('foot'),worldScale,key};
+    const frame={canvas,report,meta,phase,bounds:[left,top,width,height],anchor:report.frameFootAnchor||pool.engine.getFrameAnchor('foot'),worldScale,key};
     pool.renders++;pool.cache.set(key,frame);pool.pixels+=canvas.width*canvas.height;
     while(pool.pixels>pool.pixelLimit&&pool.cache.size>1){const oldest=pool.cache.keys().next().value,old=pool.cache.get(oldest);pool.pixels-=old.canvas.width*old.canvas.height;pool.cache.delete(oldest);}
     return frame;
@@ -374,7 +388,7 @@
         const s=resolve(player,o),sources=requiredSources(pool,s);
         if([...sources].some(id=>!pool.engine.images.has(id))||!decorationsReady(pool,s)){void prepare(player,o);const previous=held.get(player);last={state:'loading',consumer:o.consumer||'world'};return previous?paint(ctx,previous,o):false;}
         const frame=raster(pool,s,o),painted=paint(ctx,frame,o);
-        if(painted){held.set(player,frame);last={state:'rendered',renderer:'v6',action:s.presentationAction,direction:s.view,consumer:o.consumer||'world',frame:Math.min(frame.meta.frameCount-1,Math.floor(frame.phase*frame.meta.frameCount)),phase:frame.phase,profile,visualHeight:WORLD_HEIGHT,selection:{...s.selection},cosmeticPasses:frame.report.cosmeticPasses||[],warnings:frame.report.warnings||[]};}
+        if(painted){held.set(player,frame);last={state:'rendered',renderer:'v6',anatomyRevision:'v7',animationId:frame.report.animation.id,durationMs:frame.meta.durationMs,deathStage:frame.report.deathStage||null,terminal:!!frame.report.deathTerminal,frameAnchor:frame.anchor.slice(),action:s.presentationAction,direction:s.view,consumer:o.consumer||'world',frame:Math.min(frame.meta.frameCount-1,Math.floor(frame.phase*frame.meta.frameCount)),phase:frame.phase,profile,visualHeight:WORLD_HEIGHT,selection:{...s.selection},cosmeticPasses:frame.report.cosmeticPasses||[],warnings:frame.report.warnings||[]};}
         return painted;
       }catch(cause){error=cause.message;last={state:'failed',error,consumer:o.consumer||'world'};return false;}
     }
@@ -428,7 +442,7 @@
     return{active:true,get ready(){return ready;},prepare,prepareStablePose:prepare,draw,drawFittedAvatar,getActionMeta,canDraw,projectileOrigin,handles,snapshot,retry,height:()=>WORLD_HEIGHT};
   }
 
-  const api={projectState,actionFor,sampleClock,create,WORLD_HEIGHT};
+  const api={projectState,actionFor,actionMeta,sampleClock,create,WORLD_HEIGHT,DEATH_DURATION_MS:Lifecycle.deathMeta().durationMs};
   root.MarePlayerV6Runtime=api;
   if(node)module.exports=api;
 })(globalThis);

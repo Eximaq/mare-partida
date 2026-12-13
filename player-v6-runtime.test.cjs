@@ -24,8 +24,8 @@ test('presentation preserves item zero, empty slots and the saved female appeara
   assert.equal(JSON.stringify(player),before);
 });
 
-test('skill aliases share approved gestures while death and hurt keep priority over weaponless casts',()=>{
-  for(const [requested,want]of [['guard','idle_sword_sabre'],['combat-idle','idle_sword_sabre'],['reload','idle_sword_sabre'],['dodge','idle_sword_sabre'],['skill-1','attack_sword_sabre'],['skill-2','attack_sword_sabre'],['combo','attack_sword_sabre'],['heal','cast_palm_shared'],['castPalm','cast_palm_shared'],['death','hurt_sword_sabre']]){
+test('skill aliases select authored gestures while death and hurt keep priority over weaponless casts',()=>{
+  for(const [requested,want]of [['guard','idle_sword_sabre'],['combat-idle','idle_sword_sabre'],['reload','reload'],['dodge','dodge_sword'],['skill-1','skill_sword_0'],['skill-2','skill_sword_1'],['combo','attack_sword_sabre'],['heal','cast_palm_shared'],['castPalm','cast_palm_shared'],['death','death']]){
     assert.equal(Runtime.projectState({}, {action:requested}).action,want,requested);
   }
   const p={classId:'gunner',equipment:{weapon:{def:114},coat:{def:151}},preferences:{hideHeadgear:true}};

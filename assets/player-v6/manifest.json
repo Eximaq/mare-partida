@@ -458,6 +458,18 @@
       "width": 312,
       "height": 348,
       "sha256": "df25134ef775aea0ba8c3d9a2ed3cde794800780304f9c4b4c969d67eee9f596"
+    },
+    "baseMaleRefined": {
+      "url": "desktop/baseMaleRefined.f1ee23cc4675.webp",
+      "width": 1332,
+      "height": 666,
+      "sha256": "f1ee23cc467590fb9b1ad4920248d04ba71c3e61b2109f140b000de5e197b417"
+    },
+    "baseFemaleRefined": {
+      "url": "desktop/baseFemaleRefined.e1dd31b2669f.webp",
+      "width": 1332,
+      "height": 666,
+      "sha256": "e1dd31b2669fdf0162e2b3ecf39c5fa72e9cdd4c950327f612dcbedb7b89710e"
     }
   },
   "slots": [
@@ -267494,9 +267506,9 @@
       "format": "WebP",
       "lossless": true,
       "scale": 0.75,
-      "bytes": 16439300,
-      "pixels": 27101736,
-      "rgbaBytes": 108406944,
+      "bytes": 16751262,
+      "pixels": 28875960,
+      "rgbaBytes": 115503840,
       "sources": {
         "coatsSouth": {
           "url": "desktop/coatsSouth.e0f259e172d9.webp",
@@ -267905,6 +267917,18 @@
           "width": 312,
           "height": 348,
           "sha256": "df25134ef775aea0ba8c3d9a2ed3cde794800780304f9c4b4c969d67eee9f596"
+        },
+        "baseMaleRefined": {
+          "url": "desktop/baseMaleRefined.f1ee23cc4675.webp",
+          "width": 1332,
+          "height": 666,
+          "sha256": "f1ee23cc467590fb9b1ad4920248d04ba71c3e61b2109f140b000de5e197b417"
+        },
+        "baseFemaleRefined": {
+          "url": "desktop/baseFemaleRefined.e1dd31b2669f.webp",
+          "width": 1332,
+          "height": 666,
+          "sha256": "e1dd31b2669fdf0162e2b3ecf39c5fa72e9cdd4c950327f612dcbedb7b89710e"
         }
       },
       "actualScales": {
@@ -268179,6 +268203,14 @@
         "weaponHD128": [
           0.75,
           0.75
+        ],
+        "baseMaleRefined": [
+          0.75,
+          0.75
+        ],
+        "baseFemaleRefined": [
+          0.75,
+          0.75
         ]
       },
       "uniformScales": {
@@ -268249,20 +268281,20 @@
         "weaponHD125": 0.75,
         "weaponHD126": 0.75,
         "weaponHD127": 0.75,
-        "weaponHD128": 0.75
+        "weaponHD128": 0.75,
+        "baseMaleRefined": 0.75,
+        "baseFemaleRefined": 0.75
       },
-      "assetCount": 68,
-      "sourceByteReductionPercent": 53.539,
-      "rasterMemoryRatio": 0.568
+      "assetCount": 70
     },
     "mobile": {
       "label": "Mobile · resolução equilibrada",
       "format": "WebP",
       "lossless": true,
       "scale": 0.5,
-      "bytes": 8156154,
-      "pixels": 12045216,
-      "rgbaBytes": 48180864,
+      "bytes": 8444538,
+      "pixels": 12833760,
+      "rgbaBytes": 51335040,
       "sources": {
         "coatsSouth": {
           "url": "mobile/coatsSouth.8df8bb3e4dad.webp",
@@ -268671,6 +268703,18 @@
           "width": 208,
           "height": 232,
           "sha256": "eee8e79cca86000d8448d64abe2d7ee4cb6b91ef1e69dce9e4b4e62a6a31cf89"
+        },
+        "baseMaleRefined": {
+          "url": "mobile/baseMaleRefined.61bded40a90f.webp",
+          "width": 888,
+          "height": 444,
+          "sha256": "61bded40a90f72450a7e3832bc01ca8b52ad86de5b9ee132be4b0cf5e4be5b65"
+        },
+        "baseFemaleRefined": {
+          "url": "mobile/baseFemaleRefined.fee414c47b93.webp",
+          "width": 888,
+          "height": 444,
+          "sha256": "fee414c47b936060185d4b3236c7c90aadace2ba9815ca338b31a098fd4d0d6e"
         }
       },
       "actualScales": {
@@ -268945,6 +268989,14 @@
         "weaponHD128": [
           0.5,
           0.5
+        ],
+        "baseMaleRefined": [
+          0.5,
+          0.5
+        ],
+        "baseFemaleRefined": [
+          0.5,
+          0.5
         ]
       },
       "uniformScales": {
@@ -269015,20 +269067,20 @@
         "weaponHD125": 0.5,
         "weaponHD126": 0.5,
         "weaponHD127": 0.5,
-        "weaponHD128": 0.5
+        "weaponHD128": 0.5,
+        "baseMaleRefined": 0.5,
+        "baseFemaleRefined": 0.5
       },
-      "assetCount": 68,
-      "sourceByteReductionPercent": 76.949,
-      "rasterMemoryRatio": 0.252
+      "assetCount": 70
     },
     "economy": {
       "label": "Econômica · leitura leve",
       "format": "WebP",
       "lossless": true,
       "scale": 0.375,
-      "bytes": 4954688,
-      "pixels": 6775434,
-      "rgbaBytes": 27101736,
+      "bytes": 5143854,
+      "pixels": 7218990,
+      "rgbaBytes": 28875960,
       "sources": {
         "coatsSouth": {
           "url": "economy/coatsSouth.4ae78a352a55.webp",
@@ -269437,6 +269489,18 @@
           "width": 156,
           "height": 174,
           "sha256": "906b1d560e85852addd20d04697182210244628fea4a018b5319d7aa9a258c17"
+        },
+        "baseMaleRefined": {
+          "url": "economy/baseMaleRefined.dec3de06a077.webp",
+          "width": 666,
+          "height": 333,
+          "sha256": "dec3de06a0776b9c19c237766a87afb09860c1844890f7b2bc7ce83d000f0647"
+        },
+        "baseFemaleRefined": {
+          "url": "economy/baseFemaleRefined.80153f81e8e9.webp",
+          "width": 666,
+          "height": 333,
+          "sha256": "80153f81e8e93ec1e86a51b49fa485fb2d894f179042d103fa46fa8204bc5f0b"
         }
       },
       "actualScales": {
@@ -269711,6 +269775,14 @@
         "weaponHD128": [
           0.375,
           0.375
+        ],
+        "baseMaleRefined": [
+          0.375,
+          0.375
+        ],
+        "baseFemaleRefined": [
+          0.375,
+          0.375
         ]
       },
       "uniformScales": {
@@ -269781,11 +269853,11 @@
         "weaponHD125": 0.375,
         "weaponHD126": 0.375,
         "weaponHD127": 0.375,
-        "weaponHD128": 0.375
+        "weaponHD128": 0.375,
+        "baseMaleRefined": 0.375,
+        "baseFemaleRefined": 0.375
       },
-      "assetCount": 68,
-      "sourceByteReductionPercent": 85.997,
-      "rasterMemoryRatio": 0.142
+      "assetCount": 70
     }
   },
   "preservesSourcePixels": true,
@@ -270945,15 +271017,542 @@
     }
   },
   "production": {
-    "revision": 6,
-    "artApproval": "User approved V6 and requested global integration",
-    "source": "kaizoku_bancada_classes_v6.html",
+    "revision": 7,
+    "artApproval": "User approved V7 refinement 4 and requested a merge-ready pull request",
+    "source": "kaizoku_v7_animacoes_completas.html",
     "renderer": "player-v6",
     "directions": [
       "south",
       "east",
       "north",
       "west"
-    ]
+    ],
+    "sourceRefinement": 4,
+    "sourceSha256": "86a8abc2f78ed404175cb207e5798b749c585156f35746e07f33d8cfdea581ae"
+  },
+  "visualRevision": "v7",
+  "anatomyRevision": "v7",
+  "baseBodyRefinement": {
+    "schema": "kaizoku.base-body-refinement.v6.1",
+    "approved": true,
+    "scope": "unequipped-body-only",
+    "inactiveWith": [
+      "coat",
+      "legs",
+      "gloves",
+      "boots"
+    ],
+    "proportions": {
+      "legScale": 0.85,
+      "legWidthScale": 0.96
+    },
+    "sourceCoordinateSize": [
+      1776,
+      888
+    ],
+    "bodies": {
+      "male": {
+        "source": "baseMaleRefined",
+        "registration": {
+          "south": {
+            "parts": {}
+          },
+          "east": {
+            "parts": {
+              "base-chest": {
+                "rect": [
+                  846,
+                  228,
+                  114,
+                  128
+                ],
+                "sourceAnchor": [
+                  46,
+                  55
+                ],
+                "clipPolygon": [
+                  [
+                    44,
+                    0
+                  ],
+                  [
+                    62,
+                    0
+                  ],
+                  [
+                    62,
+                    25
+                  ],
+                  [
+                    82,
+                    49
+                  ],
+                  [
+                    105,
+                    80
+                  ],
+                  [
+                    113,
+                    127
+                  ],
+                  [
+                    68,
+                    127
+                  ],
+                  [
+                    66,
+                    64
+                  ],
+                  [
+                    30,
+                    46
+                  ],
+                  [
+                    0,
+                    41
+                  ],
+                  [
+                    0,
+                    21
+                  ],
+                  [
+                    24,
+                    21
+                  ]
+                ],
+                "tint": {
+                  "group": "skin",
+                  "mode": "hue-range",
+                  "hue": [
+                    350,
+                    48
+                  ],
+                  "saturation": [
+                    0.18,
+                    1
+                  ],
+                  "lightness": [
+                    0.05,
+                    0.96
+                  ],
+                  "preserveDarkBelow": 28,
+                  "luminanceStops": [
+                    0.13,
+                    0.28,
+                    0.46,
+                    0.66,
+                    0.84
+                  ],
+                  "includeRects": [
+                    [
+                      -4,
+                      0,
+                      75,
+                      55
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "north": {
+            "parts": {}
+          }
+        },
+        "approvedMobileSha256": "f2688f2c9cd21b6cd06b0a85a0ba795e3c95e0484039757e043ede98c29aee9d"
+      },
+      "female": {
+        "source": "baseFemaleRefined",
+        "registration": {
+          "south": {
+            "parts": {
+              "base-chest": {
+                "rect": [
+                  316,
+                  246,
+                  146,
+                  104
+                ]
+              },
+              "base-torso": {
+                "rect": [
+                  314,
+                  332,
+                  150,
+                  128
+                ]
+              },
+              "base-pelvis": {
+                "rect": [
+                  288,
+                  444,
+                  200,
+                  104
+                ]
+              },
+              "base-thighR": {
+                "rect": [
+                  266,
+                  478,
+                  126,
+                  202
+                ]
+              },
+              "base-thighL": {
+                "rect": [
+                  390,
+                  478,
+                  124,
+                  202
+                ]
+              },
+              "base-shinR": {
+                "rect": [
+                  266,
+                  626,
+                  102,
+                  180
+                ]
+              },
+              "base-shinL": {
+                "rect": [
+                  412,
+                  626,
+                  102,
+                  180
+                ]
+              },
+              "base-footR": {
+                "rect": [
+                  228,
+                  778,
+                  114,
+                  80
+                ]
+              },
+              "base-footL": {
+                "rect": [
+                  438,
+                  778,
+                  114,
+                  80
+                ]
+              },
+              "base-upperArmR": {
+                "rect": [
+                  258,
+                  268,
+                  84,
+                  152
+                ]
+              },
+              "base-forearmR": {
+                "rect": [
+                  222,
+                  376,
+                  96,
+                  132
+                ]
+              },
+              "base-upperArmL": {
+                "rect": [
+                  438,
+                  268,
+                  86,
+                  152
+                ]
+              },
+              "base-forearmL": {
+                "rect": [
+                  464,
+                  376,
+                  94,
+                  134
+                ]
+              }
+            }
+          },
+          "east": {
+            "parts": {
+              "base-upperArmR": {
+                "rect": [
+                  830,
+                  268,
+                  100,
+                  154
+                ]
+              },
+              "base-forearmR": {
+                "rect": [
+                  834,
+                  376,
+                  84,
+                  134
+                ]
+              },
+              "base-upperArmL": {
+                "rect": [
+                  830,
+                  268,
+                  100,
+                  154
+                ]
+              },
+              "base-forearmL": {
+                "rect": [
+                  834,
+                  376,
+                  84,
+                  134
+                ]
+              },
+              "profile-shorts-thigh-L": {
+                "rect": [
+                  266,
+                  478,
+                  126,
+                  202
+                ]
+              },
+              "profile-shorts-thigh-R": {
+                "rect": [
+                  266,
+                  478,
+                  126,
+                  202
+                ]
+              },
+              "profile-shirt-underlay": {
+                "rect": [
+                  334,
+                  280,
+                  108,
+                  180
+                ]
+              },
+              "profile-shorts-seat": {
+                "rect": [
+                  332,
+                  444,
+                  116,
+                  100
+                ]
+              },
+              "base-chest": {
+                "rect": [
+                  846,
+                  228,
+                  114,
+                  128
+                ],
+                "sourceAnchor": [
+                  46,
+                  55
+                ],
+                "clipPolygon": [
+                  [
+                    44,
+                    0
+                  ],
+                  [
+                    62,
+                    0
+                  ],
+                  [
+                    62,
+                    25
+                  ],
+                  [
+                    82,
+                    49
+                  ],
+                  [
+                    105,
+                    80
+                  ],
+                  [
+                    113,
+                    127
+                  ],
+                  [
+                    68,
+                    127
+                  ],
+                  [
+                    66,
+                    64
+                  ],
+                  [
+                    30,
+                    46
+                  ],
+                  [
+                    0,
+                    41
+                  ],
+                  [
+                    0,
+                    21
+                  ],
+                  [
+                    24,
+                    21
+                  ]
+                ],
+                "tint": {
+                  "group": "skin",
+                  "mode": "hue-range",
+                  "hue": [
+                    350,
+                    48
+                  ],
+                  "saturation": [
+                    0.18,
+                    1
+                  ],
+                  "lightness": [
+                    0.05,
+                    0.96
+                  ],
+                  "preserveDarkBelow": 28,
+                  "luminanceStops": [
+                    0.13,
+                    0.28,
+                    0.46,
+                    0.66,
+                    0.84
+                  ],
+                  "includeRects": [
+                    [
+                      -4,
+                      0,
+                      75,
+                      55
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "north": {
+            "parts": {
+              "base-upperArmL": {
+                "rect": [
+                  1252,
+                  268,
+                  88,
+                  158
+                ]
+              },
+              "base-forearmL": {
+                "rect": [
+                  1220,
+                  378,
+                  92,
+                  132
+                ]
+              },
+              "base-upperArmR": {
+                "rect": [
+                  1424,
+                  268,
+                  88,
+                  158
+                ]
+              },
+              "base-forearmR": {
+                "rect": [
+                  1450,
+                  378,
+                  92,
+                  132
+                ]
+              },
+              "base-chest": {
+                "rect": [
+                  1302,
+                  248,
+                  160,
+                  106
+                ]
+              },
+              "base-torso": {
+                "rect": [
+                  1310,
+                  332,
+                  144,
+                  130
+                ]
+              },
+              "base-pelvis": {
+                "rect": [
+                  1282,
+                  444,
+                  196,
+                  104
+                ]
+              },
+              "base-thighR": {
+                "rect": [
+                  1382,
+                  480,
+                  116,
+                  200
+                ]
+              },
+              "base-thighL": {
+                "rect": [
+                  1262,
+                  480,
+                  122,
+                  200
+                ]
+              },
+              "base-shinR": {
+                "rect": [
+                  1400,
+                  626,
+                  102,
+                  182
+                ]
+              },
+              "base-shinL": {
+                "rect": [
+                  1260,
+                  626,
+                  98,
+                  182
+                ]
+              },
+              "base-footR": {
+                "rect": [
+                  1422,
+                  780,
+                  118,
+                  78
+                ]
+              },
+              "base-footL": {
+                "rect": [
+                  1218,
+                  780,
+                  114,
+                  80
+                ]
+              }
+            }
+          }
+        },
+        "approvedMobileSha256": "7cf5bacc3bc3cbe77f1335bef8877b1b6c4c0e519ab56d64b4da2df7f21cf14c"
+      }
+    },
+    "provenance": {
+      "approvedArtifact": "kaizoku_v6_habilidades_esquivas.html",
+      "method": "approved-mobile-pixels-registered-to-v6",
+      "profiles": "lossless WebP; nearest sampling from the approved 888x444 atlas",
+      "headAndHands": "original-v6",
+      "equippedArt": "original-v6",
+      "correction": "distinct base contours, shorter legs, registered female arm joints, continuous neck and capped knee joints"
+    }
   }
 }

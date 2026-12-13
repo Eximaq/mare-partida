@@ -167,7 +167,9 @@
       if(complete()?.equipped(player))complete().warmClass?.(player,directionOf(direction));
       const plan={signature,identity:identity(player),entries:new Set()};prime=plan;
       const clips=[{action:'idle'},{action:'walk'},{action:'hurt'},{action:'death'},{action:'attack'},
-        {action:'attack-unarmed',weaponless:true,freeHandPower:true},...actions.map(a=>typeof a==='string'?{action:a}:a)];
+        {action:'attack-unarmed',weaponless:true,freeHandPower:true},
+        ...(complete()?.equipped(player)?[]:[{action:'skill',skillIndex:0},{action:'skill',skillIndex:1},{action:'dodge'},{action:'reload'}]),
+        ...actions.map(a=>typeof a==='string'?{action:a}:a)];
       const ordered=[directionOf(direction),...directions.filter(d=>d!==directionOf(direction))];
       for(const d of ordered)for(const clip of clips){
         const entry=requestWorldVisual(player,{...clip,direction:d,consumer:'world'},{publish:false});
@@ -185,6 +187,11 @@
       }
       const status=preparationFor(player);return status?.state==='degraded'?'failed':status?.state||'loading';
     }
+    function actionDuration(player,options={}){
+      if(complete()?.equipped(player))return options.action==='death'?.9:null;
+      const duration=runtime?.getActionMeta?.(player,options)?.durationMs;
+      return Number.isFinite(duration)&&duration>0?duration/1000:null;
+    }
     function terminalOptions(player,options,id){
       if(!worldConsumers.has(options.consumer))return options;
       const forced=Number.isFinite(player.hp)&&player.hp<=0&&options.action!=='death';
@@ -193,7 +200,8 @@
       let clock=deaths.get(id);
       if(!clock){clock={time:options.time,wall:Date.now()};deaths.set(id,clock);}
       const elapsed=Number.isFinite(options.time)&&options.time>=clock.time?options.time-clock.time:(Date.now()-clock.wall)/1000;
-      return {...options,progress:Number.isFinite(options.progress)?clamp(options.progress):clamp(elapsed/.9),weaponless:false,freeHandPower:false};
+      const duration=actionDuration(player,{...options,action:'death'})||.9;
+      return {...options,progress:Number.isFinite(options.progress)?clamp(options.progress):clamp(elapsed/duration),weaponless:false,freeHandPower:false};
     }
     function drawComplete(ctx,player,options){
       // The complete-skin renderers use their historical scale unit; callers
@@ -287,7 +295,7 @@
       runtime:runtime?.snapshot?.(),worldVisual:worldVisual(),inventoryPreview,lastPose:last,draws,errors:[...errors.values()],
       loading:[...entries.values()].some(e=>e.state==='loading'),prepared:[...entries.values()].filter(e=>e.state==='ready').length});
     return {get ready(){return ready;},draw,drawPeer,retainPeers,peerVisual,drawWorldPortrait,preview,prepareVisual,requestWorldVisual,
-      primeWorldVisual,preparationFor,combatVisualState,clearWorldVisual,retryWorldVisual,worldVisual,
+      primeWorldVisual,preparationFor,combatVisualState,clearWorldVisual,retryWorldVisual,worldVisual,actionDuration,
       worldReady:player=>combatVisualState(player)==='ready',snapshot,stepWalk,walkPose,
       height:player=>player?.zoanTransformed?null:complete()?.worldHeight?.(player)||runtime?.height(player)||105,
       projectileOrigin:(player,hero,pose={},scale=1)=>player?.zoanTransformed||complete()?.equipped(player)?null:

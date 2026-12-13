@@ -25,7 +25,8 @@
     "start:server": "node --env-file-if-exists=.env.server.local apps/game-server/dist/main.js",
     "db:migrate": "node --env-file-if-exists=.env.migration.local apps/game-server/dist/migrate-cli.js",
     "pretest:player-v6": "python3 tools/player_v6_release.py --check",
-    "test:player-v6": "node --test --test-concurrency=1 player-v6-runtime.test.cjs player-visual.test.cjs character-appearance-v6.test.cjs tests/player-v6-consumers.test.cjs tests/player-v6-hair-fit.test.cjs tests/player-v6-publication.test.cjs tests/player-v6-release.test.cjs tests/current-player-release.test.cjs tests/current-player-sprites.test.cjs tests/character-appearance.test.cjs tests/character-status-avatar.test.cjs tests/visual-completo-consumers.test.cjs tests/visual-completo-luffy-renderer.test.cjs tests/coby-game-consumers.test.cjs tests/cosmetic-art.test.cjs tests/headgear-visibility.test.cjs tests/attack-speed-rendering.test.cjs tests/published-module-order.test.cjs"
+    "test:player-v6": "node --test --test-concurrency=1 player-v6-runtime.test.cjs player-visual.test.cjs character-appearance-v6.test.cjs tests/player-v6-consumers.test.cjs tests/player-v6-hair-fit.test.cjs tests/player-v6-publication.test.cjs tests/player-v6-release.test.cjs tests/player-v7-runtime.test.cjs tests/player-v7-rig.test.cjs tests/player-v7-consumer-routing.test.cjs tests/current-player-release.test.cjs tests/current-player-sprites.test.cjs tests/character-appearance.test.cjs tests/character-status-avatar.test.cjs tests/visual-completo-consumers.test.cjs tests/visual-completo-luffy-renderer.test.cjs tests/coby-game-consumers.test.cjs tests/cosmetic-art.test.cjs tests/headgear-visibility.test.cjs tests/attack-speed-rendering.test.cjs tests/published-module-order.test.cjs",
+    "test:player-v7": "npm run test:player-v6"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^0.1.100",

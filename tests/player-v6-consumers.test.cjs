@@ -97,7 +97,7 @@ test('saved skin, hair and eye color variants survive projection and change the 
   }
 });
 
-test('authorized reload and dodge placeholders draw the exact idle pose without changing equipment or combat clocks',async()=>{
+test('authored V7 reload and class dodge draw distinct poses without changing equipment or combat clocks',async()=>{
   const f=fixture(),r=f.createRuntime();await r.ready;
   const surface=canvas.createCanvas(300,230),ctx=surface.getContext('2d');
   for(const [classId,weapon]of actors)for(const direction of directions){
@@ -105,7 +105,11 @@ test('authorized reload and dodge placeholders draw the exact idle pose without 
     const draw=action=>{ctx.clearRect(0,0,300,230);const options={action,direction,time:.42,progress:.42,x:150,y:170},copy=JSON.stringify(options);
       assert.equal(r.draw(ctx,player,options),true);assert.equal(JSON.stringify(options),copy);
       return Buffer.from(ctx.getImageData(0,0,300,230).data);};
-    const idle=draw('idle');assert.deepEqual(draw('reload'),idle);assert.deepEqual(draw('dodge'),idle);
+    const idle=draw('idle');
+    for(const action of ['reload','dodge']){
+      assert.ok(!draw(action).equals(idle),classId+' '+direction+' '+action+' has its own pose');
+      assert.equal(r.snapshot().last.action,action);
+    }
     assert.equal(JSON.stringify(player),saved);
   }
 });
