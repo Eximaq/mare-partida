@@ -15,6 +15,7 @@ on:
       - 'assets/ui/accessory-sets/**'
       - 'assets/ui/strength-pearls/**'
       - 'apps/game-server/src/gameplay/inventory.ts'
+      - 'apps/game-server/migrations/**'
       - 'packages/shared/src/schemas/original-inventory.ts'
       - 'tests/*accessory*'
       - 'tests/*comparison*'
@@ -23,6 +24,7 @@ on:
       - 'tests/helpers/inventory-comparison-server.cjs'
       - 'tests/integration/server-accessory-fusion.test.mts'
       - 'tests/integration/server-fruit-item-stacks.test.mts'
+      - 'tests/integration/server-weekly-return-migration.test.mts'
       - 'tools/build_item_art_registry.py'
       - '.github/workflows/accessory-inventory.yml'
   workflow_dispatch:
@@ -90,6 +92,7 @@ jobs:
           tests/integration/server-social-trade.test.mts
           tests/integration/server-market-transactions.test.mts
           tests/integration/server-original-catalog.test.mts
+          tests/integration/server-weekly-return-migration.test.mts
       - name: Registro aprovado e pacote estático
         run: |
           python3 -m pip install 'Pillow==11.3.0'

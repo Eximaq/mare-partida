@@ -41,7 +41,8 @@ async function win(f:any,a:any){
  await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',speed=0 WHERE character_id=$1",[a.c.id,m.x-20,m.y]);
  await f.pool.query("UPDATE mare_game.character_battles SET simulation=$2,tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id,JSON.stringify(b)]);
  for(let i=0;i<10;i++){
-  await tickWorldBattles(f.pool);if((await historicalState(f,a)).dungeons!.records[b.dungeon.id].phase==='pending')return;
+  await tickWorldBattles(f.pool);const records=(await historicalState(f,a)).dungeons!.records;
+  if(records[b.dungeon.id as keyof typeof records]!.phase==='pending')return;
   await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{pending}',$2),tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id,JSON.stringify({targetId:m.id,remaining:0})]);
  }
  throw Error('Fixture did not defeat the dungeon boss');

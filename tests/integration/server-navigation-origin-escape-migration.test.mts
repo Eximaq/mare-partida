@@ -23,7 +23,7 @@ test('navigation origin escape promotes only the known hash and preserves routes
   for(const name of migrations.filter(name=>name<migration))
    await copyFile(new URL(name,source),join(directory,name));
   await authDatabase(async({pool,service})=>{
-   const fixtures=[];
+   const fixtures:Array<{id:string;hash:string;mapId:'dawn'|'lobby'|'conchas';position:{x:number;y:number};path:Array<{x:number;y:number}>}>=[];
    for(const [name,mapId,hash] of [
     ['Navigation one','dawn',previous],['Navigation two','lobby',previous],
     ['Navigation three','conchas',promoted],['Navigation four','dawn',unknown],
@@ -81,8 +81,10 @@ test('navigation origin escape promotes only the known hash and preserves routes
    assert.deepEqual(await applyMigrations(pool,directory),remaining);
    assert.deepEqual(await applyMigrations(pool,directory),[]);
    const currentWorlds=expected.map(row=>({...row,rules_hash:row.rules_hash===promoted?rules.rulesHash:row.rules_hash}));
+   const currentReturns=expectedReturns.map(row=>({...row,return_world:{...row.return_world,
+    rulesHash:row.return_world.rulesHash===promoted?rules.rulesHash:row.return_world.rulesHash}}));
    assert.deepEqual(await worlds(),currentWorlds,'successor migrations promote only known world signatures');
-   assert.deepEqual(await returns(),expectedReturns);assert.deepEqual(await leases(),beforeLeases);
+   assert.deepEqual(await returns(),currentReturns,'the saved weekly return receives the same known signature promotion');assert.deepEqual(await leases(),beforeLeases);
    const client=await pool.connect();try{
     for(const fixture of fixtures.filter(f=>f.hash!==unknown)){
      const world=await readWorld(client,fixture.id,started);
@@ -95,7 +97,7 @@ test('navigation origin escape promotes only the known hash and preserves routes
     await assert.rejects(readWorld(client,fixtures.find(f=>f.hash===unknown)!.id,started),{code:'world_rules_changed'});
    }finally{client.release();}
    assert.deepEqual(await worlds(),currentWorlds,'normal reads do not rewrite the preserved route');
-   assert.deepEqual(await returns(),expectedReturns);assert.deepEqual(await leases(),beforeLeases);
+   assert.deepEqual(await returns(),currentReturns);assert.deepEqual(await leases(),beforeLeases);
   },directory);
  }finally{await rm(directory,{recursive:true,force:true});}
 });
