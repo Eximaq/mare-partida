@@ -126,7 +126,9 @@ jobs:
 
   inventory:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    # The complete 16-window / 7-viewport HUD sweep takes about eight minutes,
+    # in addition to setup, inventory HD, Forja and transaction regressions.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
