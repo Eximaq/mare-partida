@@ -15,7 +15,7 @@ import {completeDungeonVictory} from './dungeons.js';
 import {advanceLevel} from './progression.js';
 import {foughtEncounter,recordActivity,recordContractKills,recordDailyProgress,boostXp} from './contracts.js';
 import {creditCrewActivities,crewHuntEvents,type CrewActivity} from './crew-activity.js';
-import {crewCombatXp,crewMonsterBerry} from './crew-config.js';
+import {crewCombatXp} from './crew-config.js';
 import {creditProfessionKills} from './crew-professions.js';
 import {observeServerAchievements} from './achievements.js';
 import {digest} from '../auth/vault.js';
@@ -93,7 +93,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
     // The recipient must be alive, connected and near this exact kill in this
     // instance. An unavailable choice falls back to the actual killer.
     const owner=settings.loot_member_id&&ids.includes(settings.loot_member_id)?settings.loot_member_id:result.id;
-    lootOwners.set(k.id,owner);const received=loot.get(owner)??[];received.push(k);loot.set(owner,received);
+    lootOwners.set(k.id,owner);const received=loot.get(owner)??[];received.push({...k,killerLevel:actors.find(a=>a.id===result.id)!.state.level});loot.set(owner,received);
     if(ids.length){
       const base=E.hunt.referenceXp(k.area,k.monster),shares=P.shares(base,ids,room.seq%ids.length);
       for(const id of ids){const actor=actors.find(a=>a.id===id),factor=E.hunt.mapXpMultiplier(k.area,actor.state.level),grant=crewCombatXp(Math.round(shares[id]*factor),actor.crewBenefits.command);
@@ -126,7 +126,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
      await recordContractKills(c,a.id,kills);
      await creditProfessionKills(c,a.id,kills,activityTime);
     }
-    const berry=(k:any)=>crewMonsterBerry(k.reward.gold,E.catalog.factions[a.factionId].gold,a.crewBenefits.navigator);
+    const berry=(k:any)=>Number(awarded.goldBySpawn.get(k.id)??0n);
     await recordDailyProgress(c,a.id,[...kills.map((k:any)=>({...k,berry:lootOwners.get(k.id)===a.id?berry(k):0})),...received.filter((k:any)=>!kills.some((own:any)=>own.id===k.id)).map((k:any)=>({id:k.id,area:k.area,reward:k.reward,berry:berry(k)}))]);
     if(a.state.version>=Number.MAX_SAFE_INTEGER)throw Error('state_version_exhausted');
      await advanceLevel(c,a.id,requestId,a.state);await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);

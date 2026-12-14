@@ -4,6 +4,10 @@
   const number=value=>Number(value||0).toLocaleString('pt-BR');
   const errorText=error=>({
     profession_required:'Escolha sua profissão para iniciar a tarefa diária.',
+    profession_gold_required:'Berry insuficientes para esta promoção profissional.',
+    profession_xp_required:'Conquiste o XP necessário antes de promover sua profissão.',
+    profession_level_conflict:'Seu nível profissional mudou. Atualize para conferir a próxima promoção.',
+    profession_training_unavailable:'A promoção profissional ainda não está disponível neste servidor.',
     profession_daily_unavailable:'A tarefa diária ainda não está disponível neste servidor.',
     profession_daily_expired:'Um novo dia começou. Atualize para iniciar a nova tarefa.',
     profession_daily_invalid:'Não foi possível confirmar esta ação. Atualize sua profissão para continuar a mesma tentativa.',
@@ -91,6 +95,17 @@
         catch(error){failure(error);}
         finally{working=false;paint();}
       },'Confirmar profissão',false,null,'crew-confirm-profession');
+    }
+    function promote(){
+      const promotion=data?.promotion,expectedLevel=data?.level;
+      if(!writable()||promotion?.state!=='ready')return;
+      options.confirm?.('Promover profissão?',`Investir ${number(promotion.goldCost)} Berry para alcançar o nível ${promotion.targetLevel}. Seu XP acumulado será preservado.`,async()=>{
+        if(!writable()||data?.level!==expectedLevel||data?.promotion?.state!=='ready')return;
+        working=true;message='';paint();
+        try{await command('crew.profession-promote',{expectedLevel});request++;if(reading)await reading;await refresh(true);}
+        catch(error){failure(error);}
+        finally{working=false;paint();}
+      },'Promover profissão',false,null,'crew-confirm-profession-promotion');
     }
     async function finish(attempt,profession,actions,{voluntary=false}={}){
       if(!writable())throw Error(!client?.available?'Conexão interrompida. Reconecte para registrar sua tarefa.':'Aguarde a ação atual ou assuma o controle nesta aba para registrar.');
@@ -192,7 +207,7 @@
       let action;
       if(complete){
         const earned=Number(daily.earnedXp??(daily.attempt?.version===1?50:Math.floor(score/2)));
-        const credit=daily.awardedXp>0?'+'+number(daily.awardedXp)+' XP profissional':earned>0?'Profissão no nível máximo':'Nenhum XP nesta tentativa';
+        const credit=daily.awardedXp>0?'+'+number(daily.awardedXp)+' XP profissional':earned>0?(data.level>=10?'Profissão no nível máximo':'Limite de XP acumulado atingido'):'Nenhum XP nesta tentativa';
         action='<div class="profession-completed" data-profession-completed data-outcome="'+escape(daily.outcome||'complete')+'"><div class="profession-result-values"><strong class="profession-result-score">'+score+'<small> / 100</small><span>Desempenho</span></strong><strong class="profession-result-xp">'+credit+'</strong></div><p>'+(score||perfect||earned>0||daily.awardedXp>0?'Seu desempenho foi registrado.':'A tentativa terminou sem progresso válido.')+'</p><small>Nova atividade no próximo dia.</small></div>';
       }else if(available){
         action='<div class="profession-task-facts"><span><strong>1</strong> tentativa por dia</span><span>Até <strong>'+number(daily.rewardXp||50)+' XP</strong></span>'+(daily.attempt?'<span>Desempenho: <strong>'+score+'%</strong></span>':'')+'</div><button type="button" class="crew-button crew-primary profession-task-button" data-profession-start'+(!writable()?' disabled':'')+'>'+(working?'Preparando…':daily.attempt?'Continuar atividade':'Iniciar atividade')+'</button>';
@@ -203,6 +218,11 @@
       const choice=data.choices?.find(row=>row.id===data.profession),name=choice?.name||root.MareProfessionDailyRules?.metadata?.[data.profession]?.name||data.profession;
       const maxed=data.nextLevelXp===null,start=Number(data.levelStartXp)||0,current=Math.max(0,(Number(data.experience)||0)-start),target=maxed?Math.max(1,current):Math.max(1,Number(data.nextLevelXp)-start),percent=maxed?100:Math.max(0,Math.min(100,current/target*100));
       return '<section class="profession-identity" data-profession-summary><img src="assets/ui/icon-refresh-20261205/profession-'+escape(data.profession)+'.png" alt="" width="56" height="56"><div class="profession-name"><h3>'+escape(name)+'</h3><span>Nv. '+number(data.level)+'</span></div><div class="profession-progress"><div><span>XP profissional</span><strong>'+ (maxed?'Nível máximo':number(current)+' / '+number(target))+'</strong></div><progress aria-label="Progresso profissional" value="'+percent+'" max="100"></progress>'+(!maxed?'<small>'+number(Math.max(0,Number(data.nextLevelXp)-Number(data.experience)))+' XP para o próximo nível</small>':'')+'</div></section>';
+    }
+    function promotionCard(){
+      const promotion=data.promotion;if(!promotion)return '';
+      const reason=promotion.state==='xp'?'Conquiste '+number(Math.max(0,promotion.requiredXp-data.experience))+' XP para promover.':promotion.state==='gold'?'Berry insuficientes para esta promoção.':'XP necessário concluído. Seu XP acumulado será preservado.';
+      return '<section class="profession-collective" aria-label="Promoção profissional"><h3>Promover para o nível '+number(promotion.targetLevel)+'</h3><p><strong>'+number(promotion.goldCost)+' Berry</strong></p><p>'+reason+'</p><button type="button" class="crew-button crew-primary" data-profession-promote'+(!writable()||promotion.state!=='ready'?' disabled':'')+'>Promover profissão</button></section>';
     }
     function paint(){
       if(!host||disposed||game)return;
@@ -232,11 +252,12 @@
       const choice=data.choices?.find(row=>row.id===data.profession)||{};
       const summary=group?root.MareCrewUI.benefitSummary(group,data.profession,choice):'';
       const benefit=group?'<section class="profession-collective"><h3>Benefício coletivo</h3>'+summary+helpButton('profession-benefit-help','Entender o benefício coletivo')+'<template id="profession-benefit-help" data-hud-help-title="Benefício da tripulação">'+summary+'<p>O maior nível profissional da tripulação vale até o limite da instalação.</p><p>'+escape(choice.benefit||'')+'</p></template></section>':'<p class="profession-solo">Entre em uma tripulação para compartilhar o benefício.</p>';
-      host.innerHTML='<section class="profession-panel" data-profession-panel data-profession="'+escape(data.profession)+'">'+feedback+profileSummary()+taskCard()+benefit+'<footer class="profession-reset"><small data-profession-reset></small></footer></section>';
+      host.innerHTML='<section class="profession-panel" data-profession-panel data-profession="'+escape(data.profession)+'">'+feedback+profileSummary()+promotionCard()+taskCard()+benefit+'<footer class="profession-reset"><small data-profession-reset></small></footer></section>';
       countdown();root.MareHudHelp?.refresh(host);
     }
     function click(event){
       if(event.target.closest('[data-profession-start]'))void start();
+      else if(event.target.closest('[data-profession-promote]'))promote();
       else if(event.target.closest('[data-profession-refresh]'))void refresh(true);
     }
     function keydown(event){if(!['Escape','Tab'].includes(event.key))event.stopPropagation();}

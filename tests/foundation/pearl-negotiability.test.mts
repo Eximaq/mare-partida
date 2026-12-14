@@ -40,12 +40,12 @@ test('small pearls, boxes, other bound items and player locks keep their trade r
 test('fusing bound pearls unlocks the result at level 4 without duplicating inputs or changing fusion costs',()=>{
  for(const level of [2,3,4]){
   const inventory=Array.from({length:5},(_,n)=>pearl('for',level,n));
-  const state={characterId:owner,level:30,gold:100000,materials:0,inventory,equipment:{},forgeSeq:0};
+  const state={characterId:owner,level:30,gold:200000,materials:0,inventory,equipment:{},forgeSeq:0};
   const before=structuredClone(state);
   const result=forge.execute(state,{type:'fuse',itemIds:inventory.map(i=>i.id),expectedSeq:0},defs,()=>0,100);
   assert.equal(result.ok,true);assert.equal(result.result.success,true);
   assert.equal(result.state.inventory.length,1);assert.equal(result.state.inventory[0].pearlId,`pearl_for_${level+1}`);
-  assert.equal(result.state.gold,100000-forge.fusion[level-1].gold);
+  assert.equal(result.state.gold,200000-forge.fusion[level-1].gold);
   assert.equal(result.state.inventory[0].boundToCharacter,level===2?owner:undefined);
   assert.equal(itemTradeRestriction(result.state.inventory[0]),level===2?'bound':null);
   assert.deepEqual(state,before);

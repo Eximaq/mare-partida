@@ -69,6 +69,7 @@ const MareHierarchyUI=(()=>{
   if(!actual){
    const cost=MareHierarchy.costs[tier];
    return `<section class="hierarchy-requirements"><h3>Requisitos da patente consultada</h3><p>Nível mínimo <strong>${base}</strong></p>
+      ${MareHierarchy.goldCost(tier)?`<p><strong>${MareHierarchy.goldCost(tier).toLocaleString('pt-BR')} Berry</strong></p>`:''}
       ${cost?`<p class="hierarchy-coin"><img src="${globalThis.MareItemArt?.path({id:252})||MareHierarchy.coin.icon_path}" alt="" width="32" height="32"> ${cost} Moedas do Comandante</p>`:''}
     ${tier===8?`<p class="hierarchy-locked">${MareHierarchy.lockedMessage}</p>`:''}</section>`;
   }
@@ -79,6 +80,7 @@ const MareHierarchyUI=(()=>{
   return `<section class="hierarchy-requirements" aria-label="Requisitos para promoção"><h3>Para avançar</h3>
    <div class="hierarchy-requirement-line"><strong>Nível ${level}</strong><span class="hierarchy-condition" data-met="${hasLevel}">${hasLevel?'✓ Cumprido':'Pendente'}</span></div>
    <div class="hierarchy-progress" role="progressbar" aria-label="Progresso de nível para promoção" aria-valuemin="${base}" aria-valuemax="${level}" aria-valuenow="${Math.max(base,Math.min(level,game.level))}"><i style="width:${Math.round(MareHierarchy.progress(tier,game.level)*100)}%"></i></div>
+   ${up.goldCost?`<div class="hierarchy-requirement-line"><strong>${Number(up.goldCost).toLocaleString('pt-BR')} Berry</strong><span class="hierarchy-condition" data-met="${Number(game.gold)>=up.goldCost}">Saldo: ${Number(game.gold||0).toLocaleString('pt-BR')}</span></div>`:''}
    ${up.cost?`<div class="hierarchy-requirement-line hierarchy-coin">
        <img src="${globalThis.MareItemArt?.path({id:252})||MareHierarchy.coin.icon_path}" alt="" width="32" height="32">
     <div class="hierarchy-coin-copy"><strong>Moedas do Comandante</strong><small>Disponíveis / custo</small></div>
@@ -95,6 +97,7 @@ const MareHierarchyUI=(()=>{
   switch(up.state){
    case 'level':return `Alcance o nível ${up.required} para avançar.`;
    case 'items':return 'Resgate ou adquira as moedas que faltam.';
+   case 'gold':return 'Berry insuficientes para esta promoção.';
    case 'locked':return '';
    case 'max':return 'Você alcançou a patente máxima.';
    default:return '';
@@ -108,7 +111,7 @@ const MareHierarchyUI=(()=>{
   const faction=Object.hasOwn(factions,view.faction)?view.faction:game.factionId;
   const theme=factions[faction],tier=Math.max(1,Math.min(8,view.tier||game.hierarchyTier));
   const actual=faction===game.factionId&&tier===game.hierarchyTier;
-  const up=actual&&view.promotion?view.promotion:MareHierarchy.next(tier,game.level);
+  const up=actual&&view.promotion?view.promotion:MareHierarchy.next(tier,game.level,0,game.gold);
   const state=view.status||'idle',board=view.board||[];
   const boardTitle=view.scope==='all'?'Todos os Mares':theme.plural;
   const enabled=actual&&up.state==='ready'&&!view.busy&&!view.syncing;

@@ -190,6 +190,7 @@
       if(action==='crew.upgrade')return keys==='expectedLevel,facility'&&whole(p.expectedLevel,5)&&['hull','infirmary','galley','command','workshop','navigation','warehouse'].includes(p.facility);
       if(action==='crew.appearance')return keys==='appearance'&&['classic','corsair','naval'].includes(p.appearance);
       if(action==='crew.profession')return keys==='profession'&&['doctor','command','cook','carpenter','navigator'].includes(p.profession);
+      if(action==='crew.profession-promote')return keys==='expectedLevel'&&whole(p.expectedLevel,9);
       return false;
     }
     if(action.startsWith('party.')){
@@ -258,7 +259,7 @@
     if(action==='world.move')return (keys==='x,y'||keys==='targetId,x,y'&&(p.targetId===null||socialId(p.targetId)))&&['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100000);
     if(action==='world.travel')return keys==='islandId'&&typeof p.islandId==='string'&&/^[a-z0-9-]{1,40}$/.test(p.islandId);
     if(['items.initialize','items.buy-coby','items.buy-transfer-medal'].includes(action))return keys==='';
-    if(action==='attributes.build')return keys==='automatic,profile'&&['brawler','sword','gunner','rogue','cyborg','strategist','healer'].includes(p.profile)&&typeof p.automatic==='boolean';
+    if(action==='attributes.build')return ['automatic,profile','automatic,goldBudget,profile'].includes(keys)&&['brawler','sword','gunner','rogue','cyborg','strategist','healer'].includes(p.profile)&&typeof p.automatic==='boolean'&&(p.goldBudget===undefined||Number.isSafeInteger(p.goldBudget)&&p.goldBudget>=0);
     if(action==='attributes.distribute')return keys==='count,profile'&&['brawler','sword','gunner','rogue','cyborg','strategist','healer'].includes(p.profile)&&Number.isInteger(p.count)&&p.count>0&&p.count<=1000000;
     if(action==='items.split')return keys==='itemId,quantity'&&instanceId(p.itemId)&&Number.isSafeInteger(p.quantity)&&p.quantity>0&&p.quantity<99999;
     if(action==='items.merge')return instanceId(p.itemId)&&(keys==='itemId'||keys==='itemId,targetId'&&instanceId(p.targetId)&&p.targetId!==p.itemId);

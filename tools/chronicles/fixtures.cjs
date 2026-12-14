@@ -104,8 +104,11 @@ function hakiFor(level,classId){
   const unlock=H.unlock(g,'haki-book',items);assert.equal(unlock.ok,true,unlock.message);g=unlock.state;
   for(const branch of P.ids)g.inventory.push({id:'haki-'+branch,def:items.findIndex(d=>d.kind==='haki-fragment'&&d.branch===branch),level:1,plus:0,locked:false,qty:1000});
   for(const node of P.nodes)for(let rank=0;rank<node.max;rank++){
+    // Acquisition is conditioned on obtaining the quoted currency, as with
+    // refinements above. Older SOURCE_ROOT comparisons have no Berry fee.
+    const goldCost=typeof P.goldCost==='function'?P.goldCost(g,node):0;g.gold=goldCost;
     const result=P.invest(g,node.id,g.haki.mastery.seq,items,()=>true);
-    assert.equal(result.ok,true,result.message);g=result.state;
+    assert.equal(result.ok,true,result.message);g=result.state;assert.equal(g.gold,0);
   }
   return H.configure(g,['healer','strategist'].includes(classId)?'observation':'armament',true);
 }

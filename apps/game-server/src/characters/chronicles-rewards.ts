@@ -10,6 +10,7 @@ import {compactInventoryStacks,event,readOriginalInventory,writeInventory} from 
 import {advanceLevel} from './progression.js';
 import {readCharacterState} from './state.js';
 import {sendOfficialMail} from './mail.js';
+import {issueBerry} from './berry-economy.js';
 import {chroniclesRoster,storeChroniclesRoom} from './chronicles-store.js';
 const require=createRequire(import.meta.url),R=require('../../../../chronicles-rules.cjs');
 const secureRandom=()=>randomInt(0,0x100000000)/0x100000000;
@@ -47,7 +48,7 @@ export async function completeChroniclesEncounter(c:PoolClient,row:any,room:any,
     if(mailbox)attachments.push(item);else after.inventory=packed;
     result.drops.push({defIndex:item.def,name:defs[item.def]!.name,qty:1,mailbox});
    }
-   const xp=BigInt(fixed.xp),berry=BigInt(fixed.berry);
+   const xp=BigInt(fixed.xp),berry=(await issueBerry(c,id,requestId,'chronicles.victory',fixed.berry)).amount;
    if(BigInt(state.experience)+xp>limit||BigInt(state.gold)+berry>limit)throw new AuthFault(409,'progression_limit');
    result.xp=xp.toString();result.berry=berry.toString();
    if(attachments.length)await sendOfficialMail(c,id,{source:'event',sourceId:row.id,rewardId:'chronicles-victory',

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),H=require('../haki-system.js'),P=H.pr
 require('../character-system.js');require('../talent-system.js');
 const defs=[{name:'existing',slot:'weapon',rarity:'common'},H.book,...P.fragments];
 let uid=0;const make=d=>({id:'test-'+uid++,def:defs.indexOf(d),level:1,plus:0});
-const fresh=()=>{let g=H.migrate({level:50,inventory:[{id:'book',def:1}],equipment:{},talentSeq:71,talentBuilds:{sword:{nodes:{existing:5}}},achievements:{claimed:['kills-0']}});return H.unlock(g,'book',defs).state};
+const fresh=()=>{let g=H.migrate({level:50,gold:10000000,inventory:[{id:'book',def:1}],equipment:{},talentSeq:71,talentBuilds:{sword:{nodes:{existing:5}}},achievements:{claimed:['kills-0']}});return H.unlock(g,'book',defs).state};
 const grant=(g,b,n=100)=>P.addFragments(g,b,n,defs,make);
 const buy=(g,id)=>{const r=P.invest(g,id,g.haki.mastery.seq,defs,()=>true);assert(r.ok,r.message);return r.state};
 const train=(g,b)=>{for(const n of P.branches[b])for(let i=P.rank(g,n.id);i<n.max;i++)g=buy(g,n.id);return g};

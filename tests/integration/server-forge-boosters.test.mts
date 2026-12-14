@@ -16,6 +16,7 @@ async function actor(service:any,pool:any){
  const act=async(action:string,payload:object={})=>send(await prepare(action,payload));
  await act('items.initialize');
  const before=await read(),equipment=before.originalInventory.equipment;
+ delete equipment.weapon.binding;delete equipment.weapon.boundToCharacter; // Tradable fixture for pearl release.
  equipment.weapon.plus=5;equipment.weapon.level=20;
  const consumable=(itemId:string)=>({id:randomUUID(),def:defs.findIndex(d=>d.id===itemId),level:1,plus:0,locked:false,obtainedAt:1,qty:2,binding:'character',boundToCharacter:id});
  const star=consumable('laugh-tale-star'),anchor=consumable('kairoseki-anchor');
@@ -29,7 +30,7 @@ test('online guaranteed upgrade consumes one star once under concurrent replay a
  const command=await a.prepare('forge.execute',{operation:{type:'upgrade',itemId:before.originalInventory.equipment.weapon.id,expectedSeq:before.originalInventory.forgeSeq,successItemId:a.star.id,protectionItemId:a.anchor.id}});
  const results=await Promise.all([a.send(command),a.send(command)]);assert.deepEqual(results[0],results[1]);
  const after=await a.read();
- assert.equal(after.state.gold,'968320');assert.equal(after.originalInventory.materials,965);
+ assert.equal(after.state.gold,'944274');assert.equal(after.originalInventory.materials,965);
  assert.equal(after.originalInventory.equipment.weapon.plus,6);assert.equal(after.originalInventory.forgeSeq,before.originalInventory.forgeSeq+1);
  assert.equal(after.originalInventory.inventory.find((i:any)=>i.id===a.star.id).qty,1);
  assert.equal(after.originalInventory.inventory.find((i:any)=>i.id===a.anchor.id).qty,2);
@@ -43,7 +44,7 @@ test('online protected upgrade consumes one anchor and never reduces +5, regardl
  const after=await a.read(),outcome=after.originalInventory.forgeHistory.at(-1);
  assert.equal(after.originalInventory.equipment.weapon.plus,outcome.success?6:5);
  assert.equal(after.originalInventory.inventory.find((i:any)=>i.id===a.anchor.id).qty,1);
- assert.equal(after.state.gold,'968320');assert.equal(after.originalInventory.materials,965);
+ assert.equal(after.state.gold,'944274');assert.equal(after.originalInventory.materials,965);
 }));
 
 test('a missing selected booster fails the online transaction without economic or refinement changes',()=>authDatabase(async({service,pool})=>{

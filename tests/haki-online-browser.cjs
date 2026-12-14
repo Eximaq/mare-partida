@@ -9,7 +9,7 @@ const character={id:'11111111-1111-4111-8111-111111111111',name:'Navegante',clas
 const allocated={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
 const original={catalogId:'original-game-v1',inventory:[make(8,'server-boots')],equipment:Object.fromEntries([...catalog.inventorySlotsLeft,...catalog.inventorySlotsRight].map(k=>[k,null])),potions:4,materials:3,forgeVersion:4,forgeSeq:0,forgeHistory:[]};
 original.equipment.weapon=make(0,'server-weapon');original.equipment.coat=make(6,'server-coat');
-const wire={state:{characterId:character.id,version:1,level:50,experience:'80',gold:'120'},originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:5},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},combatPreview:{maxHp:65,attackMin:19,armor:4,cooldownMs:1860,total:{strength:15,dexterity:14,vitality:9,intelligence:6,spirit:6}}};
+const wire={state:{characterId:character.id,version:1,level:50,experience:'80',gold:'10000000'},originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:5},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},combatPreview:{maxHp:65,attackMin:19,armor:4,cooldownMs:1860,total:{strength:15,dexterity:14,vitality:9,intelligence:6,spirit:6}}};
 function refreshFighter(){
  const stats=chars.derive({classId:'sword',level:wire.state.level,attributes:wire.attributes.allocated},birth.classes.sword,birth.factions.pirate,forge.aggregate(wire.originalInventory.equipment,catalog.items));
  wire.combatPreview={rulesetId:'original-character-v1',stats,maxHp:stats.maxHP};
@@ -26,7 +26,7 @@ for(const branch of H.progression.ids)wire.originalInventory.inventory.push({...
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH}),out=process.env.MARE_QA_DIR||'tmp/haki-online';fs.mkdirSync(out,{recursive:true});
  const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage(),errors=[],sent=[],receipts=new Set();
- const base=()=>({...wire.originalInventory,level:wire.state.level,has_haki_unlocked:wire.haki.state.unlocked,haki:wire.haki.state});
+ const base=()=>({...wire.originalInventory,gold:Number(wire.state.gold),level:wire.state.level,has_haki_unlocked:wire.haki.state.unlocked,haki:wire.haki.state});
  try{
  p.on('pageerror',e=>errors.push(e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-haki'));
  await p.route('https://**/*',r=>r.abort());
@@ -43,7 +43,7 @@ for(const branch of H.progression.ids)wire.originalInventory.inventory.push({...
     if(v.action==='haki.unlock'){assert.deepEqual(v.payload,{itemId:'qa-book'});result=H.unlock(base(),v.payload.itemId,catalog.items);assert(result.ok);}
     if(v.action==='haki.invest'){assert.deepEqual(Object.keys(v.payload).sort(),['expectedSeq','nodeId']);result=H.progression.invest(base(),v.payload.nodeId,v.payload.expectedSeq,catalog.items,()=>true);assert(result.ok);}
     if(v.action==='haki.configure'){const state=H.configure(base(),v.payload.branch,v.payload.enabled);assert(state);result={state};wire.haki.runtime.active=null;}
-    if(result){wire.haki.state=result.state.haki;wire.originalInventory.inventory=result.state.inventory;wire.battle.haki=wire.haki.state;}
+    if(result){wire.state.gold=String(result.state.gold);wire.haki.state=result.state.haki;wire.originalInventory.inventory=result.state.inventory;wire.battle.haki=wire.haki.state;}
     if(v.action==='haki.toggle')assert(engine.hakiToggle(wire.battle,v.payload.branch).ok);
     if(v.action==='haki.cast'){assert.deepEqual(v.payload,{});assert(engine.hakiCast(wire.battle,{hero:wire.world.position,nav:maps.navigation(wire.world.mapId),now:Date.now()}).ok);}
     if(v.action==='world.travel'){assert.deepEqual(v.payload,{islandId:'dawn'});arrive('dawn','beach');engine.changeArea(wire.battle,'beach',Date.now(),()=>.5);}

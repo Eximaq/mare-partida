@@ -123,7 +123,7 @@ async function run() {
       await page.locator('[data-buy-potion=health]').click();
       const bought = await page.evaluate(() => ({gold:__utilitiesQA.game.gold,potions:__utilitiesQA.game.potions}));
       assert.equal(bought.potions, stock.potions + 2, 'The Utilities shop completes a real potion purchase');
-      assert.equal(bought.gold, stock.gold - 70, 'Two health potions cost 70 Berry');
+      assert.equal(bought.gold, stock.gold - 2, 'Two health potions cost 2 Berry');
 
       await page.locator('#utilitiesBack').click();
       await page.locator('[data-utility-open=warehouse]').click();

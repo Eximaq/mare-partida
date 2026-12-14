@@ -55,7 +55,7 @@ test('map and crew fragment grants reuse compatible sources even when all invent
 test('crafting consumes packed fragments once, honors save failure and retains inherited binding',()=>{
  const fruit={id:'test_c',rank:'C'},catalog=[...defs,{fruitId:fruit.id}];
  const inventory=batch.compact([fragment('bound','C',10,{binding:'character',boundToCharacter:owner}),fragment('bound-mail','C',10,{binding:'character',boundToCharacter:owner,origin:'Correio'})],catalog);
- const state={characterId:owner,bossDungeons:{seq:0,records:{}},inventory},before=structuredClone(state);
+ const state={characterId:owner,gold:40000,bossDungeons:{seq:0,records:{}},inventory},before=structuredClone(state);
  const failed=dungeons.craft(state,{expectedSeq:0,rank:'C',defs:catalog,catalog:[fruit],random:()=>0,commit:()=>false});
  assert.equal(failed.ok,false);assert.deepEqual(state,before);
  const formed=dungeons.craft(state,{expectedSeq:0,rank:'C',defs:catalog,catalog:[fruit],random:()=>0,commit:()=>true});

@@ -1,6 +1,7 @@
 'use strict';
 /* Derived HUD state only: never stored and never consumes points or rewards. */
 ((root)=>{
+ const berryCosts=root.MareBerryCosts||(typeof require==='function'?require('./berry-costs.js'):null);
  const count=n=>Number.isFinite(n)?Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,Math.floor(n))):0;
  const label=n=>count(n)>99?'99+':count(n)>0?String(count(n)):'';
  const order=['status','talents','hierarchy','achievements','akuma','haki','swords','profession'];
@@ -28,7 +29,7 @@
   if(access.dungeons!==false&&D&&A&&game.characterId&&!game.bossDungeons?.reveal){
    for(const rank of Object.keys(D.recipes)){
     const plan=D.formationPlan(game,rank);
-    if(!plan||plan.remaining||!A.catalog.some(fruit=>fruit.rank===rank&&fruit.available!==false&&defs.some(def=>def.fruitId===fruit.id&&!def.unavailable)))continue;
+    if(!plan||plan.remaining||!Number.isSafeInteger(game.gold)||game.gold<berryCosts.fruitFormationCost(rank)||!A.catalog.some(fruit=>fruit.rank===rank&&fruit.available!==false&&defs.some(def=>def.fruitId===fruit.id&&!def.unavailable)))continue;
     const removed=plan.consumed.filter(row=>row.used===D.quantity(row.item)).length;
     if(inventory.length-removed+1<=D.CAPACITY)ready.inventory++;
    }
@@ -57,7 +58,7 @@
   let previousKey,previousDefs,result;
   const itemKey=item=>item&&[item.id,item.def,item.fruitId,item.materialId,item.quantity,item.qty,item.locked,item.binding,item.boundToCharacter];
   return {update(game,defs,access={}){
-   const key=JSON.stringify([access,game.characterId,game.level,game.onlineFruits,game.akumaCompendium,game.has_haki_unlocked,game.haki?.mastery,game.swords,!!game.bossDungeons?.reveal,(game.inventory||[]).map(itemKey),itemKey(game.equipment?.akuma_no_mi)]);
+   const key=JSON.stringify([access,game.characterId,game.level,game.gold,game.onlineFruits,game.akumaCompendium,game.has_haki_unlocked,game.haki?.mastery,game.swords,!!game.bossDungeons?.reveal,(game.inventory||[]).map(itemKey),itemKey(game.equipment?.akuma_no_mi)]);
    if(key!==previousKey||defs!==previousDefs){previousKey=key;previousDefs=defs;result=progression(game,defs,access);}
    return result;
   }};

@@ -29,7 +29,7 @@ export const professionRules=Object.freeze({
  // Provisional field-time factors. Under perfect play a cycle would have no travel interruptions or deaths.
  fieldEfficiency:{beach:.74,swamp:.61,orange:.62,rare:.65,syrup:.59,baratie:.59,arlong:.60,loguetown:.58,alabasta:.55,'skypiea-01':.55} as Record<string,number>,
 });
-export function professionLevel(xp:number){return professionRules.xp.reduce((n,required,i)=>xp>=required?i+1:n,1);}
+export function professionLevel(xp:number,trainedLevel=professionRules.xp.length){return Math.min(trainedLevel,professionRules.xp.reduce((n,required,i)=>xp>=required?i+1:n,1));}
 export function professionWeek(at:number){
  const {startsAt,endsAt}=crewWeek(new Date(at));
  return {key:startsAt.toISOString().slice(0,10),start:startsAt.getTime(),end:endsAt.getTime()};

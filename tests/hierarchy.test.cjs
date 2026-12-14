@@ -6,8 +6,8 @@ test('títulos e requisitos das quatro facções',()=>{
   for(const faction of Object.keys(H.titles)){
     assert.equal(H.titles[faction].length,8);
     assert.equal(H.next(1,19).state,'level');
-    assert.equal(H.next(1,20).state,'ready');
-    assert.equal(H.next(4,100).state,'ready');
+    assert.equal(H.next(1,20,0,25000).state,'ready');
+    assert.equal(H.next(4,100,0,200000).state,'ready');
     assert.equal(H.next(5,200).state,'items');
     assert.equal(H.next(7,200).state,'locked');
     assert.equal(H.next(7,200).message,H.lockedMessage);
@@ -34,8 +34,8 @@ test('ranking global desempata por patamar, nível e poder',()=>{
 test('as promoções cobram 15 e 30 moedas e mantêm os requisitos de nível',()=>{
   assert.equal(H.next(5,134,15).state,'level');
   assert.equal(H.next(6,169,30).state,'level');
-  assert.deepEqual([H.next(5,135,14).state,H.next(5,135,15).state],['items','ready']);
-  assert.deepEqual([H.next(6,170,29).state,H.next(6,170,30).state],['items','ready']);
+  assert.deepEqual([H.next(5,135,14).state,H.next(5,135,15,400000).state],['items','ready']);
+  assert.deepEqual([H.next(6,170,29).state,H.next(6,170,30,800000).state],['items','ready']);
   assert.equal(H.next(7,200,99).state,'locked');
   const existing=H.migrate({factionId:'pirate',hierarchyTier:8});
   assert.equal(existing.hierarchyTier,8);

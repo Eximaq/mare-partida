@@ -1,6 +1,7 @@
 'use strict';
 /* Pure mastery catalogue and atomic material transitions. No drops or production grants. */
 ((root)=>{
+ const B=root.MareBerryCosts||(typeof require==='function'?require('./berry-costs.js'):null);
  const VERSION=1,MAX_STACK=99999,clone=x=>JSON.parse(JSON.stringify(x));
  const limits=Object.freeze({penetration:.15,defense:.10,accuracy:.15,evasion:.15,stun:3,bossReduction:.15,bossDuration:8,radius:360});
  const ids=['armament','observation','conqueror'];
@@ -36,6 +37,7 @@
  const qty=item=>item?.qty===undefined?1:int(item.qty);
  const quantity=(g,b,defs,{includeLocked=false}={})=>(g.inventory||[]).reduce((sum,item)=>sum+(defs[item.def]?.kind==='haki-fragment'&&defs[item.def].branch===b&&(includeLocked||!item.locked)?qty(item):0),0);
  const cost=(g,n)=>n.costs[rank(g,n.id)]??0;
+ const goldCost=(g,n)=>rank(g,n.id)>=n.max?0:B.hakiCost(n.branch,n.final?0:n.order,rank(g,n.id)+1,n.final);
  function error(g,id,defs){
   const n=byId[id];if(!n)return 'Nó de Haki inválido.';
   if(!g.has_haki_unlocked)return 'Alcance o nível 50 e use o Livro da Vontade.';
@@ -44,16 +46,18 @@
   if(n.branch==='conqueror'&&!gate(g))return 'Conclua integralmente Armamento e Observação.';
   for(const d of n.requires)if(rank(g,d.id)<d.rank)return 'Conclua '+byId[d.id].name+' ('+d.rank+'/'+d.rank+').';
   if(quantity(g,n.branch,defs)<cost(g,n))return 'Fragmentos de '+names[n.branch]+' insuficientes.';
+  if(!Number.isSafeInteger(g.gold)||g.gold<goldCost(g,n))return 'Berry insuficientes para esta graduação.';
   return null;
  }
  function invest(original,id,expectedSeq,defs,persist){
   const fail=message=>({ok:false,message}),n=byId[id];
   if(expectedSeq!==original.haki?.mastery?.seq)return fail('O progresso mudou. Revise o custo e confirme novamente.');
   const invalid=error(original,id,defs);if(invalid)return fail(invalid);
-  const g=clone(original);let remaining=cost(g,n);
+  const g=clone(original),berry=goldCost(g,n);let remaining=cost(g,n);
   for(const item of g.inventory){if(remaining<=0)break;if(item.locked||defs[item.def]?.kind!=='haki-fragment'||defs[item.def].branch!==n.branch)continue;const used=Math.min(qty(item),remaining);item.qty=qty(item)-used;remaining-=used;}
   if(remaining)return fail('Quantidade inválida; nenhum material foi consumido.');
   g.inventory=g.inventory.filter(i=>defs[i.def]?.kind!=='haki-fragment'||qty(i)>0);
+  g.gold-=berry;
   g.haki.mastery.ranks[id]=rank(g,id)+1;g.haki.mastery.seq++;
   if(branches[n.branch].every(x=>rank(g,x.id)===x.max))g.haki.mastery.completedVersions[n.branch]=VERSION;
   if(typeof persist!=='function')return fail('Persistência indisponível; nenhum material foi consumido.');
@@ -79,6 +83,6 @@
   return result;
  }
  function progress(g,b){return {current:branches[b].reduce((s,n)=>s+rank(g,n.id),0),total:branches[b].reduce((s,n)=>s+n.max,0),complete:complete(g,b)};}
- const api={VERSION,MAX_STACK,limits,ids,names,branches,nodes,byId,fragments,empty,normalize,held,rank,complete,gate,learned,quantity,qty,cost,error,invest,addFragments,effects,passives,progress};
+ const api={VERSION,MAX_STACK,limits,ids,names,branches,nodes,byId,fragments,empty,normalize,held,rank,complete,gate,learned,quantity,qty,cost,goldCost,error,invest,addFragments,effects,passives,progress};
  root.MareHakiProgression=Object.freeze(api);if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

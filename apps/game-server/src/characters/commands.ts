@@ -13,7 +13,7 @@ import {activateSword} from './sword-collection.js';
 import {mutateTrade,cancelBlockedTrade} from './trade.js';
 import {isPartyAction,mutateParty,mutatePartyWorld} from './party.js';
 import {executeCrew} from './crew.js';
-import {chooseProfession} from './crew-professions.js';
+import {chooseProfession,promoteProfession} from './crew-professions.js';
 import {executeProfessionDaily} from './profession-daily.js';
 import {lockParty} from './party-store.js';
 import {ensureLobbyChannel} from './lobby-channels.js';
@@ -29,6 +29,7 @@ import {claimAchievement,observeServerAchievements,permanentAchievementPower} fr
 import {mutateTalents} from './talents.js';
 import {isWorldAction,mutateWorld} from './world.js';
 import {claimContract} from './contracts.js';
+import {readBerryReceipt} from './berry-economy.js';
 import {claimDailyLogin} from './daily-login.js';
 import {isBattleAction,mutateBattle,readBattle} from './battle.js';
 import {buyCobyVisual,isOriginalAction,mutateOriginalInventory} from '../gameplay/inventory.js';
@@ -140,6 +141,8 @@ export async function executeCharacterCommand(
     case 'crew.profession':
       await chooseProfession(client,characterId,input.payload.profession);
       await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[characterId]);break;
+    case 'crew.profession-promote':
+      await promoteProfession(client,characterId,input.requestId,state,input.payload.expectedLevel);break;
   }
   state=await readCharacterState(client,characterId);
   const before=state,powerBefore=social||cosmetic||input.action==='state.sync'?0:await permanentAchievementPower(client,characterId,state);
@@ -174,7 +177,7 @@ export async function executeCharacterCommand(
     await mutateHunt(client, characterId, input.requestId, input.action, state);
     state = await readCharacterState(client, characterId);
   }
-  if(input.action==='items.buy-coby'){await buyCobyVisual(client,characterId,state);state=await readCharacterState(client,characterId);}
+  if(input.action==='items.buy-coby'){await buyCobyVisual(client,characterId,state,input.requestId);state=await readCharacterState(client,characterId);}
   if(!duelHandled&&isOriginalAction(input.action)){await mutateOriginalInventory(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   let world;
   if(!valleyHandled&&isWorldAction(input.action)){world=await mutatePartyWorld(client,characterId,input,state)??await mutateWorld(client,characterId,input,state);state=await readCharacterState(client,characterId);}
@@ -185,7 +188,7 @@ export async function executeCharacterCommand(
   }
   let attributes;
   if(input.action==='attributes.reset'){attributes=await resetAttributes(client,characterId,input.requestId,state,input.payload.itemId);state=await readCharacterState(client,characterId);}
-  if(input.action==='attributes.build'){await configureAttributeBuild(client,characterId,input.payload.profile,input.payload.automatic);await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[characterId]);state=await readCharacterState(client,characterId);attributes=await readAttributes(client,characterId,state);}
+  if(input.action==='attributes.build'){await configureAttributeBuild(client,characterId,input.payload.profile,input.payload.automatic,input.payload.goldBudget);await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[characterId]);state=await readCharacterState(client,characterId);attributes=await readAttributes(client,characterId,state);}
   if(input.action==='attributes.distribute'){attributes=await distributeAttributes(client,characterId,input.requestId,state,input.payload.profile,input.payload.count);state=await readCharacterState(client,characterId);}
   if(input.action === "attributes.allocate") {
     attributes=await allocateAttributes(client,characterId,input.requestId,state,input.payload.allocation);
@@ -219,7 +222,8 @@ export async function executeCharacterCommand(
       [characterId,roomId,duelHandled?'duelInstanceId':'godValleyInstanceId'])).rows[0];
     if(projection?.active===true)realtime={mode:duelHandled?'duel':'god-valley',roomId};
   }
-  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(realtime ? {realtime} : {}), ...(chronicles ? {chronicles} : {}), ...(duel ? {duel} : {}), ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
+  const berryReceipt=await readBerryReceipt(client,characterId,input.requestId);
+  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(berryReceipt?{berryReceipt}:{}), ...(realtime ? {realtime} : {}), ...(chronicles ? {chronicles} : {}), ...(duel ? {duel} : {}), ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
   await client.query(
     "INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4::jsonb)",
     [characterId, input.requestId, hash, JSON.stringify(result)],

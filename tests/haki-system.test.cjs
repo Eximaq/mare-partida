@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const H=require('../haki-system.js');
 const A=require('../achievement-system.js');
 const P=H.progression;const defs=[H.book,...P.fragments];
-const base=()=>H.migrate({level:50,hp:100,inventory:[{id:'book',def:0}],stats:{},equipment:{}});
+const base=()=>H.migrate({level:50,gold:10000000,hp:100,inventory:[{id:'book',def:0}],stats:{},equipment:{}});
 let g=base(),rt=H.start();
 assert.equal(g.has_haki_unlocked,false);assert.equal(H.unlock({...g,level:49},'book',defs).ok,false);
 assert.equal(H.unlock({...g,inventory:[{id:'book',def:0,locked:true}]},'book',defs).ok,false);

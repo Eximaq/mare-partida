@@ -7,10 +7,11 @@ import {characterCommandSchema} from '@mare/shared';
 import {authDatabase} from './auth-support.mjs';
 import {AuthService} from '../../apps/game-server/src/auth/service.js';
 import {awardWorldLoot} from '../../apps/game-server/src/gameplay/inventory.js';
+import {getGameCatalog} from '../../apps/game-server/src/gameplay/catalog.js';
 
 async function actor(service:any){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'Loot Hunter',classId:'sword',factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'Loot'+randomUUID().slice(0,6),classId:'sword',factionId:'pirate'});
  const lease=await service.acquireControl(login.token,c.id),read=()=>service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>characterCommandSchema.parse({requestId:randomUUID(),action,payload,expectedVersion:(await read()).state.version,control:{epoch:lease.epoch,token:lease.token}});
  const send=(command:any)=>service.command(login.token,c.id,command);
@@ -20,11 +21,13 @@ async function actor(service:any){
 const common=(action='dismantle',minPotential=80,rarities=['common'])=>({action,minPotential,rarities});
 const kill=()=>({id:randomUUID(),area:'beach',monster:{type:'bandit',source:'world',level:1},reward:{xp:0,gold:0,potionChance:0,potions:0}});
 
-const withoutRankE=(inventory:any[])=>inventory.filter(item=>item.materialId!=='akuma_fragment_e');
+const isPoneglyph=(item:any)=>getGameCatalog().items[item.def]?.kind==='poneglyph';
+const withoutSpecialDrops=(inventory:any[])=>inventory.filter(item=>item.materialId!=='akuma_fragment_e'&&!isPoneglyph(item));
 const rankEQuantity=(inventory:any[])=>inventory.filter(item=>item.materialId==='akuma_fragment_e').reduce((sum,item)=>sum+item.quantity,0);
+const poneglyphQuantity=(inventory:any[])=>inventory.filter(isPoneglyph).reduce((sum,item)=>sum+(item.qty??1),0);
 
 // These tests call the real reward transition inside a real database transaction.
-// Deterministic RNG produces a common level-one item with zero potential and a Rank E map fragment.
+// Deterministic RNG produces common equipment, a Rank E fragment and a Poneglyph.
 async function trial(f:any,a:any,settings:any,check:(v:any)=>Promise<void>|void,options:{full?:boolean;materials?:number;gold?:string;first?:boolean;kills?:ReturnType<typeof kill>[]}={}){
  const before=await a.read(),client=await f.pool.connect(),requestId=randomUUID();
  try{
@@ -43,10 +46,13 @@ async function trial(f:any,a:any,settings:any,check:(v:any)=>Promise<void>|void,
     const letters=(await client.query("SELECT attachments FROM mare_game.social_mail WHERE character_id=$1 AND reward_id='map-akuma-fragment'",[a.c.id])).rows;
     assert.equal(letters.length,expected);
     for(const letter of letters)assert.equal(rankEQuantity(letter.attachments),1);
+    const chronicles=(await client.query("SELECT attachments FROM mare_game.social_mail WHERE character_id=$1 AND reward_id='chronicles-poneglyph'",[a.c.id])).rows;
+    assert.equal(chronicles.length,expected);for(const letter of chronicles)assert.equal(poneglyphQuantity(letter.attachments),1);
    }else{
     assert.equal(rankEQuantity(inventory.inventory),rankEQuantity(before.originalInventory.inventory)+expected);
     const fragment=inventory.inventory.find((item:any)=>item.materialId==='akuma_fragment_e');
     assert.equal(fragment.boundToCharacter,undefined);assert.equal(fragment.rank,'E');
+    assert.equal(poneglyphQuantity(inventory.inventory),poneglyphQuantity(before.originalInventory.inventory)+expected);
    }
   }
   await check({client,before,result,inventory,event,requestId});
@@ -74,7 +80,7 @@ test('new hunt equipment is dismantled or sold once while rank E fragments are k
  const a=await actor(f.service);
  for(const [action,gold,materials] of [['dismantle',0n,2],['sell',21n,0]] as const){
   await trial(f,a,common(action),async({client,before,result,inventory,event,requestId})=>{
-   assert.deepEqual(withoutRankE(inventory.inventory),withoutRankE(before.originalInventory.inventory));
+   assert.deepEqual(withoutSpecialDrops(inventory.inventory),withoutSpecialDrops(before.originalInventory.inventory));
    assert.equal(inventory.materials,before.originalInventory.materials+materials);
    assert.equal(result.gold,gold);assert.equal(event.gold_delta,gold.toString());
    assert.equal(event.outcome.lootAutomation.length,1);
@@ -91,14 +97,14 @@ test('off, empty rules, potential boundary, other rarities and first victory pre
  const a=await actor(f.service);
  for(const settings of [common('off'),common('sell',0),common('dismantle',80,[]),common('dismantle',80,['rare'])]){
   await trial(f,a,settings,({before,result,inventory,event})=>{
-   assert.equal(withoutRankE(inventory.inventory).length,withoutRankE(before.originalInventory.inventory).length+1);
-   assert.equal(withoutRankE(inventory.inventory)[0].potential,0);
+   assert.equal(withoutSpecialDrops(inventory.inventory).length,withoutSpecialDrops(before.originalInventory.inventory).length+1);
+   assert.equal(withoutSpecialDrops(inventory.inventory)[0].potential,0);
    assert.equal(inventory.materials,before.originalInventory.materials);assert.equal(result.gold,0n);
    assert.equal(event.outcome.lootAutomation?.length??0,0);
   });
  }
  await trial(f,a,common(),({before,inventory})=>{
-  assert.equal(withoutRankE(inventory.inventory).length,withoutRankE(before.originalInventory.inventory).length+1);
+  assert.equal(withoutSpecialDrops(inventory.inventory).length,withoutSpecialDrops(before.originalInventory.inventory).length+1);
   assert.match(inventory.inventory[0].origin,/Primeira vitória/);
  },{first:true});
 }));
@@ -112,10 +118,10 @@ test('automation works with a full bag and keeps the drop when a resource balanc
  },{full:true});
  await trial(f,a,common(),({before,inventory})=>{
   assert.equal(inventory.materials,1_000_000_000);
-  assert.equal(withoutRankE(inventory.inventory).length,withoutRankE(before.originalInventory.inventory).length+1);
+  assert.equal(withoutSpecialDrops(inventory.inventory).length,withoutSpecialDrops(before.originalInventory.inventory).length+1);
  },{materials:1_000_000_000});
  await trial(f,a,common('sell'),({before,result,inventory})=>{
-  assert.equal(result.gold,0n);assert.equal(withoutRankE(inventory.inventory).length,withoutRankE(before.originalInventory.inventory).length+1);
+  assert.equal(result.gold,0n);assert.equal(withoutSpecialDrops(inventory.inventory).length,withoutSpecialDrops(before.originalInventory.inventory).length+1);
  },{gold:'9007199254740984'});
 }));
 
@@ -135,7 +141,7 @@ test('late reward audit failure rolls back automated proceeds and leaves the sam
   await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.c.id]);
   await client.query('COMMIT');
   const after=await a.read();assert.equal(after.originalInventory.materials,before.originalInventory.materials+2);
-  assert.deepEqual(withoutRankE(after.originalInventory.inventory),withoutRankE(before.originalInventory.inventory));
+  assert.deepEqual(withoutSpecialDrops(after.originalInventory.inventory),withoutSpecialDrops(before.originalInventory.inventory));
   assert.equal(rankEQuantity(after.originalInventory.inventory),1);
   await client.query('BEGIN');await assert.rejects(award());await client.query('ROLLBACK');
   assert.equal((await a.read()).originalInventory.materials,after.originalInventory.materials);
@@ -148,7 +154,7 @@ test('automatic sales reserve Berry for every kill in the reward batch before se
  await trial(f,a,common('sell'),({before,result,inventory,event})=>{
   // Each 10-Berry reward rounds to 11 with the Pirata faction's 8% bonus.
   assert.equal(result.gold,22n);
-  assert.equal(withoutRankE(inventory.inventory).length,withoutRankE(before.originalInventory.inventory).length+2);
+  assert.equal(withoutSpecialDrops(inventory.inventory).length,withoutSpecialDrops(before.originalInventory.inventory).length+2);
   assert.equal(event.outcome.lootAutomation?.length??0,0);
  },{gold:'9007199254740951',kills});
 }));
@@ -177,7 +183,7 @@ test('new runtime roles can auto-sell with market reservations without receiving
   const sold=await award();
   assert.equal(sold.result.gold,21n);
   assert.equal(BigInt(sold.after.state.gold),BigInt(sold.before.state.gold)+21n);
-  assert.deepEqual(withoutRankE(sold.after.originalInventory.inventory),withoutRankE(sold.before.originalInventory.inventory));
+  assert.deepEqual(withoutSpecialDrops(sold.after.originalInventory.inventory),withoutSpecialDrops(sold.before.originalInventory.inventory));
   assert.equal(rankEQuantity(sold.after.originalInventory.inventory),1);
 
   // Trusted fixture: 30 Berry reserved in an active exchange leaves only 10 of
@@ -187,7 +193,7 @@ test('new runtime roles can auto-sell with market reservations without receiving
   const kept=await award();
   assert.equal(kept.result.gold,0n);
   assert.equal(kept.after.state.gold,kept.before.state.gold);
-  assert.equal(withoutRankE(kept.after.originalInventory.inventory).length,withoutRankE(kept.before.originalInventory.inventory).length+1);
+  assert.equal(withoutSpecialDrops(kept.after.originalInventory.inventory).length,withoutSpecialDrops(kept.before.originalInventory.inventory).length+1);
   assert.equal(rankEQuantity(kept.after.originalInventory.inventory),2);
 
   await assert.rejects(pool.query("UPDATE mare_game.market_exchange_offers SET status='cancelled',lots_remaining=0 WHERE seller_character_id=$1",[a.c.id]),{code:'42501'});

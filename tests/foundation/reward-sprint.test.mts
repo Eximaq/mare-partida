@@ -126,7 +126,7 @@ test('Rank B formation preserves binding only when it spends bound fragments',()
  const free={...bound,id:'free-b',origin:'Boss Semanal'};
  delete free.binding;
  delete free.boundToCharacter;
- const make=(inventory:any[])=>D.migrate({characterId,level:82,inventory});
+ const make=(inventory:any[])=>D.migrate({characterId,level:82,gold:100000,inventory});
  const craft=(save:any)=>D.craft(save,{rank:'B',expectedSeq:save.bossDungeons.seq,defs,catalog:A.catalog,
   random:()=>.4,commit:()=>true,now:1});
  for(const [inventory,expected] of [[[{...free,quantity:D.recipes.B.quantity}],false],[[free,bound],true]] as const){
@@ -148,7 +148,7 @@ test('formation consumes exactly the recipe for E through S and preserves inacce
   const other={...stack('other',100),boundToCharacter:randomUUID(),binding:'character'};
   const wrong={...D.addTradeableFragment([],defs,rank==='E'?'D':'E','Other',()=> 'wrong',0),quantity:100};
   const free=stack('free',quantity-1),bound={...stack('bound',3),boundToCharacter:characterId,binding:'character'};
-  const save=D.migrate({characterId,inventory:[free,blocked,other,wrong]});
+  const save=D.migrate({characterId,gold:600000,inventory:[free,blocked,other,wrong]});
   const craft=(original:any,options:Record<string,unknown>={})=>D.craft(original,{expectedSeq:save.bossDungeons.seq,rank,defs,catalog:A.catalog,random:()=>.4,commit:()=>true,now:1,...options});
   assert.equal(D.recipes[rank].quantity,quantity);
   assert.equal(craft(save,{commit:()=>assert.fail('Não grava sem material suficiente')}).ok,false);

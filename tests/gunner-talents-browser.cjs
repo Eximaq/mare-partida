@@ -17,10 +17,10 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
    return route.fulfill({status:204,body:''});
   });await page.goto('https://kaizoku.test/');
   await page.addScriptTag({content:'globalThis.MareArchipelago='+JSON.stringify({islands:require('../archipelago.js').islands})+';'});
-  for(const file of ['ui-system.js','hud-context-help.js','achievement-system.js','ultimate-system.js','talent-system.js','item-art-data.js','item-art.js','talent-ui.js'])await page.addScriptTag({path:path.join(root,file)});
+  for(const file of ['ui-system.js','hud-context-help.js','berry-costs.js','achievement-system.js','ultimate-system.js','talent-system.js','item-art-data.js','item-art.js','talent-ui.js'])await page.addScriptTag({path:path.join(root,file)});
   await page.addScriptTag({content:`(()=>{
    const $=id=>document.getElementById(id),escapeHTML=value=>String(value).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
-   let game=MareTalents.migrate({characterId:'gunner-owner',classId:'gunner',level:30,talentVersion:3,talentLegacyBudget:10}),talentDraft=null,talentDraftSeq=0,talentDraftKey=null,selectedTalent=null,talentSelection=null,talentMessage='',talentCommitPending=false;
+   let game=MareTalents.migrate({characterId:'gunner-owner',classId:'gunner',level:30,gold:10000,talentVersion:3,talentLegacyBudget:10}),talentDraft=null,talentDraftSeq=0,talentDraftKey=null,selectedTalent=null,talentSelection=null,talentMessage='',talentCommitPending=false;
    const currentPanel='character',characterTab='talents',ONLINE_GAME={available:true,controlled:true,busy:false,pending:null},commands=[];
    function renderPanel(){MareTalentUI.unmount();renderTalentPanel($('dialogBody'));MareUI.upgrade($('dialogBody'));}
    async function onlineItemCommand(action,payload){commands.push({action,payload});const result=MareTalents.commit(game,{classId:game.classId,expectedSeq:game.talentSeq,build:payload.build});if(!result.ok)throw Error(result.message);game=result.state;return true;}
@@ -34,13 +34,14 @@ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta 
   await page.locator('[data-talent-add="gunner-2-5"]').click();let state=await page.evaluate(()=>fixture.snapshot());
   assert.deepEqual(state.draft.nodes,{'gunner-2-5':1});assert.deepEqual(state.game.talentBuilds.gunner.nodes,{});assert.equal(state.commands.length,0);
   assert.match(await page.locator('[data-talent-bonus]').textContent(),/0[.,]5%/);
-  for(const [name,width,height] of [['desktop',1366,900],['mobile',390,844],['small',320,640]]){
+  for(const [name,width,height] of [['desktop',1366,900],['mobile',390,844],['mobile-393',393,852],['small',320,640]]){
    await page.setViewportSize({width,height});await page.locator('#panelOverlay > .dialog').screenshot({path:path.join(out,'gunner-talents-'+name+'.png')});
    assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));const rect=await page.locator('[data-talent-confirm]').boundingBox();
    assert(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=width&&rect.y+rect.height<=height);
   }
   await page.locator('[data-talent-confirm]').click();await page.waitForFunction(()=>fixture.snapshot().commands.length===1);
   state=await page.evaluate(()=>fixture.snapshot());assert.deepEqual(state.game.talentBuilds.gunner.nodes,{'gunner-2-5':1});assert.equal(state.commands[0].action,'talents.commit');
-  assert.deepEqual(errors,[]);console.log('Gunner talents: new icon visible; one-point preview and single confirmation; desktop, 390px and 320px passed. '+out);
+  assert.equal(state.game.gold,0);
+  assert.deepEqual(errors,[]);console.log('Gunner talents: new icon visible; one-point preview and single confirmation; desktop, 390px, 393px and 320px passed. '+out);
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

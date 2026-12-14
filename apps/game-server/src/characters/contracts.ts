@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {compactInventoryStacks,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
 import {createRequire} from 'node:module';
+import {issueBerry} from './berry-economy.js';
 import {createHash} from 'node:crypto';
 import type {PoolClient} from 'pg';
 import {contractsSnapshotSchema,type CharacterState} from '@mare/shared';
@@ -136,10 +137,11 @@ export async function claimContract(client:PoolClient,id:string,requestId:string
  if(view.progress[q.id as keyof typeof view.progress]<q.target)throw new AuthFault(409,'contract_incomplete');
  if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
  const xpDelta=await boostXp(client,id,BigInt(q.xp));
- const gold=BigInt(state.gold)+BigInt(q.gold),xp=BigInt(state.experience)+xpDelta;
+ const berry=await issueBerry(client,id,requestId,'contract.claim',q.gold);
+ const gold=BigInt(state.gold)+berry.amount,xp=BigInt(state.experience)+xpDelta;
  if(gold>max||xp>max)throw new AuthFault(409,'progression_limit');
  await client.query(`INSERT INTO mare_game.contract_claims(character_id,contract_id,request_id,version_before,experience_before,gold_before,experience_delta,gold_delta,rules_hash)
-  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[id,q.id,requestId,state.version,state.experience,state.gold,xpDelta.toString(),q.gold,rulesHash]);
+  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[id,q.id,requestId,state.version,state.experience,state.gold,xpDelta.toString(),berry.amount.toString(),rulesHash]);
  await grantContractXp(client,id,requestId,state,xpDelta,gold);
 }
 async function grantContractXp(client:PoolClient,id:string,requestId:string,state:CharacterState,xpDelta:bigint,gold:bigint){

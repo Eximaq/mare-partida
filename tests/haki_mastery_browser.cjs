@@ -22,7 +22,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   for(let i=0;i<300;i++){if(await page.evaluate(()=>__hakiQA.visualReady()))return;await page.clock.runFor(16);await new Promise(resolve=>setTimeout(resolve,25));}
   throw Error(JSON.stringify(await page.evaluate(()=>__mareDiagnostics().lobby96.worldVisual)));
  };
- const frozen=await page.evaluate(()=>{const q=__hakiQA;q.game.level=50;q.game.inventory.push({...q.make(MareHaki.book),id:'qa-book'});q.update();return JSON.stringify({talents:q.game.talentBuilds,attributes:q.game.attributes,points:q.game.achievements.claimed,equipment:q.game.equipment});});
+ const frozen=await page.evaluate(()=>{const q=__hakiQA;q.game.level=50;q.game.gold=10000000;q.game.inventory.push({...q.make(MareHaki.book),id:'qa-book'});q.update();return JSON.stringify({talents:q.game.talentBuilds,attributes:q.game.attributes,points:q.game.achievements.claimed,equipment:q.game.equipment});});
  await page.evaluate(()=>__hakiQA.open('inventory'));await page.locator('[data-item=qa-book]').click();await page.locator('[data-use-haki-book]').click();await page.locator('[data-confirm-accept]').click();
  assert.equal(await page.locator('.hm-node').count(),16);assert.equal(await page.locator('#characterTabs').count(),0);assert(await page.locator('[data-haki-invest=coating]').isDisabled());assert(await page.locator('[data-haki-toggle=armament]').last().isDisabled());
  assert.equal(await page.evaluate(()=>MareHakiProgression.held(__hakiQA.game)),false);

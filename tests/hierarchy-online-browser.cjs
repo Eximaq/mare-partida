@@ -9,7 +9,7 @@ const character={id:'11111111-1111-4111-8111-111111111111',name:'Navegante',clas
 const allocated={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
 const original={catalogId:'original-game-v1',inventory:[make(8,'server-boots')],equipment:Object.fromEntries([...catalog.inventorySlotsLeft,...catalog.inventorySlotsRight].map(k=>[k,null])),potions:4,materials:3,forgeVersion:4,forgeSeq:0,forgeHistory:[]};
 original.equipment.weapon=make(0,'server-weapon');original.equipment.coat=make(6,'server-coat');
-const wire={state:{characterId:character.id,version:1,level:170,experience:'80',gold:'120'},originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:5},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},combatPreview:{maxHp:65,attackMin:19,armor:4,cooldownMs:1860,total:{strength:15,dexterity:14,vitality:9,intelligence:6,spirit:6}}};
+const wire={state:{characterId:character.id,version:1,level:170,experience:'80',gold:'2000000'},originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:5},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},combatPreview:{maxHp:65,attackMin:19,armor:4,cooldownMs:1860,total:{strength:15,dexterity:14,vitality:9,intelligence:6,spirit:6}}};
 function refreshFighter(){
  const stats=chars.derive({classId:'sword',level:wire.state.level,attributes:wire.attributes.allocated},birth.classes.sword,birth.factions.pirate,forge.aggregate(wire.originalInventory.equipment,catalog.items));
  wire.combatPreview={rulesetId:'original-character-v1',stats,maxHp:stats.maxHP};
@@ -28,7 +28,7 @@ const unavailable=11;
 wire.crewAvailable=true;
 wire.profile={identity:character,appearance:require('../character-appearance.js').defaults,preferences:{},createdAt:'2026-12-04T12:00:00Z'};
 function projectRank(){
- const next=H.next(rank,wire.state.level,available);
+ const next=H.next(rank,wire.state.level,available,Number(wire.state.gold));
  wire.hierarchy={rulesetId:'original-hierarchy-v1',tier:rank,title:H.title('pirate',rank),power:wire.combatPreview.stats.power,bonusPercent:H.bonus(rank),next:{...next,total:available+unavailable}};
  wire.originalInventory.inventory=[make(8,'server-boots'),
   ...(available?[{...make(coinDef,'eligible-coin'),qty:available}]:[]),
@@ -70,7 +70,7 @@ projectRank();
   }else if(url.pathname.endsWith('/commands')){
    const v=route.request().postDataJSON();sent.push(v);assert.equal(v.action,'hierarchy.promote');assert.deepEqual(v.payload,{expectedTier:wire.hierarchy.tier});assert.equal(v.expectedVersion,wire.state.version);
    assert.equal(wire.hierarchy.next.state,'ready');
-   available-=wire.hierarchy.next.cost;
+   available-=wire.hierarchy.next.cost;wire.state.gold=String(Number(wire.state.gold)-wire.hierarchy.next.goldCost);
    rank++;wire.state.version++;
    projectRank();
   }else throw Error('Unexpected route '+url.pathname);

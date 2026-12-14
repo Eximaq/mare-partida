@@ -55,8 +55,8 @@ function createGroup(payload){
     facilities:{hull:1,infirmary:1,galley:1,command:1,workshop:1,navigation:1,warehouse:1},
     members:[{...character,role:'captain',level:75,online:true,appearance96:appearance.defaults,equipment:{},power:28470,contribution:200,profession:{id:'doctor',level:4}},peer],
     history:[],benefits:{doctor:.03},projects:[
-      {facility:'hull',level:1,nextLevel:2,cost:72000,baseCost:72000,requiredCrewLevel:2,nextBenefit:{kind:'capacity',current:12,next:16}},
-      {facility:'infirmary',level:1,nextLevel:2,cost:36000,baseCost:36000,requiredCrewLevel:2,nextBenefit:{kind:'profession',id:'doctor',current:.03,next:.06,currentLevelCap:2,nextLevelCap:4}},
+      {facility:'hull',level:1,nextLevel:2,cost:144000,baseCost:144000,requiredCrewLevel:2,nextBenefit:{kind:'capacity',current:12,next:16}},
+      {facility:'infirmary',level:1,nextLevel:2,cost:72000,baseCost:72000,requiredCrewLevel:2,nextBenefit:{kind:'profession',id:'doctor',current:.03,next:.06,currentLevelCap:2,nextLevelCap:4}},
     ],
     missions:[{type:'kills',title:'Caçada dos Mares',target:120000,progress:27000,xp:800,capacity:12,completedAt:null,endsAt:endAt}],
     futureMissions:[{title:'Guerra dos Mares',xp:1200}]};

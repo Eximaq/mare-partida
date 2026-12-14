@@ -17,6 +17,8 @@ async function actor(service:any,pool:any,name='Forja Navegante'){
  await act('items.initialize');
  const before=await read(),equipment=before.originalInventory.equipment;
  equipment.weapon.plus=3;equipment.weapon.level=1;
+ // The fixture models acquired tradable gear, rather than the bound starter kit.
+ delete equipment.weapon.binding;delete equipment.weapon.boundToCharacter;
  const target={...equipment.weapon,id:randomUUID(),def:1,level:20,plus:0};
  await pool.query('UPDATE mare_game.character_progression SET gold=1000000,level=20 WHERE character_id=$1',[id]);
  await pool.query('UPDATE mare_game.game_inventory SET equipment=$2::jsonb,inventory=$3::jsonb WHERE character_id=$1',[id,JSON.stringify(equipment),JSON.stringify([target])]);
@@ -29,19 +31,19 @@ test('official medal purchase and transfer each commit exactly once under concur
  const bought=await Promise.all([a.send(purchase),a.send(purchase)]);assert.deepEqual(bought[0],bought[1]);
  const inventory=(await a.read()).originalInventory;
  const medal=inventory.inventory.find((i:any)=>defs[i.def]?.id==='transfer-medal');
- assert.ok(medal);assert.equal(medal.qty,1);assert.equal((await a.read()).state.gold,'950000');
+ assert.ok(medal);assert.equal(medal.qty,1);assert.equal((await a.read()).state.gold,'850000');
  const command=await a.prepare('forge.execute',{operation:{type:'transfer',itemId:a.sourceId,targetItemId:a.targetId,medalItemId:medal.id,expectedSeq:inventory.forgeSeq}});
  assert.equal(characterCommandSchema.safeParse({...command,payload:{operation:{type:'transfer',itemId:a.sourceId,targetItemId:a.targetId,expectedSeq:inventory.forgeSeq}}}).success,false);
  const transferred=await Promise.all([a.send(command),a.send(command)]);assert.deepEqual(transferred[0],transferred[1]);
  const after=await a.read();
- assert.equal(after.state.gold,'943000');assert.equal(after.originalInventory.equipment.weapon.plus,0);
+ assert.equal(after.state.gold,'836000');assert.equal(after.originalInventory.equipment.weapon.plus,0);
  const target=after.originalInventory.inventory.find((i:any)=>i.id===a.targetId);
  assert.equal(target.plus,3);assert.equal(target.level,20);
  assert.equal(after.originalInventory.inventory.some((i:any)=>i.id===medal.id),false);
  assert.equal(after.originalInventory.forgeSeq,1);
- assert.equal(after.originalInventory.forgeHistory.at(-1).cost.gold,7000);
+ assert.equal(after.originalInventory.forgeHistory.at(-1).cost.gold,14000);
  const events=await pool.query('SELECT action,gold_delta::text FROM mare_game.game_inventory_events WHERE character_id=$1 AND request_id=ANY($2::uuid[]) ORDER BY action',[a.id,[purchase.requestId,command.requestId]]);
- assert.deepEqual(events.rows,[{action:'forge.execute',gold_delta:'-7000'},{action:'items.buy-transfer-medal',gold_delta:'-50000'}]);
+ assert.deepEqual(events.rows,[{action:'forge.execute',gold_delta:'-14000'},{action:'items.buy-transfer-medal',gold_delta:'-150000'}]);
 }));
 
 test('missing medal, cross-family equipment, stale sequence and insufficient Berry reject without economic change',()=>authDatabase(async({service,pool})=>{
@@ -57,7 +59,7 @@ test('missing medal, cross-family equipment, stale sequence and insufficient Ber
   const bag=structuredClone(seeded.originalInventory.inventory);
   if(change==='family')bag.find((i:any)=>i.id===a.targetId).def=4;
   await pool.query('UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1',[a.id,JSON.stringify(bag)]);
-  await pool.query('UPDATE mare_game.character_progression SET gold=$2 WHERE character_id=$1',[a.id,change==='funds'?6999:950000]);
+  await pool.query('UPDATE mare_game.character_progression SET gold=$2 WHERE character_id=$1',[a.id,change==='funds'?13999:850000]);
   const snapshot=await a.read();
   await assert.rejects(a.act('forge.execute',{operation:{...operation,expectedSeq:change==='sequence'?1:0}}),{code:'forge_operation_rejected'});
   const after=await a.read();assert.deepEqual(after.originalInventory,snapshot.originalInventory);assert.deepEqual(after.state,snapshot.state);
@@ -94,5 +96,5 @@ test('purchase cannot accept a client price and a full bag may extend an existin
  await pool.query('UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1',[a.id,JSON.stringify(bag)]);
  await a.act('items.buy-transfer-medal');
  const after=await a.read();assert.equal(after.originalInventory.inventory.length,250);
- assert.equal(after.originalInventory.inventory.find((i:any)=>i.id===medal.id).qty,2);assert.equal(after.state.gold,'900000');
+ assert.equal(after.originalInventory.inventory.find((i:any)=>i.id===medal.id).qty,2);assert.equal(after.state.gold,'700000');
 }));

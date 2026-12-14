@@ -16,9 +16,10 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {authDatabase} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
+import {seedHistoricalCharacter,seedHistoricalOriginalState} from './historical-fixtures.mjs';
 async function actor(service:any,classId='sword'){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'Talents',classId,factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'Talents '+randomUUID().slice(0,8),classId,factionId:'pirate'});
  let lease=await service.acquireControl(login.token,c.id);
  const read=()=>service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
@@ -62,7 +63,7 @@ test('dungeon potion commands persist fifteen seconds and replay cannot consume 
  await assert.rejects(a.doit('potions.use',{kind:'mana'}),{code:'potion_cooldown'});
 }));
 test('only a nearby chest sends official mail and grants XP and Berry once',async()=>authDatabase(async f=>{
- const a=await actor(f.service);await level(f,a);await a.doit('dungeon.enter',{dungeonId:'alvida'});const before=await a.read();await kill(f,a);let o=await a.read();assert.equal(o.dungeons.records.alvida.phase,'pending');assert.deepEqual(o.state,before.state.version===o.state.version?before.state:{...before.state,version:before.state.version+1});assert.deepEqual(o.originalInventory,before.originalInventory);assert.equal(o.achievements.kills,before.achievements.kills);assert.deepEqual(o.contracts.daily,before.contracts.daily);assert.equal(o.contracts.weekly.objectives[0].current,before.contracts.weekly.objectives[0].current+1);
+ const a=await actor(f.service);await level(f,a);await a.doit('dungeon.enter',{dungeonId:'alvida'});const before=await a.read();await kill(f,a);let o=await a.read();assert.equal(o.dungeons.records.alvida.phase,'pending');assert.deepEqual(o.state,before.state.version===o.state.version?before.state:{...before.state,version:before.state.version+1});assert.deepEqual(o.originalInventory,before.originalInventory);assert.equal(o.achievements.kills,before.achievements.kills);assert.deepEqual(o.contracts.daily,{...before.contracts.daily,missions:before.contracts.daily.missions.map((mission:any)=>mission.id==='daily-mission-dungeon'?{...mission,current:Math.min(mission.target,mission.current+1)}:mission)});assert.equal(o.contracts.weekly.objectives[0].current,before.contracts.weekly.objectives[0].current+1);
  await assert.rejects(a.doit('dungeon.claim',{dungeonId:'alvida'}),{code:'dungeon_chest_out_of_range'});await a.doit('world.return');await a.doit('dungeon.enter',{dungeonId:'alvida'});assert.equal((await a.read()).battle.mobs.length,0);await near(f,a);const input=await a.input('dungeon.claim',{dungeonId:'alvida'});assert.deepEqual(...await Promise.all([a.send(input),a.send(input)]));o=await a.read();assert.equal(o.dungeons.records.alvida.phase,'claimed');assert.equal(o.world.mapId,'lobby');assert.equal(o.world.area,null);assert(o.battle.dungeon==null);assert.deepEqual(o.world.position,{...maps.maps.lobby.spawn});assert.deepEqual(o.originalInventory,before.originalInventory);const letter=(await inbox(f,a)).letters[0]!;assert.equal(o.dungeons.records.alvida.mailId,letter.id);assert.equal(letter.attachments[0]?.quantity,5);assert.equal(letter.attachments[0]?.boundToCharacter,a.c.id);assert.equal(BigInt(o.state.gold)-BigInt(before.state.gold),100n);assert(BigInt(o.state.experience)>BigInt(before.state.experience));assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.dungeon_claims')).rows[0].n,1);await assert.rejects(a.doit('dungeon.claim',{dungeonId:'alvida'}),{code:'dungeon_reward_unavailable'});
  const claim=await a.input('mail.claim',{mailId:letter.id});assert.deepEqual(...await Promise.all([a.send(claim),a.send(claim)]));const after=await a.read();
  assert.deepEqual(after.originalInventory.inventory.find((i:any)=>i.id===letter.attachments[0]?.id),letter.attachments[0]);assert(after.dungeons.records.alvida.mailClaimedAt);assert.equal(after.state.experience,o.state.experience);assert.equal(after.state.gold,o.state.gold);
@@ -70,12 +71,18 @@ test('only a nearby chest sends official mail and grants XP and Berry once',asyn
 
 test('a full bag permits sending mail; separate exact fragment stacks still craft one original Rank E fruit',async()=>authDatabase(async f=>{
  const a=await actor(f.service);await level(f,a);await a.doit('dungeon.enter',{dungeonId:'alvida'});await kill(f,a);await near(f,a);
- const original=(await a.read()).originalInventory,item=original.inventory[0];await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:250},(_,i)=>({...item,id:'fixture-'+i})))]);
+ const original=(await a.read()).originalInventory,item={...original.inventory[0]};delete item.binding;delete item.boundToCharacter;
+ await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:250},(_,i)=>({...item,id:'fixture-'+i})))]);
  const input=await a.input('dungeon.claim',{dungeonId:'alvida'}),results=await Promise.allSettled([a.send(input),a.send({...input,requestId:randomUUID()})]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
  assert.equal((await a.read()).world.mapId,'lobby');assert.equal((await redeem(a,'alvida')).mail.reason,'inventory_full');assert.equal((await inbox(f,a)).pending,1);
  await a.doit('items.sell',{itemId:'fixture-0'});await redeem(a,'alvida');
+ const firstFragment=(await a.read()).originalInventory.inventory.find((item:any)=>item.materialId==='akuma_fragment_e');
+ await a.doit('items.lock',{itemId:firstFragment.id,locked:true});
  await a.doit('dungeon.enter',{dungeonId:'morgan'});await kill(f,a);await near(f,a);await a.doit('dungeon.claim',{dungeonId:'morgan'});
  assert.equal((await redeem(a,'morgan')).mail.reason,'inventory_full');await a.doit('items.sell',{itemId:'fixture-1'});await redeem(a,'morgan');
+ await a.doit('items.lock',{itemId:firstFragment.id,locked:false});
+ const merged=(await a.read()).originalInventory.inventory.find((item:any)=>item.materialId==='akuma_fragment_e');
+ assert.equal(merged.quantity,10);await a.doit('items.split',{itemId:merged.id,quantity:5});
  let o=await a.read(),fragments=o.originalInventory.inventory.filter((i:any)=>i.materialId==='akuma_fragment_e'),fragment=fragments[0];assert.equal(fragments.length,2);assert(fragments.every((item:any)=>item.quantity===5&&item.boundToCharacter===a.c.id));assert.equal(o.originalInventory.inventory.length,250);
  await assert.rejects(a.doit('items.sell',{itemId:fragment.id}),{code:'item_protected'});await a.doit('items.lock',{itemId:fragment.id,locked:true});await assert.rejects(a.doit('dungeon.craft',{expectedSeq:(await a.read()).dungeons.seq}),{code:'dungeon_craft_unavailable'});await a.doit('items.lock',{itemId:fragment.id,locked:false});
  const craft=await a.input('dungeon.craft',{expectedSeq:(await a.read()).dungeons.seq});assert.deepEqual(...await Promise.all([a.send(craft),a.send(craft)]));o=await a.read();assert.equal(o.originalInventory.inventory.length,249);assert(!o.originalInventory.inventory.some((i:any)=>i.materialId==='akuma_fragment_e'));const fruit=o.originalInventory.inventory.find((i:any)=>i.type==='akuma_no_mi');assert(fruit);assert.equal(fruit.rank,'E');assert.equal(fruit.boundToCharacter,a.c.id);assert.equal(o.dungeons.reveal.itemId,fruit.id);assert.equal(require('../../akuma-system.js').byId(fruit.fruitId).rank,'E');
@@ -154,12 +161,31 @@ test('runtime can win and claim but cannot remove dungeon state, change ownershi
 }));
 
 test('versioned dungeon upgrade preserves existing characters, inventory, worlds and compatible battle state',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'mare-dungeon-migrations-')),source=new URL('../../apps/game-server/migrations/',import.meta.url);
+ const migration='0025_original_dungeons.sql',dir=await mkdtemp(join(tmpdir(),'mare-dungeon-migrations-')),source=new URL('../../apps/game-server/migrations/',import.meta.url);
  try{
-  for(const name of (await readdir(source)).filter(n=>n<'0025'))await copyFile(new URL(name,source),join(dir,name));
+  for(const name of (await readdir(source)).filter(n=>n<migration))await copyFile(new URL(name,source),join(dir,name));
   await authDatabase(async f=>{
-   const a=await actor(f.service);await a.doit('prison.enter',{floor:1});const before=await a.read();await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{rulesHash}',to_jsonb($2::text)) WHERE character_id=$1",[a.c.id,'5f9f3b94bacc9b9da99edfeee01f0ce1bbec02dc4d9897c1247fc06e5ace4dd6']);
-   assert.deepEqual(await applyMigrations(f.pool),['0025_original_dungeons.sql','0026_original_haki.sql','0027_original_hierarchy.sql','0028_original_fruits.sql','0029_original_profile.sql','0030_navigation_broadphase.sql','0031_navigation_terminal_edges.sql','0032_parties.sql','0033_navigation_memo.sql','0034_navigation_open_mask.sql','0035_skypiea_catalog.sql','0036_skypiea_map_refresh.sql','0037_achievement_only_talent_points.sql','0038_combat_action_compatibility.sql','0039_equipment_potential_compatibility.sql','0040_daily_contracts.sql', '0041_progression_hud_balance.sql', '0042_crews.sql', '0043_crew_professions.sql', '0044_social_contacts.sql', '0045_social_mail.sql', '0046_social_trade.sql', '0047_market.sql', '0048_merchant_potions.sql', '0049_market_wallet_grants.sql', '0050_character_xp_curve.sql', '0051_bounty_victories.sql', '0052_world_map_exports.sql', '0053_syrup_boundary.sql', '0054_akainu_weekly_boss.sql', '0055_prison_floor_rewards.sql', '0056_weekly_contracts.sql', '0057_crew_contribution_coins.sql', '0058_weekly_boss_loot.sql', '0059_boss_dungeon_rewards.sql','0060_attribute_builds.sql','0061_skypiea_multi_maps.sql','0062_enies_lobby.sql','0063_late_archipelago.sql','0064_sword_compendium.sql','0065_skypiea_celestial_map.sql','0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0067_world_progression.sql','0068_arlong_park_hd_map.sql','0068_dungeon_reward_catalog.sql','0069_baratie_hd_map.sql','0069_timed_progression.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql']);assert.deepEqual(await applyMigrations(f.pool),[]);const after=await a.read();assert.deepEqual(after.state,{...before.state,version:before.state.version+2});assert.deepEqual(after.originalInventory,{...before.originalInventory,manaPotions:0});assert.deepEqual(after.battle,before.battle);assert.deepEqual(after.prison,before.prison);assert.deepEqual(after.dungeons.records,{});
+   const legacy=await seedHistoricalCharacter(f.pool,f.provider,{gold:120,version:4}),E=require('../../world-battle.cjs'),P=require('../../prison-system.js');
+   const prepared=P.prepareEncounter({},1,E.prisonCatalog,()=>.5),prison=prepared.state.impelDown,spawnId=randomUUID();prison.encounter.spawnId=spawnId;
+   const stats={maxHP:100,maxEnergy:70},battle=E.create(null,stats,1000,()=>.5),position={...maps.maps['impel-down'].spawn};
+   E.enterPrison(battle,prepared.enemy,stats,position,{id:spawnId});Object.assign(battle,{hp:77,energy:29,seq:4,rulesHash:'5f9f3b94bacc9b9da99edfeee01f0ce1bbec02dc4d9897c1247fc06e5ace4dd6'});
+   const original=await seedHistoricalOriginalState(f.pool,legacy.id,{worldHash:maps.rulesHash,battle,position});
+   await f.pool.query("UPDATE mare_game.character_world SET map_id='impel-down',area='impel-down' WHERE character_id=$1",[legacy.id]);
+   await f.pool.query('INSERT INTO mare_game.character_prison(character_id,state) VALUES($1,$2)',[legacy.id,JSON.stringify(prison)]);
+   const snapshot=async()=>({state:(await f.pool.query('SELECT c.state_version,p.level,p.experience::text,p.gold::text FROM mare_game.characters c JOIN mare_game.character_progression p ON p.character_id=c.id WHERE c.id=$1',[legacy.id])).rows[0],inventory:(await f.pool.query('SELECT inventory,equipment,materials,potions,forge_seq,forge_history FROM mare_game.game_inventory WHERE character_id=$1',[legacy.id])).rows[0],world:(await f.pool.query('SELECT rules_hash,map_id,area,x,y,path,speed,direction FROM mare_game.character_world WHERE character_id=$1',[legacy.id])).rows[0],battle:(await f.pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[legacy.id])).rows[0].simulation,prison:(await f.pool.query('SELECT state FROM mare_game.character_prison WHERE character_id=$1',[legacy.id])).rows[0].state});
+   const before=await snapshot();await copyFile(new URL(migration,source),join(dir,migration));
+   assert.deepEqual(await applyMigrations(f.pool,dir),[migration]);assert.deepEqual(await applyMigrations(f.pool,dir),[]);
+   assert.deepEqual(await snapshot(),{...before,battle:{...before.battle,rulesHash:'11d7e176c6e0b3c8ed5fb1f6ddf43f0b023bedfba5c042fb2bb5621771871679'}});
+   const remaining=(await readdir(source)).filter(n=>n>migration&&n.endsWith('.sql')).sort();
+   assert.deepEqual(await applyMigrations(f.pool),remaining);assert.deepEqual(await applyMigrations(f.pool),[]);
+   const login=await f.service.login(legacy.email,'fixture'),after=await f.service.onlineState(login.token,legacy.id);
+   assert(after.originalInventory&&after.world&&after.prison&&after.dungeons);
+   assert.equal(after.state.gold,'120');assert.equal(after.state.level,1);assert.equal(after.state.experience,'0');
+   assert.deepEqual(after.originalInventory.inventory,original.inventory.inventory);assert.deepEqual(after.originalInventory.equipment,{...original.inventory.equipment,visual_completo:null});
+   assert.equal(after.originalInventory.materials,original.inventory.materials);assert.equal(after.originalInventory.potions,original.inventory.potions);assert.equal(after.originalInventory.manaPotions,0);
+   assert.equal(after.world.mapId,'impel-down');assert.deepEqual(after.world.position,position);
+   assert.equal(after.battle.hp,77);assert.equal(after.battle.energy,29);assert.equal(after.battle.seq,4);assert.equal(after.battle.prison.floor,1);assert.equal(after.battle.mobs[0].id,spawnId);
+   assert.equal(after.prison.cleared,prison.cleared);assert.deepEqual(after.prison.encounter,prison.encounter);assert.deepEqual(after.dungeons.records,{});
   },dir);
  }finally{assert.equal(dirname(resolve(dir)),resolve(tmpdir()));assert(resolve(dir).startsWith(join(resolve(tmpdir()),'mare-dungeon-migrations-')));await rm(dir,{recursive:true,force:true});}
 });
@@ -169,7 +195,7 @@ test('Buggy and Kuro chests return to port and synthesize exactly one native tra
 test('Krieg level 50 delivers exactly one will book and returns to port atomically',async()=>authDatabase(async f=>{const a=await actor(f.service);await level(f,a,50);await a.doit('dungeon.enter',{dungeonId:'krieg'});await kill(f,a);await near(f,a);const input=await a.input('dungeon.claim',{dungeonId:'krieg'});assert.deepEqual(...await Promise.all([a.send(input),a.send(input)]));assert.equal((await inbox(f,a)).pending,1);await redeem(a,'krieg');const o=await a.read(),defs=require('../../item-catalog.js').create({forge:require('../../forge-system.js'),prison:require('../../prison-system.js'),haki:require('../../haki-system.js'),akuma:require('../../akuma-system.js'),hakiProgression:require('../../haki-progression.js')}).items;assert.equal(o.world.mapId,'lobby');assert.equal(o.originalInventory.inventory.filter((i:any)=>defs[i.def].kind==='haki-book').length,1);assert.equal(o.dungeons.records.krieg.phase,'claimed');await assert.rejects(a.doit('dungeon.claim',{dungeonId:'krieg'}));}));
 
 test('official event replay keeps exact attachments; bulk claim leaves a letter intact when full',async()=>authDatabase(async f=>{
- const a=await actor(f.service),b=await actor(f.service),before=await a.read(),stock=before.originalInventory,first=stock.inventory[0];
+ const a=await actor(f.service),b=await actor(f.service),before=await a.read(),stock=before.originalInventory,first={...stock.inventory[0]};delete first.binding;delete first.boundToCharacter;
  const chosen={...first,id:randomUUID(),plus:4,potential:87,origin:'Evento aprovado',sockets:[null,null],obtainedAt:123};
  const second={...first,id:randomUUID()},small={...first,id:randomUUID()};
  let rolls=0;
@@ -219,25 +245,38 @@ test('official event replay keeps exact attachments; bulk claim leaves a letter 
 }));
 
 test('reward migration uses the level in a pending legacy victory receipt',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'mare-dungeon-reward-migrations-'));
- const source=new URL('../../apps/game-server/migrations/',import.meta.url);
+ const migration='0059_boss_dungeon_rewards.sql',dir=await mkdtemp(join(tmpdir(),'mare-dungeon-reward-migrations-')),source=new URL('../../apps/game-server/migrations/',import.meta.url);
  try{
-  for(const name of (await readdir(source)).filter(n=>n<'0059'))await copyFile(new URL(name,source),join(dir,name));
+  for(const name of (await readdir(source)).filter(n=>n<migration))await copyFile(new URL(name,source),join(dir,name));
   await authDatabase(async f=>{
-   const a=await actor(f.service);await level(f,a,95);
+   const legacy=await seedHistoricalCharacter(f.pool,f.provider,{level:150,gold:10000,version:12}),E=require('../../world-battle.cjs');
+   await seedHistoricalOriginalState(f.pool,legacy.id,{worldHash:maps.rulesHash,battle:E.create(null,{maxHP:100,maxEnergy:70},1000,()=>.5)});
+   const records:Record<string,any>={};
    for(const dungeonId of ['arlong','wapol']){
-    await a.doit('dungeon.enter',{dungeonId});await kill(f,a);await a.doit('world.return');
-    await f.pool.query('UPDATE mare_game.dungeon_victories SET reward=NULL WHERE character_id=$1 AND dungeon_id=$2',[a.c.id,dungeonId]);
-    await f.pool.query("UPDATE mare_game.character_dungeons SET state=jsonb_set(state,ARRAY['records',$2,'reward'],'null') WHERE character_id=$1",[a.c.id,dungeonId]);
+    const requestId=randomUUID(),runId=randomUUID(),spawnId=randomUUID();
+    records[dungeonId]={phase:'pending',runId,encounterId:runId+':enemy',spawnId,ownerId:legacy.id,startedAt:1000,defeatedAt:2000,berryReward:100,reward:null};
+    await f.pool.query("INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,repeat('c',64),$3)",[legacy.id,requestId,JSON.stringify({action:'battle.reward',state:{level:95}})]);
+    await f.pool.query('INSERT INTO mare_game.dungeon_victories(character_id,dungeon_id,run_id,spawn_id,request_id,reward,rules_hash) VALUES($1,$2,$3,$4,$5,NULL,$6)',[legacy.id,dungeonId,runId,spawnId,requestId,E.rulesHash]);
    }
-   await level(f,a,150);
-   assert.deepEqual(await applyMigrations(f.pool),['0059_boss_dungeon_rewards.sql','0060_attribute_builds.sql','0061_skypiea_multi_maps.sql','0062_enies_lobby.sql','0063_late_archipelago.sql','0064_sword_compendium.sql','0065_skypiea_celestial_map.sql','0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0067_world_progression.sql','0068_arlong_park_hd_map.sql','0068_dungeon_reward_catalog.sql','0069_baratie_hd_map.sql','0069_timed_progression.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql']);
-   const {records}=(await a.read()).dungeons;
-   assert.equal(records.arlong.reward.equipmentLevel,95);
-   assert.equal(records.arlong.reward.boundToCharacter,a.c.id);
-   assert.deepEqual(records.wapol.reward.items,[{materialId:'akuma_fragment_c',quantity:10,boundToCharacter:a.c.id}]);
-   assert.deepEqual(await applyMigrations(f.pool),[]);
+   await f.pool.query('INSERT INTO mare_game.character_dungeons(character_id,state) VALUES($1,$2)',[legacy.id,JSON.stringify({version:1,seq:4,records,reveal:null})]);
+   const before=(await f.pool.query('SELECT level,experience::text,gold::text FROM mare_game.character_progression WHERE character_id=$1',[legacy.id])).rows[0];
+   await copyFile(new URL(migration,source),join(dir,migration));
+   assert.deepEqual(await applyMigrations(f.pool,dir),[migration]);assert.deepEqual(await applyMigrations(f.pool,dir),[]);
+   const migrated=(await f.pool.query('SELECT state FROM mare_game.character_dungeons WHERE character_id=$1',[legacy.id])).rows[0].state.records;
+   assert.deepEqual(migrated.arlong,{...records.arlong,reward:{xp:0,berry:0,boundToCharacter:legacy.id,itemId:'epic-equipment-box',quantity:1,equipmentLevel:95}});
+   assert.deepEqual(migrated.wapol,{...records.wapol,reward:{xp:0,berry:0,boundToCharacter:legacy.id,materialId:'akuma_fragment_b',quantity:10}});
+   assert.deepEqual((await f.pool.query('SELECT level,experience::text,gold::text FROM mare_game.character_progression WHERE character_id=$1',[legacy.id])).rows[0],before);
+   const remaining=(await readdir(source)).filter(n=>n>migration&&n.endsWith('.sql')).sort();
+   assert.deepEqual(await applyMigrations(f.pool),remaining);assert.deepEqual(await applyMigrations(f.pool),[]);
+   const login=await f.service.login(legacy.email,'fixture'),after=await f.service.onlineState(login.token,legacy.id);
+   assert(after.dungeons);const view=after.dungeons.records;
+   assert(view.arlong?.reward&&'equipmentLevel' in view.arlong.reward&&'boundToCharacter' in view.arlong.reward);
+   assert(view.wapol?.reward&&'items' in view.wapol.reward);
+   assert.equal(view.arlong.reward.equipmentLevel,95);assert.equal(view.arlong.reward.boundToCharacter,legacy.id);
+   assert.deepEqual(view.wapol.reward.items,[{materialId:'akuma_fragment_c',quantity:10,boundToCharacter:legacy.id}]);
+   assert.equal(after.state.level,150);assert.equal(after.state.gold,'10000');
    assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.dungeon_claims')).rows[0].n,0);
+   assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.dungeon_victories WHERE reward IS NULL')).rows[0].n,2);
   },dir);
  }finally{
   assert.equal(dirname(resolve(dir)),resolve(tmpdir()));

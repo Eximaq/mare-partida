@@ -19,7 +19,7 @@ test('transfer confirmation names both equipment changes and the two exact costs
  const g=make(),before=structuredClone(g),m=Summary.forge(g,command,defs);
  assert.equal(m.error,'');
  assert.deepEqual(m.changes.map(c=>[c.before,c.after]),[['+5','+0'],['+1','+5']]);
- assert.equal(m.costs.find(c=>c.name==='Berry').needed,48400);
+ assert.equal(m.costs.find(c=>c.name==='Berry').needed,96800);
  assert.equal(m.costs.find(c=>c.name==='Medalha de Transferência').needed,1);
  assert.equal(m.costs.find(c=>c.name==='Medalha de Transferência').remaining,1);
  assert.deepEqual(g,before);
@@ -55,7 +55,7 @@ test('transfer rendering keeps incompatible weapons out of destination selection
  assert.match(view,/data-forge-transfer-slot="target"/);
  assert.match(view,/data-forge-item="target"/);
  assert.doesNotMatch(view,/data-forge-item="gun"/);
- assert.match(view,/48400/);
+ assert.match(view,/96800/);
  assert.match(view,/data-forge-action="transfer"[^>]*>/);
 });
 

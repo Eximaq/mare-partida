@@ -4,6 +4,12 @@ const {validIntent} = require('../apps/account-client/game-session.js');
 
 const attemptId = '11111111-1111-4111-8111-111111111111';
 
+test('professional promotion forwards only the trained level to the authoritative server',()=>{
+ assert.equal(validIntent('crew.profession-promote',{expectedLevel:1}),true);
+ assert.equal(validIntent('crew.profession-promote',{expectedLevel:9}),true);
+ for(const payload of [{expectedLevel:0},{expectedLevel:10},{expectedLevel:1,gold:0},{expectedLevel:1,cost:1},{expectedLevel:'1'}])assert.equal(validIntent('crew.profession-promote',payload),false);
+});
+
 test('the online client accepts an ordered profession decision without accepting client rewards', () => {
   assert.equal(validIntent('profession.daily.step', {attemptId, sequence: 0, action: {type: 'seal'}}), true);
   assert.equal(validIntent('profession.daily.step', {attemptId, sequence: 255, action: {type: 'sail', cell: 34}}), true);

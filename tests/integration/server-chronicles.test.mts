@@ -176,7 +176,7 @@ test('Idle entrants, defeat, and outsiders cannot receive or interfere with Chro
  await assert.rejects(a.doit('party.leave'),{code:'chronicles_leave_required'});
  await settle(f,room.id,{[a.id]:{damage:1,healing:0,support:0}},()=>.99);
  assert.equal((await b.read()).chronicles.encounter.rewards.eligible,false);
- assert.equal((await outside.read()).state.gold,'120');
+ assert.equal((await outside.read()).state.gold,'0');
  await a.event({op:'return'});await b.event({op:'return'});
  const again=await start(a,[b]),before=(await a.read()).state;
  const c=await f.pool.connect();try{await c.query('BEGIN');const row=(await c.query('SELECT *,clock_timestamp() now FROM mare_game.chronicles_encounters WHERE id=$1 FOR UPDATE',[again.id])).rows[0];await completeChroniclesEncounter(c,row,row.simulation,'lost',row.now,()=>{throw Error('defeat must not roll loot');});await c.query('COMMIT');}finally{c.release();}

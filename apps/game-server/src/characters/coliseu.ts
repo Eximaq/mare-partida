@@ -1,3 +1,4 @@
+import {issueBerry} from './berry-economy.js';
 import type {PoolClient} from 'pg';
 import {createRequire} from 'node:module';
 import {randomUUID} from 'node:crypto';
@@ -210,10 +211,10 @@ async function claim(c:PoolClient,id:string,input:Command,state:CharacterState){
  if(!row||row.wins+row.losses+row.draws===0)throw new AuthFault(409,'coliseu_reward_unavailable');
  if((await c.query('SELECT 1 FROM mare_game.coliseu_reward_claims WHERE character_id=$1 AND season_id=$2',[id,seasonId])).rowCount)
   throw new AuthFault(409,'coliseu_reward_claimed');
- const reward=R.reward(row.points),after=BigInt(state.gold)+BigInt(reward.berry);
+ const reward=R.reward(row.points),berry=(await issueBerry(c,id,input.requestId,'coliseu.claim',reward.berry)).amount,after=BigInt(state.gold)+berry;
  if(after>BigInt(Number.MAX_SAFE_INTEGER))throw new AuthFault(409,'original_currency_limit');
  await c.query(`INSERT INTO mare_game.coliseu_reward_claims(season_id,character_id,request_id,final_points,elo_id,berry,gold_before,gold_after,title_id,skin_pending)
-  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,[seasonId,id,input.requestId,row.points,reward.eloId,reward.berry,state.gold,after.toString(),reward.titleId,reward.skinStatus==='pending']);
+  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,[seasonId,id,input.requestId,row.points,reward.eloId,berry.toString(),state.gold,after.toString(),reward.titleId,reward.skinStatus==='pending']);
  await c.query('UPDATE mare_game.character_progression SET gold=$2 WHERE character_id=$1',[id,after.toString()]);
  if(reward.titleId)await c.query('INSERT INTO mare_game.character_special_titles(character_id,title_id,label) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,reward.titleId,reward.titleName]);
  await bump(c,id);return {seasonId};

@@ -9,6 +9,7 @@ import {creditCrewDonation,ensureCrewMissions,readCrewMissions} from './crew-act
 import {creditProfessionDonation,professionLevel,readCrewProfessionBenefits} from './crew-professions.js';
 import {effectiveProfession,professionIds,professions} from './crew-profession-rules.js';
 import {crewEloAvailable,readCrewEloPoints} from './crew-elo.js';
+import {recordBerrySpend} from './berry-economy.js';
 import {
   crewAvailable,crewClock,crewDonation,crewMember,crewSummary,listCrews,lockCrew,readCrewIdentities,
   type CrewRecruitment,type CrewRole,type CrewRow,
@@ -42,7 +43,7 @@ type CrewRequest={
 };
 type MemberViewRow={
   id:string;name:string;class_id:string;faction_id:string;level:number;role:CrewRole;
-  power:number;profession:string|null;experience:number|null;contribution:string;
+  power:number;profession:string|null;experience:number|null;trained_level:number|null;contribution:string;
 };
 
 async function requireCrew(client:PoolClient) {
@@ -245,6 +246,7 @@ async function upgrade(client:PoolClient,crew:CrewRow,id:string,requestId:string
   await client.query(`
     INSERT INTO mare_game.crew_ledger(crew_id,character_id,request_id,kind,amount,facility)
     VALUES($1,$2,$3,'upgrade',$4,$5)`,[crew.id,id,requestId,project.cost,facility]);
+  await recordBerrySpend(client,id,requestId,'crew.upgrade',project.cost);
 }
 
 /** Run inside the authenticated character command transaction. The outer service owns receipts. */
@@ -386,7 +388,7 @@ async function readRequests(client:PoolClient,id:string,group:Pick<CrewRow,'id'>
 async function readGroup(client:PoolClient,viewerId:string,crew:CrewRow&{role:CrewRole},now:Date) {
   const rows=(await client.query<MemberViewRow>(`
     SELECT ch.id,ch.name,ch.class_id,ch.faction_id,p.level,m.role,COALESCE(h.power,0) power,
-      pr.profession,pr.experience,COALESCE(gifts.amount,0)::text contribution
+      pr.profession,pr.experience,(to_jsonb(pr)->>'trained_level')::int trained_level,COALESCE(gifts.amount,0)::text contribution
     FROM mare_game.crew_members m
     JOIN mare_game.characters ch ON ch.id=m.character_id
     JOIN mare_game.character_progression p ON p.character_id=ch.id
@@ -403,7 +405,7 @@ async function readGroup(client:PoolClient,viewerId:string,crew:CrewRow&{role:Cr
     const person=contacts.get(row.id);
     return {id:row.id,name:row.name,classId:row.class_id,factionId:row.faction_id,
       level:row.level,role:row.role,power:row.power,contribution:Number(row.contribution),
-      profession:row.profession===null?null:{id:row.profession,level:professionLevel(Number(row.experience))},
+      profession:row.profession===null?null:{id:row.profession,level:professionLevel(Number(row.experience),row.trained_level??10)},
       ...(person?{online:person.online,appearance96:person.appearance96,
         hideHeadgear:person.hideHeadgear,equipment:person.equipment,...(person.cosmetics?{cosmetics:person.cosmetics}:{}),actions:person.actions,
         crew:person.crew,lastActivity:person.lastActivity,publicProfile:person.publicProfile}:{}),

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, copyFile } from "node:fs/promises";
+import { mkdtemp, copyFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer as createProxy, request as forward } from "node:http";
@@ -12,6 +12,7 @@ import { AuthService } from "../../apps/game-server/src/auth/service.js";
 import { createHttpServer } from "../../apps/game-server/src/http.js";
 import { createAuthHandler } from "../../apps/game-server/src/auth/routes.js";
 import { authDatabase } from "./auth-support.mjs";
+import {seedHistoricalCharacter} from "./historical-fixtures.mjs";
 
 async function fixture(service: AuthService) {
   const session = await service.login("hunt@example.invalid", "fixture");
@@ -170,25 +171,38 @@ test("real socket loss after reward commit and service restart never duplicate X
 
 
 test("hunt migration is additive and repeatable, preserving old account, character, progress and receipt data",async()=>{
-  const directory=await mkdtemp(join(tmpdir(),"mare-pre-hunt-"));
-  for(const name of ["0001_foundation.sql","0002_auth_sessions.sql","0003_character_progression.sql","0004_character_commands.sql","0005_character_journey.sql"])
-    await copyFile(new URL(`../../apps/game-server/migrations/${name}`,import.meta.url),join(directory,name));
-  await authDatabase(async({service,pool})=>{
-    const f=await fixture(service);await f.send(f.input("journey.begin",0));
-    await pool.query("UPDATE mare_game.character_progression SET gold=9007199254740993,experience=567");
-    const tables=["accounts","characters","character_progression","character_commands","character_journey_ledger"];
-    const before=await Promise.all(tables.map(t=>pool.query(`SELECT * FROM mare_game.${t}`)));
-    assert.deepEqual(await applyMigrations(pool),["0006_first_hunt.sql", "0007_first_combat.sql", "0008_repeatable_encounters.sql", "0009_level_progression.sql", "0010_attribute_allocation.sql", "0011_battle_profiles.sql", "0012_inventory_economy.sql", "0013_continuous_play.sql", "0014_original_inventory.sql", "0015_original_character.sql", "0016_original_world.sql", "0017_original_battles.sql", "0018_battle_profile_compatibility.sql", "0019_original_contracts.sql", "0020_restore_stable_battle_hash.sql", "0021_original_talents.sql", "0022_talent_battle_compatibility.sql", "0023_original_achievements.sql", "0024_original_prison.sql", "0025_original_dungeons.sql", "0026_original_haki.sql", "0027_original_hierarchy.sql", "0028_original_fruits.sql", "0029_original_profile.sql", "0030_navigation_broadphase.sql", "0031_navigation_terminal_edges.sql","0032_parties.sql","0033_navigation_memo.sql","0034_navigation_open_mask.sql","0035_skypiea_catalog.sql","0036_skypiea_map_refresh.sql","0037_achievement_only_talent_points.sql","0038_combat_action_compatibility.sql","0039_equipment_potential_compatibility.sql","0040_daily_contracts.sql", "0041_progression_hud_balance.sql", "0042_crews.sql", "0043_crew_professions.sql", "0044_social_contacts.sql", "0045_social_mail.sql", "0046_social_trade.sql", "0047_market.sql", "0048_merchant_potions.sql", "0049_market_wallet_grants.sql", "0050_character_xp_curve.sql", "0051_bounty_victories.sql", "0052_world_map_exports.sql", "0053_syrup_boundary.sql", "0054_akainu_weekly_boss.sql", "0055_prison_floor_rewards.sql", "0056_weekly_contracts.sql", "0057_crew_contribution_coins.sql", "0058_weekly_boss_loot.sql", "0059_boss_dungeon_rewards.sql", "0060_attribute_builds.sql","0061_skypiea_multi_maps.sql","0062_enies_lobby.sql"]);assert.deepEqual(await applyMigrations(pool),[]);
-    // 3H backfills level 5 from the existing 567 XP, fencing old new-command versions.
-    for(const [i,t] of tables.entries()) {
-      const expected=before[i]!.rows.map(row=>t==="characters"?{...row,state_version:"2"}:t==="character_progression"?{...row,level:5,level_start_experience:"555",xp_boost_until:null}:row);
-      assert.deepEqual((await pool.query(`SELECT * FROM mare_game.${t}`)).rows,expected);
+  const migrations=new URL('../../apps/game-server/migrations/',import.meta.url),directory=await mkdtemp(join(tmpdir(),"mare-pre-hunt-"));
+  const prior=(await readdir(migrations)).filter(name=>/^\d+_.+\.sql$/.test(name)&&name<'0006_').sort();
+  for(const name of prior)await copyFile(new URL(name,migrations),join(directory,name));
+  await authDatabase(async({service,pool,provider})=>{
+    const legacy=await seedHistoricalCharacter(pool,provider,{name:'Caçador legado',version:1,experience:567}),journey=randomUUID();
+    await pool.query("INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,repeat('c',64),'{\"action\":\"journey.begin\"}')",[legacy.id,journey]);
+    await pool.query('INSERT INTO mare_game.character_journey_ledger(character_id,request_id,version_before) VALUES($1,$2,0)',[legacy.id,journey]);
+    await pool.query('UPDATE mare_game.character_progression SET gold=9007199254740993 WHERE character_id=$1',[legacy.id]);
+    const tables=['accounts','characters','character_progression','character_commands','character_journey_ledger'];
+    const before=await Promise.all(tables.map(t=>pool.query(`SELECT * FROM mare_game.${t} ORDER BY 1`)));
+    await copyFile(new URL('0006_first_hunt.sql',migrations),join(directory,'0006_first_hunt.sql'));
+    assert.deepEqual(await applyMigrations(pool,directory),['0006_first_hunt.sql']);assert.deepEqual(await applyMigrations(pool,directory),[]);
+    for(const [i,t]of tables.entries())assert.deepEqual((await pool.query(`SELECT * FROM mare_game.${t} ORDER BY 1`)).rows,before[i]!.rows);
+    assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.character_hunts')).rows[0].n,0);
+    const remaining=(await readdir(migrations)).filter(name=>/^\d+_.+\.sql$/.test(name)&&name>'0006_first_hunt.sql').sort();
+    assert.deepEqual(await applyMigrations(pool),remaining);assert.deepEqual(await applyMigrations(pool),[]);
+    // The later level migration advances old XP and fences the old command version.
+    for(const [i,t]of tables.entries()){
+      const expected=before[i]!.rows.map(row=>t==='characters'?{...row,state_version:'2'}:t==='character_progression'?{...row,level:5}:row);
+      const rows=(await pool.query(`SELECT * FROM mare_game.${t} ORDER BY 1`)).rows;
+      assert.deepEqual(rows.map((row:any)=>Object.fromEntries(Object.keys(before[i]!.rows[0]).map(key=>[key,row[key]]))),expected);
     }
-    await f.send(f.input("hunt.begin",2));await mature(pool);
-    const accepted=await f.send(f.input("hunt.claim",3));
-    assert.equal(accepted.state.gold,"9007199254741001");assert.equal(accepted.state.experience,"587");
-    const ledger=(await pool.query("SELECT gold_before,gold_after,experience_before,experience_after FROM mare_game.character_hunt_rewards")).rows[0];
-    assert.deepEqual(ledger,{gold_before:"9007199254740993",gold_after:"9007199254741001",experience_before:"567",experience_after:"587"});
+    assert.deepEqual((await pool.query('SELECT level_start_experience,xp_boost_until FROM mare_game.character_progression')).rows[0],{level_start_experience:'555',xp_boost_until:null});
+    const session=await service.login(legacy.email,'fixture'),lease=await service.acquireControl(session.token,legacy.id);
+    const send=(action:'hunt.begin'|'hunt.claim',expectedVersion:number)=>service.command(session.token,legacy.id,{requestId:randomUUID(),action,expectedVersion,control:{epoch:lease.epoch,token:lease.token},payload:{}});
+    await send('hunt.begin',2);await mature(pool);const accepted=await send('hunt.claim',3);
+    // Existing large bigint balances survive exactly. Current monetary policy
+    // carries the sub-unit reward instead of manufacturing one extra Berry.
+    assert.equal(accepted.state.gold,'9007199254740993');assert.equal(accepted.state.experience,'587');
+    const ledger=(await pool.query('SELECT gold_before,gold_after,experience_before,experience_after,berry_awarded FROM mare_game.character_hunt_rewards')).rows[0];
+    assert.deepEqual(ledger,{gold_before:'9007199254740993',gold_after:'9007199254740993',experience_before:'567',experience_after:'587',berry_awarded:'0'});
+    assert.ok(Math.abs(Number((await pool.query('SELECT remainder FROM mare_game.berry_economy_balances WHERE character_id=$1',[legacy.id])).rows[0].remainder)-.8)<1e-10);
   },directory);
 });
 

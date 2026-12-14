@@ -14,6 +14,13 @@ GRANT INSERT (character_id, request_id, version_before) ON mare_game.character_j
 GRANT SELECT ON mare_game.character_progression TO mare_runtime;
 GRANT INSERT (character_id) ON mare_game.character_progression TO mare_runtime;
 GRANT UPDATE (experience, gold, level, level_start_experience, xp_boost_until) ON mare_game.character_progression TO mare_runtime;
+-- Monetary policy is migration/admin-owned. Runtime can append receipts and
+-- advance only a character's fractional carry; hourly stock is captured by SQL.
+GRANT SELECT ON mare_game.berry_economy_policy,mare_game.berry_economy_snapshots,mare_game.berry_economy_balances,mare_game.berry_economy_events TO mare_runtime;
+GRANT INSERT ON mare_game.berry_economy_events TO mare_runtime;
+GRANT INSERT(character_id),UPDATE(remainder) ON mare_game.berry_economy_balances TO mare_runtime;
+GRANT INSERT(berry_awarded) ON mare_game.character_hunt_rewards,mare_game.combat_rewards TO mare_runtime;
+GRANT EXECUTE ON FUNCTION mare_game.capture_berry_economy_snapshot() TO mare_runtime;
 GRANT SELECT ON mare_game.character_hunts, mare_game.character_hunt_rewards TO mare_runtime;
 GRANT INSERT (character_id, request_id, version_before) ON mare_game.character_hunts TO mare_runtime;
 GRANT INSERT (character_id, request_id, version_before, experience_before, gold_before) ON mare_game.character_hunt_rewards TO mare_runtime;
@@ -148,7 +155,7 @@ GRANT UPDATE(revoked_at,credited_hours) ON mare_game.kingdom_war_grants TO mare_
 -- The runtime may award profession XP, but it cannot change a profession or rewrite history.
 GRANT SELECT ON mare_game.character_professions,mare_game.profession_weeks,mare_game.profession_events,mare_game.profession_xp TO mare_runtime;
 GRANT INSERT (character_id,profession) ON mare_game.character_professions TO mare_runtime;
-GRANT UPDATE (experience) ON mare_game.character_professions TO mare_runtime;
+GRANT UPDATE (experience,trained_level) ON mare_game.character_professions TO mare_runtime;
 GRANT INSERT (character_id,week_start,issued_at,spec), UPDATE (progress,material_count,spec) ON mare_game.profession_weeks TO mare_runtime;
 GRANT INSERT (character_id,week_start,kind,event_id) ON mare_game.profession_events TO mare_runtime;
 GRANT INSERT (character_id,week_start,objective,amount) ON mare_game.profession_xp TO mare_runtime;

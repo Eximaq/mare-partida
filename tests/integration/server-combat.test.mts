@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, copyFile } from "node:fs/promises";
+import { mkdtemp, copyFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer as createProxy, request as forward } from "node:http";
@@ -12,8 +12,9 @@ import { AuthService } from "../../apps/game-server/src/auth/service.js";
 import { createHttpServer } from "../../apps/game-server/src/http.js";
 import { createAuthHandler } from "../../apps/game-server/src/auth/routes.js";
 import { authDatabase,seedPreLevelHuntReward } from "./auth-support.mjs";
+import {seedHistoricalCharacter} from "./historical-fixtures.mjs";
 
-async function fixture(service: AuthService, pool: any, ready=true,legacy=false) {
+async function fixture(service: AuthService, pool: any, ready=true) {
   const session=await service.login("combat@example.invalid","fixture");
   const character=await service.createCharacter(session.token,{name:"Combat",classId:"sword",factionId:"pirate"});
   const lease=await service.acquireControl(session.token,character.id);
@@ -22,7 +23,7 @@ async function fixture(service: AuthService, pool: any, ready=true,legacy=false)
   if(ready) {
     await send(input("journey.begin",0));await send(input("hunt.begin",1));
     await pool.query("UPDATE mare_game.character_hunts SET begun_at=clock_timestamp()-interval '31 seconds'");
-    if(legacy) await seedPreLevelHuntReward(pool,character.id); else await send(input("hunt.claim",2));
+    await send(input("hunt.claim",2));
   }
   return {session,character,input,send};
 }
@@ -159,17 +160,34 @@ test("combat refuses reward overflow, exhausted version, recovery sessions and e
 }));
 
 test("combat migration preserves the completed hunt, old receipts and existing balances",async()=>{
-  const directory=await mkdtemp(join(tmpdir(),"mare-pre-combat-"));
-  for(const name of ["0001_foundation.sql","0002_auth_sessions.sql","0003_character_progression.sql","0004_character_commands.sql","0005_character_journey.sql","0006_first_hunt.sql"])
-    await copyFile(new URL(`../../apps/game-server/migrations/${name}`,import.meta.url),join(directory,name));
-  await authDatabase(async({service,pool})=>{
-    const f=await fixture(service,pool,true,true);
-    const tables=["accounts","characters","character_progression","character_commands","character_hunts","character_hunt_rewards"];
-    const before=await Promise.all(tables.map(t=>pool.query(`SELECT * FROM mare_game.${t}`)));
-    assert.deepEqual(await applyMigrations(pool),["0007_first_combat.sql", "0008_repeatable_encounters.sql", "0009_level_progression.sql", "0010_attribute_allocation.sql", "0011_battle_profiles.sql", "0012_inventory_economy.sql", "0013_continuous_play.sql", "0014_original_inventory.sql", "0015_original_character.sql", "0016_original_world.sql", "0017_original_battles.sql", "0018_battle_profile_compatibility.sql", "0019_original_contracts.sql", "0020_restore_stable_battle_hash.sql", "0021_original_talents.sql", "0022_talent_battle_compatibility.sql", "0023_original_achievements.sql", "0024_original_prison.sql", "0025_original_dungeons.sql", "0026_original_haki.sql", "0027_original_hierarchy.sql", "0028_original_fruits.sql", "0029_original_profile.sql", "0030_navigation_broadphase.sql", "0031_navigation_terminal_edges.sql","0032_parties.sql","0033_navigation_memo.sql","0034_navigation_open_mask.sql","0035_skypiea_catalog.sql","0036_skypiea_map_refresh.sql","0037_achievement_only_talent_points.sql","0038_combat_action_compatibility.sql","0039_equipment_potential_compatibility.sql","0040_daily_contracts.sql", "0041_progression_hud_balance.sql", "0042_crews.sql", "0043_crew_professions.sql", "0044_social_contacts.sql", "0045_social_mail.sql", "0046_social_trade.sql", "0047_market.sql", "0048_merchant_potions.sql", "0049_market_wallet_grants.sql", "0050_character_xp_curve.sql", "0051_bounty_victories.sql", "0052_world_map_exports.sql", "0053_syrup_boundary.sql", "0054_akainu_weekly_boss.sql", "0055_prison_floor_rewards.sql", "0056_weekly_contracts.sql", "0057_crew_contribution_coins.sql", "0058_weekly_boss_loot.sql", "0059_boss_dungeon_rewards.sql", "0060_attribute_builds.sql","0061_skypiea_multi_maps.sql","0062_enies_lobby.sql"]);assert.deepEqual(await applyMigrations(pool),[]);
-    for(const [i,t] of tables.entries()) assert.deepEqual((await pool.query(`SELECT * FROM mare_game.${t}`)).rows,t==="character_progression"?before[i]!.rows.map(row=>({...row,level_start_experience:"0",xp_boost_until:null})):before[i]!.rows);
-    await assert.rejects(pool.query("INSERT INTO mare_game.combat_encounters(character_id,begin_request_id,last_request_id) VALUES($1,$2,$2)",[f.character.id,randomUUID()]),{code:"23503"});
-    await f.send(f.input("combat.begin",3));
+  const migrations=new URL('../../apps/game-server/migrations/',import.meta.url),directory=await mkdtemp(join(tmpdir(),"mare-pre-combat-"));
+  const prior=(await readdir(migrations)).filter(name=>/^\d+_.+\.sql$/.test(name)&&name<'0007_').sort();
+  for(const name of prior)await copyFile(new URL(name,migrations),join(directory,name));
+  await authDatabase(async({service,pool,provider})=>{
+    const legacy=await seedHistoricalCharacter(pool,provider,{name:'Combat legado'}),journey=randomUUID(),hunt=randomUUID();
+    for(const [requestId,action]of [[journey,'journey.begin'],[hunt,'hunt.begin']])await pool.query(
+      "INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,repeat('c',64),$3)",[legacy.id,requestId,JSON.stringify({action})]);
+    await pool.query('INSERT INTO mare_game.character_journey_ledger(character_id,request_id,version_before) VALUES($1,$2,0)',[legacy.id,journey]);
+    await pool.query("INSERT INTO mare_game.character_hunts(character_id,request_id,version_before,begun_at) VALUES($1,$2,1,clock_timestamp()-interval '31 seconds')",[legacy.id,hunt]);
+    await seedPreLevelHuntReward(pool,legacy.id);
+    const tables=['accounts','characters','character_progression','character_commands','character_journey_ledger','character_hunts','character_hunt_rewards'];
+    const before=await Promise.all(tables.map(t=>pool.query(`SELECT * FROM mare_game.${t} ORDER BY 1`)));
+    await copyFile(new URL('0007_first_combat.sql',migrations),join(directory,'0007_first_combat.sql'));
+    assert.deepEqual(await applyMigrations(pool,directory),['0007_first_combat.sql']);
+    assert.deepEqual(await applyMigrations(pool,directory),[]);
+    for(const [i,t]of tables.entries())assert.deepEqual((await pool.query(`SELECT * FROM mare_game.${t} ORDER BY 1`)).rows,before[i]!.rows);
+    assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.character_combats')).rows[0].n,0);
+    const remaining=(await readdir(migrations)).filter(name=>/^\d+_.+\.sql$/.test(name)&&name>'0007_first_combat.sql').sort();
+    assert.deepEqual(await applyMigrations(pool),remaining);assert.deepEqual(await applyMigrations(pool),[]);
+    // Later additive columns must not rewrite historical balances or receipts.
+    for(const [i,t]of tables.entries()){
+      const rows=(await pool.query(`SELECT * FROM mare_game.${t} ORDER BY 1`)).rows;
+      assert.deepEqual(rows.map((row:any)=>Object.fromEntries(Object.keys(before[i]!.rows[0]).map(key=>[key,row[key]]))),before[i]!.rows);
+    }
+    const session=await service.login(legacy.email,'fixture'),lease=await service.acquireControl(session.token,legacy.id);
+    const state=await service.characterState(session.token,legacy.id);assert.equal(state.version,3);assert.equal(state.gold,'8');assert.equal(state.experience,'20');
+    await assert.rejects(pool.query("INSERT INTO mare_game.combat_encounters(character_id,begin_request_id,last_request_id) VALUES($1,$2,$2)",[legacy.id,randomUUID()]),{code:"23503"});
+    await service.command(session.token,legacy.id,{requestId:randomUUID(),action:'combat.begin',expectedVersion:3,control:{epoch:lease.epoch,token:lease.token},payload:{}});
     await assert.rejects(pool.query("UPDATE mare_game.combat_encounters SET phase='won'"),{code:"23514"});
   },directory);
 });

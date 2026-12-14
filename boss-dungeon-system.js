@@ -1,6 +1,7 @@
 'use strict';
 /* Local pure transitions. Commit the entire resulting save once, before UI effects. */
 ((root)=>{
+ const B=root.MareBerryCosts||(typeof require==='function'?require('./berry-costs.js'):null);
  const VERSION=3,CAPACITY=250,MAX_STACK=9999,clone=x=>JSON.parse(JSON.stringify(x));
  const ranks=['E','D','C','B','A','S'];
  const recipes=Object.freeze(Object.fromEntries(ranks.map(rank=>[rank,Object.freeze({rank,quantity:rank==='E'?10:20,resultRank:rank,random:true})])));
@@ -176,17 +177,20 @@
  }
  function craft(original,{expectedSeq,defs,catalog:fruits,rank='E',random=Math.random,commit,now=Date.now(),chosenId=null}={}){
   if(!original.characterId||expectedSeq!==original.bossDungeons?.seq)return fail('A seleção mudou. Atualize o inventário.');if(original.bossDungeons.reveal)return fail('Confira primeiro a fruta formada.');const plan=formationPlan(original,rank);if(!plan||plan.remaining)return fail('Fragmentos desbloqueados insuficientes.');
+  const goldCost=B.fruitFormationCost(rank);
+  if(!Number.isSafeInteger(original.gold)||original.gold<goldCost)return {...fail('Berry insuficientes para formar esta Akuma no Mi.'),code:'dungeon_craft_insufficient_gold'};
   const eligible=fruits.filter(f=>f.rank===rank&&f.available!==false&&defs.some(d=>d.fruitId===f.id&&!d.unavailable));if(!eligible.length)return {...fail('Não há Akuma no Mi elegível para o Rank '+rank+'.'),code:'dungeon_craft_rank_unavailable'};
   const removed=plan.consumed.filter(row=>row.used===quantity(row.item)).length;
   if(original.inventory.length-removed+1>CAPACITY)return fail('Libere espaço para a fruta antes de formar.');
   let chosen;try{if(chosenId)chosen=eligible.find(f=>f.id===chosenId);else{const roll=random();if(!Number.isFinite(roll)||roll<0||roll>=1)throw Error();chosen=eligible[Math.floor(roll*eligible.length)];}if(!chosen)return fail('Fruta elegível inválida.');}catch{return fail('Não foi possível sortear. Nada foi consumido.');}
   const s=migrate(original),uses=new Map(plan.consumed.map(row=>[row.item.id,row.used]));
+  s.gold-=goldCost;
   for(const i of s.inventory)if(uses.has(i.id))i.quantity=quantity(i)-uses.get(i.id);
   s.inventory=s.inventory.filter(i=>i.quantity!==0);const id='formed-akuma:'+s.characterId+':'+expectedSeq,def=defs.findIndex(d=>d.fruitId===chosen.id&&!d.unavailable);
   const item={id,def,type:'akuma_no_mi',fruitId:chosen.id,rank,rarity:rarities[rank],level:1,plus:0,locked:false,...(plan.bound?{binding:'character',boundToCharacter:s.characterId}:{}),origin:'Formação Rank '+rank,obtainedAt:now};
   s.inventory.push(item);s.bossDungeons.seq++;s.bossDungeons.reveal={itemId:id,fruitId:chosen.id,rank,...(plan.bound?{boundToCharacter:s.characterId}:{}),createdAt:now};
   try{if(commit(s)!==true)return {...fail('Não foi possível salvar. Nada foi consumido.'),chosenId:chosen.id};}catch{return {...fail('Não foi possível salvar. Nada foi consumido.'),chosenId:chosen.id};}
-  return {ok:true,state:s,item,fruit:chosen};
+  return {ok:true,state:s,item,fruit:chosen,cost:{gold:goldCost}};
  }
  function acknowledge(original,itemId,commit){if(original.bossDungeons?.reveal?.itemId!==itemId)return fail('Revelação já encerrada.');const s=migrate(original);s.bossDungeons.reveal=null;try{if(commit(s)!==true)return fail('Não foi possível salvar.');}catch{return fail('Não foi possível salvar.');}return {ok:true,state:s};}
  root.MareBossDungeons={weaponChestRewards,epicBox,epicBoxPotential,pendingReward,rewardEntries,rewardItems,rewardItem,openEpicBox,addTradeableFragment,VERSION,CAPACITY,MAX_STACK,catalog,byId,fragments,recipes,rarities,quantity,bound,owner,migrate,status,begin,combatProfile,reward,defeat,claim,count,formationPlan,craft,acknowledge};if(typeof module!=='undefined')module.exports=root.MareBossDungeons;

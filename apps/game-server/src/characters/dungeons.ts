@@ -13,6 +13,7 @@ import {readWorld,storeWorld} from './world.js';
 import {readFighter} from './fighter.js';
 import {sendOfficialMail} from './mail.js';
 import {rewardWalletBaseline} from './reward-wallet.js';
+import {issueBerry,recordBerrySpend} from './berry-economy.js';
 const require=createRequire(import.meta.url),D=require('../../../../boss-dungeon-system.js'),E=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load;
 const rng=()=>randomInt(0,0x100000000)/0x100000000,max=9223372036854775807n;
 export const isDungeonAction=(a:string)=>(dungeonActions as readonly string[]).includes(a);
@@ -104,15 +105,21 @@ export async function mutateDungeon(client:PoolClient,id:string,input:CharacterC
   Object.assign(r,{phase:'claimed',reward,claimedAt:now.getTime(),receipt,mailId});
   progress.seq++;
   result={state:{bossDungeons:progress}};
-  const xp=await inventoryChange(client,id,input,state,stock,null,reward.berry,reward.xp);
-  await client.query('INSERT INTO mare_game.dungeon_claims(character_id,dungeon_id,request_id,experience_delta,gold_delta) VALUES($1,$2,$3,$4,$5)',[id,dungeonId,input.requestId,xp,reward.berry]);
+  const berry=(await issueBerry(client,id,input.requestId,'dungeon.claim',reward.berry)).amount;
+  const xp=await inventoryChange(client,id,input,state,stock,null,Number(berry),reward.xp);
+  await client.query('INSERT INTO mare_game.dungeon_claims(character_id,dungeon_id,request_id,experience_delta,gold_delta) VALUES($1,$2,$3,$4,$5)',[id,dungeonId,input.requestId,xp,berry.toString()]);
   // Emission, XP/Berry and the claimant's relocation share one transaction.
   delete b.partyInstanceId;
   E.changeArea(b,null,now.getTime(),rng);const port=maps().maps.lobby.spawn;Object.assign(w,{mapId:'lobby',area:null,position:{...port},path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()});await storeWorld(client,id,w);await storeBattle(client,id,b);
  }else if(input.action==='dungeon.craft'){
-  result=D.craft(base,{expectedSeq:input.payload.expectedSeq,rank:input.payload.rank,defs:getGameCatalog().items,catalog:require('../../../../akuma-system.js').catalog,random:rng,commit:()=>true,now:now.getTime()});
+  result=D.craft({...base,gold:Math.min(Number.MAX_SAFE_INTEGER,Number(state.gold))},{expectedSeq:input.payload.expectedSeq,rank:input.payload.rank,defs:getGameCatalog().items,catalog:require('../../../../akuma-system.js').catalog,random:rng,commit:()=>true,now:now.getTime()});
   if(!result.ok)throw new AuthFault(409,result.code??'dungeon_craft_unavailable');
-  await inventoryChange(client,id,input,state,stock,{...stock,inventory:result.state.inventory});
+  const goldCost=result.cost.gold,after={...stock,inventory:result.state.inventory};
+  const paid=await client.query('UPDATE mare_game.character_progression SET gold=gold-$2 WHERE character_id=$1 AND gold>=$2',[id,String(goldCost)]);
+  if(!paid.rowCount)throw new AuthFault(409,'dungeon_craft_insufficient_gold');
+  await writeInventory(client,id,after);
+  await recordBerrySpend(client,id,input.requestId,input.action,goldCost);
+  await event(client,id,input.requestId,state.version,input.action,stock,after,BigInt(state.gold),-BigInt(goldCost),{rank:input.payload.rank});
  }else if(input.action==='dungeon.acknowledge'){
   result=D.acknowledge(base,input.payload.itemId,()=>true);if(!result.ok)throw new AuthFault(409,'dungeon_reveal_unavailable');
  }

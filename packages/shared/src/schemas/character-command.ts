@@ -16,10 +16,10 @@ import { z } from "zod";
 import {marketPayloadSchema,marketReceiptSchema} from "./market.js";
 import {ORIGINAL_INVENTORY_CAPACITY,akumaRankSchema,originalActionSchema,instanceIdSchema,originalSlotSchema,forgeOperationSchema} from './original-inventory.js';
 import { renewControlSchema,characterIdentitySchema,characterCreateSchema } from "./auth.js";
-import { characterStateSchema } from "./character-state.js";
+import { characterStateSchema,progressionAmountSchema } from "./character-state.js";
 import { combatSnapshotSchema } from "./combat.js";
 
-import {attributeAllocationSchema,attributeSnapshotSchema,attributeBuildProfileSchema} from "./attributes.js";
+import {attributeAllocationSchema,attributeSnapshotSchema,attributeBuildProfileSchema,attributeGoldBudgetSchema} from "./attributes.js";
 
 import {coliseuPayloadSchema,coliseuReceiptSchema} from './coliseu.js';
 import {duelPayloadSchema,duelReceiptSchema} from './duel.js';
@@ -99,6 +99,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('crew.claim-coins'),payload:z.strictObject({missionId:z.uuid()})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.buy-fragment'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.profession'),payload:z.strictObject({profession:z.enum(crewProfessions)})}),
+ z.strictObject({...commandEnvelope,action:z.literal('crew.profession-promote'),payload:z.strictObject({expectedLevel:z.number().int().min(1).max(9)})}),
  z.strictObject({...commandEnvelope,action:z.enum(['party.create','party.leave','party.rejoin']),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('party.invite'),payload:inviteTarget}),
  z.strictObject({...commandEnvelope,action:z.literal('party.respond'),payload:z.strictObject({inviteId:z.uuid(),accept:z.boolean()})}),
@@ -141,7 +142,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('items.merge'),payload:z.strictObject({itemId:instanceIdSchema,targetId:instanceIdSchema.optional()})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.sell-batch'),payload:z.strictObject({items:z.array(z.strictObject({itemId:instanceIdSchema,quantity:z.number().int().min(1).max(99999),unitPrice:z.number().int().min(0).max(1000000000)})).min(1).max(ORIGINAL_INVENTORY_CAPACITY)})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.lock-batch'),payload:z.strictObject({itemIds:z.array(instanceIdSchema).min(1).max(ORIGINAL_INVENTORY_CAPACITY),locked:z.boolean()})}),
- z.strictObject({...commandEnvelope,action:z.literal("attributes.build"),payload:z.strictObject({profile:attributeBuildProfileSchema,automatic:z.boolean()})}),
+ z.strictObject({...commandEnvelope,action:z.literal("attributes.build"),payload:z.strictObject({profile:attributeBuildProfileSchema,automatic:z.boolean(),goldBudget:attributeGoldBudgetSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal("attributes.distribute"),payload:z.strictObject({profile:attributeBuildProfileSchema,count:z.number().int().min(1).max(1000000)})}),
  z.strictObject({...commandEnvelope,action:z.enum(["inventory.buy","inventory.sell"]),payload:inventoryTradeSchema}),
  z.strictObject({...commandEnvelope,action:z.literal("equipment.equip"),payload:z.strictObject({itemId:equipmentItemSchema})}),
@@ -174,6 +175,8 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
 export const characterCommandResultSchema = z.strictObject({
   requestId: z.uuid(),
   action: z.enum(["chronicles.execute","duel.execute",...professionDailyActions,"dailyLogin.claim", "coliseu.execute", "profile.title", "lobby.channel", "kairoseki.buy", "referral.claim", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "war.execute", "war.reward", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "attributes.reset", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.rename','profile.change-class','profile.change-faction']),
+  // Optional for historical receipts; these are gross flows, not wallet deltas.
+  berryReceipt:z.strictObject({minted:progressionAmountSchema,burned:progressionAmountSchema}).optional(),
   duel:duelReceiptSchema.optional(),
   // Server acknowledgement of one active arena input. Older immutable receipts
   // omit it and continue through full reconciliation.

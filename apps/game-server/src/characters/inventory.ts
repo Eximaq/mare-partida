@@ -1,5 +1,6 @@
 import {readOriginalInventory,readOriginalGear,awardOriginalMaterial} from '../gameplay/inventory.js';
 import type { PoolClient } from "pg";
+import {issueBerry,recordBerrySpend} from './berry-economy.js';
 import {
   inventorySnapshotSchema,
   type CharacterState,
@@ -233,6 +234,8 @@ export async function mutateInventory(
         BigInt(amount);
     }
   } else throw new AuthFault(400, "invalid_request");
+  if(gold>0n)gold=(await issueBerry(client,id,input.requestId,input.action,gold)).amount;
+  else if(gold<0n)await recordBerrySpend(client,id,input.requestId,input.action,-gold);
   if (state.version >= Number.MAX_SAFE_INTEGER)
     throw new AuthFault(503, "state_version_exhausted");
   const changed = await client.query(
