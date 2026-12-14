@@ -18,7 +18,7 @@ const {chromium}=require('playwright');
     await page.locator('#createCharacter').click();
     await page.locator('[data-confirm-accept]').click();
     await page.waitForFunction(()=>document.querySelector('#worldLoading').dataset.state==='ready');
-    await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');
+    await page.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.state==='ready');
     await page.evaluate(()=>{
       const draw=MareMapPlayerHud.draw;
       MareMapPlayerHud.draw=function(ctx,x,y,name,resources,identity){

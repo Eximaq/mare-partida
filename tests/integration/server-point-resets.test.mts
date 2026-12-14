@@ -10,9 +10,10 @@ import {authDatabase,seedKairoseki} from './auth-support.mjs';
 
 const empty={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
 const build=(nodes:Record<string,number>={})=>({nodes,keystone:null,ultimate:null});
+let actorSequence=0;
 async function actor(service:any,pool:pg.Pool){
   const login=await service.login(randomUUID()+'@example.invalid','fixture');
-  const {id}=await service.createCharacter(login.token,{name:'Redefinição',classId:'sword',factionId:'pirate'});
+  const {id}=await service.createCharacter(login.token,{name:'Redefinição '+(++actorSequence),classId:'sword',factionId:'pirate'});
   const lease=await service.acquireControl(login.token,id),read=()=>service.onlineState(login.token,id);
   const prepare=async(action:string,payload:object={})=>characterCommandSchema.parse({action,payload,requestId:randomUUID(),expectedVersion:(await read()).state.version,control:{epoch:lease.epoch,token:lease.token}});
   const send=(input:Awaited<ReturnType<typeof prepare>>)=>service.command(login.token,id,input);

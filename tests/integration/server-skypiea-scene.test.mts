@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {authDatabase} from './auth-support.mjs';
 import {applyMigrations} from '../../apps/game-server/src/db/migrations.js';
+import {readOriginalInventory} from '../../apps/game-server/src/gameplay/inventory.js';
 
 const require=createRequire(import.meta.url),W=require('../../world-catalog.cjs').load(),E=require('../../world-battle.cjs');
 const priorWorld='24fb16ebe9096c84138d5a0d3180edec15d557ad787991148172715d34c05b97';
@@ -22,9 +23,9 @@ const oldSlots=[
 
 async function actor(service:any){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'SkyCompat',classId:'sword',factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'Sky '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
  const lease=await service.acquireControl(login.token,c.id),read=()=>service.onlineState(login.token,c.id);
- const doit=async(action:string,payload:any={})=>service.command(login.token,c.id,{requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
+ const doit=async(action:string,payload:any={})=>service.command(login.token,c.id,{requestId:randomUUID(),expectedVersion:(await service.characterState(login.token,c.id)).version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
  for(const action of ['items.initialize','world.initialize','battle.start'])await doit(action);
  return {c,read,doit};
 }
@@ -47,7 +48,9 @@ test('new Skypiea scene migrates four saved positions once while preserving comb
    const originals=[];
    for(const [i,a] of people.entries()){
     const area=areas[i]??'enies-lobby-01',isSky=i<4,start=isSky?oldStarts[i]!:[W.maps['enies-lobby-01'].spawn.x,W.maps['enies-lobby-01'].spawn.y];
-    const active=await a.read(),b=E.create(area,{maxHP:100,maxEnergy:100},100000,()=>.5);
+    const client=await f.pool.connect();let active:any;
+    try{active={originalInventory:await readOriginalInventory(client,a.c.id)};}finally{client.release();}
+    const b=E.create(area,{maxHP:100,maxEnergy:100},100000,()=>.5);
     b.rulesHash=i===5?'e'.repeat(64):priorBattle;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
     b.pending={targetId:b.mobs[0].id,remaining:.3};b.targetId=b.mobs[0].id;b.projectiles=[{x:start[0],y:start[1]}];
     b.hunts.areas[area].kills=17;b.hunts.areas[area].respawns[b.mobs[5].spawnId]=1795799000000;
@@ -62,12 +65,16 @@ test('new Skypiea scene migrates four saved positions once while preserving comb
     originals.push({active,b});
    }
    const before=await persisted(f.pool),expected=structuredClone(before);
+   // Include additive defaults and the two released progression version bumps.
+   for(const row of expected.character_progression)Object.assign(row,{drop_boost_until:null,xp_boost_percent:100});
+   for(const row of expected.game_inventory)row.warehouse=[];
+   for(const row of expected.characters)row.state_version=(BigInt(row.state_version)+2n).toString();
    for(const [i,a] of people.entries()){
     if(i===5)continue;
     const row=expected.character_world.find((r:any)=>r.character_id===a.c.id);row.rules_hash=W.rulesHash;
     if(i<4)Object.assign(row,{x:1296,y:2190,path:[],speed:0,motion_until:row.started_at});
    }
-   const pending=['0065_skypiea_celestial_map.sql','0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0068_arlong_park_hd_map.sql','0069_baratie_hd_map.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql'];
+   const pending=(await readdir(source)).filter(name=>/^\d{4}_.+\.sql$/.test(name)&&name>='0065').sort();
    for(const name of pending)await copyFile(new URL(name,source),join(directory,name));
    assert.deepEqual(await applyMigrations(f.pool,directory),pending);
    assert.deepEqual(await persisted(f.pool),expected,'SQL changes only known world positions/signatures');
@@ -80,7 +87,7 @@ test('new Skypiea scene migrates four saved positions once while preserving comb
     assert.equal(resumed.world.rulesHash,W.rulesHash);assert.equal(resumed.battle.rulesHash,E.rulesHash);
     assert.deepEqual(resumed.battle.mobs.map((m:any)=>[m.id,m.spawnId,m.hp,m.alive,m.attackClock]),old.mobs.map((m:any)=>[m.id,m.spawnId,m.hp,m.alive,m.attackClock]));
     assert.deepEqual([resumed.battle.hp,resumed.battle.energy,resumed.battle.cooldowns,resumed.battle.hunts],[43,37,[7,3],old.hunts]);
-    assert.deepEqual(resumed.originalInventory,originals[i]!.active.originalInventory);
+    assert.deepEqual(resumed.originalInventory,{...originals[i]!.active.originalInventory,warehouse:[]});
     if(i<4){
      assert.deepEqual(resumed.world.position,{x:1296,y:2190});assert.deepEqual(resumed.world.path,[]);
      assert.deepEqual([resumed.battle.pending,resumed.battle.projectiles,resumed.battle.auto],[null,[],false]);
@@ -144,8 +151,12 @@ test('HD Skypiea migration preserves existing paths and battles while promoting 
      [a.c.id,i===5?'f'.repeat(64):celestialWorld,isSky?area:'enies-lobby-01',area,start.x,start.y,JSON.stringify([{x:start.x+16,y:start.y}])]);
    }
    const before=await persisted(f.pool),expected=structuredClone(before);
+   // Include additive defaults and the two released progression version bumps.
+   for(const row of expected.character_progression)Object.assign(row,{drop_boost_until:null,xp_boost_percent:100});
+   for(const row of expected.game_inventory)row.warehouse=[];
+   for(const row of expected.characters)row.state_version=(BigInt(row.state_version)+2n).toString();
    for(const a of people.slice(0,5))expected.character_world.find((r:any)=>r.character_id===a.c.id).rules_hash=W.rulesHash;
-   const pending=['0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0068_arlong_park_hd_map.sql','0069_baratie_hd_map.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql'];
+   const pending=(await readdir(source)).filter(name=>/^\d{4}_.+\.sql$/.test(name)&&name>='0066').sort();
    for(const name of pending)await copyFile(new URL(name,source),join(directory,name));
    assert.deepEqual(await applyMigrations(f.pool,directory),pending);
    assert.deepEqual(await persisted(f.pool),expected,'art and entry changes must not relocate existing players or affect receipts');

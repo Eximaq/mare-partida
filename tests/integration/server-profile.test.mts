@@ -11,8 +11,9 @@ import {AuthService} from '../../apps/game-server/src/auth/service.js';
 import {authDatabase,setFixtureVip} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
 const require=createRequire(import.meta.url),A=require('../../character-appearance.js'),T=require('../../talent-system.js');
+let actorSequence=0;
 async function actor(f:any){
- const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),payload={name:'Navegante',classId:'sword' as const,factionId:'pirate' as const,appearance:{...A.defaults,hairColor:'blue'}},c=await f.service.createCharacter(login.token,payload);
+ const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),payload={name:'Navegante '+(++actorSequence),classId:'sword' as const,factionId:'pirate' as const,appearance:{...A.defaults,hairColor:'blue'}},c=await f.service.createCharacter(login.token,payload);
  const lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>characterCommandSchema.parse({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
  const send=(v:any)=>f.service.command(login.token,c.id,v),doit=async(action:string,payload:any={})=>send(await input(action,payload));
@@ -28,7 +29,7 @@ test('profile creation and cosmetics survive reload without changing economy, ow
  await f.service.createCharacter(a.login.token,{...a.payload,appearance:{...A.defaults,hairColor:'pink'}});assert.equal((await a.read()).profile.appearance.hairColor,'blue');
  const female={...A.defaults,gender:'feminino'};
  const fresh=await f.service.login(randomUUID()+'@example.invalid','fixture');
- const created=await f.service.createCharacter(fresh.token,{...a.payload,appearance:female});
+ const created=await f.service.createCharacter(fresh.token,{...a.payload,name:'Navegante '+(++actorSequence),appearance:female});
  const createdState=await f.service.onlineState(fresh.token,created.id);assert(createdState?.profile);
  assert.equal(createdState.profile.appearance.gender,'feminino');
  await setFixtureVip(f.pool,a.c.id);

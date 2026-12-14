@@ -240,7 +240,7 @@ function assertWalk(w,label){
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__loguetownQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot('loguetown-layout-combat');
+  await page.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.state==='ready');await shot('loguetown-layout-combat');
   const combat=await page.evaluate(()=>__loguetownQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Loguetown hunt ledgers');assert(combat.respawns[opponent]>0,'the defeated stable slot must retain its respawn deadline');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__loguetownQA;q.save();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.loguetown.kills,respawns:{...q.game.hunts.areas.loguetown.respawns}};});
   await page.reload({waitUntil:'domcontentloaded'});await ready();

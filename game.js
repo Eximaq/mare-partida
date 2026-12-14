@@ -6467,6 +6467,9 @@ $('gameFrame').appendChild(targetHud);
   const chatWindow=document.createElement('section');chatWindow.className='floating-chat';chatWindow.id='floatingChat';
   chatWindow.setAttribute('aria-label','Chat');
   chatWindow.innerHTML='<div class="floating-title"><span aria-hidden="true"></span><button type="button" data-close-window="chat" aria-label="Fechar chat">×</button></div>';
+  // Keep the close control in place until activation; blurring the mobile
+  // composer on pointerdown otherwise moves the window before pointerup.
+  chatWindow.querySelector('[data-close-window]').addEventListener('pointerdown',event=>{if(event.isPrimary&&event.button===0)event.preventDefault();});
   journal.parentNode.removeChild(journal);chatWindow.appendChild(journal);
   document.querySelector('.dashboard').appendChild(chatWindow);floating.chat=chatWindow;
   if(!ONLINE_GAME){
@@ -6790,7 +6793,7 @@ function applySceneHudLayout(){
     $('creationClassDetail').innerHTML=MareCreationSelection.detail(selectedClass,classes,icons);
   }
   function renderCreationFaction(){
-    for(const button of document.querySelectorAll('#factionStep [data-faction]')){const id=button.dataset.faction;if(!button.dataset.creationArt){button.innerHTML=MareCreationSelection.factionCard(id,factions[id]);button.dataset.creationArt=id;}button.classList.toggle('chosen',id===selectedFaction);button.setAttribute('aria-pressed',String(id===selectedFaction));}
+    for(const button of document.querySelectorAll('#factionStep button[data-faction]')){const id=button.dataset.faction;if(!button.dataset.creationArt){button.innerHTML=MareCreationSelection.factionCard(id,factions[id]);button.dataset.creationArt=id;}button.classList.toggle('chosen',id===selectedFaction);button.setAttribute('aria-pressed',String(id===selectedFaction));}
     $('creationFactionSummary').innerHTML=MareCreationSelection.factionSummary(selectedFaction,factions[selectedFaction]);
   }
   function showCreationStep(step){

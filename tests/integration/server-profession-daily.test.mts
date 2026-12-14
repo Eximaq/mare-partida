@@ -53,9 +53,10 @@ function solve(profession:string,seed:number,version:1|2=2):object[]{
  assert.fail('A navigable route must exist in the generated chart.');
 }
 
+let actorSequence=0;
 async function actor(service:AuthService,profession?:string){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const character=await service.createCharacter(login.token,{name:'Ofício do Teste',classId:'sword',factionId:'pirate'});
+ const character=await service.createCharacter(login.token,{name:'Ofício do Teste '+(++actorSequence),classId:'sword',factionId:'pirate'});
  const lease=await service.acquireControl(login.token,character.id);
  const state=()=>service.characterState(login.token,character.id);
  const input=async(action:string,payload:object={})=>characterCommandSchema.parse({

@@ -325,7 +325,7 @@ function assertWalk(w,label){
   results.depth=depth;results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__alubarnaCityQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');
+  await page.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.state==='ready');
   const combat=await page.evaluate(()=>__alubarnaCityQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Alubarna hunt ledgers');assert(combat.respawns[opponent]>0,'the defeated stable slot must retain its respawn deadline');assert(combat.xp>0&&combat.gold>0,'a real Puppu defeat must award XP and Berry');assert.equal(combat.bosses,0);assert.equal(combat.firstRewardClaimed,false,'a common city encounter must not grant a boss first-victory reward');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__alubarnaCityQA;q.save();return q.progress();});
   await page.reload({waitUntil:'domcontentloaded'});await ready();

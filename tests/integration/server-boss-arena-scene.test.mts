@@ -7,7 +7,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {authDatabase} from './auth-support.mjs';
 import {applyMigrations} from '../../apps/game-server/src/db/migrations.js';
-import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';
+import {readBattle,tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';
+import {readDungeons} from '../../apps/game-server/src/characters/dungeons.js';
 import {tickWeeklyBosses} from '../../apps/game-server/src/characters/weekly-boss-worker.js';
 
 const require=createRequire(import.meta.url),W=require('../../world-catalog.cjs').load(),E=require('../../world-battle.cjs'),A=require('../../akainu-combat.js'),R=require('../../weekly-boss-rules.cjs');
@@ -25,18 +26,22 @@ async function actor(f:any,level=100){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
  const c=await f.service.createCharacter(login.token,{name:'Arena '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
  const lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
- const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
+ const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await f.service.characterState(login.token,c.id)).version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
  const send=(value:any)=>f.service.command(login.token,c.id,value),doit=async(action:string,payload:any={})=>send(await input(action,payload));
  for(const action of ['items.initialize','world.initialize','battle.start'])await doit(action);
  await f.pool.query('UPDATE mare_game.character_progression SET level=$2 WHERE character_id=$1',[c.id,level]);
  return {c,login,lease,read,input,send,doit,event:(payload:any)=>doit('weeklyBoss.execute',payload)};
 }
+// Read only schema-compatible fields while reconstructing the historical fixture.
+async function historicalState(f:any,a:any){
+ const client=await f.pool.connect();try{return {battle:await readBattle(client,a.c.id),dungeons:await readDungeons(client,a.c.id)};}finally{client.release();}
+}
 async function win(f:any,a:any){
- const state=await a.read(),b=state.battle,m=b.mobs[0];Object.assign(m,{hp:1,defense:0,attackClock:999});b.pending={targetId:m.id,remaining:0};b.auto=false;b.autoSkills=false;
+ const state=await historicalState(f,a),b=state.battle,m=b.mobs[0];Object.assign(m,{hp:1,defense:0,attackClock:999});b.pending={targetId:m.id,remaining:0};b.auto=false;b.autoSkills=false;
  await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',speed=0 WHERE character_id=$1",[a.c.id,m.x-20,m.y]);
  await f.pool.query("UPDATE mare_game.character_battles SET simulation=$2,tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id,JSON.stringify(b)]);
  for(let i=0;i<10;i++){
-  await tickWorldBattles(f.pool);if((await a.read()).dungeons.records[b.dungeon.id].phase==='pending')return;
+  await tickWorldBattles(f.pool);if((await historicalState(f,a)).dungeons!.records[b.dungeon.id].phase==='pending')return;
   await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{pending}',$2),tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id,JSON.stringify({targetId:m.id,remaining:0})]);
  }
  throw Error('Fixture did not defeat the dungeon boss');
@@ -65,7 +70,7 @@ test('boss arena migration preserves dungeon victories, claims and other maps wh
  await other.doit('world.travel',{islandId:'alubarna-01'});
  const saves=new Map<string,any>();
  for(const a of [running,pending,undefinedReward]){
-  const state=await a.read(),b=state.battle;b.rulesHash=priorBattle;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.talentCooldowns={immortalUntil:9000000000000};
+  const state=await historicalState(f,a),b=state.battle;b.rulesHash=priorBattle;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.talentCooldowns={immortalUntil:9000000000000};
   b.pending={targetId:b.mobs[0]?.id,remaining:.4};b.projectiles=[{x:1816,y:1384}];
   for(const m of b.mobs)Object.assign(m,{x:1840,y:1408,anchorX:1816,anchorY:1384,talentStolen:6,dungeonAttack:{elapsed:.2,impacted:false},telegraph:{x:1840,y:1408}});
   saves.set(a.c.id,structuredClone(b));await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(b)]);
@@ -75,6 +80,8 @@ test('boss arena migration preserves dungeon victories, claims and other maps wh
  const before=await progression(f.pool),oldRows=await rows(f.pool,'character_world');
  // Migration 0118 adds empty storage without changing any prior inventory field.
  for(const row of before.game_inventory)row.warehouse=[];
+ for(const row of before.character_progression)Object.assign(row,{drop_boost_until:null,xp_boost_percent:100});
+ for(const row of before.social_mail)row.journal_update_id=null;
  await applyMigrations(f.pool);
  const afterRows=await rows(f.pool,'character_world');
  for(const old of oldRows){
@@ -107,7 +114,7 @@ test('private rehearsal migration keeps shared boss health and restores compatib
  const people=[await actor(f),await actor(f)] as const,events:any[]=[],returns:any[]=[];
  for(const [i,a] of people.entries()){
   const account=(await f.service.me(a.login.token)).account.id;await f.pool.query('INSERT INTO mare_game.weekly_boss_operators(account_id,slot) VALUES($1,$2)',[account,i+1]);
-  const b=(await a.read()).battle;b.hp=43;b.energy=37;b.cooldowns=[7,3];await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(b)]);
+  const b=(await historicalState(f,a)).battle;b.hp=43;b.energy=37;b.cooldowns=[7,3];await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(b)]);
   // Reconstruct an existing legacy room. The current test command deliberately
   // requires an approved new profile and cannot generate a 20,000 HP room.
   const id=randomUUID(),at=new Date(),nav=W.navigation('quest-dungeons'),entry={...nav.map.spawn};
@@ -137,6 +144,8 @@ test('private rehearsal migration keeps shared boss health and restores compatib
  }
  const economic=await progression(f.pool);
  for(const row of economic.game_inventory)row.warehouse=[];
+ for(const row of economic.character_progression)Object.assign(row,{drop_boost_until:null,xp_boost_percent:100});
+ for(const row of economic.social_mail)row.journal_update_id=null;
  await applyMigrations(f.pool);
  for(const [i,a] of people.entries()){
   const row=(await f.pool.query('SELECT * FROM mare_game.weekly_boss_events WHERE id=$1',[events[i].id])).rows[0],boss=row.simulation.mobs[0],before=events[i];

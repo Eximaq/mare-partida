@@ -8,9 +8,10 @@ import {authDatabase} from './auth-support.mjs';
 import {AuthService} from '../../apps/game-server/src/auth/service.js';
 import {awardWorldLoot} from '../../apps/game-server/src/gameplay/inventory.js';
 
+let actorSequence=0;
 async function actor(service:any){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'Loot Hunter',classId:'sword',factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'Loot Hunter '+(++actorSequence),classId:'sword',factionId:'pirate'});
  const lease=await service.acquireControl(login.token,c.id),read=()=>service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>characterCommandSchema.parse({requestId:randomUUID(),action,payload,expectedVersion:(await read()).state.version,control:{epoch:lease.epoch,token:lease.token}});
  const send=(command:any)=>service.command(login.token,c.id,command);
@@ -22,6 +23,9 @@ const kill=()=>({id:randomUUID(),area:'beach',monster:{type:'bandit',source:'wor
 
 const withoutRankE=(inventory:any[])=>inventory.filter(item=>item.materialId!=='akuma_fragment_e');
 const rankEQuantity=(inventory:any[])=>inventory.filter(item=>item.materialId==='akuma_fragment_e').reduce((sum,item)=>sum+item.quantity,0);
+// Keep the common item at zero potential and the Rank E fragment (0.5%) while
+// avoiding the independent Poneglyph drop (0.1%) in these automation fixtures.
+const commonLootRng=()=>.002;
 
 // These tests call the real reward transition inside a real database transaction.
 // Deterministic RNG produces a common level-one item with zero potential and a Rank E map fragment.
@@ -34,7 +38,7 @@ async function trial(f:any,a:any,settings:any,check:(v:any)=>Promise<void>|void,
   if(options.materials!==undefined)await client.query('UPDATE mare_game.game_inventory SET materials=$2 WHERE character_id=$1',[a.c.id,options.materials]);
   if(options.gold!==undefined)await client.query('UPDATE mare_game.character_progression SET gold=$2 WHERE character_id=$1',[a.c.id,options.gold]);
   const state={...before.state,...(options.gold===undefined?{}:{gold:options.gold})};
-  const result=await awardWorldLoot(client,a.c.id,requestId,state,options.first?[]:options.kills??[kill()],options.first?{area:'beach',rarity:'common',gold:0,level:1,classId:'sword'}:undefined,0,{rng:()=>0});
+  const result=await awardWorldLoot(client,a.c.id,requestId,state,options.first?[]:options.kills??[kill()],options.first?{area:'beach',rarity:'common',gold:0,level:1,classId:'sword'}:undefined,0,{rng:commonLootRng});
   const inventory=(await client.query('SELECT inventory,materials FROM mare_game.game_inventory WHERE character_id=$1',[a.c.id])).rows[0];
   const event=(await client.query('SELECT outcome,gold_delta::text FROM mare_game.game_inventory_events WHERE character_id=$1 AND request_id=$2',[a.c.id,requestId])).rows[0];
   if(!options.first){
@@ -123,7 +127,7 @@ test('late reward audit failure rolls back automated proceeds and leaves the sam
  const a=await actor(f.service);
  await a.send(await a.input('profile.preferences',{huntLoot:common()}));
  const before=await a.read(),requestId=randomUUID(),spawn=kill(),client=await f.pool.connect();
- const award=async()=>awardWorldLoot(client,a.c.id,requestId,before.state,[spawn],undefined,0,{rng:()=>0});
+ const award=async()=>awardWorldLoot(client,a.c.id,requestId,before.state,[spawn],undefined,0,{rng:commonLootRng});
  try{
   await f.pool.query("ALTER TABLE mare_game.game_inventory_events ADD CONSTRAINT reject_auto_loot_test CHECK(action<>'battle.reward') NOT VALID");
   await client.query('BEGIN');await assert.rejects(award());await client.query('ROLLBACK');
@@ -168,7 +172,7 @@ test('new runtime roles can auto-sell with market reservations without receiving
    try{
     await client.query('BEGIN');
     await client.query('SELECT id FROM mare_game.characters WHERE id=$1 FOR UPDATE',[a.c.id]);
-    const result=await awardWorldLoot(client,a.c.id,requestId,before.state,[kill()],undefined,0,{rng:()=>0});
+    const result=await awardWorldLoot(client,a.c.id,requestId,before.state,[kill()],undefined,0,{rng:commonLootRng});
     await client.query('INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4)',[a.c.id,requestId,'0'.repeat(64),JSON.stringify({action:'battle.reward'})]);
     await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.c.id]);
     await client.query('COMMIT');return {before,after:await a.read(),result};

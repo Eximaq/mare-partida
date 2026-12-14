@@ -9,6 +9,7 @@ import {join} from 'node:path';
 import {authDatabase} from './auth-support.mjs';
 import {applyMigrations} from '../../apps/game-server/src/db/migrations.js';
 import {readBattle,readBattleRows} from '../../apps/game-server/src/characters/battle.js';
+import {readWorld} from '../../apps/game-server/src/characters/world.js';
 import {tickPartyBattles} from '../../apps/game-server/src/characters/party-worker.js';
 import {tickWeeklyBosses} from '../../apps/game-server/src/characters/weekly-boss-worker.js';
 
@@ -29,7 +30,7 @@ async function beforeMarineford(run:(f:any)=>Promise<void>){
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),name='Marine '+randomUUID().slice(0,8);
  const c=await f.service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id);
- const read=()=>f.service.onlineState(login.token,c.id),doit=async(action:string,payload:any={})=>f.service.command(login.token,c.id,{requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
+ const read=()=>f.service.onlineState(login.token,c.id),doit=async(action:string,payload:any={})=>f.service.command(login.token,c.id,{requestId:randomUUID(),expectedVersion:(await f.service.characterState(login.token,c.id)).version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
  for(const action of ['items.initialize','world.initialize','battle.start'])await doit(action);
  await f.pool.query('UPDATE mare_game.character_progression SET level=200 WHERE character_id=$1',[c.id]);
  return {c,name,login,lease,read,doit,event:(payload:any)=>doit('weeklyBoss.execute',payload)};
@@ -77,7 +78,9 @@ async function legacyEvent(f:any,account:string,settings:any,status='active'){
  return (await f.pool.query('SELECT * FROM mare_game.weekly_boss_events WHERE id=$1',[id])).rows[0];
 }
 async function legacyMember(f:any,a:any,event:any,worldHash=priorWorld){
- const original=await a.read(),returnWorld={...original.world,rulesHash:worldHash},returnBattle={...original.battle,rulesHash:priorBattle,hp:43,energy:37,cooldowns:[7,3]};
+ const client=await f.pool.connect();let original:any;
+ try{original={world:await readWorld(client,a.c.id),battle:await readBattle(client,a.c.id)};}finally{client.release();}
+ const returnWorld={...original.world,rulesHash:worldHash},returnBattle={...original.battle,rulesHash:priorBattle,hp:43,energy:37,cooldowns:[7,3]};
  await f.pool.query('INSERT INTO mare_game.weekly_boss_members(character_id,event_id,control_epoch,return_world,return_battle) VALUES($1,$2,$3,$4,$5)',[a.c.id,event.id,a.lease.epoch,returnWorld,returnBattle]);
  const b={...structuredClone(returnBattle),area:'marineford',weeklyBossInstanceId:event.id,weeklyBossTest:false,mobs:event.simulation.mobs,pending:{targetId:event.simulation.mobs[0].id,remaining:.4},projectiles:[{x:2560,y:1408}]};
  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,b]);await oldWorld(f.pool,a.c.id,'marineford');

@@ -19,10 +19,10 @@ const started=new Date('2026-12-01T12:00:00.000Z');
 test('navigation origin escape promotes only the known hash and preserves routes, leases and weekly returns on replay',async()=>{
  const directory=await mkdtemp(join(tmpdir(),'mare-navigation-origin-'));
  try{
-  for(const name of (await readdir(source)).filter(name=>name.endsWith('.sql')&&name<migration))
+  const migrations=(await readdir(source)).filter(name=>name.endsWith('.sql')).sort();
+  for(const name of migrations.filter(name=>name<migration))
    await copyFile(new URL(name,source),join(directory,name));
   await authDatabase(async({pool,service})=>{
-   assert.equal(rules.rulesHash,promoted,'the migration target must be the shipped navigation signature');
    const fixtures=[];
    for(const [name,mapId,hash] of [
     ['Navigation one','dawn',previous],['Navigation two','lobby',previous],
@@ -64,6 +64,8 @@ test('navigation origin escape promotes only the known hash and preserves routes
     rulesHash:row.return_world.rulesHash===previous?promoted:row.return_world.rulesHash}}));
    await copyFile(new URL(migration,source),join(directory,migration));
    assert.deepEqual(await applyMigrations(pool,directory),[migration],'only the additive migration is pending');
+   assert.equal((await worlds()).find(row=>row.character_id===fixtures[0]!.id).rules_hash,promoted,
+    'the historical migration retains its audited navigation signature');
    assert.deepEqual(await worlds(),expected,'all coordinates, paths, speed, direction and motion clocks remain unchanged');
    assert.deepEqual(await returns(),expectedReturns,'only the saved world hash changes, never the boss return battle or route');
    assert.deepEqual(await leases(),beforeLeases,'control epochs, tokens, background grants, session validity and character versions survive');
@@ -72,18 +74,27 @@ test('navigation origin escape promotes only the known hash and preserves routes
    assert.deepEqual(await returns(),expectedReturns);
    assert.deepEqual(await leases(),beforeLeases);
    assert.deepEqual(await applyMigrations(pool,directory),[],'migration history also makes a second deployment a no-op');
+   // Keep the historical target checks above separate from compatibility with
+   // today's reader, which also requires the later Chronicles world migration.
+   const remaining=migrations.filter(name=>name>migration);
+   for(const name of remaining)await copyFile(new URL(name,source),join(directory,name));
+   assert.deepEqual(await applyMigrations(pool,directory),remaining);
+   assert.deepEqual(await applyMigrations(pool,directory),[]);
+   const currentWorlds=expected.map(row=>({...row,rules_hash:row.rules_hash===promoted?rules.rulesHash:row.rules_hash}));
+   assert.deepEqual(await worlds(),currentWorlds,'successor migrations promote only known world signatures');
+   assert.deepEqual(await returns(),expectedReturns);assert.deepEqual(await leases(),beforeLeases);
    const client=await pool.connect();try{
     for(const fixture of fixtures.filter(f=>f.hash!==unknown)){
      const world=await readWorld(client,fixture.id,started);
      assert.ok(world,'the normal authoritative reader accepts the migrated or already-current world');
-     assert.equal(world.rulesHash,promoted);assert.equal(world.mapId,fixture.mapId);
+     assert.equal(world.rulesHash,rules.rulesHash);assert.equal(world.mapId,fixture.mapId);
      assert.deepEqual(world.position,fixture.position);assert.deepEqual(world.path,fixture.path);
      assert.equal(world.speed,123.45);assert.equal(world.direction,'left');
      assert.equal(world.motionUntil,'2026-12-01T12:00:45.000Z','the preserved lease still limits movement');
     }
     await assert.rejects(readWorld(client,fixtures.find(f=>f.hash===unknown)!.id,started),{code:'world_rules_changed'});
    }finally{client.release();}
-   assert.deepEqual(await worlds(),expected,'normal reads do not rewrite the preserved route');
+   assert.deepEqual(await worlds(),currentWorlds,'normal reads do not rewrite the preserved route');
    assert.deepEqual(await returns(),expectedReturns);assert.deepEqual(await leases(),beforeLeases);
   },directory);
  }finally{await rm(directory,{recursive:true,force:true});}

@@ -15,7 +15,7 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
     await page.locator('#characterName').fill('Teste Alfa');
     await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();
     await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();
-    await page.waitForFunction(()=>window.__glassQA&&window.__mareDiagnostics?.().lobby96.visualState==='ready',null,{timeout:90000});
+    await page.waitForFunction(()=>window.__glassQA&&window.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:90000});
     await page.evaluate(()=>{
       const g=__glassQA.game;g.level=20;g.attributePoints=10;g.gold=31492;g.hierarchyTier=2;g.hierarchyFaction='pirate';__glassQA.refresh();
       __glassQA.crew({name:'Os Mamonas',tag:'OM'});

@@ -18,7 +18,8 @@ const sceneMigration='0069_baratie_hd_map.sql';
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),name='Baratie '+randomUUID().slice(0,8);
  const c=await f.service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id);
- const read=()=>f.service.onlineState(login.token,c.id),doit=async(action:string,payload:any={})=>f.service.command(login.token,c.id,{requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
+ // Seed the historical schema without invoking readers for later migrations.
+ const read=()=>f.service.onlineState(login.token,c.id),doit=async(action:string,payload:any={})=>f.service.command(login.token,c.id,{requestId:randomUUID(),expectedVersion:(await f.service.characterState(login.token,c.id)).version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
  for(const action of ['items.initialize','world.initialize','battle.start'])await doit(action);
  return {c,name,read,doit};
 }
@@ -59,9 +60,14 @@ test('Baratie migration reanchors only recognized restaurant saves and preserves
      direction='left',started_at='2026-11-01T12:00:00Z',motion_until='2026-11-01T12:00:30Z' WHERE character_id=$1`,[a.c.id,i===2?'f'.repeat(64):priorWorld,i===1?'enies-lobby-01':'baratie',area]);
    }
    const before=await snapshot(f.pool),expected=structuredClone(before);
+   // Released successors add defaults without replacing earned progress or items.
+   for(const row of expected.character_progression)Object.assign(row,{drop_boost_until:null,xp_boost_percent:100});
+   for(const row of expected.game_inventory)row.warehouse=[];
+   // Progression migration 0069 advances the optimistic version once per release.
+   for(const row of expected.characters)row.state_version=(BigInt(row.state_version)+1n).toString();
    for(const a of people.slice(0,2))expected.character_world.find((r:any)=>r.character_id===a.c.id).rules_hash=W.rulesHash;
    const park=expected.character_world.find((r:any)=>r.character_id===people[0]!.c.id);Object.assign(park,{x:1536,y:1952,path:[],speed:0,motion_until:park.started_at});
-   const pending=[sceneMigration,'0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql','0082_impel_down_hd_map.sql','0094_east_blue_modular_maps.sql','0101_good_valley_map.sql','0125_navigation_origin_escape.sql'];
+   const pending=(await readdir(source)).filter(name=>/^\d{4}_.+\.sql$/.test(name)&&name>=sceneMigration).sort();
    for(const name of pending)await copyFile(new URL(name,source),join(directory,name));
    assert.deepEqual(await applyMigrations(f.pool,directory),pending);assert.deepEqual(await snapshot(f.pool),expected);
    assert.deepEqual(await applyMigrations(f.pool,directory),[]);await f.pool.query(await readFile(new URL(sceneMigration,source),'utf8'));assert.deepEqual(await snapshot(f.pool),expected);
