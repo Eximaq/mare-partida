@@ -197,7 +197,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     assert.equal(await page.getByRole('button',{name:'Convidar para Party'}).isDisabled(),true);
     const friendsGlass=await socialFrame();
     assert(Math.abs(friendsGlass.width-400)<2&&friendsGlass.height<400,'Friends uses a compact vertical frame: '+JSON.stringify(friendsGlass));
-    assert.ok(Math.abs(friendsGlass.border-1)<.01);assert.equal(friendsGlass.image,'none');assert.equal(friendsGlass.radius,'12px');assert.match(friendsGlass.blur,/blur/);
+    assert.ok(Math.abs(friendsGlass.border-1)<.01);assert.equal(friendsGlass.image,'none');assert.equal(friendsGlass.radius,'12px');assert.equal(friendsGlass.blur,'none');
     await screenshot('02-amigos.png');
     assert.equal(await page.locator('[data-social-action=profile] svg').count(),1,'Friends controls use labeled vectors');
     await page.getByRole('button',{name:'Ver perfil',exact:true}).click();
@@ -314,7 +314,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     assert.equal(await page.getByText(news.title,{exact:true}).count(),0);
     const mailGlass=await socialFrame();
     assert(Math.abs(mailGlass.width-1180)<2&&Math.abs(mailGlass.height-702)<2,'Mail shares inventory dimensions: '+JSON.stringify(mailGlass));
-    assert.ok(Math.abs(mailGlass.border-1)<.01);assert.equal(mailGlass.image,'none');assert.equal(mailGlass.radius,'12px');assert.match(mailGlass.blur,/blur/);
+    assert.ok(Math.abs(mailGlass.border-1)<.01);assert.equal(mailGlass.image,'none');assert.equal(mailGlass.radius,'12px');assert.equal(mailGlass.blur,'none');
     await screenshot('04-correio.png');
     await page.getByRole('button',{name:'Marcar como lida',exact:true}).click();
     await page.locator('.social-letter[data-mail-state=read]').waitFor();
@@ -366,7 +366,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     await page.locator('.social-offer[data-trade-tone="proposed"]').first().waitFor();
     const glass=await socialFrame();
     assert(Math.abs(glass.width-1180)<2&&Math.abs(glass.height-702)<2,'Trade shares inventory dimensions: '+JSON.stringify(glass));
-    assert.ok(Math.abs(glass.border-1)<.01);assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.match(glass.blur,/blur/);assert.match(await page.locator('.trade-desk').evaluate(el=>getComputedStyle(el).fontFamily),/Inter|system-ui/);
+    assert.ok(Math.abs(glass.border-1)<.01);assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.equal(glass.blur,'none');assert.match(await page.locator('.trade-desk').evaluate(el=>getComputedStyle(el).fontFamily),/Inter|system-ui/);
     assert.equal(await page.locator('.trade-steps svg').count(),3,'Steps use crisp vector icons');
     await screenshot('05a-troca-proposta.png');
     for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){

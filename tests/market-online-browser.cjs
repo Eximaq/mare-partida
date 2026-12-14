@@ -145,7 +145,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
       return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,radius:s.borderTopLeftRadius,blur:s.backdropFilter,font:getComputedStyle(el.querySelector('.market-shell')).fontFamily};
     });
     assert(glass.width<=1440&&glass.height<=900&&glass.width>900,'Market keeps room for offers and inspection within the desktop viewport: '+JSON.stringify(glass));
-    assert(parseFloat(glass.border)>0&&parseFloat(glass.border)<=2,'Market keeps a thin border at the configured HUD scale');assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.match(glass.blur,/blur/);assert.match(glass.font,/Inter|system-ui/);
+    assert(parseFloat(glass.border)>0&&parseFloat(glass.border)<=2,'Market keeps a thin border at the configured HUD scale');assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.equal(glass.blur,'none');assert.match(glass.font,/Inter|system-ui/);
     const buyVisible=await page.getByRole('button',{name:'Comprar',exact:true}).evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.market-scroll').getBoundingClientRect().bottom);
     assert(buyVisible,'Desktop purchase action is visible without scrolling');
     await screenshot('02-mercado.png');

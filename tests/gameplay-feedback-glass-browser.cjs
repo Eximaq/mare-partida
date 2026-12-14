@@ -46,6 +46,7 @@ const { chromium } = require('playwright');
     await comparison.waitFor();
     assert.equal(await comparison.locator('.game-tip-column').count(),2);
     await comparison.locator('.game-tip-score').waitFor();
+    assert.equal(await material('#gameTooltip'),'none','Item comparison must not blur the inventory');
     await shot('comparacao');
     await page.keyboard.press('Escape');
     for (const width of [1366, 768, 390]) {
