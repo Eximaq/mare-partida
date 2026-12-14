@@ -38,7 +38,7 @@
     if(name.textContent!==data.name){name.textContent=data.name;name.title=data.name;fitName();}
     const compactName=$('hudPlayerName');
     if(compactName&&compactName.textContent!==data.name){compactName.textContent=data.name;compactName.title=data.name;}
-    const className=$('hudClassName');if(className&&data.className!==undefined)className.textContent=data.className;
+    const className=$('hudClassName');if(className&&data.className!==undefined&&className.textContent!==data.className)className.textContent=data.className;
     const bountyText=data.bounty?.toLocaleString('pt-BR')??'—';
     const bounty=$('wantedBounty');
     if(bounty.textContent!==bountyText)bounty.textContent=bountyText;

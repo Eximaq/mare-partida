@@ -2,6 +2,7 @@
 // Compare both styles on the same running game, camera and item. Do not gate
 // correctness on absolute frame rates from a shared headless runner.
 const assert = require('node:assert/strict');
+require('./inventory-refresh.test.cjs');
 const {profile,installProbes,instrument}=require('./inventory-profile.cjs');
 const {chromium} = require('playwright');
 
@@ -19,7 +20,9 @@ const {chromium} = require('playwright');
     });
     await page.route('**/game.js*',async route=>{
       const response=await route.fetch();
-      const body=instrument(await response.text(),['frame','renderPanel','renderInventory','updateUI','tick',
+      const source=(await response.text()).replace('function presentGameWorld(){',
+        'function presentGameWorld(){if(window.inventoryQA.skip==="fullMapRate")return presentWorld();');
+      const body=instrument(source,['frame','renderPanel','renderInventory','updateUI','tick',
         'inventoryEntries','getDerived','drawWorld','renderPortrait','drawInventoryAvatar','refreshInventoryComparison',
         'selectInventoryItem'],'  window.__mareDiagnostics=').replace('  window.__mareDiagnostics=',
         '  window.shadeQA={get game(){return game},openPanel,showConfirmation,closePanel,defs:itemDefs,newItem};\n  window.__mareDiagnostics=');

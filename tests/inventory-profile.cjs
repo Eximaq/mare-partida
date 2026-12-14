@@ -82,7 +82,20 @@ async function profile(page,cdp){
   });
   await run('fullClosed');
   await run('full','open');
+  const grid=await page.locator('.op-grid').elementHandle();
   await run('detail','select');
+  assert.ok(await grid.evaluate(el=>el===document.querySelector('.op-grid')),'item detail retains the grid');
+  const search=page.locator('#invSearch');
+  await search.focus();
+  const before=await page.evaluate(()=>{
+    const grid=document.querySelector('.op-grid-wrap');
+    grid.scrollTop=20;
+    return grid.scrollTop;
+  });
+  await run('fullMapRate',null,'fullMapRate');
+  assert.ok(await search.evaluate(el=>document.activeElement===el),'HUD refresh retains focus');
+  assert.equal(await page.locator('.op-grid-wrap').evaluate(el=>el.scrollTop),before);
+  await search.blur();
   await run('noAvatar',null,'drawInventoryAvatar');
   await run('noComparison',null,'refreshInventoryComparison');
   await run('noTilePaint',null,'','#panelOverlay .op-grid{opacity:0!important}');
