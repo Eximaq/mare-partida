@@ -6,7 +6,9 @@ const prior='c91ad59190d5a25a2214bf4c79f3f50e4e76b84dc8050f5044ee43dbf4132518';
 // Literal positions from the shipped Alabasta desert scene, recorded before its replacement.
 const oldSlots=[[2288,3568],[2640,3824],[1136,2096],[1520,2288],[2352,1008],[2672,1168],[3632,2096],[3952,2288],[2544,2992],[2864,3184]];
 function saved(hash=prior){
- const b=E.create('alabasta',stats,now,()=>.5);b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
+ const b=E.create('alabasta',stats,now,()=>.5);
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
+ b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:2288,y:3568}];
  b.hunts.areas.alabasta.kills=17;b.hunts.areas.alabasta.respawns[b.mobs[1].spawnId]=now+60000;
  for(const [i,m] of b.mobs.entries()){

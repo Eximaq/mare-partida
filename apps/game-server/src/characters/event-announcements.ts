@@ -39,11 +39,11 @@ export async function readEventAnnouncements(client:PoolClient,knownTime?:Date):
   local AS (SELECT now,now AT TIME ZONE $2 AS wall FROM clock),
   day AS (SELECT now,wall::date-CASE WHEN wall::time<make_time($3,0,0) THEN 1 ELSE 0 END AS day FROM local)
   SELECT now,(day+make_time($3,0,0)) AT TIME ZONE $2 AS sword_opens,
-   (day+make_time($4,0,0)) AT TIME ZONE $2 AS sword_closes,
+   (day+make_time($3,$4,0)) AT TIME ZONE $2 AS sword_closes,
    to_regclass('mare_game.weekly_boss_events') IS NOT NULL AS weekly,
    to_regclass('mare_game.god_valley_events') IS NOT NULL AS valley,
    to_regclass('mare_game.kingdom_war_editions') IS NOT NULL AS kingdoms FROM day`,
-  [knownTime??null,swords.timeZone,swords.openingHour,swords.closingHour])).rows[0];
+  [knownTime??null,swords.timeZone,swords.openingHour,20])).rows[0];
  const now:Date=clock.now,ms=now.getTime();
  const result:EventAnnouncements={serverNow:ms,items:[],badges:{weeklyBoss:0,swordEvent:0,godValley:0,kingdomWar:0}};
  function add(item:Omit<Announcement,'expiresAt'|'eventType'>,badge:keyof EventAnnouncements['badges']){
@@ -65,7 +65,7 @@ export async function readEventAnnouncements(client:PoolClient,knownTime?:Date):
    const phase=available?'active':event.status==='won'?'won':event.status==='cancelled'?'cancelled':'finished';
    add({id:'weekly-boss:'+event.id,bossId,title:'Boss semanal — '+names[bossId],destination:'weekly-boss',
     openedAt:event.opened_at.getTime(),phase,available,actionLabel:'Ver boss',
-    label:available?'Evento aberto em Marineford':phase==='won'?'Boss derrotado':phase==='cancelled'?'Evento cancelado':'Evento encerrado'},'weeklyBoss');
+    label:available?'Evento aberto em Marineford':phase==='won'?'Desafio concluído':phase==='cancelled'?'Evento cancelado':'Evento encerrado'},'weeklyBoss');
   }
   const opens:Date=clock.sword_opens,closes:Date=clock.sword_closes;
   if(ms<Math.max(closes.getTime(),opens.getTime()+announcementLifetimeMs)){

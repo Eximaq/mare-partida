@@ -178,3 +178,14 @@ test('slow PvP reads are coalesced instead of producing a backlog of polling req
  for(at=50;at<1000;at+=50)refresh.poll();
  assert.equal(f.frames.length,1);await f.finishFrames();await pending;refresh.dispose();
 });
+
+test('a rejected claim reconciles a background level update once without losing the intent',async()=>{
+ const f=await fixture('hunt');f.holdFull(false);
+ const claim=f.client.command('dailyLogin.claim',{}).catch(e=>e.code);await turn();
+ f.online.state.version++;
+ f.commands[0].resolve(f.response({error:'state_version_conflict'},409));await turn();await turn();
+ assert.equal(f.commands.length,2);
+ assert.equal(f.commands[1].input.expectedVersion,8);
+ assert.equal(f.commands[1].input.requestId,f.commands[0].input.requestId);
+ await f.ack(1);assert.equal((await claim).action,'dailyLogin.claim');
+});

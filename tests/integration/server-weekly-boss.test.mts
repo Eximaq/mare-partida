@@ -110,20 +110,20 @@ test('official reward receipts record every individual outcome and deliver each 
  const {grantWeeklyBossLoot}=await import('../../apps/game-server/src/characters/weekly-boss-loot.js');
  const grant=async(random:()=>number)=>{
   const client=await f.pool.connect();
-  try{await client.query('BEGIN');await grantWeeklyBossLoot(client,eventId,ids,random);await client.query('COMMIT');}
+  try{await client.query('BEGIN');await grantWeeklyBossLoot(client,eventId,ids,random,id=>id===ids[0]?400:id===ids[1]?300:50);await client.query('COMMIT');}
   catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
  };
- const draws=[0,0,0,.5,0,.9,.5,.5];
+ const draws=[0,0,.9];
  await grant(()=>{assert(draws.length);return draws.shift()!;});
  assert.equal(draws.length,0);
  const read=()=>f.pool.query('SELECT rank_b,haki FROM mare_game.weekly_boss_loot WHERE event_id=$1 ORDER BY character_id',[eventId]);
  assert.deepEqual((await read()).rows,[
-  {rank_b:true,haki:'armament'},{rank_b:false,haki:'observation'},{rank_b:false,haki:null},
+  {rank_b:true,haki:null},{rank_b:false,haki:'observation'},{rank_b:false,haki:null},
  ]);
  const mail=()=>f.pool.query('SELECT character_id,attachments FROM mare_game.social_mail WHERE source_id=$1 ORDER BY character_id',[eventId]);
  const delivered=(await mail()).rows;
- assert.deepEqual(delivered.map(row=>[row.character_id,row.attachments.length]),[[ids[0],2],[ids[1],1]]);
- assert(delivered.every(row=>row.attachments.every((item:any)=>itemTradeRestriction(item)===null&&(item.quantity??item.qty)===1)));
+ assert.deepEqual(delivered.map(row=>[row.character_id,row.attachments.length]),[[ids[0],2],[ids[1],2],[ids[2],1]]);
+ assert(delivered.every(row=>row.attachments.every((item:any)=>(item.materialId==='epic_weapon_fragment'?item.boundToCharacter===row.character_id:itemTradeRestriction(item)===null)&&(item.quantity??item.qty)===1)));
  await grant(()=>{throw Error('retry must reuse all persisted outcomes');});
  assert.deepEqual((await mail()).rows,delivered);
 }));
@@ -141,12 +141,12 @@ test('official Marineford combat persists loot outcomes only for credited partic
  assert.deepEqual((await a.read()).weeklyBoss.current.damageRanking,[]);
  mob.hp=1;mob.nextPunchAt=Date.now()+1e8;mob.nextAoeAt=Date.now()+1e8;
  assert.equal(mob.maxHP,300000);
- // Official eligibility requires 0.1% of the boss’s maximum HP, not its remaining HP.
+ // Observation without damage or effective healing earns no payout.
  room.contributions[a.c.id]={damage:350,healing:0,combatMs:11000};
  room.contributions[b.c.id]={damage:500,healing:0,combatMs:11000};
- room.contributions[observer.c.id]={damage:299,healing:0,combatMs:11000};
+ room.contributions[observer.c.id]={damage:0,healing:0,combatMs:11000};
  await f.pool.query('UPDATE mare_game.weekly_boss_events SET simulation=$2 WHERE id=$1',[id,room]);
- const expectedRanking=[{name:b.c.name,damage:500},{name:a.c.name,damage:350},{name:observer.c.name,damage:299}];
+ const expectedRanking=[{name:b.c.name,damage:500},{name:a.c.name,damage:350}];
  assert.deepEqual((await a.read()).weeklyBoss.current.damageRanking,expectedRanking);
  assert.deepEqual((await f.service.onlineFrame(a.login.token,a.c.id)).weeklyBoss?.current?.damageRanking,expectedRanking);
  for(const who of [a,b]){
@@ -156,6 +156,7 @@ test('official Marineford combat persists loot outcomes only for credited partic
   await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',speed=0 WHERE character_id=$1",[who.c.id,mob.x+20,mob.y]);
  }
  const read=()=>f.pool.query('SELECT character_id,rank_b,haki FROM mare_game.weekly_boss_loot WHERE event_id=$1 ORDER BY character_id',[id]);
+ await f.pool.query("UPDATE mare_game.weekly_boss_events SET opened_at=clock_timestamp()-interval '20 minutes',closes_at=clock_timestamp() WHERE id=$1",[id]);
  for(let retry=0;retry<12;retry++){
   for(const who of [a,b])await f.pool.query(
    "UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{pending}',$2) WHERE character_id=$1",

@@ -5,7 +5,9 @@ const now=1795800000000,stats={maxHP:100,maxEnergy:100};
 const prior='cd060e983a8453a1ef8414cc2f9efea2f19f7c5b64021b98a3318540422f610b';
 const oldSlots=[[1576,2824],[1752,2984],[936,2456],[1080,2584],[936,1992],[1208,2152],[808,1160],[1064,1320]];
 function saved(hash=prior){
- const b=E.create('loguetown',stats,now,()=>.5);b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
+ const b=E.create('loguetown',stats,now,()=>.5);
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
+ b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:1576,y:2824}];
  b.hunts.areas.loguetown.kills=17;b.hunts.areas.loguetown.respawns[b.mobs[1].spawnId]=now+60000;
  for(const [i,m] of b.mobs.entries()){

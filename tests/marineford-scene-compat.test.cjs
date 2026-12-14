@@ -7,7 +7,9 @@ const areas=Array.from({length:6},(_,i)=>'marineford-0'+(i+1));
 // Literal anchors from the six hunt instances before the Marineford painting.
 const oldSlots=[[3048,2408],[3496,2408],[3944,2408],[3048,3048],[3432,3208],[3944,3048]];
 function saved(area,hash=prior){
- const b=E.create(area,stats,now,()=>.5);b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
+ const b=E.create(area,stats,now,()=>.5);
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
+ b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:3048,y:2408}];
  b.hunts.areas[area].kills=17;b.hunts.areas[area].respawns[b.mobs[1].spawnId]=now+60000;
  for(const [i,m] of b.mobs.entries()){

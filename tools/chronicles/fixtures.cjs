@@ -13,7 +13,7 @@ const characters=req('character-catalog.js').create({characters:C});
 const maximumDropLevel=Math.max(...Object.values(req('hunt-system.js').regions).map(region=>region.max));
 const profiles=Object.freeze({
   equipped:{plus:10,potential:90,pearlLevel:3},
-  strong:{plus:20,potential:100,pearlLevel:5},
+  strong:{plus:10,potential:100,pearlLevel:5},
 });
 const selections={
   sword:{branches:[0,2],keystone:'wear',ultimate:'execution',fruit:'akuma_gura_gura'},
@@ -59,10 +59,10 @@ function imbue(item,classId,pearlLevel){
 function fusedDefinition(classId,slot,level){
   const index=items.findIndex(d=>d.slot===slot&&!d.kind&&d.rarity==='common'&&!d.fixedRarity&&(slot!=='weapon'||d.type===classId));
   if(index<0)return null;
-  const inventory=Array.from({length:F.equipmentFusionCount},(_,i)=>({id:'fusion-'+i,def:index,rarity:'epic',level,plus:0,locked:false,sockets:[]}));
+  const inventory=Array.from({length:F.equipmentFusionCount},(_,i)=>({id:'fusion-'+i,def:index,rarity:'rare',level,plus:0,locked:false,sockets:[]}));
   const plan=F.equipmentFusion({classId,inventory},inventory.map(item=>item.id),slot,items);
-  assert.equal(plan.error,undefined);assert.equal(plan.target,'legendary');
-  return plan.def;
+  assert.equal(plan.error,undefined);assert.equal(plan.target,'epic');
+  assert.ok(plan.pool.includes(index));return index;
 }
 
 function equipmentFor(classId,level,profile,gearSeed,fruitId){
@@ -80,7 +80,7 @@ function equipmentFor(classId,level,profile,gearSeed,fruitId){
       def=setStart+setSlots.indexOf(slot);
       if(profile==='strong'&&level<100){
         const promoted=fusedDefinition(classId,slot,equipmentLevel);
-        if(promoted!==null){def=promoted;rarity='legendary';family='basic';source='fusion';}
+        if(promoted!==null){def=promoted;rarity='epic';family='basic';source='fusion';}
       }
     }else{
       def=items.map((d,i)=>({...d,i})).filter(d=>d.slot===slot&&!d.kind).sort((a,b)=>Object.keys(F.rarity).indexOf(b.rarity)-Object.keys(F.rarity).indexOf(a.rarity)||score(b)-score(a)||a.i-b.i)[0].i;

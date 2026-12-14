@@ -21,8 +21,8 @@ test('the public calendar exposes approved per-boss durations without promoting 
   aokiji:{balanceApproved:false,durationMinutes:60},
  });
  assert.deepEqual(view,{timezone:'America/Sao_Paulo',entries:[
-  {bossId:'akainu',weekday:0,hour:21,configured:true,durationMinutes:45,nextStartsAt:'2026-12-07T00:00:00.000Z'},
-  {bossId:'aokiji',weekday:2,hour:21,configured:false,durationMinutes:60,nextStartsAt:'2026-12-09T00:00:00.000Z'},
+  {bossId:'akainu',weekday:0,hour:21,configured:true,durationMinutes:20,nextStartsAt:'2026-12-07T00:00:00.000Z'},
+  {bossId:'aokiji',weekday:2,hour:21,configured:false,durationMinutes:20,nextStartsAt:'2026-12-09T00:00:00.000Z'},
   {bossId:'kizaru',weekday:4,hour:21,configured:false,durationMinutes:null,nextStartsAt:'2026-12-11T00:00:00.000Z'},
  ]});
 });

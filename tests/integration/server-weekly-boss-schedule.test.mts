@@ -36,7 +36,7 @@ for(const fixture of [
  assert.equal(row.simulation.mobs[0].weeklyBossId,fixture.bossId);
  assert.equal(row.occurrence_key,fixture.key);
  assert.equal(row.opened_at.toISOString(),fixture.start);
- assert.equal(row.closes_at.getTime(),start+45*60000);
+ assert.equal(row.closes_at.getTime(),start+20*60000);
  assert.equal(row.created_by,null);
  assert.equal(row.mode,'official');
  assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.weekly_boss_operators')).rows[0].n,0);
@@ -49,7 +49,7 @@ test('concurrent workers and a restart keep one occurrence and its original dead
  const initial=(await rows(f.pool)).rows;
  assert.equal(initial.length,1,'concurrent scheduler attempts must share one receipt');
  assert.equal(initial[0].opened_at.getTime(),start);
- assert.equal(initial[0].closes_at.getTime(),start+45*60000,'a late worker must not extend the event');
+ assert.equal(initial[0].closes_at.getTime(),start+20*60000,'a late worker must not extend the event');
  await tickWeeklyBosses(weeklyClock(f.pool,start+25*60000));
  assert.deepEqual((await rows(f.pool)).rows.map((row:any)=>[row.id,row.opened_at,row.closes_at]),
   initial.map((row:any)=>[row.id,row.opened_at,row.closes_at]));
@@ -90,7 +90,7 @@ test('the scheduler preserves explicit approval and validates the real Marinefor
  await configure(f.pool,{aokiji:{durationMinutes:60}});
  await tickWeeklyBosses(weeklyClock(f.pool,start+2000));
  const event=(await rows(f.pool)).rows[0];assert(event,'corrected approved settings take effect in the same valid window');
- assert.equal(event.closes_at.toISOString(),'2026-12-09T01:00:00.000Z');
+ assert.equal(event.closes_at.toISOString(),'2026-12-09T00:20:00.000Z');
 }));
 
 test('legacy activation can only reconcile the current slot and cannot reopen or extend it',async()=>authDatabase(async f=>{
@@ -117,10 +117,10 @@ test('legacy activation can only reconcile the current slot and cannot reopen or
  const first=await activate(start),repeat=await activate(start+10*60000);
  assert.equal(repeat.eventId,first.eventId);
  const event=(await rows(f.pool)).rows[0];
- assert.equal(event.closes_at.getTime(),start+45*60000);
+ assert.equal(event.closes_at.getTime(),start+20*60000);
  assert.equal(event.created_by,null);
  await f.pool.query("UPDATE mare_game.weekly_boss_events SET status='cancelled',ended_at=$2 WHERE id=$1",[event.id,new Date(start+15*60000)]);
- await assert.rejects(activate(start+20*60000),{code:'weekly_boss_occurrence_closed'});
+ await assert.rejects(activate(start+19*60000),{code:'weekly_boss_occurrence_closed'});
  assert.equal((await rows(f.pool)).rowCount,1);
 }));
 
@@ -146,9 +146,9 @@ test('three scheduled victories keep per-occurrence loot with one entitlement pe
   assert(event,'each approved admiral must use the scheduled official room');eventIds.push(event.id);
   await command('weeklyBoss.execute',{op:'join',eventId:event.id});
   const room=event.simulation;
-  room.mobs[0].hp=0;room.mobs[0].alive=false;
+  assert(room.mobs[0].alive);
   room.contributions[character.id]={damage:500,healing:0,combatMs:11000};
-  await f.pool.query("UPDATE mare_game.weekly_boss_events SET simulation=$2,tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[event.id,room]);
+  await f.pool.query("UPDATE mare_game.weekly_boss_events SET simulation=$2,opened_at=clock_timestamp()-interval '20 minutes',closes_at=clock_timestamp(),tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[event.id,room]);
   assert.equal(await tickWeeklyBosses(f.pool),1);
   assert.equal((await f.pool.query('SELECT status FROM mare_game.weekly_boss_events WHERE id=$1',[event.id])).rows[0].status,'won');
   await command('weeklyBoss.execute',{op:'leave'});

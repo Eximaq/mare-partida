@@ -14,7 +14,7 @@
   return {speed:90,reach:66,aoeCooldown:12,aoeWindup:1.15,level:levels[id],leash:700,...profile,
    attackSec:interval,hp:balance.hp,defense:balance.defense,magicDefense:balance.magicDefense,attack:1,aoeMultiplier:1,aoeRadius:Math.min(240,roster[id].radius*tile)};
  }
- function defaultConfig(id,{spawn,entry}){return {mapId:'marineford',spawn:{...spawn},entry:{...entry},maxPlayers:16,minLevel:1,durationMinutes:45,balanceApproved:false,profile:balanceProfile(id)};}
+ function defaultConfig(id,{spawn,entry}){return {mapId:'marineford',spawn:{...spawn},entry:{...entry},maxPlayers:16,minLevel:1,durationMinutes:20,balanceApproved:false,profile:balanceProfile(id)};}
  const dirs=Object.freeze({north:Object.freeze({x:0,y:-1}),east:Object.freeze({x:1,y:0}),south:Object.freeze({x:0,y:1}),west:Object.freeze({x:-1,y:0})});
  const ids=Object.freeze(Object.keys(roster));
  const valid=id=>Object.hasOwn(roster,id);

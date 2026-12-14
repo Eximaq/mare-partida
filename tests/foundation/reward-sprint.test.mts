@@ -6,7 +6,7 @@ import {awardWorldLoot} from '../../apps/game-server/src/gameplay/inventory.js';
 import {dungeonStateSchema} from '../../packages/shared/src/schemas/dungeons.js';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {rollWeeklyBossLoot} from '../../apps/game-server/src/characters/weekly-boss-loot.js';
+import {weights,fragments} from '../../apps/game-server/src/characters/encounter-weight.js';
 import {getGameCatalog} from '../../apps/game-server/src/gameplay/catalog.js';
 import {itemTradeRestriction} from '../../apps/game-server/src/characters/item-negotiability.js';
 const require=createRequire(import.meta.url);
@@ -45,15 +45,12 @@ test('Rank E fragments drop from the first world map while higher rank odds stay
   assert.equal(F.rollMapFragment({source,level:180},()=>assert.fail('Non-world kills cannot roll map fragments')),null);
 });
 
-test('weekly boss retains separate B and Haki chances at their exact boundaries',()=>{
- const roll=(...values:number[])=>rollWeeklyBossLoot(()=>values.shift()!);
- assert.deepEqual(roll(0,0,0),{rank_b:true,haki:'armament'});
- assert.deepEqual(roll(0,.005),{rank_b:true,haki:null});
- assert.deepEqual(roll(.005,0,.5),{rank_b:false,haki:'observation'});
- assert.deepEqual(roll(.005,.005),{rank_b:false,haki:null});
- const boosted=(...values:number[])=>rollWeeklyBossLoot(()=>values.shift()!,true);
- assert.deepEqual(boosted(.01499,.01499,.5),{rank_b:true,haki:'observation'});
- assert.deepEqual(boosted(.015,.015),{rank_b:false,haki:null});
+test('damage and paid stones buy points and capped materials',()=>{
+ const points=weights({a:{damage:100},b:{damage:25},c:{damage:0}});
+ assert.equal(points('a'),400);
+ assert.equal(points('b',1),400);
+ assert.equal(points('c'),50);
+ assert.equal(fragments(0),0);assert.equal(fragments(1),1);assert.equal(fragments(500),8);
 });
 
 test('one tradable Rank C goes to the existing Correio with a full bag',async()=>{

@@ -84,6 +84,10 @@
       healthRegen:.9,vitalityRegenRate:b.vitalityRegen,damageCooldownReduction:b.damageCooldown,protection:cap((g.classId==='cyborg'?.38:.30)+b.protection,0,R.rules.protectionCap),
       mitigation:g.classId==='cyborg'?.12:0,regenBuff:1.5*(1+b.healing),
       moveSpeed:((g.classId==='rogue'?180:158)+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0)),huntSpeed:(r.huntSpeed+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0))};
+    if(['sword','brawler','rogue'].includes(g.classId)){
+      stats.moveSpeed*=1.2;
+      stats.huntSpeed*=1.2;
+    }
     const sets=globalThis.MareEquipmentSets||(typeof module!=='undefined'?require('./equipment-sets.js'):null);
     return R.finalize(gear.setBonuses&&sets?sets.applyStats(stats,gear.setBonuses,{magic:!!r.magic}):stats);
   }
@@ -98,10 +102,14 @@
   const pveDefenseEfficiency=1;
   const dungeonDamageLimit=level=>{const n=Math.max(1,Number(level)||1);return Math.round(75+8*n+.045*n*n);};
   function incoming(stats,amount,guard=false,variance=1,{monster=false}={}){
+    const advanced=monster?.source==='world'&&monster.area&&
+      !['beach','swamp','orange','rare','syrup','baratie'].includes(monster.area);
+    if(advanced)amount*=1.15;
     const defenseScale=monster?.source==='world'&&monster.level>=45?2:3;
-    const dealt=Math.max(1,Math.floor(amount*100/(100+stats.defense*pveDefenseEfficiency*defenseScale)*(1-stats.mitigation)*(guard?1-stats.protection:1)*variance));
+    const dealt=Math.max(1,Math.floor(amount*100/(100+stats.defense*(advanced?.7:1)*pveDefenseEfficiency*defenseScale)*(1-stats.mitigation)*(guard?1-stats.protection:1)*variance));
     // A fixed boss-level ceiling protects entry gear from a one-shot without
     // scaling with player HP or removing the benefit of stronger defenses.
+    if(advanced)return Math.max(dealt,Math.ceil((stats.maxHP||0)*.1));
     if(monster?.source==='boss-dungeon')return Math.min(dealt,dungeonDamageLimit(monster.level));
     return monster?.source==='world'&&monster.type==='cesar'&&monster.level===5?Math.ceil(dealt/2):dealt;
   }

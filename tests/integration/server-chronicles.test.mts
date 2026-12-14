@@ -160,12 +160,14 @@ test('Victory credits damage and support independently exactly once, with mail f
  const full=Array.from({length:250},()=>({id:randomUUID(),def:0,level:1,plus:0,locked:false,obtainedAt:Date.now(),rarity:'common'}));
  await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1',[b.id,JSON.stringify(full)]);
  const contribution={[a.id]:{damage:25,healing:0,support:0},[b.id]:{damage:0,healing:15,support:1}};
- let rolls=0;await settle(f,room.id,contribution,()=>{rolls++;return 0;});assert.equal(rolls,4,'two independent rolls per eligible participant');
+ let rolls=0;await settle(f,room.id,contribution,()=>{rolls++;return 0;});assert.equal(rolls,1,'only the leader has the weight for a rare');
+ const ledger=await f.pool.query('SELECT points FROM mare_game.encounter_weight WHERE encounter_id=$1 ORDER BY points',[room.id]);
+ assert.deepEqual(ledger.rows.map(r=>r.points),[150,500]);
  await settle(f,room.id,contribution,()=>{throw Error('already settled reward must never reroll');});
  const xp=BigInt(Math.floor(require('../../character-catalog.js').xpNeeded(40)*.2));
- for(const [who,before] of [[a,beforeA],[b,beforeB]]){const v=await who.read();assert.equal(BigInt(v.state.experience)-BigInt(before.experience),xp);assert.equal(BigInt(v.state.gold)-BigInt(before.gold),20000n);assert.equal(v.chronicles.encounter.rewards.eligible,true);assert.equal(v.chronicles.encounter.rewards.drops.length,2);}
+ for(const [who,before] of [[a,beforeA],[b,beforeB]]){const v=await who.read();assert.equal(BigInt(v.state.experience)-BigInt(before.experience),xp);assert.equal(BigInt(v.state.gold)-BigInt(before.gold),20000n);assert.equal(v.chronicles.encounter.rewards.eligible,true);assert.equal(v.chronicles.encounter.rewards.drops.length,who===a?2:1);}
  const mail=(await f.pool.query("SELECT attachments FROM mare_game.social_mail WHERE character_id=$1 AND source_id=$2 AND reward_id='chronicles-victory'",[b.id,room.id])).rows;
- assert.equal(mail.length,1);assert.deepEqual(mail[0].attachments.map((i:any)=>i.def).sort((x:number,y:number)=>x-y),[229,269]);
+ assert.equal(mail.length,1);assert.deepEqual(mail[0].attachments.map((i:any)=>i.def).sort((x:number,y:number)=>x-y),[269]);
  const v=await a.read();assert.equal(v.originalInventory.inventory.find((i:any)=>i.def===269).qty,1);assert.equal(v.originalInventory.inventory.find((i:any)=>i.def===229).quantity,1);
 }));
 
@@ -281,7 +283,7 @@ test('A participant absent at victory does not receive rewards, even with earlie
  const before=(await b.read()).state;
  await f.pool.query("UPDATE mare_game.chronicles_members SET last_seen=clock_timestamp()-interval '11 seconds' WHERE character_id=$1",[b.id]);
  let rolls=0;await settle(f,room.id,{[a.id]:{damage:1},[b.id]:{damage:20}},()=>{rolls++;return .99;});
- assert.equal(rolls,2);const view=await b.read();assert.equal(view.chronicles.encounter.rewards.eligible,false);assert.equal(view.chronicles.encounter.rewards.reason,'absent');assert.equal(view.state.gold,before.gold);assert.equal(view.state.experience,before.experience);
+ assert.equal(rolls,1);const view=await b.read();assert.equal(view.chronicles.encounter.rewards.eligible,false);assert.equal(view.chronicles.encounter.rewards.reason,'absent');assert.equal(view.state.gold,before.gold);assert.equal(view.state.experience,before.experience);
 }));
 
 test('The additive migration follows main 0129, preserves data, and upgrades only the audited world signature',async()=>{

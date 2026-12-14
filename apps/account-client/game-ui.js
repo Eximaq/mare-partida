@@ -1427,7 +1427,7 @@
     const performanceTimer=setInterval(()=>{if(!document.hidden)renderPerformance();},1000);
     const resetPerformance=()=>{frameMeter.reset();renderPerformance();};
     document.addEventListener('visibilitychange',resetPerformance);
-    let panel = null,
+    let lastContent, panel = null,
       section = null,
       error = "",
       reading = false,
@@ -1551,9 +1551,14 @@
     function render() {
       if (!panel) return;
       $("dialogTitle").textContent = labels[panel] || "Em preparação";
-      $("dialogBody").innerHTML = content();
+      const next = content();
+      if (next !== lastContent) {
+        $("dialogBody").innerHTML = next;
+        lastContent = next;
+      }
     }
     function open(name, tab = null) {
+      lastContent = undefined;
       panel = name;
       section = tab;
       render();

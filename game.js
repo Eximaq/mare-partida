@@ -2818,13 +2818,14 @@
     const previous=new Map(world.mobs.map(m=>[m.id,m]));
     const valley=globalThis.GameDuel?.presentation(ONLINE_GAME.data.online,ONLINE_GAME.data.character.id)||MareOnlineGameUI.godValleyPresentation(ONLINE_GAME.data.online,ONLINE_GAME.data.character.id,game.factionId);
     world.mobs=(valley?.targets||b.mobs).map(m=>{
-      const old=previous.get(m.id),oldHp=old?.hp,skin=m.source!=='weekly-boss'&&activeMap().id==='dawn'?MareEmber.skins.cesar:null;
+      const old=previous.get(m.id),oldCount=old?.attackCount,oldHp=old?.hp,skin=m.source!=='weekly-boss'&&activeMap().id==='dawn'?MareEmber.skins.cesar:null;
       const presentation=old?.alive===m.alive&&old.onlinePresentation?old.onlinePresentation:MareOnlineGameUI.createWorldPresentation();
       const w=ONLINE_GAME.data.online.world;
       presentation.update({...w,position:{x:m.x,y:m.y},path:[]},performance.now(),{buffered:true});
       const pose=presentation.sample(performance.now());
       const visualClock=old?.alive===m.alive?old.emberElapsed:0;
       const actor=Object.assign(old||{},{...MareOnlineGameUI.fruitTimeline(m,b.fruit?.time,world.time),emberElapsed:visualClock||0,x:old?.alive===m.alive?old.x:pose.x,y:old?.alive===m.alive?old.y:pose.y,source:m.source||'world',name:b.prison||b.dungeon||b.weeklyBossInstanceId||b.godValleyInstanceId||b.duelInstanceId||b.chroniclesInstanceId?m.name:m.type==='boss'?MareHunt.get(b.area)?.boss:skin?.name||monsterTypes[m.type]?.name,skin:skin?.id,hit:old?.alive===m.alive?old.hit||0:0,onlinePresentation:presentation});
+      if(oldCount!=null&&m.attackCount>oldCount)showEnemyShot(actor,m.shotTarget||world.hero);
       if(m.source==='weekly-boss'&&!m.weeklyAdmiralVersion&&!m.type.startsWith('daily-'))globalThis.KaizokuAkainuArt?.observe(actor,oldHp);return actor;
     });
     if(isOnlinePvpCombat())syncOnlinePvpSelection();
@@ -3025,6 +3026,11 @@
   let onlineProjectionSnapshot=null;
   function currentInventoryStamp(){
     const repairCondition=currentPanel==='forge'&&forgeUI.tab==='repair'?Object.values(game.equipment).map(item=>item&&Math.floor(MareForge.durabilityOf(item)/100)):null;
+    const access=[ONLINE_GAME.controlled,ONLINE_GAME.available];
+    if(currentPanel==='character'&&characterTab==='status')
+      return JSON.stringify(access)+MareInventoryControls.signature(game,'status');
+    if(currentPanel==='contracts')return JSON.stringify([access,ONLINE_GAME.data.online.contracts,game.level]);
+    if(currentPanel==='character'&&characterTab==='achievements')return JSON.stringify([access,game.onlineAchievements]);
     const focused=currentPanel==='inventory'||currentPanel==='forge';
     if(focused&&(inventoryProjection!==ONLINE_GAME.data||inventoryViewPanel!==currentPanel)){
       inventoryProjection=ONLINE_GAME.data;
@@ -3033,7 +3039,7 @@
     }
     const revision=focused&&inventoryViewKey!=null?inventoryViewKey:ONLINE_GAME.data.online.state.version;
     if(currentPanel==='inventory')return JSON.stringify([currentPanel,ONLINE_GAME.controlled,ONLINE_GAME.available])+revision;
-    return JSON.stringify([currentPanel,repairCondition,ONLINE_GAME.busy,!!ONLINE_GAME.pending,ONLINE_GAME.controlled,ONLINE_GAME.available])+revision;
+    return JSON.stringify([currentPanel,repairCondition,focused?false:ONLINE_GAME.busy,focused?false:!!ONLINE_GAME.pending,ONLINE_GAME.controlled,ONLINE_GAME.available])+revision;
   }
   function syncOnlineGame(){
     syncOnlinePvpSelection();
@@ -3159,10 +3165,10 @@
         if(mob.attackClock<=0&&!blocked&&md<=reach+10&&combatLine(mob,enemyTarget)){
           mob.emberFacing=Math.abs(enemyTarget.x-mob.x)>Math.abs(enemyTarget.y-mob.y)?(enemyTarget.x<mob.x?'west':'east'):(enemyTarget.y<mob.y?'north':'south');
           const clip=MareSpriteCombatV2.resolve(mob.type,'attack',mob.emberFacing)?.clip;
-          if(MareBossDungeonCombat.begin(mob,enemyTarget,clip)){mob.attackCount++;mob.attackClock=mob.attackSec+Math.max(-dt,mob.attackClock);continue;}
+          if(MareBossDungeonCombat.begin(mob,enemyTarget,clip)){showEnemyShot(mob,enemyTarget);mob.attackCount++;mob.attackClock=mob.attackSec+Math.max(-dt,mob.attackClock);continue;}
         }
       }
-       if(mob.source!=='boss-dungeon'&&mob.attackClock<=0){if(!MareRankA.attackBlocked(mob,world.time)&&md<=reach+10&&combatLine(mob,enemyTarget)&&!(enemyTarget===world.hero&&session.talents.ultimate.hidden)&&!(mob.empRemaining>0)){mob.emberFacing=Math.abs(enemyTarget.x-mob.x)>Math.abs(enemyTarget.y-mob.y)?(enemyTarget.x<mob.x?'west':'east'):(enemyTarget.y<mob.y?'north':'south');mob.attackAnim=(['bananawani',...MareEniesLobby.specs.map(s=>s.type),...MareLateArchipelago.specs.map(s=>s.type),...MareSkypiea.specs.map(s=>s.type),'cocox','sham','buchi','pearl','gin','kuroobi','chew','cesar','mr3','cabaji','marinheiro','helmeppo',...MareAlubarna.specs.map(s=>s.type)].includes(mob.type)||mob.type==='boss'&&mob.area==='beach')?MareCharacters.monsterAttackVisualDuration(mob.type):0;const warning=MareHunt.beginWarning(mob,enemyTarget);mob.attackCount=(mob.attackCount||0)+1;if(warning){mob.telegraph=warning;spawnVisual(mob.x,mob.y-95,warning.name,'#ffcb82',12);}else receiveEnemyAttack(enemyTarget,mob.attack,mob,mob.type!=='spirit');mob.attackClock=mob.attackSec||monsterTypes[mob.type].attackSec;}else mob.attackClock=.3;}
+       if(mob.source!=='boss-dungeon'&&mob.attackClock<=0){if(!MareRankA.attackBlocked(mob,world.time)&&md<=reach+10&&combatLine(mob,enemyTarget)&&!(enemyTarget===world.hero&&session.talents.ultimate.hidden)&&!(mob.empRemaining>0)){mob.emberFacing=Math.abs(enemyTarget.x-mob.x)>Math.abs(enemyTarget.y-mob.y)?(enemyTarget.x<mob.x?'west':'east'):(enemyTarget.y<mob.y?'north':'south');mob.attackAnim=(['bananawani',...MareEniesLobby.specs.map(s=>s.type),...MareLateArchipelago.specs.map(s=>s.type),...MareSkypiea.specs.map(s=>s.type),'cocox','sham','buchi','pearl','gin','kuroobi','chew','cesar','mr3','cabaji','marinheiro','helmeppo',...MareAlubarna.specs.map(s=>s.type)].includes(mob.type)||mob.type==='boss'&&mob.area==='beach')?MareCharacters.monsterAttackVisualDuration(mob.type):0;const warning=MareHunt.beginWarning(mob,enemyTarget);mob.attackCount=(mob.attackCount||0)+1;showEnemyShot(mob,enemyTarget,warning);if(warning){mob.telegraph=warning;spawnVisual(mob.x,mob.y-95,warning.name,'#ffcb82',12);}else receiveEnemyAttack(enemyTarget,mob.attack,mob,mob.type!=='spirit');mob.attackClock=mob.attackSec||monsterTypes[mob.type].attackSec;}else mob.attackClock=.3;}
       if(mob.telegraph)continue;
       if(MareDoru.isRooted(mob,world.time)||MareRankB.rooted(mob,world.time)){mob.moving=0;continue;}
       if(md>reach*.75||!combatLine(mob,enemyTarget))navigateEntity(mob,enemyTarget,mob.speed*MareRankA.slowFactor(mob,world.time)*Math.min(mob.slow>0?.55:1,mob.talentSlow?.remaining>0?1-mob.talentSlow.percent:1,mob.zoanSlow?.remaining>0?1-mob.zoanSlow.percent:1)*.65,dt,combatLine(mob,enemyTarget)?reach*.75:0);
@@ -3183,6 +3189,10 @@
     if(danger){const candidates=[];for(const radius of [90,170,240])for(let a=0;a<Math.PI*2;a+=Math.PI/8){const p={x:world.hero.x+Math.cos(a)*radius,y:world.hero.y+Math.sin(a)*radius};if(!livingMobs().some(m=>m.telegraph&&MareHunt.danger(m.telegraph,p,22))&&navigator().walkable(p.x,p.y)&&navigator().clear(world.hero,p))candidates.push(p);}if(candidates.length){navigateEntity(world.hero,candidates[0],stats.huntSpeed,dt,2);session.attackClock=0;return;}}
     let target=world.target?.alive&&world.target.hp>0?world.target:chooseTarget();world.target=target;
     if(useAutoSkills(stats)||actionLocked())return;
+    if(!target&&stats.range>=70&&!impelRun&&!dungeonRun){
+      const map=activeMap(),center=navigator().nearest({x:map.width/2,y:map.height/2});
+      if(center)navigateEntity(world.hero,center,stats.huntSpeed,dt,12);
+    }
     if(target){let dist=distance(world.hero,target), desired=stats.range-8;const attackLine=autoAttackLine(target);
       if(dist>desired||!attackLine){
         const speed=stats.huntSpeed;
@@ -3644,7 +3654,7 @@
     if(!game.inventory.some(i=>i.id===forgeUI.pearlItemId&&!i.locked))forgeUI.pearlItemId=game.inventory.find(i=>MareForge.isPearl(i,itemDefs)&&!i.locked)?.id||'';
     for(const effect of ['success','protection']){const key=effect+'ItemId';if(forgeUI[key]&&!MareForge.boosterItems(game,effect,itemDefs).some(i=>i.id===forgeUI[key]))forgeUI[key]='';}
     for(const key of ['fusionIds','pearlFusionIds']){
-      const seen=new Set();forgeUI[key]=Array.from({length:key==='fusionIds'?MareForge.equipmentFusionCount:5},(_,n)=>{const id=forgeUI[key][n],i=game.inventory.find(i=>i.id===id);if(!i||i.locked||seen.has(id)||(key==='fusionIds'?(!MareForge.isGear(i,itemDefs)||i.sockets.some(Boolean)):!MareForge.isPearl(i,itemDefs)))return null;seen.add(id);return id;});
+      const seen=new Set();forgeUI[key]=Array.from({length:key==='fusionIds'?(game.inventory.find(i=>i.id===forgeUI[key].find(Boolean))?.rarity==='epic'?5:MareForge.equipmentFusionCount):5},(_,n)=>{const id=forgeUI[key][n],i=game.inventory.find(i=>i.id===id);if(!i||i.locked||seen.has(id)||(key==='fusionIds'?(!MareForge.isGear(i,itemDefs)||i.sockets.some(Boolean)):!MareForge.isPearl(i,itemDefs)))return null;seen.add(id);return id;});
     }
     const selectedCount=forgeUI.dismantleIds.length;
     forgeUI.dismantleIds=forgeUI.dismantleIds.filter(id=>MareForge.dismantleReturn(game.inventory.find(i=>i.id===id),game,itemDefs)>0);
@@ -5694,6 +5704,13 @@
       else{ctx.strokeStyle='#d35c3866';ctx.lineWidth=55;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(f.from.x,f.from.y);ctx.lineTo(f.to.x,f.to.y);ctx.stroke();ctx.strokeStyle='#efac4c66';ctx.lineWidth=13;ctx.stroke();}
     }ctx.restore();
   }
+  function showEnemyShot(m,target,w=m.telegraph){
+    if(!['world','impel-down','boss-dungeon'].includes(m.source)||!m.alive)return;
+    if(!w&&!m.boss&&m.type!=='boss'&&m.source!=='boss-dungeon'&&!MareCombatVfx.rangedTypes.has(m.type)&&!(m.reach>=80))return;
+    const end=w?.to||target;
+    m.flight={key:w?m.type+'-'+w.name:m.type,start:world.time,duration:w?.remaining||m.dungeonAttack?.impact||.32,
+      from:{x:m.x,y:m.y-52},to:{x:end.x,y:end.y-38}};
+  }
   function drawHuntWarnings(){
     if(scene!=='hunt')return;ctx.save();
     for(const m of livingMobs()){
@@ -5703,6 +5720,12 @@
         else if(globalThis.MareWeeklyAdmiralArt?.is(m))globalThis.MareWeeklyAdmiralArt.vfx(ctx,m,'back',undefined,reducedFX);
         else globalThis.KaizokuAkainuArt?.ground(ctx,m);
         continue;
+      }
+      const shot=m.flight;
+      if(shot){
+        const u=(world.time-shot.start)/Math.max(.18,shot.duration/.76);
+        if(u>1)delete m.flight;
+        else MareCombatVfx.enemyFlight(ctx,shot.key,shot.from,shot.to,u,reducedFX);
       }
       const w=m.telegraph;if(!w)continue;const fill=Math.max(0,1-w.remaining/w.total);
       ctx.strokeStyle='#ffb85c';ctx.fillStyle='#c833433b';ctx.lineWidth=3;
@@ -7071,14 +7094,14 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-fusion-slot-index]');if(b){forgeUI[fusionSlotKey()][Number(b.dataset.fusionSlotIndex)]=null;forgeOutcome=null;renderPanel();return;}
     b=e.target.closest('[data-forge-auto]');if(b){
       const f=forgeUI.filters;const candidates=game.inventory.filter(i=>MareForge.isGear(i,itemDefs)&&!i.locked&&!i.sockets.some(Boolean)&&!['legendary','supreme'].includes(i.rarity)&&(!f.rarity||i.rarity===f.rarity)&&(!f.slot||itemBase(i).slot===f.slot)&&(!f.search||itemBase(i).name.toLocaleLowerCase('pt-BR').includes(f.search.toLocaleLowerCase('pt-BR'))));
-      const rarity=candidates.find(i=>candidates.filter(x=>x.rarity===i.rarity).length>=MareForge.equipmentFusionCount)?.rarity;
-      forgeUI.fusionIds=rarity?candidates.filter(i=>i.rarity===rarity).sort((a,b)=>a.plus-b.plus||a.level-b.level).slice(0,MareForge.equipmentFusionCount).map(i=>i.id):Array(MareForge.equipmentFusionCount).fill(null);forgeOutcome=rarity?null:{type:'fuseEquipment',success:false,message:'Não há seis equipamentos elegíveis da mesma raridade nos filtros atuais.'};renderPanel();return;
+      const rarity=candidates.find(i=>candidates.filter(x=>x.rarity===i.rarity).length>=(i.rarity==='epic'?5:MareForge.equipmentFusionCount))?.rarity;
+      forgeUI.fusionIds=rarity?candidates.filter(i=>i.rarity===rarity).sort((a,b)=>a.plus-b.plus||a.level-b.level).slice(0,rarity==='epic'?5:MareForge.equipmentFusionCount).map(i=>i.id):Array(MareForge.equipmentFusionCount).fill(null);forgeOutcome=rarity?null:{type:'fuseEquipment',success:false,message:'Não há equipamentos suficientes da mesma raridade nos filtros atuais.'};renderPanel();return;
     }
     b=e.target.closest('[data-forge-pearl]');if(b){forgeUI.pearlItemId=b.dataset.forgePearl;renderPanel();return;}
     b=e.target.closest('[data-forge-fusion-pearl]');if(b){if(b.getAttribute('aria-disabled')!=='true')addFusionMaterial(b.dataset.forgeFusionPearl);return;}
     b=e.target.closest('[data-forge-socket]');if(b){forgeUI.socket=Number(b.dataset.forgeSocket);renderPanel();return;}
     b=e.target.closest('[data-forge-action]');if(b&&!b.disabled){
-      const item=forgeTarget(),command={type:b.dataset.forgeAction,itemId:b.dataset.forgeAction==='dismantle'?undefined:item?.id,expectedSeq:Number(b.dataset.forgeSeq),pearlItemId:forgeUI.pearlItemId,pearlId:forgeUI.fusionId,socket:b.dataset.forgeRemove!==undefined?Number(b.dataset.forgeRemove):forgeUI.socket,line:Number(b.dataset.forgeLine),itemIds:[...(b.dataset.forgeAction==='dismantle'?forgeUI.dismantleIds:b.dataset.forgeAction==='fuse'?forgeUI.pearlFusionIds:forgeUI.fusionIds)],slot:forgeUI.outputSlot};
+      const item=forgeTarget(),command={type:b.dataset.forgeAction,itemId:b.dataset.forgeAction==='dismantle'?undefined:item?.id,expectedSeq:Number(b.dataset.forgeSeq),pearlItemId:forgeUI.pearlItemId,pearlId:forgeUI.fusionId,socket:b.dataset.forgeRemove!==undefined?Number(b.dataset.forgeRemove):forgeUI.socket,line:Number(b.dataset.forgeLine),itemIds:[...(b.dataset.forgeAction==='dismantle'?forgeUI.dismantleIds:b.dataset.forgeAction==='fuse'?forgeUI.pearlFusionIds:forgeUI.fusionIds.filter(Boolean))],slot:forgeUI.outputSlot};
       if(command.type==='transfer'){command.itemId=forgeUI.transferSourceId;command.targetItemId=forgeUI.transferTargetId;command.medalItemId=MareForge.transferPlan(game,command.itemId,command.targetItemId,itemDefs).medal?.id;}
       if(command.type==='upgrade')for(const key of ['successItemId','protectionItemId'])if(forgeUI[key])command[key]=forgeUI[key];
       const ownerId=ONLINE_GAME?.data?.character?.id||game.characterId;

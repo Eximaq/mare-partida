@@ -136,5 +136,35 @@
   const icons=[];if(entity.talentWear?.remaining>0||entity.zoanDefense?.remaining>0||entity.hakiDebuff>0||entity.empRemaining>0||entity.kobuDebuffUntil>epoch||extra.armorDown)icons.push('armorDown');if(extra.armorUp)icons.push('armorUp');if(extra.buff||entity.kobuBuffUntil>epoch||entity.horuSpeedUntil>epoch)icons.push('buff');return {cc:[...new Set(cc)],icons:[...new Set(icons)]};
  }
  function drawStatuses(c,box,status,now){status.icons.forEach((kind,i)=>draw(c,kind,box.iconX+i*21,box.iconY,0,{width:data.statusSize,staticFrame:0}));status.cc.forEach((kind,i)=>draw(c,kind,box.x+(i-(status.cc.length-1)/2)*28,box.ccY,now*1000,{width:data.ccSize,loop:true}));}
- const api={data,frame,draw,preload,ready,duration,classify,projectile,impactStart,impactDuration,finishImpact,beamGeometry,step,drawProjectile,layout,statuses,drawStatuses,tideBindings,hasTide,drawTide};root.MareCombatVfx=api;if(typeof module!=='undefined')module.exports=api;
+ // Procedural light trails are cosmetic only. No extra collision tests or hits.
+ const rangedTypes=new Set(['spirit','mr3','chew','marinheiro','puppu','valentine','merry','satori','shura','gendatsu','kalifa','absalom','perona','pacifista','hawkins','izo']);
+ const elementColors={'blade-dance':'#75ffe9',chew:'#61dfff',mr3:'#fff3ba',izo:'#ffa34e',pacifista:'#fff462',spirit:'#ac86ff',
+  'dungeon-ace':'#ff7838','dungeon-akainu':'#ff472d','dungeon-aokiji':'#9df5ff','dungeon-crocodile':'#e7bb64',
+  'dungeon-kizaru':'#ffe754','dungeon-magellan':'#c47bff','dungeon-smoker':'#c4d4df','dungeon-hancock':'#ff87c0'};
+ function enemyFlight(c,key,from,to,u,reduced=false){
+  if(!(u>=0&&u<=1)||!from||!to)return;
+  let hash=0;for(const ch of key)hash=(31*hash+ch.charCodeAt(0))>>>0;
+  const color=elementColors[key]||'hsl('+hash%360+',95%,'+(58+(hash>>>8)%18)+'%)';
+  const dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy);
+  const bend=(hash%3-1)*Math.min(24,len*.18),t=Math.min(1,u/.76);
+  const point=p=>[from.x+dx*p,from.y+dy*p-bend*4*p*(1-p)];
+  const [x,y]=point(t);
+  c.save();c.globalAlpha*=Math.min(1,(1-u)*5);
+  c.lineCap='round';c.lineJoin='round';
+  if(!reduced){
+   for(const [size,stroke] of [[9,'#10142b99'],[6,color],[2,'#fffde8']]){
+    c.beginPath();
+    for(let j=0;j<=6;j++)c.lineTo(...point(Math.max(0,t-(6-j)*Math.min(.07,7/(len||1)))));
+    c.strokeStyle=stroke;c.lineWidth=size;c.stroke();
+   }
+  }
+  c.translate(x,y);c.rotate(Math.atan2(dy-4*bend*(1-2*t),dx));
+  c.strokeStyle=color;c.lineWidth=3;c.fillStyle='#ffffed';
+  c.beginPath();
+  if(t===1||reduced)c.arc(0,0,6+Math.max(0,u-.76)*52,0,Math.PI*2);
+  else if(hash%3===0)c.ellipse(0,0,9,6,0,0,Math.PI*2);
+  else{c.moveTo(12,0);c.lineTo(-9,-7);c.lineTo(hash%2?-2:-12,0);c.lineTo(-9,7);c.closePath();}
+  if(t<1)c.fill();c.stroke();c.restore();
+ }
+ const api={enemyFlight,rangedTypes,data,frame,draw,preload,ready,duration,classify,projectile,impactStart,impactDuration,finishImpact,beamGeometry,step,drawProjectile,layout,statuses,drawStatuses,tideBindings,hasTide,drawTide};root.MareCombatVfx=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

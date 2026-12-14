@@ -80,7 +80,7 @@ export async function executeWeeklyBoss(c:PoolClient,id:string,input:WeeklyComma
   if(p.op!=='test'&&p.revision!==settings.revision)throw new AuthFault(409,'weekly_boss_revision_conflict');
   if(p.op==='configure'){
    if((await c.query("SELECT 1 FROM mare_game.weekly_boss_events WHERE boss_id='akainu' AND mode='official' AND status='active'")).rowCount)throw new AuthFault(409,'weekly_boss_already_active');
-   const config={...p.config,profile:A.validateProfile(D.balanceProfile(bossId,p.config.profile))};
+   const config={...p.config,durationMinutes:20,profile:A.validateProfile(D.balanceProfile(bossId,p.config.profile))};
    await c.query("UPDATE mare_game.weekly_boss_settings SET revision=revision+1,config=$1 WHERE boss_id='akainu'",[JSON.stringify(D.withProfile(settings.config,bossId,config))]);
    receipt={revision:settings.revision+1};await weeklyAudit(c,'configure',account,null,{revision:receipt.revision,bossId});
   }else if(p.op==='activate'){
@@ -166,7 +166,7 @@ export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string,opt
  let damageRanking:{name:string;damage:number}[]=[];
  if(current){
   const roster=(await weeklyRoster(c,current.id)).filter(m=>m.connected),ids=roster.map(m=>m.character_id),inputs=await weeklyInputs(c,ids,true,options.readOnly),worlds=await readWorlds(c,ids,at),battles=await readBattleRows(c,ids),titles=await displayTitles(c,ids);
-  const ranked:{id:string;damage:number}[]=current.mode==='official'&&current.map_id==='marineford'&&
+  const ranked:{id:string;damage:number}[]=current.mode==='official'&&['marineford','arena-espadachins'].includes(current.map_id)&&
    current.status==='active'&&current.closes_at>at&&current.simulation?.mobs?.[0]?.hp>0
    ?R.damageRanking(current.simulation.contributions):[];
   const publicIds=[...new Set([...ids,...ranked.map(entry=>entry.id)])];

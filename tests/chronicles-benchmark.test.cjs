@@ -16,7 +16,7 @@ test('strong fixtures obey level gates, talent budgets and available equipment r
     assert.ok(actor.stats.maxHP>0&&Number.isFinite(actor.stats.attack));
     for(const item of Object.values(actor.equipment).filter(item=>item&&Forge.isGear(item,F.items))){
       assert.ok(item.level<=level);
-      assert.equal(item.plus,20);
+      assert.equal(item.plus,Forge.refinement.max);
       assert.equal(item.potential,100);
       assert.notEqual(item.rarity,'supreme','unavailable Supreme recipes cannot inflate the benchmark');
       assert.ok(item.sockets.every(id=>id&&Forge.pearlById[id]));
