@@ -75,8 +75,37 @@ await batch('toggle').click();
 await p.evaluate(id=>{delete __invQA.game.inventory.find(i=>i.id===id).quantity},sale.id);
 await p.evaluate(()=>__invQA.select(__invQA.game.equipment.akuma_no_mi.id));
 const slots=await p.locator('[data-inv-slot]').evaluateAll(xs=>xs.map(x=>x.dataset.invSlot));assert(slots.includes('belt'));assert(slots.includes('akuma_no_mi'));
+const dim='rgba(0, 0, 0, 0.7)',clear='rgba(0, 0, 0, 0)';
+async function checkInventoryShade(){
+ const style=await p.evaluate(()=>{
+  const overlay=document.getElementById('panelOverlay');
+  const targets=[overlay,overlay.querySelector('.dialog'),overlay.querySelector('.op-inventory-shell'),document.getElementById('inventory-detail')];
+  return [getComputedStyle(overlay).backgroundColor,...targets.map(el=>getComputedStyle(el).backdropFilter)];
+ });
+ assert.deepEqual(style,[dim,'none','none','none','none']);
+}
+await checkInventoryShade();
 await p.evaluate(()=>window.__gridNode=document.querySelector('.op-grid'));
 await p.locator('[data-item]').first().click();assert(await p.evaluate(()=>window.__gridNode===document.querySelector('.op-grid')),'Selection preserves grid DOM');
+await checkInventoryShade();
+// Reverse DOM order to ensure native top-layer order wins. Closing must
+// transfer dimming to the window below without changing the selection.
+const shades=await p.evaluate(async()=>{
+ const panel=document.getElementById('panelOverlay');
+ const a=document.createElement('dialog'),b=document.createElement('dialog');
+ document.body.append(b,a);
+ async function sample(){
+  await new Promise(requestAnimationFrame);
+  return [getComputedStyle(panel).backgroundColor,...[a,b].filter(d=>d.open).map(d=>getComputedStyle(d,'::backdrop').backgroundColor)];
+ }
+ try{
+  a.showModal();const first=await sample();
+  b.showModal();const second=await sample();
+  b.close();const returned=await sample();
+  a.close();return [first,second,returned,await sample()];
+ }finally{a.remove();b.remove();}
+});
+assert.deepEqual(shades,[[clear,dim],[clear,clear,dim],[clear,dim],[dim]]);
 for(const tab of ['visual','style','equipment']){await p.locator('[data-inv-tab="'+tab+'"]').click();assert(await p.locator('[data-inv-tab="'+tab+'"]').evaluate(e=>e.classList.contains('active')));}
 await p.locator('#invSearch').fill('naoexistezz');assert.equal(await p.locator('[data-item]').count(),0);
 const compact=await p.locator('.op-inventory-shell').evaluate(shell=>{

@@ -4817,3 +4817,23 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
     & :is(.port-chat-reply,.port-chat-quote-cancel) { min-height: 32px; }
   }
 }
+
+/* One dimmer per stack. Legacy themes set filters on overlays, their cards
+   and nested panels independently. Keep art filters and the normal HUD intact. */
+:where(#startOverlay, #panelOverlay, .confirmation-overlay, [data-ui-modal], dialog),
+:where(#startOverlay, #panelOverlay, .confirmation-overlay, [data-ui-modal], dialog) *,
+dialog::backdrop,
+body[data-window-open] :is(#gameTooltip, #hudContextHelp, .player-social-popover) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:is(#startOverlay, #panelOverlay, .confirmation-overlay, [data-ui-modal]):not(dialog),
+dialog::backdrop {
+  background: transparent !important;
+}
+
+:is(#startOverlay, #panelOverlay, .confirmation-overlay, [data-ui-modal]):not(dialog)[data-window-shade],
+dialog[data-window-shade]::backdrop {
+  background: rgba(0, 0, 0, 0.7) !important;
+}

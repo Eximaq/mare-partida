@@ -65,6 +65,7 @@ on:
       - 'assets/ui/inventory-reference/**'
       - 'tests/inventory-layout-browser.py'
       - 'tests/inventory-hd-browser.cjs'
+      - 'tests/window-shade-browser.cjs'
       - 'tests/daily-login-ui-browser.cjs'
       - 'tests/forge-boosters-browser.cjs'
       - 'tests/forge-daily-flow-browser.cjs'
@@ -93,6 +94,25 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  window-shade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Comparar inventário, detalhes e confirmação em Chromium
+        env:
+          NODE_PATH: /tmp/window-check/node_modules
+        run: |
+          npm install --prefix /tmp/window-check playwright@1.63.0
+          /tmp/window-check/node_modules/.bin/playwright install chromium
+          python3 -m http.server 8123 --bind 127.0.0.1 > /tmp/window-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node tests/window-shade-browser.cjs
+
   inventory:
     runs-on: ubuntu-latest
     timeout-minutes: 12

@@ -10,7 +10,7 @@ const hook='  window.__creationQA={get game(){return game},classes,factions,crea
  await p.evaluate(()=>document.fonts.ready);
  const dialog=p.locator('#startOverlay > .creation-dialog');
  assert.equal(await dialog.evaluate(e=>getComputedStyle(e).borderImageSource),'none','creation uses the glass frame');
- assert.match(await dialog.evaluate(e=>getComputedStyle(e).backdropFilter),/blur/);
+ assert.equal(await dialog.evaluate(e=>getComputedStyle(e).backdropFilter),'none');
  const factions=['revolutionary','pirate','marine','government'],classes=['sword','brawler','gunner','rogue','cyborg','strategist','healer'];
  assert.deepEqual(await p.locator('#factionStep [data-faction]').evaluateAll(es=>es.map(e=>e.dataset.faction)),factions);
  await p.locator('#characterName').fill('Navegante');

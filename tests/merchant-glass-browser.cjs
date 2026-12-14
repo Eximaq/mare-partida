@@ -8,7 +8,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await p.locator('#characterName').fill('Nauta');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();await p.locator('#gameLoading').waitFor({state:'hidden'});
  for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
   await p.setViewportSize({width,height});await p.evaluate(()=>__merchantQA.open());const panel=p.locator('#panelOverlay > .dialog'),r=await panel.boundingBox();assert(r&&r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1);
-  assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderTopWidth),'1px');assert(await panel.evaluate(e=>getComputedStyle(e).backdropFilter.includes('blur')));
+  assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderTopWidth),'1px');assert(await panel.evaluate(e=>getComputedStyle(e).backdropFilter==='none'));
   assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));if(height>=720)assert(r.height<650,'Compact potion shop');
   assert.equal(await p.locator('[data-merchant-order]').count(),2);assert(await p.locator('[data-buy-potion=health]').isVisible());await p.screenshot({path:path.join(out,'merchant-'+width+'.png')});await p.keyboard.press('Escape');
  }

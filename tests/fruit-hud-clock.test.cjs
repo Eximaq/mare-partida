@@ -27,7 +27,7 @@ test('fruit cooldown HUD uses elapsed server time even when the device clock is 
     MareTooltips:{cooldownLabel:seconds=>Math.ceil(seconds)+'s'}};
   vm.createContext(context);
   const clock=functions.get('combatClockNow')||functions.get('potionClockNow');
-  vm.runInContext(clock+'\n'+functions.get('updateSkillButtons'),context);
+  vm.runInContext(clock+'\n'+functions.get('setHudText')+'\n'+functions.get('updateSkillButtons'),context);
   context.updateSkillButtons({skills:[]});
   assert.equal(elements.get('cooldown1').textContent,'4s');
   assert.equal(elements.get('skill1').style.values['--cooldown-angle'],'288deg');

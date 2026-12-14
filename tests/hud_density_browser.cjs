@@ -30,7 +30,7 @@ if(!before)panels.push(...['dev','dungeons','akuma-reveal','party','crew'].map(p
    const css=getComputedStyle(el);
    return [css.borderImageSource,css.borderTopWidth,css.backdropFilter];
   });
-  assert.deepEqual(frame,['none','1px','blur(8px)'],name);
+  assert.deepEqual(frame,['none','1px','none'],name);
  }
  for(const step of ['faction','class','appearance']){
   if(step==='class')await p.locator('#nextToClass').click();

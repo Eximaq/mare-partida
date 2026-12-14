@@ -1,8 +1,11 @@
 'use strict';
 ((root)=>{
-  function signature(g){
-    return JSON.stringify([g.inventory,g.equipment,g.gold,g.potions,g.manaPotions,g.materials,g.level,g.classId,
-      g.attributes,g.talents,g.forgeSeq,g.pearls,g.akuma,g.haki,g.swords,g.visual,g.stats,g.faction,g.profession]);
+  function signature(g,panel='forge'){
+    // Only the forge needs the live Berry balance. Combat totals belong to the HUD.
+    const bag=panel==='inventory';
+    return JSON.stringify([g.inventory,g.equipment,bag?null:g.gold,g.potions,g.manaPotions,g.materials,g.level,g.classId,
+      g.attributes,g.talents,g.forgeSeq,g.pearls,g.akuma,g.haki,g.swords,g.visual,bag?null:g.stats,g.faction,g.profession,
+      ...(bag?[g.cosmetics,g.appearance96,g.factionId,g.name,g.has_haki_unlocked]:[])]);
   }
   const selector='.op-item[data-item],[data-forge-item],[data-social-action="offer-add"],[data-social-action="offer-edit"]';
   function mount({body,bag,defs,select,multi,command,online,active}){

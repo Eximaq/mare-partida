@@ -51,7 +51,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
   const action=async name=>{const n=commands.length;await page.locator('[data-party-action="'+name+'"]:visible').click();await page.waitForFunction(()=>!MareGameSession.busy&&!MareGameSession.pending);assert(commands.length>n,'Command sent: '+name);assert.equal(commands.at(-1).action,'party.'+name);};
   await open();
   const glass=await page.locator('.party-mode .dialog').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,blur:s.backdropFilter};});
-  assert.equal(glass.width,660);assert.equal(glass.height,580);assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.match(glass.blur,/blur/);
+  assert.equal(glass.width,660);assert.equal(glass.height,580);assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.equal(glass.blur,'none');
   await shot('01-empty');await action('create');await page.locator('.party-member').first().waitFor();
   await tab('invites');await page.locator('#partyInviteName').fill(peer.name);await tab('members');await tab('invites');assert.equal(await page.locator('#partyInviteName').inputValue(),peer.name);await action('invite');assert.equal(commands.at(-1).payload.name,peer.name);
   party.invites=[];party.group.members=[{...self},{...peer},member('55555555-5555-4555-8555-555555555555','Rui das Ilhas',{connected:false}),member('66666666-6666-4666-8666-666666666666','Joana da Maré')];await refresh();await tab('members');

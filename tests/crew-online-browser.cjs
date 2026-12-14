@@ -219,7 +219,7 @@ function createGroup(payload){
       const style=getComputedStyle(el);
       return [style.backgroundColor,style.borderImageSource,style.backdropFilter];
     });
-    assert.deepEqual(modalSurface,['rgba(20, 22, 25, 0.85)','none','blur(8px)'],'shared window uses the black glass theme');
+    assert.deepEqual(modalSurface,['rgba(20, 22, 25, 0.85)','none','none'],'shared window uses the black glass theme');
     assert.equal((await memberRow.boundingBox()).height,rowHeight,'actions do not resize the roster');
     await page.keyboard.press('Escape');
     assert.equal(await memberDialog.isVisible(),false);

@@ -700,9 +700,30 @@
     restoreWindows=restore;
   }
   let restoreWindows=()=>{},observedTop=null,noticeRoot=null;
+  // Native dialogs are in the browser's top layer, above any CSS z-index.
+  // Keep their opening order without changing the HUD's focus or input handling.
+  const nativeModals=new Set();
+  let shadeOwner=null;
+  function trackDialog(dialog){
+    nativeModals.delete(dialog);
+    if(dialog.open&&(!root.CSS?.supports('selector(:modal)')||dialog.matches(':modal')))nativeModals.add(dialog);
+  }
+  function syncWindowShade(top){
+    let next=top||null;
+    for(const dialog of nativeModals){
+      if(!dialog.isConnected||!dialog.open)nativeModals.delete(dialog);
+      else next=dialog;
+    }
+    if(next===shadeOwner)return;
+    document.body.toggleAttribute('data-window-open',!!next);
+    shadeOwner?.removeAttribute('data-window-shade');
+    next?.setAttribute('data-window-shade','');
+    shadeOwner=next;
+  }
   function syncModals(){
     if(activeSelect&&!activeSelect.select.isConnected)closeSelect();
     const top=topModal(),app=document.getElementById('app');if(!app)return;
+    syncWindowShade(top);
     const minimized=app.dataset.hudState==='minimized';
     const chat=document.getElementById('floatingChat'),fallback=!minimized&&innerWidth<=760&&chat?.classList.contains('hud-open')?chat:app;
     const notices=document.getElementById('toastContainer')||noticeRoot,destination=top?.querySelector('.confirmation-card,.dialog,.ui-window')||fallback;
@@ -723,8 +744,18 @@
   }
   function boot(){
     const panel=document.getElementById('panelOverlay');panel?.setAttribute('aria-labelledby','dialogTitle');
-    const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='attributes'){const select=r.target.closest?.('select');if(select){selectBindings.get(select)?.sync?.();if(select.disabled&&activeSelect?.select===select)closeSelect();}}}for(const r of records)if(r.type==='childList'){const select=r.target.closest?.('select');if(select&&activeSelect?.select===select)closeSelect();}for(const r of records)if(r.type==='childList')for(const n of r.addedNodes)if(n.nodeType===1&&n.closest('#panelOverlay,#startOverlay,.confirmation-overlay,.ui-modal'))upgrade(n.parentElement||n);syncModals();});
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','disabled','selected','data-ui-panel']});
+    for(const dialog of document.querySelectorAll('dialog[open]'))trackDialog(dialog);
+    const observer=new MutationObserver(records=>{
+      for(const r of records){
+        if(r.type!=='attributes')continue;
+        if(r.attributeName==='open'&&r.target.tagName==='DIALOG')trackDialog(r.target);
+        const select=r.target.closest?.('select');if(select){selectBindings.get(select)?.sync?.();if(select.disabled&&activeSelect?.select===select)closeSelect();}
+      }
+      for(const r of records)if(r.type==='childList'){const select=r.target.closest?.('select');if(select&&activeSelect?.select===select)closeSelect();}
+      for(const r of records)if(r.type==='childList')for(const n of r.addedNodes)if(n.nodeType===1&&n.closest('#panelOverlay,#startOverlay,.confirmation-overlay,.ui-modal'))upgrade(n.parentElement||n);
+      syncModals();
+    });
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','disabled','selected','data-ui-panel','open']});
     upgrade(document.getElementById('startOverlay'));bindWindowDragging();syncModals();
     document.addEventListener('pointerdown',e=>{if(activeSelect&&!activeSelect.list.contains(e.target)&&!activeSelect.trigger.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();swallowSelectClick=true;closeSelect(true);}},true);
     document.addEventListener('click',e=>{if(swallowSelectClick){swallowSelectClick=false;e.preventDefault();e.stopImmediatePropagation();}},true);
@@ -764,7 +795,7 @@
   };
   const factionText=id=>Object.hasOwn(root.MareCharacterCatalog?.factionNames||{},id)?root.MareCharacterCatalog.factionNames[id]:'';
   const factionLabel=id=>factionText(id)?'<strong class="faction-label" data-faction="'+escape(id)+'">'+factionText(id)+'</strong>':'';
-  function setFactionLabel(element,id){if(element){element.classList.add('faction-label');element.dataset.faction=id;element.textContent=factionText(id);}}
+  function setFactionLabel(element,id){if(element){const label=factionText(id);if(!element.classList.contains('faction-label'))element.classList.add('faction-label');if(element.dataset.faction!==id)element.dataset.faction=id;if(element.textContent!==label)element.textContent=label;}}
   root.MareUI={hudScaleFor,factionText,factionLabel,setFactionLabel,lootSpace,escape,button,card,notice,empty,tabs,slot,window:windowHTML,createWindow,open,close,destroy,confirmation,art,inspectImages,rememberFocus,restoreFocus,bindModal,upgrade,mountHUD,mountPortChat,syncModals,restoreWindows:()=>restoreWindows(),resetWindowPositions,positionQuickMenu,inventoryGrid,inventoryPageAtResize,inventoryNumericRows,inventoryPowerState};
   if(typeof document!=='undefined')document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot,{once:true}):boot();
   if(typeof module!=='undefined')module.exports=root.MareUI;

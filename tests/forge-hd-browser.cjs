@@ -13,7 +13,7 @@ const snapshot=()=>p.evaluate(()=>JSON.stringify({equipment:__forgeQA.game.equip
 const before=await snapshot();
 const glass=await p.locator('#panelOverlay > .dialog').evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,border:getComputedStyle(e).borderImageSource,blur:getComputedStyle(e).backdropFilter}));
 assert.ok(glass.width<=1120&&glass.height<=660,'Forge stays compact on desktop: '+JSON.stringify(glass));
-assert.equal(glass.border,'none');assert.match(glass.blur,/blur/);
+assert.equal(glass.border,'none');assert.equal(glass.blur,'none');
 const priorUpgrade=await p.evaluate(()=>{
  const q=__forgeQA, weapon=q.game.equipment.weapon, plus=weapon.plus;
  weapon.plus=7;q.render();return plus;
@@ -29,7 +29,11 @@ const cardStyle=await confirmation.evaluate(e=>({
 }));
 assert.equal(cardStyle.frame,'none','The confirmation uses a thin glass frame');
 assert.equal(cardStyle.border,'1px');
-assert.match(cardStyle.blur,/blur/);
+assert.equal(cardStyle.blur,'none');
+const shadeAt=selector=>p.locator(selector).evaluate(e=>getComputedStyle(e).backgroundColor);
+assert.equal(await shadeAt('#panelOverlay'),'rgba(0, 0, 0, 0)');
+assert.equal(await shadeAt('.confirmation-overlay'),'rgba(0, 0, 0, 0.7)');
+assert.equal(await p.locator('.confirmation-overlay').evaluate(e=>getComputedStyle(e).backdropFilter),'none');
 assert.match(await confirmation.locator('#confirmationMessage').evaluate(e=>getComputedStyle(e).fontFamily),/system-ui/);
 const successChance=await p.evaluate(()=>MareForge.upgradeChance(__forgeQA.game.equipment.weapon));
 assert.equal(await confirmation.locator('.confirmation-chance b').innerText(),Math.round(successChance*100)+'%');
@@ -47,6 +51,7 @@ for(const [width,height] of [[1440,900],[768,1024],[390,844],[844,390]]){
 }
 await p.keyboard.press('Escape');
 assert.ok(await confirmation.isHidden());
+assert.equal(await shadeAt('#panelOverlay'),'rgba(0, 0, 0, 0.7)');
 assert.equal(await snapshot(),beforeConfirmation,'Cancelling must preserve resources and refinement');
 assert.ok(await upgrade.evaluate(e=>document.activeElement===e));
 await p.evaluate(()=>__forgeQA.openPanel('help'));
@@ -179,7 +184,7 @@ const failure=p.locator('.forge-presentation.is-failure');
 await failure.waitFor();
 const resultFrame=await failure.evaluate(e=>getComputedStyle(e).borderImageSource);
 assert.equal(resultFrame,'none','Result uses the shared glass frame');
-assert.match(await failure.evaluate(e=>getComputedStyle(e).backdropFilter),/blur/);
+assert.equal(await failure.evaluate(e=>getComputedStyle(e).backdropFilter),'none');
 assert.equal(await failure.evaluate(e=>getComputedStyle(e).borderTopWidth),'1px');
 assert.equal(await failure.locator('.forge-presentation-art').evaluate(e=>getComputedStyle(e,'::after').animationName),'nw-forge-sparks');
 assert.equal(await failure.locator('h3').innerText(),'Falhou · voltou para +8');
