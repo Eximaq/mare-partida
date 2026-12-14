@@ -1,0 +1,8 @@
+{
+  "catalogId": 296,
+  "method": "built-in image_gen",
+  "sourcePath": "art-source/accessory-sets/originals/accessory-296.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-ba9cfdc6-c3b7-4e4b-920b-a043555d9236.png",
+  "prompt": "Create ONE distinct inventory item icon for Kaizoku Idle. Use the supplied existing game icons ONLY as exact art-style references: crisp detailed pixel-art illustration, strong dark contour, compact chunky shapes, metal highlights from upper left, lightly stepped pixel edges, saturated controlled palette, high readability at 128x128. Match the visual family of these approved nautical RPG sprites. Not photorealistic, no smooth 3D render. Center the whole object in a square canvas, approximately 88% occupancy with transparent padding. Draw only this single object on a truly transparent background. No text, letters, numbers, UI card, rarity frame, pedestal, ground shadow, scenery, character, montage, detached particles, or additional objects. The game adds the rarity border separately. Asset 296: Omamori do Voto de Wano. A single small traditional red-and-indigo omamori cloth pouch, golden stitched border and a simple non-letter sword-guard emblem, tightly tied thick gold cord at the top with short tassel ends. Crisp compact pouch silhouette, no readable characters.",
+  "transparentBackground": true
+}

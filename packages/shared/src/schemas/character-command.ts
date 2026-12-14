@@ -14,7 +14,7 @@ import {battleActions,battleTargetSchema} from './battle.js';
 import {inventoryTradeSchema,inventorySnapshotSchema,equipmentItemSchema,equipmentSlotSchema} from "./inventory.js";
 import { z } from "zod";
 import {marketPayloadSchema,marketReceiptSchema} from "./market.js";
-import {ORIGINAL_INVENTORY_CAPACITY,akumaRankSchema,originalActionSchema,instanceIdSchema,originalSlotSchema,forgeOperationSchema} from './original-inventory.js';
+import {ORIGINAL_INVENTORY_CAPACITY,WAREHOUSE_CAPACITY,akumaRankSchema,originalActionSchema,instanceIdSchema,originalSlotSchema,forgeOperationSchema} from './original-inventory.js';
 import { renewControlSchema,characterIdentitySchema,characterCreateSchema } from "./auth.js";
 import { characterStateSchema } from "./character-state.js";
 import { combatSnapshotSchema } from "./combat.js";
@@ -156,7 +156,10 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
   z.strictObject({itemId:instanceIdSchema}),
   z.strictObject({itemIds:z.array(instanceIdSchema).min(1).max(ORIGINAL_INVENTORY_CAPACITY).refine(ids=>new Set(ids).size===ids.length)}),
  ])}),
- z.strictObject({...commandEnvelope,action:z.literal('items.withdraw'),payload:z.strictObject({itemId:instanceIdSchema})}),
+ z.strictObject({...commandEnvelope,action:z.literal('items.withdraw'),payload:z.union([
+  z.strictObject({itemId:instanceIdSchema}),
+  z.strictObject({itemIds:z.array(instanceIdSchema).min(1).max(WAREHOUSE_CAPACITY).refine(ids=>new Set(ids).size===ids.length)}),
+ ])}),
  z.strictObject({...commandEnvelope,action:z.literal('items.unequip'),payload:z.strictObject({slot:originalSlotSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.lock'),payload:z.strictObject({itemId:instanceIdSchema,locked:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('forge.execute'),payload:z.strictObject({operation:forgeOperationSchema})}),

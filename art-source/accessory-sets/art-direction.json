@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "collection": "Kaizoku Idle — 30 acessórios de conjuntos",
+  "date": "2026-12-14",
+  "reference": {
+    "commit": "ada5b32b5190017be9e6cdc4fd8285aef6dfd710",
+    "paths": [
+      "assets/ui/items-approved/item-20.png",
+      "assets/ui/items-approved/item-27.png",
+      "assets/ui/items-approved/item-10.png"
+    ],
+    "canvas": [
+      128,
+      128
+    ],
+    "maximumContentDimension": 114
+  },
+  "commonPrompt": "Create ONE distinct inventory item icon for Kaizoku Idle. Use the supplied existing game icons ONLY as exact art-style references: crisp detailed pixel-art illustration, strong dark contour, compact chunky shapes, metal highlights from upper left, lightly stepped pixel edges, saturated controlled palette, high readability at 128x128. Match the visual family of these approved nautical RPG sprites. Not photorealistic, no smooth 3D render. Center the whole object in a square canvas, approximately 88% occupancy with transparent padding. Draw only this single object on a truly transparent background. No text, letters, numbers, UI card, rarity frame, pedestal, ground shadow, scenery, character, montage, detached particles, or additional objects. The game adds the rarity border separately.",
+  "entries": [
+    {
+      "catalogId": 276,
+      "id": "accessory-276",
+      "name": "Colar do Salto de Sabaody",
+      "rarity": "rare",
+      "slot": "necklace",
+      "concept": "A dark-silver necklace with a bright jade resin-bubble pendant in a warm bronze mangrove-root hook. This original has already been generated."
+    },
+    {
+      "catalogId": 277,
+      "id": "accessory-277",
+      "name": "Anel da Sombra dos Manguezais",
+      "rarity": "rare",
+      "slot": "ring",
+      "concept": "A single dark-silver ring in a three-quarter view, curved mangrove-root prongs wrapped around a compact deep jade cabochon; asymmetric hooked silhouette suggesting a silent agile hunter. Silver, jade and warm bronze details; no chain."
+    },
+    {
+      "catalogId": 278,
+      "id": "accessory-278",
+      "name": "Vivre Card do Fugitivo",
+      "rarity": "rare",
+      "slot": "charm",
+      "concept": "A single small folded ivory Vivre Card, slightly curled corner and one simple green life-line glyph, attached to a bronze ring with a short dark-green braided tie. A recognizably physical small parchment keepsake, no readable text, no scene. Jade, parchment and bronze family."
+    },
+    {
+      "catalogId": 279,
+      "id": "accessory-279",
+      "name": "Colar do Gladiador de Dressrosa",
+      "rarity": "rare",
+      "slot": "necklace",
+      "concept": "A single compact thick bronze chain necklace holding a small round worn gladiator shield pendant, with a raised central ruby-red oval stud and two restrained laurel notches. Strong squat silhouette. Bronze, red leather and warm gold palette."
+    },
+    {
+      "catalogId": 280,
+      "id": "accessory-280",
+      "name": "Anel do Rei do Coliseu",
+      "rarity": "rare",
+      "slot": "ring",
+      "concept": "A single sturdy broad bronze signet ring in three-quarter view with a small sculpted bull horn crest and a dark red oval inset. Heavy strength-oriented shape, chipped polished metal edges, red and warm gold palette, no crown floating separately."
+    },
+    {
+      "catalogId": 281,
+      "id": "accessory-281",
+      "name": "Medalhão da Arena Corrida",
+      "rarity": "rare",
+      "slot": "charm",
+      "concept": "A single large round bronze arena medal, relief of crossed tiny boxing gauntlets on its face, short folded crimson ribbon attached at the top. Compact rugged reward medallion; one object, clear circular silhouette, bronze and red."
+    },
+    {
+      "catalogId": 282,
+      "id": "accessory-282",
+      "name": "Colar das Nuvens de Skypiea",
+      "rarity": "rare",
+      "slot": "necklace",
+      "concept": "A single delicate silver chain necklace holding a compact solid white cloud-shaped charm with a small sky-blue crystal in its center and a tiny brass wing flourish integrated into the charm. Silver, cloud ivory, sky blue and pale gold; no cloud scene or ambient mist."
+    },
+    {
+      "catalogId": 283,
+      "id": "accessory-283",
+      "name": "Anel do Sino de Shandora",
+      "rarity": "rare",
+      "slot": "ring",
+      "concept": "A single ornate pale-gold ring in three-quarter view with a raised miniature golden bell as its setting, a compact azure gem at the bell crown and subtle ancient stepped carving. Clear ring band, no chain. Pale gold and sky blue."
+    },
+    {
+      "catalogId": 284,
+      "id": "accessory-284",
+      "name": "Dial do Sopro Celeste",
+      "rarity": "rare",
+      "slot": "charm",
+      "concept": "A single spiral ivory sea-shell Dial, compact oval shell with a large recognizable spiral groove, pale sky-blue translucent core and a small brass valve fixed to its side. Front three-quarter view, ivory, azure and pale gold; no vapour or surrounding scene."
+    },
+    {
+      "catalogId": 285,
+      "id": "accessory-285",
+      "name": "Colar do Atirador de Water Seven",
+      "rarity": "epic",
+      "slot": "necklace",
+      "concept": "A single gunmetal chain necklace holding a compact brass sight-compass pendant with a red central lens and crisp crosshair engraving, two dark blue enamel side fins. Object must clearly read as a necklace, gunmetal, brass, navy blue and red details."
+    },
+    {
+      "catalogId": 286,
+      "id": "accessory-286",
+      "name": "Anel da Mira Ferroviária",
+      "rarity": "epic",
+      "slot": "ring",
+      "concept": "A single brushed gunmetal ring with a raised miniature aiming sight setting around one ruby-red lens, angular brass rails integrated into its shoulders, short navy enamel panel. Clear ring band, engineering detail, gunmetal and brass."
+    },
+    {
+      "catalogId": 287,
+      "id": "accessory-287",
+      "name": "Luneta do Trem Oceânico",
+      "rarity": "epic",
+      "slot": "charm",
+      "concept": "A single compact folded brass spyglass angled diagonally up-right, dark navy leather middle grip, thick dark-steel rims and one bright cyan glass lens. Stubby travel scope silhouette, small red accent rivet, no stand or hand."
+    },
+    {
+      "catalogId": 288,
+      "id": "accessory-288",
+      "name": "Colar do Aço de Enies Lobby",
+      "rarity": "epic",
+      "slot": "necklace",
+      "concept": "A single chunky dark-steel necklace holding a hexagonal reinforced steel pendant enclosing a vivid cyan power cell. Two copper bolts and beveled armor plates. Industrial silver, graphite, copper and cyan, clear chain and pendant silhouette."
+    },
+    {
+      "catalogId": 289,
+      "id": "accessory-289",
+      "name": "Anel do Núcleo Mecânico",
+      "rarity": "epic",
+      "slot": "ring",
+      "concept": "A single heavy steel ring with a circular cyan reactor core set inside a thick copper-toothed gear bezel. Three-quarter ring view with clearly visible band, graphite shadows, hard metal highlights, compact mechanical object."
+    },
+    {
+      "catalogId": 290,
+      "id": "accessory-290",
+      "name": "Regulador de Energia de Enies Lobby",
+      "rarity": "epic",
+      "slot": "charm",
+      "concept": "A single small cylindrical energy regulator, two reinforced dark-steel end caps connected by copper rails around a bright cyan glass power cell, small integrated pressure gauge. Compact battery silhouette set diagonally, no wires trailing out or separate items."
+    },
+    {
+      "catalogId": 291,
+      "id": "accessory-291",
+      "name": "Colar das Pérolas de Ryugu",
+      "rarity": "epic",
+      "slot": "necklace",
+      "concept": "A single pearly necklace made from few large ivory pearls, with a turquoise water-drop center stone cradled by a rose-gold coral mount. Gentle organic curved shape, ivory, turquoise and rose gold; one object only."
+    },
+    {
+      "catalogId": 292,
+      "id": "accessory-292",
+      "name": "Anel do Palácio das Marés",
+      "rarity": "epic",
+      "slot": "ring",
+      "concept": "A single elegant rose-gold ring with a curved coral crown setting supporting a turquoise oval sea jewel, small ivory pearl integrated on each shoulder. Clear broad ring band, elegant readable silhouette, sea green, pearl white and rose gold."
+    },
+    {
+      "catalogId": 293,
+      "id": "accessory-293",
+      "name": "Talismã da Árvore Eva",
+      "rarity": "epic",
+      "slot": "charm",
+      "concept": "A single small talisman carved from warm coral-colored wood, shaped as an arching tree root around an ivory luminous pearl, short turquoise braided cord through a top eyelet. Organic protective keepsake, sea-green and rose-gold accents, no separate tree scenery."
+    },
+    {
+      "catalogId": 294,
+      "id": "accessory-294",
+      "name": "Colar do Juramento de Wano",
+      "rarity": "legendary",
+      "slot": "necklace",
+      "concept": "A single necklace of dark-indigo cord with a compact gold-and-red traditional samurai crest pendant, two overlapping curved sword-guard motifs and a small lacquered vermilion center. Clearly a necklace, not a weapon. Wano family: indigo, vermilion, old gold."
+    },
+    {
+      "catalogId": 295,
+      "id": "accessory-295",
+      "name": "Anel das Duas Lâminas",
+      "rarity": "legendary",
+      "slot": "ring",
+      "concept": "A single dark iron and gold ring with a raised crest of two tiny crossed katana blades integrated into a red lacquer shield-shaped setting. Clearly a ring with an open band, no full-sized swords, indigo shadows, vermilion and antique gold."
+    },
+    {
+      "catalogId": 296,
+      "id": "accessory-296",
+      "name": "Omamori do Voto de Wano",
+      "rarity": "legendary",
+      "slot": "charm",
+      "concept": "A single small traditional red-and-indigo omamori cloth pouch, golden stitched border and a simple non-letter sword-guard emblem, tightly tied thick gold cord at the top with short tassel ends. Crisp compact pouch silhouette, no readable characters."
+    },
+    {
+      "catalogId": 297,
+      "id": "accessory-297",
+      "name": "Colar da Névoa de Thriller Bark",
+      "rarity": "legendary",
+      "slot": "necklace",
+      "concept": "A single aged dark-silver chain necklace with a large violet moonstone enclosed in a bat-wing crescent mount. Sharp but clean angular pendant, restrained eerie purple center, no actual fog, skull character, or environmental effects."
+    },
+    {
+      "catalogId": 298,
+      "id": "accessory-298",
+      "name": "Anel do Passo Sem Sombra",
+      "rarity": "legendary",
+      "slot": "ring",
+      "concept": "A single obsidian-black ring with silver thorn-like shoulders, faceted amethyst center and a small crescent relief integrated into its bezel. Dark metal with pale silver edge highlights; recognizable open ring band, three-quarter view."
+    },
+    {
+      "catalogId": 299,
+      "id": "accessory-299",
+      "name": "Relógio da Meia-Noite de Thriller Bark",
+      "rarity": "legendary",
+      "slot": "charm",
+      "concept": "A single closed antique dark-silver pocket watch tilted diagonally, violet glass face showing two bold ivory hands at midnight and simple tick marks without numerals, small integrated winding crown and two chain links. Gothic silver and amethyst, no long chain."
+    },
+    {
+      "catalogId": 300,
+      "id": "accessory-300",
+      "name": "Colar da Árvore do Conhecimento",
+      "rarity": "legendary",
+      "slot": "necklace",
+      "concept": "A single antique gold necklace holding a compact oval amber pendant engraved with a small branching tree relief, dark teal enamel behind the tree and subtle parchment-colored edges. Scholarly artifact, clear chain, amber, old gold and teal."
+    },
+    {
+      "catalogId": 301,
+      "id": "accessory-301",
+      "name": "Anel dos Arqueólogos de Ohara",
+      "rarity": "legendary",
+      "slot": "ring",
+      "concept": "A single antique gold signet ring with an open-book relief carved into its broad amber rectangular stone, dark teal enamel panels along the band. No readable writing. Three-quarter view, distinctive scholarly seal, old gold, amber, teal."
+    },
+    {
+      "catalogId": 302,
+      "id": "accessory-302",
+      "name": "Fragmento do Saber de Ohara",
+      "rarity": "legendary",
+      "slot": "charm",
+      "concept": "A single thick jagged fragment of dark teal stone tablet held in a small antique-gold protective corner mount, several bold abstract chiseled glyphs lit warm amber. No readable text. Compact relic with a diagonal broken top, teal stone, gold and amber."
+    },
+    {
+      "catalogId": 303,
+      "id": "accessory-303",
+      "name": "Colar dos Tambores da Libertação",
+      "rarity": "supreme",
+      "slot": "necklace",
+      "concept": "A single radiant ivory-and-gold necklace with a compact round sun-drum pendant, golden drum rim, white stretched drumhead marked by one simple curled spiral, warm red cord accents. Strong clean sunny silhouette, no aura or floating particles."
+    },
+    {
+      "catalogId": 304,
+      "id": "accessory-304",
+      "name": "Anel do Riso do Amanhecer",
+      "rarity": "supreme",
+      "slot": "ring",
+      "concept": "A single brilliant polished gold ring with a raised ivory sun-disc setting, a simple curved smiling arc engraved into the disc and short thick golden rays fixed to the bezel. Small warm crimson accent on the shoulder, clear substantial ring band."
+    },
+    {
+      "catalogId": 305,
+      "id": "accessory-305",
+      "name": "Relicário da Vontade de Joy Boy",
+      "rarity": "supreme",
+      "slot": "charm",
+      "concept": "A single ornate oval ivory-and-gold reliquary locket, slightly open just enough to reveal a small warm white inner pearl, sun-ray clasp, short crimson loop and subtle curling wave ornament. Compact heirloom, white, warm gold and red, no glow outside silhouette."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "catalogId": 35,
+  "pearlId": "pearl_for_3",
+  "method": "built-in image_gen edit",
+  "sourcePath": "art-source/strength-pearls/originals/pearl-for-3.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-dc4c93c1-eb59-413b-942c-aedcd98ea6af.png",
+  "prompt": "Edit the FIRST supplied image: existing red Strength Pearl level 3 inventory icon. Keep the red sphere, dark pixel-art contour, upper-left white gloss highlight, and its thin gold lower band with ONE central round golden stud. Preserve the original silhouette and tier ornament; do not redesign the band. Add an ivory-white clenched fist emblem centered on the red pearl, about 45% of the orb diameter, crisp at 32px. Use the SECOND image as the exact fist style reference, and the THIRD image as a reference for how other attribute symbols sit on pearls. Add only the clenched fist emblem; do not borrow green color or a feather. Keep detailed crisp nautical RPG pixel-art, flat transparent background, square centered object, safe transparent padding. No letters, numbers, UI frame, characters or extra objects.",
+  "transparentBackground": true
+}

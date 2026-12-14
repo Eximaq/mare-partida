@@ -1,0 +1,8 @@
+{
+  "catalogId": 277,
+  "method": "built-in image_gen",
+  "sourcePath": "art-source/accessory-sets/originals/accessory-277.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-5b16eaa3-6b1c-4bd0-8818-adf8d5183e34.png",
+  "prompt": "Create ONE distinct inventory item icon for Kaizoku Idle. Use the supplied existing game icons ONLY as exact art-style references: crisp detailed pixel-art illustration, strong dark contour, compact chunky shapes, metal highlights from upper left, lightly stepped pixel edges, saturated controlled palette, high readability at 128x128. Match the visual family of these approved nautical RPG sprites. Not photorealistic, no smooth 3D render. Center the whole object in a square canvas, approximately 88% occupancy with transparent padding. Draw only this single object on a truly transparent background. No text, letters, numbers, UI card, rarity frame, pedestal, ground shadow, scenery, character, montage, detached particles, or additional objects. The game adds the rarity border separately. Asset 277: Anel da Sombra dos Manguezais. A single dark-silver ring in a three-quarter view, curved mangrove-root prongs wrapped around a compact deep jade cabochon; asymmetric hooked silhouette suggesting a silent agile hunter. Silver, jade and warm bronze details; no chain.",
+  "transparentBackground": true
+}

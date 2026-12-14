@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Build the synchronous UI lookup from the approved, reviewable art manifest."""
+import argparse
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--accessory-review', action='store_true', help='Include pending accessory artwork only for the owner review branch; never publish before visual approval.')
+parser.add_argument('--strength-pearl-review', action='store_true', help='Include pending Strength Pearl symbols only for the owner review branch.')
+args = parser.parse_args()
 manifest = json.loads((ROOT / 'assets/ui/items-approved/manifest.json').read_text())
 keys, aliases, legacy, paths = [], {}, {}, {}
 for entry in manifest['entries']:
@@ -31,6 +37,36 @@ if regional_path.exists():
             paths[key] = entry['losslessAlternative']['path']
             legacy[entry['icon']['path']] = key
             legacy[entry['losslessAlternative']['path']] = key
+pearl_path = ROOT / 'assets/ui/strength-pearls/manifest.json'
+if pearl_path.exists():
+    pearls = json.loads(pearl_path.read_text())
+    if args.strength_pearl_review or (pearls.get('approved') is True and pearls.get('productionEnabled') is True):
+        for entry in pearls['items']:
+            if not args.strength_pearl_review and (entry.get('approved') is not True or entry.get('productionEnabled') is not True):
+                continue
+            key, catalog_id = entry['key'], entry['catalogId']
+            if catalog_id not in range(33, 38) or key != f'item-{catalog_id}' or aliases.get(entry['pearlId']) != key:
+                raise ValueError(f'Invalid Strength Pearl override: {key}')
+            paths[key] = entry['icon']['path']
+            legacy[entry['icon']['path']] = key
+accessory_path = ROOT / 'assets/ui/accessory-sets/manifest.json'
+if accessory_path.exists():
+    accessories = json.loads(accessory_path.read_text())
+    if args.accessory_review or (accessories.get('approved') is True and accessories.get('productionEnabled') is True):
+        catalog = json.loads(subprocess.check_output(['node', '-e', "console.log(JSON.stringify(require('./item-catalog.js').create({forge:require('./forge-system.js'),prison:require('./prison-system.js'),haki:require('./haki-system.js'),akuma:require('./akuma-system.js'),hakiProgression:require('./haki-progression.js')}).items))"], cwd=ROOT))
+        for entry in accessories['items']:
+            if not args.accessory_review and (entry.get('approved') is not True or entry.get('productionEnabled') is not True):
+                continue
+            key, catalog_id = entry['id'], entry['catalogId']
+            if key in keys or str(catalog_id) in aliases or f'item-{catalog_id}' in keys:
+                raise ValueError(f'Duplicate accessory art identity: {key}')
+            if catalog[catalog_id]['name'] != entry['name'] or catalog[catalog_id]['slot'] != entry['slot']:
+                raise ValueError(f'Accessory art/catalog mismatch: {catalog_id}')
+            keys.append(key)
+            for alias in (str(catalog_id), f'item-{catalog_id}', catalog[catalog_id]['id']):
+                aliases[alias] = key
+            paths[key] = entry['icon']['path']
+            legacy[entry['icon']['path']] = key
 data = {'keys': keys, 'aliases': aliases, 'legacy': legacy, 'paths': paths}
 encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 (ROOT / 'item-art-data.js').write_text(
@@ -39,4 +75,4 @@ encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     " Object.freeze(data.keys);Object.freeze(data.aliases);Object.freeze(data.legacy);Object.freeze(data.paths);Object.freeze(data);\n"
     " root.MareItemArtData=data;if(typeof module!=='undefined')module.exports=data;\n"
     "})(typeof window!=='undefined'?window:globalThis);\n", encoding='utf-8')
-print(f'{len(keys)} approved identities; {len(legacy)} legacy paths mapped.')
+print(f'{len(keys)} registered identities; {len(legacy)} legacy paths mapped.')

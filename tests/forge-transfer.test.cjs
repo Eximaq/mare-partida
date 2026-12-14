@@ -14,18 +14,41 @@ const defs=[
 const make=()=>F.migrate({characterId:owner,level:30,classId:'sword',gold:1000000,materials:1000,forgeSeq:0,equipment:{weapon:{id:'source',def:0,level:1,plus:3,locked:false}},inventory:[{id:'target',def:1,level:30,plus:1,locked:false},{id:'medal',def:4,level:1,plus:0,locked:false,qty:2}]},defs);
 const transfer=(g,extra={})=>F.execute(g,{type:'transfer',itemId:'source',targetItemId:'target',medalItemId:'medal',expectedSeq:g.forgeSeq,...extra},defs,()=>{throw Error('Transfer does not roll RNG');},1000);
 
-test('transfer moves refinement without adding it and charges the complete source cost and one medal',()=>{
+test('transfer credits the destination refinement without adding levels and consumes one medal',()=>{
  const g=make(),before=structuredClone(g),out=transfer(g);
  assert.equal(out.ok,true);
  assert.equal(out.state.equipment.weapon.plus,0);
  assert.equal(out.state.inventory.find(i=>i.id==='target').plus,3);
- assert.equal(out.state.gold,993000); // Level 1: 500 + 2,000 + 4,500.
+ assert.equal(out.state.gold,993500); // Level 1, destination +1: 2,000 + 4,500.
  assert.equal(out.state.materials,1000);
  assert.equal(out.state.inventory.find(i=>i.id==='medal').qty,1);
- assert.equal(out.result.cost.gold,7000);
+ assert.equal(out.result.cost.gold,6500);
  assert.deepEqual(g,before);
  assert.equal(out.state.forgeSeq,1);
  assert.equal(F.execute(out.state,{type:'transfer',itemId:'source',targetItemId:'target',medalItemId:'medal',expectedSeq:0},defs).ok,false);
+});
+
+test('a +6 destination receives +10 for only the four missing successful steps',()=>{
+ const g=make();g.equipment.weapon.plus=10;g.inventory[0].plus=6;g.gold=147000;
+ const plan=F.transferPlan(g,'source','target',defs,'medal');
+ assert.equal(plan.cost.gold,147000); // 500 × (7² + 8² + 9² + 10²).
+ assert.equal(plan.fullCost.gold,192500);
+ assert.equal(plan.discount.gold,45500);
+ const before=structuredClone(g),out=transfer(g);
+ assert.equal(out.ok,true);assert.equal(out.state.gold,0);
+ assert.equal(out.state.equipment.weapon.plus,0);
+ assert.equal(out.state.inventory.find(i=>i.id==='target').plus,10);
+ assert.equal(out.state.inventory.find(i=>i.id==='medal').qty,1);
+ assert.equal(out.result.cost.gold,147000);
+ assert.deepEqual(g,before);
+});
+
+test('destination credit uses the source level scale even when equipment levels differ',()=>{
+ for(const [sourceLevel,targetLevel,want]of [[1,1,147000],[1,180,147000],[26,1,294000]]){
+  const g=make();Object.assign(g.equipment.weapon,{level:sourceLevel,plus:10});Object.assign(g.inventory[0],{level:targetLevel,plus:6});
+  const out=transfer(g);assert.equal(out.ok,true);
+  assert.equal(out.result.cost.gold,want);assert.equal(out.state.gold,1000000-want);
+ }
 });
 
 test('transfer preserves each item identity, sockets, potential, level, and extras',()=>{
@@ -39,7 +62,7 @@ test('transfer preserves each item identity, sockets, potential, level, and extr
 
 test('every failure leaves Berry, medals and both pieces untouched',()=>{
  const mutations=[
-  g=>g.gold=6999,
+  g=>g.gold=6499,
   g=>g.inventory=g.inventory.filter(i=>i.id!=='medal'),
   g=>g.inventory[1].locked=true,
   g=>g.inventory[1].reserved=true,
@@ -70,7 +93,7 @@ test('the last medal is consumed once and non-weapon families are matched by equ
  const g=make();g.equipment={};g.inventory.unshift({id:'source',def:3,level:1,plus:2,locked:false});g.inventory[1].def=3;g.inventory[2].qty=1;
  const out=transfer(g);assert.equal(out.ok,true);assert.equal(out.state.inventory.length,2);
  assert.equal(out.state.inventory.find(i=>i.id==='source').plus,0);assert.equal(out.state.inventory.find(i=>i.id==='target').plus,2);
- assert.equal(out.state.gold,997500);
+ assert.equal(out.state.gold,998000);
 });
 
 test('transfer preserves character binding of the source, destination and consumed medal',()=>{
@@ -98,7 +121,7 @@ test('old equipment and repeatedly transferred equipment use the same canonical 
  let g=make();g.inventory[0].level=1;
  const first=F.execute(g,{type:'upgrade',itemId:'source',expectedSeq:0},defs,()=>.999999,1000);
  assert.equal(first.ok,true);assert.equal(first.state.equipment.weapon.plus,3);
- const out=transfer(first.state);assert.equal(out.ok,true);assert.equal(out.result.cost.gold,7000);
+ const out=transfer(first.state);assert.equal(out.ok,true);assert.equal(out.result.cost.gold,6500);
  const back=F.execute(out.state,{type:'transfer',itemId:'target',targetItemId:'source',medalItemId:'medal',expectedSeq:out.state.forgeSeq},defs,()=>0,1000);
  assert.equal(back.ok,true);assert.equal(back.result.cost.gold,7000);assert.equal(back.state.equipment.weapon.plus,3);
  assert.equal(back.state.inventory.some(i=>i.id==='medal'),false);

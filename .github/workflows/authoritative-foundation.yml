@@ -62,17 +62,19 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node --test tests/forge-transfer.test.cjs tests/forge-transfer-ui.test.cjs
-          node --import tsx --test tests/foundation/xp-boost-negotiability.test.mts tests/foundation/forge-transfer-compatibility.test.mts
+          node --import tsx --test tests/foundation/xp-boost-negotiability.test.mts tests/foundation/forge-transfer-compatibility.test.mts tests/foundation/forge-transfer-discount.test.mts
           node --import tsx --test --test-concurrency=1 tests/integration/server-forge-transfer.test.mts tests/integration/server-xp-boost-nontrade.test.mts tests/integration/server-forge-transfer-compatibility.test.mts
       - name: Contratos e integrações de caçada, armazém e poções
         run: |
           node --import tsx --test --test-concurrency=1 tests/foundation/loot-automation-contract.test.mts tests/foundation/warehouse-batch-schema.test.mts tests/foundation/potion-purchase-limit.test.mts tests/foundation/original-inventory-client.test.mts tests/foundation/profile-contract.test.mts tests/foundation/reward-sprint.test.mts
           node --import tsx --test --test-concurrency=1 tests/integration/server-loot-automation.test.mts tests/integration/server-original-inventory.test.mts tests/integration/server-social-trade.test.mts tests/integration/server-profile.test.mts
+          node --import tsx --test --test-concurrency=1 tests/integration/server-fruit-item-stacks.test.mts
       - name: Conjuntos e consumidores de atributos e combate
         run: |
-          node --test tests/equipment-sets.test.cjs tests/character-system.test.cjs tests/forge-system.test.cjs
-          node --import tsx --test tests/foundation/equipment-sets-server.test.mts tests/foundation/current-game-catalog.test.mts tests/foundation/original-character-rules.test.mts tests/foundation/world-battle.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts
+          node --test tests/equipment-sets.test.cjs tests/accessory-catalog.test.cjs tests/accessory-sets.test.cjs tests/accessory-battle-compat.test.cjs tests/accessory-fusion.test.cjs tests/character-system.test.cjs tests/forge-system.test.cjs
+          node --import tsx --test tests/foundation/equipment-sets-server.test.mts tests/foundation/accessory-inventory-contract.test.mts tests/foundation/accessory-sets-server.test.mts tests/foundation/current-game-catalog.test.mts tests/foundation/original-character-rules.test.mts tests/foundation/world-battle.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts
           node --import tsx --test --test-concurrency=1 tests/integration/server-original-catalog.test.mts
+          node --import tsx --test --test-concurrency=1 tests/integration/server-accessory-fusion.test.mts
       - name: Indicações, migrações e economia em PostgreSQL
         run: |
           node --import tsx --test --test-concurrency=1 tests/foundation/parallel-migration-history.test.mts tests/foundation/original-contracts.test.mts
@@ -144,7 +146,7 @@ jobs:
           assert(world.navigation('orange').walkable(world.maps.orange.spawn.x,world.maps.orange.spawn.y));
           assert.equal(battle.create('alabasta',{maxHP:200,maxEnergy:90},0,()=>.5).mobs.length,10);
           assert(world.navigation('alabasta').walkable(world.maps.alabasta.spawn.x,world.maps.alabasta.spawn.y));
-          assert.equal(getGameCatalog().items.length, 262);
+          assert.equal(getGameCatalog().items.length, 306);
           assert.equal(getGameCatalog().items[246]?.id, 'visual_completo_luffy');
           assert.equal(getGameCatalog().items[251]?.id, 'visual_completo_coby');
           assert.equal(getGameCatalog().items[252]?.id, 'commander-coin');
@@ -154,7 +156,7 @@ jobs:
           assert.equal(getGameCatalog().slots.length, 13);
           assert(getGameCatalog().slots.includes('visual_completo'));
           assert.equal(getGameCatalog().capacity, 250);
-          assert.equal(getGameCatalog().rulesHash, 'fd54bb777e856052ec7882f99cfd69d46fa770fe8979201871ad6895fb7f6351');
+          assert.equal(getGameCatalog().rulesHash, '95ab12d6b2b23a9255f926b63a054bc4d33defba68135dba4f0e7a7025b4d2a8');
           assert.notEqual(process.getuid(), 0);
           for (const path of ['/app/.env', '/app/.git', '/app/game.js', '/app/node_modules/typescript']) {
             assert.equal(existsSync(path), false, path);

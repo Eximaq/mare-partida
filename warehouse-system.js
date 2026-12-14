@@ -19,9 +19,10 @@
   }
   function transfer(state,direction,selection,{commit,defs}={}){
     const ids=Array.isArray(selection)?selection:[selection];
-    if(!['deposit','withdraw'].includes(direction)||!ids.length||ids.length>(direction==='deposit'?inventoryCapacity:1)||ids.some(id=>typeof id!=='string'||!id)||!Array.isArray(state?.inventory))return fail('invalid_command');
+    if(!['deposit','withdraw'].includes(direction)||!ids.length||ids.length>(direction==='deposit'?inventoryCapacity:capacity)||ids.some(id=>typeof id!=='string'||!id)||!Array.isArray(state?.inventory))return fail('invalid_command');
     if(new Set(ids).size!==ids.length)return fail('warehouse_duplicate_item');
     const current=migrate(state),source=direction==='deposit'?'inventory':'warehouse',target=direction==='deposit'?'warehouse':'inventory';
+    const reserved=new Set(Array.isArray(current.reservedItemIds)?current.reservedItemIds:[]);
     const equipped=Object.values(current.equipment||{}).filter(Boolean);
     const items=[];
     for(const itemId of ids){
@@ -30,12 +31,12 @@
       if(!matches.length)return fail('item_not_found');
       if(matches.length!==1||current[target].some(item=>item?.id===itemId))return fail('warehouse_duplicate_item');
       const item=matches[0];
-      if(item.reserved)return fail('trade_item_reserved');
+      if(item.reserved||reserved.has(itemId))return fail('trade_item_reserved');
       if(item.boundToCharacter&&item.boundToCharacter!==current.characterId)return fail('item_bound');
       items.push(item);
     }
     const batch=root.MareInventoryBatch||(typeof require==='function'?require('./inventory-batch.js'):null);
-    const incoming=[...items,...current[target]],packed=defs&&batch?batch.compact(incoming,defs):incoming;
+    const incoming=[...items,...current[target]],packed=defs&&batch?batch.compact(incoming,defs,reserved):incoming;
     if(packed.length>(target==='warehouse'?capacity:inventoryCapacity))return fail(target==='warehouse'?'warehouse_full':'inventory_full');
     const selected=new Set(ids),next={...current,[source]:current[source].filter(entry=>!selected.has(entry.id)),[target]:packed};
     if(commit){try{if(commit(next)===false)return fail('warehouse_save_failed');}catch{return fail('warehouse_save_failed');}}

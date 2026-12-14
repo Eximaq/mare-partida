@@ -78,6 +78,33 @@
   }
   function migrate(game){return {...game,akumaCompendium:[...new Set((Array.isArray(game?.akumaCompendium)?game.akumaCompendium:[]).filter(id=>typeof id==='string'))],zoanTransformed:!!game?.zoanTransformed&&isZoan(byId(game?.equipment?.akuma_no_mi?.fruitId))};}
   function itemData(item,defs,entries=catalog){return isFruit(item,defs)?byId(item.fruitId||defs?.[item.def]?.fruitId,entries):null;}
+  function equipInventoryFruit(game,itemId,defs,{newId,capacity=250,reserved=new Set()}={}){
+    reserved=new Set([...reserved,...(Array.isArray(game.reservedItemIds)?game.reservedItemIds:[])]);
+    const batch=root.MareInventoryBatch||(typeof require==='function'?require('./inventory-batch.js'):null);
+    const item=game.inventory.find(item=>item.id===itemId),def=defs[item?.def],count=batch?.quantity(item);
+    if(!item||def?.type!=='akuma_no_mi'||!itemData(item,defs)||item.fruitId!==undefined&&item.fruitId!==def.fruitId||item.rank!==undefined&&item.rank!==def.rank||item.quantity!==undefined||!Number.isSafeInteger(count)||count<1||count>batch.stackLimitFor(def))return {ok:false,error:'item_not_equippable'};
+    if(item.reserved||reserved.has(item.id))return {ok:false,error:'trade_item_reserved'};
+    if(item.boundToCharacter&&item.boundToCharacter!==game.characterId)return {ok:false,error:'item_bound'};
+    const previous=game.equipment?.akuma_no_mi;
+    const owned=[...game.inventory,...(game.warehouse||[]),...Object.values(game.equipment||{}).filter(Boolean)];
+    if(owned.filter(entry=>entry.id===itemId).length!==1||count>1&&(typeof newId!=='string'||!newId||owned.some(entry=>entry.id===newId)))return {ok:false,error:'inventory_preview_changed'};
+    const equipped=count>1?{...item,id:newId,qty:1}:item;
+    let inventory=batch.consume(game.inventory,itemId,1);
+    if(previous)inventory.push(previous);
+    inventory=batch.compact(inventory,defs,reserved);
+    if(inventory.length>capacity)return {ok:false,error:'inventory_full'};
+    return {ok:true,item:equipped,state:{...game,inventory,equipment:{...game.equipment,akuma_no_mi:equipped}}};
+  }
+  function unequipInventoryFruit(game,defs,{capacity=250,reserved=new Set()}={}){
+    reserved=new Set([...reserved,...(Array.isArray(game.reservedItemIds)?game.reservedItemIds:[])]);
+    const batch=root.MareInventoryBatch||(typeof require==='function'?require('./inventory-batch.js'):null),item=game.equipment?.akuma_no_mi;
+    if(!item||!itemData(item,defs)||batch.quantity(item)!==1)return {ok:false,error:'equipment_empty'};
+    if(item.reserved||reserved.has(item.id))return {ok:false,error:'trade_item_reserved'};
+    if(game.inventory.some(entry=>entry.id===item.id)||(game.warehouse||[]).some(entry=>entry.id===item.id))return {ok:false,error:'inventory_preview_changed'};
+    const inventory=batch.compact([...game.inventory,item],defs,reserved);
+    if(inventory.length>capacity)return {ok:false,error:'inventory_full'};
+    return {ok:true,item,state:{...game,inventory,equipment:{...game.equipment,akuma_no_mi:null}}};
+  }
   function bonusStats(item,defs,entries=catalog){
     if(!isFruit(item,defs))return {};
     const data=itemData(item,defs,entries);
@@ -121,6 +148,6 @@
   const castCoefficient=id=>id==='akuma_inu_dachshund'?.85:id==='akuma_uma_uma'?.55:1;
   if(typeof module!=='undefined')require('./paramecia-rework-data.js');
   root.MareParameciaReworks?.applyCatalog?.(catalog,supaRules);
-  root.MareAkuma={offenseRules,offensiveStats,castCoefficient,ranks,rankRarities,rarityFor,familyFor,slotsPerRank,AkumaNoMiData,catalog,byId,isZoan,zoanBasicByRank,zoanBasicMultiplier,isFruit,registered,slotsForRank,passiveCount,register,migrate,itemData,bonusStats,applyGear,activeSkill,activeSkills,cooldownKey,supaRules,supaTargets,retaliate};
+  root.MareAkuma={offenseRules,offensiveStats,castCoefficient,ranks,rankRarities,rarityFor,familyFor,slotsPerRank,AkumaNoMiData,catalog,byId,isZoan,zoanBasicByRank,zoanBasicMultiplier,isFruit,registered,slotsForRank,passiveCount,register,migrate,itemData,equipInventoryFruit,unequipInventoryFruit,bonusStats,applyGear,activeSkill,activeSkills,cooldownKey,supaRules,supaTargets,retaliate};
   if(typeof module!=='undefined')module.exports=root.MareAkuma;
 })(globalThis);

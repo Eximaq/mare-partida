@@ -1,0 +1,8 @@
+{
+  "catalogId": 298,
+  "method": "built-in image_gen",
+  "sourcePath": "art-source/accessory-sets/originals/accessory-298.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-72a18a55-e8f5-4b12-bf5d-0f41ef3a634c.png",
+  "prompt": "Create ONE distinct inventory item icon for Kaizoku Idle. Use the supplied existing game icons ONLY as exact art-style references: crisp detailed pixel-art illustration, strong dark contour, compact chunky shapes, metal highlights from upper left, lightly stepped pixel edges, saturated controlled palette, high readability at 128x128. Match the visual family of these approved nautical RPG sprites. Not photorealistic, no smooth 3D render. Center the whole object in a square canvas, approximately 88% occupancy with transparent padding. Draw only this single object on a truly transparent background. No text, letters, numbers, UI card, rarity frame, pedestal, ground shadow, scenery, character, montage, detached particles, or additional objects. The game adds the rarity border separately. Asset 298: Anel do Passo Sem Sombra. A single obsidian-black ring with silver thorn-like shoulders, faceted amethyst center and a small crescent relief integrated into its bezel. Dark metal with pale silver edge highlights; recognizable open ring band, three-quarter view.",
+  "transparentBackground": true
+}

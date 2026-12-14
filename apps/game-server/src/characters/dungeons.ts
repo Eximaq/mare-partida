@@ -4,7 +4,7 @@ import {randomInt,randomUUID} from 'node:crypto';
 import type {PoolClient} from 'pg';
 import {dungeonActions,dungeonStateSchema,type CharacterCommand,type CharacterState,type OriginalInventory,type OriginalItemInstance} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
-import {readOriginalInventory,writeInventory,event} from '../gameplay/inventory.js';
+import {readOriginalInventory,writeInventory,event,reservedInventoryItems} from '../gameplay/inventory.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
 import {legacyXpNeeded} from '../gameplay/character.js';
 import {advanceLevel} from './progression.js';
@@ -110,7 +110,7 @@ export async function mutateDungeon(client:PoolClient,id:string,input:CharacterC
   delete b.partyInstanceId;
   E.changeArea(b,null,now.getTime(),rng);const port=maps().maps.lobby.spawn;Object.assign(w,{mapId:'lobby',area:null,position:{...port},path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()});await storeWorld(client,id,w);await storeBattle(client,id,b);
  }else if(input.action==='dungeon.craft'){
-  result=D.craft(base,{expectedSeq:input.payload.expectedSeq,rank:input.payload.rank,defs:getGameCatalog().items,catalog:require('../../../../akuma-system.js').catalog,random:rng,commit:()=>true,now:now.getTime()});
+  result=D.craft(base,{expectedSeq:input.payload.expectedSeq,rank:input.payload.rank,defs:getGameCatalog().items,catalog:require('../../../../akuma-system.js').catalog,random:rng,commit:()=>true,now:now.getTime(),reserved:await reservedInventoryItems(client,id)});
   if(!result.ok)throw new AuthFault(409,result.code??'dungeon_craft_unavailable');
   await inventoryChange(client,id,input,state,stock,{...stock,inventory:result.state.inventory});
  }else if(input.action==='dungeon.acknowledge'){

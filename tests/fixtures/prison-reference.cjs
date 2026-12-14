@@ -1,17 +1,19 @@
 'use strict';
 // Deterministic diagnostic builds, not a claim about the live player population.
+// The potion/prison release baseline used the first 276 catalog entries. Keep
+// that historical sample stable; pass catalogLimit:Infinity for the expansion.
 const C=require('../../character-system.js'),F=require('../../forge-system.js'),P=require('../../prison-system.js'),E=require('../../world-battle.cjs');
 const itemCatalog=require('../../item-catalog.js');
 const I=itemCatalog.create({forge:F,prison:P,haki:require('../../haki-system.js'),akuma:require('../../akuma-system.js'),hakiProgression:require('../../haki-progression.js')});
 const maps=require('../../world-catalog.cjs').load(),nav=maps.navigation('impel-down'),tiers=Object.keys(F.rarity);
 const random=seed=>()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
-function referenceProfile(classId,level,{rarity='rare',potential=40,plus=3}={}){
+function referenceProfile(classId,level,{rarity='rare',potential=40,plus=3,catalogLimit=276}={}){
  const attributes=C.empty(),budget=C.earned(level),role=C.roles[classId];
  attributes[role.primary]+=Math.floor(budget*.55);attributes[role.secondary]+=Math.floor(budget*.25);attributes.vitality+=budget-C.spent(attributes);
  const equipment={},rng=random(422);
  for(const slot of [...I.inventorySlotsLeft,...I.inventorySlotsRight]){
   if(slot==='akuma_no_mi')continue;
-  const candidates=I.items.map((d,i)=>({d,i})).filter(({d})=>!d.kind&&d.type!=='akuma_no_mi'&&d.slot===slot&&(slot!=='weapon'||d.type===classId)&&tiers.indexOf(d.rarity)<=tiers.indexOf(rarity)&&!d.unavailable).sort((a,b)=>tiers.indexOf(b.d.rarity)-tiers.indexOf(a.d.rarity)||a.i-b.i);
+  const candidates=I.items.slice(0,catalogLimit===Infinity?undefined:catalogLimit).map((d,i)=>({d,i})).filter(({d})=>!d.kind&&d.type!=='akuma_no_mi'&&d.slot===slot&&(slot!=='weapon'||d.type===classId)&&tiers.indexOf(d.rarity)<=tiers.indexOf(rarity)&&!d.unavailable&&d.normalDrop!==false).sort((a,b)=>tiers.indexOf(b.d.rarity)-tiers.indexOf(a.d.rarity)||a.i-b.i);
   const chosen=candidates[0];if(!chosen)continue;
   equipment[slot]=F.generateItem({id:'reference-'+slot,def:chosen.i,level,rarity:chosen.d.rarity,plus},I.items,rng,{potential,source:'diagnostic'});
  }

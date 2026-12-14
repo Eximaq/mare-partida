@@ -1,0 +1,116 @@
+name: Acessórios, Forja e inventário
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '*inventory*'
+      - '*forge*'
+      - '*equipment*'
+      - 'akuma-system.js'
+      - 'game.js'
+      - 'item-art*.js'
+      - 'item-catalog.js'
+      - 'warehouse-system.js'
+      - 'utilities-ui.js'
+      - 'assets/ui/accessory-sets/**'
+      - 'assets/ui/strength-pearls/**'
+      - 'apps/game-server/src/gameplay/inventory.ts'
+      - 'packages/shared/src/schemas/original-inventory.ts'
+      - 'tests/*accessory*'
+      - 'tests/*comparison*'
+      - 'tests/*fruit*'
+      - 'tests/*warehouse*'
+      - 'tests/helpers/inventory-comparison-server.cjs'
+      - 'tests/integration/server-accessory-fusion.test.mts'
+      - 'tests/integration/server-fruit-item-stacks.test.mts'
+      - 'tools/build_item_art_registry.py'
+      - '.github/workflows/accessory-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  accessories-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.6-bookworm
+        env:
+          POSTGRES_USER: mare_test_admin
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mare_test_admin -d postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
+      NODE_PATH: /tmp/mare-accessory-browser/node_modules
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: npm run build && npm run typecheck
+      - name: Catálogo, conjuntos, forja e conservação dos itens
+        run: >-
+          node --test --test-concurrency=1
+          tests/accessory-catalog.test.cjs tests/accessory-sets.test.cjs
+          tests/accessory-battle-compat.test.cjs tests/accessory-fusion.test.cjs
+          tests/equipment-comparison.test.cjs tests/forge-transfer.test.cjs
+          tests/forge-transfer-ui.test.cjs tests/akuma-item-stacks.test.cjs
+          tests/fruit-inventory-client.test.cjs tests/warehouse-withdraw-batch.test.cjs
+          tests/warehouse-withdraw-ui.test.cjs tests/accessory-item-icons.test.cjs
+          tests/strength-pearl-art.test.cjs tests/approved-item-art.test.cjs
+      - name: Contratos e atributos autoritativos
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/foundation/accessory-inventory-contract.test.mts
+          tests/foundation/accessory-sets-server.test.mts
+          tests/foundation/equipment-comparison-territory.test.mts
+          tests/foundation/forge-transfer-discount.test.mts
+          tests/foundation/fruit-stack-contract.test.mts
+          tests/foundation/warehouse-batch-schema.test.mts
+      - name: Persistência, reservas e rollback em PostgreSQL
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/integration/server-accessory-fusion.test.mts
+          tests/integration/server-forge-transfer.test.mts
+          tests/integration/server-forge-transfer-compatibility.test.mts
+          tests/integration/server-fruit-item-stacks.test.mts
+          tests/integration/server-original-inventory.test.mts
+          tests/integration/server-social-trade.test.mts
+          tests/integration/server-market-transactions.test.mts
+          tests/integration/server-original-catalog.test.mts
+      - name: Registro aprovado e pacote estático
+        run: |
+          python3 -m pip install 'Pillow==11.3.0'
+          python3 tools/build_item_art_registry.py
+          git diff --exit-code -- item-art-data.js
+          python3 tools/build_pages.py --static-demo
+          python3 tests/production_pages_test.py
+          python3 tests/loading_catalog_test.py
+      - name: Interações reais em desktop e celular
+        run: |
+          npm install --prefix /tmp/mare-accessory-browser --no-save --package-lock=false playwright@1.63.0
+          /tmp/mare-accessory-browser/node_modules/.bin/playwright install --with-deps chromium
+          MARE_QA_DIR=/tmp/mare-accessory-evidence/comparison node tests/inventory-comparison-browser.cjs
+          MARE_QA_DIR=/tmp/mare-accessory-evidence/transfer node tests/forge-transfer-client-browser.cjs
+          MARE_QA_DIR=/tmp/mare-accessory-evidence/sets node tests/equipment-sets-browser.cjs
+          MARE_QA_DIR=/tmp/mare-accessory-evidence/icons node tests/inventory-item-art-browser.cjs
+          node tests/warehouse-withdraw-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        with:
+          name: accessory-inventory-evidence
+          path: /tmp/mare-accessory-evidence/
+          retention-days: 3
+          if-no-files-found: ignore

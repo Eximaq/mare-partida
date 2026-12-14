@@ -1,0 +1,8 @@
+{
+  "catalogId": 276,
+  "method": "built-in image_gen",
+  "sourcePath": "art-source/accessory-sets/originals/accessory-276.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-64b533cc-f10d-4672-91ae-4dae7c70b5b5.png",
+  "prompt": "Create ONE new inventory item icon for Kaizoku Idle, using the three supplied existing game icons ONLY as exact art-style references. Match their crisp detailed pixel-art illustration, strong dark contour, compact chunky shapes, metal highlights from upper left, lightly stepped pixel edges, saturated but controlled palette, readable at 128x128. This is an inventory object, not a wearable character sprite.\nAsset 276: \"Colar do Salto de Sabaody\" / Sabaody Leap Necklace. A single compact necklace: curved dark-silver chain with a small bright jade-green spherical resin-bubble pendant held inside a warm bronze mount shaped like a mangrove root hook. The pendant silhouette and green luminous center suggest nimbleness. Keep the bubble solid and readable, no exterior particle cloud. Distinct from the blue teardrop in the reference. Front three-quarter view, centered whole object, approximately 88% canvas occupancy, generous transparent padding. Exact same visual family as the attached nautical RPG item sprites. Produce only the object on a truly transparent background. No text, letters, numbers, UI card, rarity frame, pedestal, ground shadow, scene, character, weapon, montage, or extra items. Square composition.",
+  "transparentBackground": true
+}

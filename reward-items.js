@@ -19,7 +19,7 @@
   const equipment=def.kind==='equipment-box';
   if(equipment&&(!Number.isInteger(original.level)||original.level<1||original.level>1000))return fail('Nível do personagem inválido.');
   if(equipment&&original.inventory.length+quantity-Number(available===quantity)>capacity)return fail('Libere espaço na mochila para receber os equipamentos.');
-  const pool=equipment?defs.map((d,index)=>({d,index})).filter(({d})=>def.equipmentRarities.includes(d.rarity)&&!d.kind&&d.slot&&d.type!=='akuma_no_mi'&&!d.unavailable):[];
+  const pool=equipment?defs.map((d,index)=>({d,index})).filter(({d})=>def.equipmentRarities.includes(d.rarity)&&!d.kind&&d.slot&&d.type!=='akuma_no_mi'&&!d.unavailable&&d.normalDrop!==false):[];
   if(equipment&&!pool.length)return fail('Equipamentos indisponíveis.');
   if(!equipment&&(!Number.isSafeInteger(def.berryMin)||!Number.isSafeInteger(def.berryMax)||def.berryMin<1||def.berryMax<def.berryMin))return fail('Caixa indisponível.');
   try{

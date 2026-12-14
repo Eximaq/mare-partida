@@ -40,7 +40,11 @@ test("server and original browser rules expose preserved original definitions an
   );
   assert.equal(server.items[187]?.id,"visual_completo_zoro");
   assert.equal(server.items[187]?.requiredClass,"sword");
-  assert.equal(server.items.length, 276);
+  assert.equal(server.items.length, 306);
+  const beforeAccessories={items:c.items.slice(0,276),slots:server.slots,capacity:250,healerWeaponIndex:c.healerWeaponIndex};
+  assert.equal(createHash('sha256').update(JSON.stringify(beforeAccessories)).digest('hex'),
+    'cc9e9eb8ded7b824ee978244efacc3534e90c954d160692acfe069b5b1e58347',
+    'all 276 pre-accessory definitions retain their saved identities and balance');
   assert.equal(server.items[246]?.id,"visual_completo_luffy");
   assert.equal(server.items[247]?.id,"kairoseki-xp-boost");
   assert.equal(server.items[248]?.id,"kairoseki-drop-boost");

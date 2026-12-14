@@ -108,6 +108,10 @@ test('XP migration returns legacy listings, refunds both currencies, releases tr
  const previous=await mkdtemp(join(tmpdir(),'kaizoku-xp-before-'));
  try{
   for(const name of await readdir(migrations))if(name.endsWith('.sql')&&name<policyMigration)await copyFile(join(migrations,name),join(previous,name));
+  // The current online reader needs daily prison columns; keep the XP policy
+  // itself unapplied until the legacy escrow has been seeded below.
+  const prisonReaderMigration='0136_prison_daily_reference.sql';
+  await copyFile(join(migrations,prisonReaderMigration),join(previous,prisonReaderMigration));
   await authDatabase(async f=>{
    const {service,pool}=f;
    const a=await actor(service,pool),b=await actor(service,pool);

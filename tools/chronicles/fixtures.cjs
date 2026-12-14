@@ -83,7 +83,7 @@ function equipmentFor(classId,level,profile,gearSeed,fruitId){
         if(promoted!==null){def=promoted;rarity='legendary';family='basic';source='fusion';}
       }
     }else{
-      def=items.map((d,i)=>({...d,i})).filter(d=>d.slot===slot&&!d.kind).sort((a,b)=>Object.keys(F.rarity).indexOf(b.rarity)-Object.keys(F.rarity).indexOf(a.rarity)||score(b)-score(a)||a.i-b.i)[0].i;
+      def=items.map((d,i)=>({...d,i})).filter(d=>d.slot===slot&&!d.kind&&!d.unavailable&&d.normalDrop!==false).sort((a,b)=>Object.keys(F.rarity).indexOf(b.rarity)-Object.keys(F.rarity).indexOf(a.rarity)||score(b)-score(a)||a.i-b.i)[0].i;
     }
     rarity??=items[def].rarity;
     let item=F.generateItem({id:`chronicles-${slot}`,def,level:equipmentLevel,rarity,plus:0,locked:false,obtainedAt:0,extras:[]},items,base.rng(`${gearSeed}:${classId}:${slot}`),{potential:options.potential,family,nativeRarity:family==='basic'?'common':items[def].rarity,source});

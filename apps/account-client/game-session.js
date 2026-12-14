@@ -270,7 +270,7 @@
     if(action==='referral.claim')return keys==='milestone'&&[5,10,20].includes(p.milestone);
     if(action==='kairoseki.buy')return keys==='product'&&['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction','reset-talents','reset-attributes'].includes(p.product);
     if(['items.open-box','items.use-xp-boost','items.use-drop-boost'].includes(action))return (keys==='itemId'||keys==='itemId,quantity'&&Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=250)&&instanceId(p.itemId);
-    if(action==='items.store'&&keys==='itemIds')return Array.isArray(p.itemIds)&&p.itemIds.length>0&&p.itemIds.length<=250&&new Set(p.itemIds).size===p.itemIds.length&&p.itemIds.every(instanceId);
+    if(['items.store','items.withdraw'].includes(action)&&keys==='itemIds')return Array.isArray(p.itemIds)&&p.itemIds.length>0&&p.itemIds.length<=(action==='items.store'?250:300)&&new Set(p.itemIds).size===p.itemIds.length&&p.itemIds.every(instanceId);
  if(['items.equip','items.sell','items.store','items.withdraw'].includes(action))return keys==='itemId'&&instanceId(p.itemId);
     if(action==='items.lock')return keys==='itemId,locked'&&instanceId(p.itemId)&&typeof p.locked==='boolean';
     if(action==='items.unequip')return keys==='slot'&&originalSlots.includes(p.slot);

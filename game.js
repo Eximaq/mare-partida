@@ -1444,11 +1444,16 @@
     g.equipment.weapon = newItem(itemDefs[initialWeapon]); g.equipment.coat = newItem(itemDefs[6]); g.inventory.push(newItem(itemDefs[8])); g.hp=getDerived(g).maxHP;g.energy=getDerived(g).maxEnergy;
     return MareBossDungeons.migrate(MareHierarchy.migrate(MareAkuma.migrate(MareHaki.migrate(MareTalents.migrate(MarePrison.migrate(MareHunt.migrate(g)))))));
   }
-  function getDerived(g=game,runtime=g===game?session?.talents:null) {
+  function getDerived(g=game,runtime=g===game?session?.talents:null,projection={}) {
     if(!g)return{maxHP:100,maxEnergy:80,attack:0,defense:0,crit:0,speed:1,range:50,power:0};
     const gear=MareAkuma.applyGear(MareForge.aggregate(g.equipment,itemDefs,g.level),g.equipment?.akuma_no_mi,itemDefs);
+    if(Object.hasOwn(projection,'equipmentSetBonuses'))gear.setBonuses=projection.equipmentSetBonuses;
     gear.akumaRegistered=MareAkuma.passiveCount(g);
-    const stats=MareHaki.stats(MareTalents.applyStats(MareCharacters.derive(g,classes[g.classId],factions[g.factionId]||factions.pirate,gear,{crewVitality:ONLINE_GAME?.data?.online.combatPreview?.crewVitality||0}),g,runtime),g,runtime&&g===game?session?.haki:null);
+    const preview=ONLINE_GAME?.data?.online.combatPreview,territory=preview?.territory||{};
+    const baseStats=MareCharacters.derive(g,classes[g.classId],factions[g.factionId]||factions.pirate,gear,{crewVitality:preview?.crewVitality||0});
+    for(const key of ['attack','physical','elemental'])baseStats[key]*=1+(territory.attack??0);
+    baseStats.defense*=1+(territory.defense??0);baseStats.maxHP*=1+(territory.hp??0);baseStats.maxEnergy*=1+(territory.energy??0);
+    const stats=MareHaki.stats(MareTalents.applyStats(baseStats,g,runtime),g,runtime&&g===game?session?.haki:null);
     Object.assign(stats,MareAkumaPassives.apply(stats,MareAkuma.itemData(g.equipment?.akuma_no_mi,itemDefs)?.id,{magic:!!MareCharacters.roles[g.classId].magic,healer:g.classId==='healer'}));
     if(g.zoanTransformed&&MareAkuma.isZoan(MareAkuma.itemData(g.equipment?.akuma_no_mi,itemDefs))){stats.range=[MareUshi.rules.id,MareWolf.rules.id,MareRyu.rules.id].includes(g.equipment.akuma_no_mi.fruitId)?96:65;stats.attack=stats.physical;if(g.equipment.akuma_no_mi.fruitId==='akuma_tori_albatroz'&&Date.now()<(g.zoanAltitudeUntil||0)){stats.moveSpeed*=1.30;stats.huntSpeed*=1.30;}}
     stats.magicDefense=stats.magicDefense??stats.defense;
@@ -1641,7 +1646,7 @@
   async function formDungeonAkuma(seq,rank){if(ONLINE_GAME){if(await onlineItemCommand('dungeon.craft',{expectedSeq:seq,rank}))openPanel('akuma-reveal');return;}
     const r=MareBossDungeons.craft(game,{expectedSeq:seq,rank,defs:itemDefs,catalog:MareAkuma.catalog,chosenId:dungeonCraftDraft?.seq===seq&&dungeonCraftDraft.rank===rank?dungeonCraftDraft.fruitId:null,commit:persistDungeonState});
     if(!r.ok){if(r.chosenId)dungeonCraftDraft={seq,rank,fruitId:r.chosenId};toast(r.message,'danger');return false;}
-    dungeonCraftDraft=null;game=r.state;selectedItem=r.item.id;openPanel('akuma-reveal');updateUI();
+    dungeonCraftDraft=null;game=r.state;selectedItem=r.inventoryItemId||r.item.id;openPanel('akuma-reveal');updateUI();
   }
   function renderBossDungeons(body){
     if(dungeonRun?.unsaved)persistBossVictory();
@@ -3039,8 +3044,8 @@
     syncOnlinePvpSelection();
     void flushOnlinePvpMovement();
     if(!game||!session||!ONLINE_GAME.data)return;
-    const c=ONLINE_GAME.data.online.combat;
-    if(onlineProjectionSnapshot!==ONLINE_GAME.data){
+    const c=ONLINE_GAME.data.online.combat,projectionChanged=onlineProjectionSnapshot!==ONLINE_GAME.data;
+    if(projectionChanged){
       const previousHp=game.hp,previousAppearance=MareCharacterAppearance.read(game),previousFruit=MareAkuma.itemData(game.equipment.akuma_no_mi,itemDefs)?.id;
       game=MareOnlineGameUI.project(game,ONLINE_GAME.data,onlineProjectionSnapshot);applyOnlineEquipment();notifyCompletedMissions();
       if(JSON.stringify(previousAppearance)!==JSON.stringify(MareCharacterAppearance.read(game)))beginAppearanceWarm();
@@ -3068,7 +3073,15 @@
     if(ONLINE_GAME.data.online.originalInventory&&['inventory','utilities','warehouse','forge','shop','character','contracts','prison','dungeons','akuma-reveal','haki','compendium'].includes(currentPanel)){
       const inventoryStamp=currentInventoryStamp();
       if(onlineInventoryStamp!==inventoryStamp){onlineInventoryStamp=inventoryStamp;renderPanel();}
-      else if(currentPanel==='inventory')syncInventoryActions();
+      else if(currentPanel==='inventory'){
+        syncInventoryActions();
+        if(projectionChanged){
+          const selected=invSelected(),previous=inventoryComparisonData.cache?.data;
+          // Territory, crew and builds can change while the bag stays identical.
+          // The permanent-input cache keeps combat ticks from rerunning projections.
+          if(selected?.kind==='gear'&&inventoryComparisonData(selected.item)!==previous)refreshInventoryComparison();
+        }
+      }
     }else{
       onlineInventoryStamp=inventoryProjection=inventoryViewPanel=inventoryViewKey=null;
     }
@@ -3578,7 +3591,7 @@
     const result=MareWarehouse.transfer(game,direction,itemId,{defs:itemDefs,commit:next=>localStorage.setItem(STORAGE_KEY,JSON.stringify(next))});
     if(!result.ok){toast(result.message,'danger');return false;}
     game=result.state;for(const item of result.items)inventorySelection.ids.delete(item.id);updateUI();renderPanel();
-    toast(direction==='deposit'?(result.items.length===1?'Item guardado no armazém.':result.items.length+' itens guardados no armazém.'):'Item retirado para o inventário.','good');return true;
+    toast(direction==='deposit'?(result.items.length===1?'Item guardado no armazém.':result.items.length+' itens guardados no armazém.'):(result.items.length===1?'Item retirado para o inventário.':result.items.length+' itens retirados para o inventário.'),'good');return true;
   }
   function getInventoryItem(id){return game.inventory.find(i=>i.id===id)||Object.values(game.equipment).find(i=>i?.id===id)||null;}
   function hasEquipped(item){return Object.values(game.equipment).some(i=>i?.id===item?.id);}
@@ -3587,7 +3600,31 @@
     try{localStorage.setItem(STORAGE_KEY,JSON.stringify(result.state));}catch{toast('Não foi possível salvar. Seu visual foi preservado.','danger');return false;}
     game=result.state;primePlayerWorldVisual();renderPanel();renderPortrait();updateUI();return true;
   }
-  async function equipItem(id){let i=game.inventory.find(i=>i.id===id);if(!i)return;if(!MareForge.meetsLevelRequirement(i,itemDefs,game.level)){toast('Requer nível '+MareForge.requiredLevel(i,itemDefs)+'.','danger');return;}if(ONLINE_GAME)return onlineItemCommand('items.equip',{itemId:id});if(MareVisualCompleto.isVisual(i,itemDefs))return commitVisual(MareVisualCompleto.equip(game,id,itemDefs));if(!MareBossDungeons.owner(i,game)){toast('Item vinculado a outro personagem.','danger');return;}const fruit=MareAkuma.isFruit(i,itemDefs);if(!fruit&&!MareForge.isGear(i,itemDefs))return;let def=itemBase(i),slot=fruit?'akuma_no_mi':def.slot;if(fruit&&!MareAkuma.itemData(i,itemDefs))return;if(fruit&&akumaBackend){try{await akumaRequest('equip',{fruit_id:i.fruitId});}catch(error){toast(error.message,'danger');return;}}if(slot==='weapon'&&def.type!==game.classId){toast('Essa arma não pertence ao seu estilo de combate.','danger');return;}let d=getDerived(),hpFraction=game.hp/d.maxHP;let previous=game.equipment[slot];game.inventory=game.inventory.filter(it=>it.id!==id);game.equipment[slot]=i;if(slot==='akuma_no_mi'){clearJiki();clearHoya();clearRankB();clearExpansion();cancelNekoAction();clearUshiState();clearWolfState();clearRyuState();game.zoanTransformed=['akuma_neko_leopard',MareUshi.rules.id,MareWolf.rules.id,MareRankCExpansion.rules.bison.id,MareRyu.rules.id].includes(i?.fruitId);session.zoanDash=null;}if(previous)game.inventory.push(previous);game.hp=Math.round(getDerived().maxHP*hpFraction);selectedItem=i.id;forgeUI.itemId=i.id;forgeOutcome=null;syncFruitVfx();recordEquipmentChange(d,slot,def.name+' equipado');toast(def.name+' equipado.','good');saveGame();renderPanel();updateUI();}
+  async function equipItem(id){
+    let i=game.inventory.find(i=>i.id===id);if(!i)return;
+    if(!MareForge.meetsLevelRequirement(i,itemDefs,game.level)){toast('Requer nível '+MareForge.requiredLevel(i,itemDefs)+'.','danger');return;}
+    if(ONLINE_GAME)return onlineItemCommand('items.equip',{itemId:id});
+    if(MareVisualCompleto.isVisual(i,itemDefs))return commitVisual(MareVisualCompleto.equip(game,id,itemDefs));
+    if(!MareBossDungeons.owner(i,game)){toast('Item vinculado a outro personagem.','danger');return;}
+    const fruit=MareAkuma.isFruit(i,itemDefs);if(!fruit&&!MareForge.isGear(i,itemDefs))return;
+    const def=itemBase(i),slot=fruit?'akuma_no_mi':def.slot;
+    if(fruit&&(!MareAkuma.itemData(i,itemDefs)||suppressSave||!saveWriter.owner))return;
+    const options=fruit?{newId:'fruit:'+crypto.randomUUID(),capacity:BAG_CAPACITY}:null;
+    let fruitMove=fruit?MareAkuma.equipInventoryFruit(game,id,itemDefs,options):null;
+    if(fruitMove&&!fruitMove.ok){toast(fruitMove.error==='inventory_full'?'Libere espaço na mochila para devolver a fruta equipada.':'Não foi possível equipar. Confira a seleção e os itens em troca.','danger');return;}
+    if(fruit&&akumaBackend){const owner=game.characterId;try{await akumaRequest('equip',{fruit_id:i.fruitId});}catch(error){toast(error.message,'danger');return;}if(game.characterId!==owner)return;fruitMove=MareAkuma.equipInventoryFruit(game,id,itemDefs,options);if(!fruitMove.ok)return;}
+    if(slot==='weapon'&&def.type!==game.classId){toast('Essa arma não pertence ao seu estilo de combate.','danger');return;}
+    const d=getDerived(),hpFraction=game.hp/d.maxHP;
+    if(fruit){
+      const next=fruitMove.state;delete next.bisonHPScale;next.zoanTransformed=['akuma_neko_leopard',MareUshi.rules.id,MareWolf.rules.id,MareRankCExpansion.rules.bison.id,MareRyu.rules.id].includes(fruitMove.item.fruitId);
+      next.hp=Math.round(getDerived(next,session?.talents).maxHP*hpFraction);
+      const previous=game;game=next;let saved=false;try{saved=saveGame()===true;}catch{}if(!saved){game=previous;toast('Não foi possível salvar. Suas frutas foram preservadas.','danger');return;}
+      i=fruitMove.item;clearJiki();clearHoya();clearRankB();clearExpansion();cancelNekoAction();clearUshiState();clearWolfState();clearRyuState();session.zoanDash=null;
+    }else{
+      const previous=game.equipment[slot];game.inventory=game.inventory.filter(it=>it.id!==id);game.equipment[slot]=i;if(previous)game.inventory.push(previous);game.hp=Math.round(getDerived().maxHP*hpFraction);
+    }
+    selectedItem=i.id;forgeUI.itemId=i.id;forgeOutcome=null;syncFruitVfx();recordEquipmentChange(d,slot,def.name+' equipado');toast(def.name+' equipado.','good');if(!fruit)saveGame();renderPanel();updateUI();
+  }
   let equipping=null;
   function syncEquipButton(){
     if(equipping===null)return;
@@ -3607,7 +3644,22 @@
       }
     }
   }
-  async function unequip(slot){if(ONLINE_GAME)return onlineItemCommand('items.unequip',{slot});if(slot===MareVisualCompleto.slot)return commitVisual(MareVisualCompleto.unequip(game,itemDefs));let item=game.equipment[slot];if(!item||game.inventory.length>=BAG_CAPACITY)return;if(slot==='akuma_no_mi'&&akumaBackend){try{await akumaRequest('equip',{fruit_id:null});}catch(error){toast(error.message,'danger');return;}}let d=getDerived(),hpFraction=game.hp/d.maxHP;if(slot==='akuma_no_mi'){clearJiki();clearHoya();clearRankB();clearExpansion();}game.equipment[slot]=null;if(slot==='akuma_no_mi'){cancelNekoAction();clearUshiState();clearWolfState();clearRyuState();game.zoanTransformed=false;session.zoanDash=null;}game.inventory.unshift(item);game.hp=Math.round(getDerived().maxHP*hpFraction);selectedItem=item.id;if(slot==='akuma_no_mi')syncFruitVfx();recordEquipmentChange(d,slot,itemBase(item).name+' retirado');saveGame();renderPanel();updateUI();}
+  async function unequip(slot){
+    if(ONLINE_GAME)return onlineItemCommand('items.unequip',{slot});
+    if(slot===MareVisualCompleto.slot)return commitVisual(MareVisualCompleto.unequip(game,itemDefs));
+    const item=game.equipment[slot],fruit=slot==='akuma_no_mi';if(!item||!fruit&&game.inventory.length>=BAG_CAPACITY)return;
+    if(fruit&&(suppressSave||!saveWriter.owner))return;
+    let fruitMove=fruit?MareAkuma.unequipInventoryFruit(game,itemDefs,{capacity:BAG_CAPACITY}):null;
+    if(fruitMove&&!fruitMove.ok){toast(fruitMove.error==='inventory_full'?'Libere espaço na mochila para retirar a fruta.':'Não foi possível retirar esta fruta. Atualize sua seleção.','danger');return;}
+    if(fruit&&akumaBackend){const owner=game.characterId;try{await akumaRequest('equip',{fruit_id:null});}catch(error){toast(error.message,'danger');return;}if(game.characterId!==owner)return;fruitMove=MareAkuma.unequipInventoryFruit(game,itemDefs,{capacity:BAG_CAPACITY});if(!fruitMove.ok)return;}
+    const d=getDerived(),hpFraction=game.hp/d.maxHP;
+    if(fruit){
+      const next=fruitMove.state;delete next.bisonHPScale;next.zoanTransformed=false;next.hp=Math.round(getDerived(next,session?.talents).maxHP*hpFraction);
+      const previous=game;game=next;let saved=false;try{saved=saveGame()===true;}catch{}if(!saved){game=previous;toast('Não foi possível salvar. Suas frutas foram preservadas.','danger');return;}
+      clearJiki();clearHoya();clearRankB();clearExpansion();cancelNekoAction();clearUshiState();clearWolfState();clearRyuState();session.zoanDash=null;
+    }else{game.equipment[slot]=null;game.inventory.unshift(item);game.hp=Math.round(getDerived().maxHP*hpFraction);}
+    selectedItem=game.inventory.some(entry=>entry.id===item.id)?item.id:null;if(fruit)syncFruitVfx();recordEquipmentChange(d,slot,itemBase(item).name+' retirado');if(!fruit)saveGame();renderPanel();updateUI();
+  }
   function sellItem(id){if(ONLINE_GAME)return onlineItemCommand('items.sell',{itemId:id});const item=game.inventory.find(i=>i.id===id);if(!item||suppressSave||!saveWriter.owner||['visual-completo','pearl-box','sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(itemBase(item).kind)||!!MareInventoryBatch.reason(item,itemDefs,game.equipment))return;if(item.locked){toast('Destrave o item antes de vender.','danger');return;}const price=MareInventoryBatch.price(item)*MareInventoryBatch.quantity(item),next=observeAchievements({...game,inventory:game.inventory.filter(i=>i.id!==id),gold:game.gold+price,stats:{...game.stats,goldEarned:game.stats.goldEarned+price}});try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));}catch{toast('Não foi possível salvar. O item e os Berry foram preservados.','danger');return;}game=next;selectedItem=null;rewardNotice({gold:price,eventId:'sale:'+game.characterId+':'+id});renderPanel();updateUI();}
   function forgeCost(item){return MareForge.upgradeCost(item);}
   function forgeItem(slot){runForgeOperation({type:'upgrade',itemId:forgeTarget()?.id,expectedSeq:game.forgeSeq});}
@@ -4304,7 +4356,14 @@
       if(currentPanel!=='inventory'||inventoryUI.tab==='visual'||$('panelOverlay').classList.contains('hidden')){inventoryGridObserver?.disconnect();return;}
       if(inventoryUI.pageSize===inventoryGridLayout().pageSize)return;
       const active=document.activeElement,id=active?.id,start=active?.selectionStart,end=active?.selectionEnd;
+      const comparison=$('invPowerComparison'),openSources=[...(comparison?.querySelectorAll('details[open]')||[])].map(details=>details.dataset.comparisonSource||'all');
+      const focusedSource=active?.tagName==='SUMMARY'&&comparison?.contains(active)?active.parentElement.dataset.comparisonSource||'all':null;
+      const detailScroll=$('inventory-detail')?.querySelector('.op-detail-content')?.scrollTop;
       renderPanel();
+      // Expanding a source can resize the grid. Keep that disclosure open when
+      // the new page size rebuilds the inventory, including its keyboard focus.
+      for(const details of $('invPowerComparison')?.querySelectorAll('details')||[]){const key=details.dataset.comparisonSource||'all';if(openSources.includes(key))details.open=true;if(focusedSource===key)details.querySelector('summary')?.focus({preventScroll:true});}
+      const detail=$('inventory-detail')?.querySelector('.op-detail-content');if(detail&&Number.isFinite(detailScroll))detail.scrollTop=detailScroll;
       // Resizing must not interrupt typing in the inventory search field.
       const restored=id&&document.getElementById(id);
       if(restored){restored.focus({preventScroll:true});if(typeof start==='number')restored.setSelectionRange(start,end);}
@@ -4336,9 +4395,12 @@
   function inventoryComparisonData(item){
     if(!item||!MareForge.isGear(item,itemDefs))return null;
     const def=itemBase(item),equipped=hasEquipped(item),compatible=isWeaponCompatible(item),reference=game.equipment[def.slot];
-    // Evaluate permanent power with the shared game calculation and identical runtime inputs.
-    const before=getDerived(game,null),after=equipped||!compatible?null:getDerived({...game,equipment:{...game.equipment,[def.slot]:item}},null);
-    return {...MareUI.inventoryPowerState({equipped:equipped&&compatible,compatible,hasReference:!!reference,beforePower:before.power,afterPower:after?.power}),slot:def.slot,reference:reference?.id||null,deltas:after?[['attack','Ataque'],['defense','Defesa'],['maxHP','Vida']].map(([k,name])=>({name,value:after[k]-before[k]})).filter(r=>r.value!==0):[]};
+    const key=MareEquipmentComparison.cacheKey(game,item,{crewVitality:ONLINE_GAME?.data?.online.combatPreview?.crewVitality||0,territory:ONLINE_GAME?.data?.online.combatPreview?.territory});
+    if(inventoryComparisonData.cache?.key===key)return inventoryComparisonData.cache.data;
+    const breakdown=compatible?MareEquipmentComparison.analyze({state:game,item,defs:itemDefs,derive:(state,options)=>getDerived(state,null,options)}):null;
+    const before=breakdown?.before,after=breakdown?.after;
+    const data={...MareUI.inventoryPowerState({equipped:equipped&&compatible,compatible,hasReference:!!reference,beforePower:before?.power,afterPower:after?.power}),slot:def.slot,reference:reference?.id||null,breakdown,deltas:after?[['attack','Ataque'],['defense','Defesa'],['maxHP','Vida']].map(([k,name])=>({name,value:after[k]-before[k]})).filter(r=>r.value!==0):[]};
+    inventoryComparisonData.cache={key,data};return data;
   }
   function refreshInventoryComparison(){
     refreshInventorySets();
@@ -4347,7 +4409,10 @@
     const signature=JSON.stringify(data);if(node.dataset.signature===signature)return;
     const states={better:['MAIOR PODER QUE O EQUIPADO','up','Diferença de poder: +'+fmt(data.delta)],worse:['MENOR PODER QUE O EQUIPADO','down','Diferença de poder: '+fmt(data.delta)],equal:['MESMO PODER QUE O EQUIPADO','equal','Nenhuma alteração de poder.'],empty:['SLOT LIVRE','equipment','Sem item equipado neste slot.'],equipped:['EQUIPAMENTO EM USO','equipment','Este item já está equipado.'],incompatible:['ITEM INCOMPATÍVEL','lock','Requisitos de equipamento não atendidos.'],unavailable:['COMPARAÇÃO INDISPONÍVEL','equal','Aguarde as informações do equipamento.']};
     const [title,icon,detail]=states[data.state];node.dataset.state=data.state;node.dataset.signature=signature;
-    node.innerHTML='<div class="op-comparison-plate">'+inventoryIcon(icon)+'<div><strong>'+title+'</strong><small>'+detail+'</small></div></div>'+(data.delta!==null&&data.deltas.length?'<div class="op-comparison-deltas">'+data.deltas.map(r=>'<span>'+r.name+' <b>'+(Number.isFinite(r.value)?(r.value>0?'+':'')+fmt(r.value):'—')+'</b></span>').join('')+'</div>':'');
+    const openSources=[...node.querySelectorAll('details[open]')].map(details=>details.dataset.comparisonSource||'all');
+    const focused=document.activeElement?.tagName==='SUMMARY'&&node.contains(document.activeElement)?document.activeElement.parentElement.dataset.comparisonSource||'all':null;
+    node.innerHTML='<div class="op-comparison-plate" role="status" aria-live="polite">'+inventoryIcon(icon)+'<div><strong>'+title+'</strong><small>'+detail+'</small></div></div>'+(data.delta!==null&&data.deltas.length?'<div class="op-comparison-deltas">'+data.deltas.map(r=>'<span>'+r.name+' <b>'+(Number.isFinite(r.value)?(r.value>0?'+':'')+fmt(r.value):'—')+'</b></span>').join('')+'</div>':'')+MareEquipmentComparison.render(data.breakdown);
+    for(const details of node.querySelectorAll('details')){const id=details.dataset.comparisonSource||'all';if(openSources.includes(id))details.open=true;if(focused===id)details.querySelector('summary')?.focus({preventScroll:true});}
   }
 
   function refreshInventorySets(){
@@ -4481,7 +4546,7 @@
     if(MareForge.isPearl(sel.item,itemDefs))return pearlInventoryDetail(sel.item);
     const item=sel.item,def=itemBase(item),a=itemStats(item),eq=hasEquipped(item),price=sellPrice(item),compatible=isWeaponCompatible(item);
     const category = ({weapon:'Arma',head:'Armadura',necklace:'Acessório',coat:'Armadura',legs:'Armadura',boots:'Armadura',cloak:'Visual',gloves:'Armadura',ring:'Acessório',belt:'Acessório',charm:'Acessório'})[def.slot]||'Item';
-    const comparison='<section id="invPowerComparison" class="op-comparison" role="status" aria-live="polite" aria-atomic="true"></section>';
+    const comparison='<section id="invPowerComparison" class="op-comparison" aria-label="Comparação do equipamento"></section>';
     const information=`<details class="op-secondary-details"><summary>Pérolas, refino e origem</summary><div class="op-secondary-content">${MareTooltips.pearlsHTML(item)}${forgeItemDetails(item)}<div class="op-origin-row"><div><span>Valor de venda</span><b>${fmt(price)} Berry</b></div><div><span>Origem</span><b>${escapeHTML(item.origin||'Espólio de aventura')}</b></div></div></div></details>`;
     const setDetails=window.MareEquipmentSetsUI?.itemHTML(item,MareForge.equipmentForLevel(game.equipment,itemDefs,game.level),itemDefs)||'';
     return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${itemRarity(item)}">${itemIcon(item.def,def.name)}</div><div><h3>${escapeHTML(MareForge.gearName(item,itemDefs))}</h3><small>${rarityNames[itemRarity(item)]} · ${category}${item.generation?.family==='basic'?' · Básico':''} · <span class="op-quantity">Quantidade: 1</span></small></div></div>${MareTooltips.potentialHTML({...item,gear:true})}<div class="op-detail-box">${inventoryItemStatRows(item)}</div>${setDetails}${comparison}${inventoryGearActions(item)}${information}</div>`;
@@ -4936,7 +5001,7 @@
   function renderWarehouse(body){
     const available=!ONLINE_GAME||Array.isArray(ONLINE_GAME.data?.online.originalInventory?.warehouse);
     const canTransfer=!ONLINE_GAME||Boolean(ONLINE_GAME.available&&ONLINE_GAME.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending);
-    MareUtilitiesUI.renderWarehouse(body,{game,ui:warehouseUI,icon:itemIcon,name:item=>MareForge.gearName(item,itemDefs),rarity:itemRarity,inventoryCapacity:BAG_CAPACITY,warehouseCapacity:MareWarehouse.capacity,available,canTransfer,busy:warehouseTransferBusy,transferNotice:ONLINE_GAME&&!ONLINE_GAME.controlled?'Assuma o controle do personagem para movimentar seus itens.':'Aguarde a sincronização para movimentar seus itens.',
+    MareUtilitiesUI.renderWarehouse(body,{game,ui:warehouseUI,defs:itemDefs,icon:itemIcon,name:item=>MareForge.gearName(item,itemDefs),rarity:itemRarity,inventoryCapacity:BAG_CAPACITY,warehouseCapacity:MareWarehouse.capacity,available,canTransfer,busy:warehouseTransferBusy,transferNotice:ONLINE_GAME&&!ONLINE_GAME.controlled?'Assuma o controle do personagem para movimentar seus itens.':'Aguarde a sincronização para movimentar seus itens.',
       onTransfer:async(direction,id)=>{try{await transferWarehouseItem(direction,id);}finally{if(currentPanel==='warehouse')renderPanel();}}
     });
   }

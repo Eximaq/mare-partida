@@ -1,0 +1,8 @@
+{
+  "catalogId": 279,
+  "method": "built-in image_gen",
+  "sourcePath": "art-source/accessory-sets/originals/accessory-279.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-322399cb-8e9b-4307-a63c-eb3efa1ef370.png",
+  "prompt": "Create ONE distinct inventory item icon for Kaizoku Idle. Use the supplied existing game icons ONLY as exact art-style references: crisp detailed pixel-art illustration, strong dark contour, compact chunky shapes, metal highlights from upper left, lightly stepped pixel edges, saturated controlled palette, high readability at 128x128. Match the visual family of these approved nautical RPG sprites. Not photorealistic, no smooth 3D render. Center the whole object in a square canvas, approximately 88% occupancy with transparent padding. Draw only this single object on a truly transparent background. No text, letters, numbers, UI card, rarity frame, pedestal, ground shadow, scenery, character, montage, detached particles, or additional objects. The game adds the rarity border separately. Asset 279: Colar do Gladiador de Dressrosa. A single compact thick bronze chain necklace holding a small round worn gladiator shield pendant, with a raised central ruby-red oval stud and two restrained laurel notches. Strong squat silhouette. Bronze, red leather and warm gold palette.",
+  "transparentBackground": true
+}
