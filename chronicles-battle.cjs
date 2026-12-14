@@ -65,8 +65,20 @@ function controlled(boss,now){
   const sec=now/1000;
   return boss.bisonStunUntil>sec||boss.ryuStunUntil>sec||globalThis.MareRankB?.stunned(boss,sec)||Fruit.R.stunned(boss,sec)||Fruit.R.attackBlocked(boss,sec)||Fruit.R.dragged(boss,sec)||boss.empRemaining>0||boss.talentControl?.remaining>0;
 }
+function upgradeGuardianProfile(boss){
+  if(boss.profile.balanceVersion===2)return;
+  const profile=R.combatProfile(boss.guardianId,boss.profile.partySize);
+  // Preserve HP, identity, positions, casts, timers and contribution receipts.
+  // Saved encounters receive the same damage rules as newly created rooms.
+  for(const key of ['balanceVersion','attack','magicAttack','damageLimit','basicDamageLimit','pressureAfterMs','pressureWarningMs','pressureMultiplier']){
+    boss[key]=profile[key];boss.profile[key]=profile[key];
+  }
+  boss.tuning={...profile.tuning};boss.profile.tuning={...profile.tuning};
+  if(boss.chroniclesPressure)boss.chroniclesPressure.multiplier=profile.pressureMultiplier;
+}
 function advanceGuardian(boss,actors,{nav,now,dt}){
   const hits=[];if(!boss.alive||boss.hp<=0)return hits;
+  upgradeGuardianProfile(boss);
   const state=boss.chronicles,active=eligibleActors(actors,boss);
   // A fixed encounter phase rewards finishing together. Its clock advances
   // only during active simulation; no character level or equipped HP enters it.
@@ -170,6 +182,7 @@ function step(room,actors,{nav,now,dt,rng}){
   const active=actors.filter(a=>a.connected===true&&a.b?.chroniclesInstanceId===room.id);
   if(active.length>R.policy.maxPlayers||new Set(active.map(a=>a.id)).size!==active.length)throw Error('chronicles_roster_invalid');
   const boss=room.mobs[0],results=new Map(active.map(a=>[a.id,{id:a.id,kills:[],hero:a.hero,potionsUsed:0,manaPotionsUsed:0,talentSteals:[]} ]));
+  upgradeGuardianProfile(boss);
   room.contributions??={};
   for(const actor of active){
     actor.b.mobs=room.mobs;

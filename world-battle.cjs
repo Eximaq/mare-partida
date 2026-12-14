@@ -254,6 +254,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Keep resources and encounter receipts when upgrading the verified main;
+ // the sanctuary refreshes only the guardian's recalibrated damage profile.
+ if(b.rulesHash==='65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca'){b.rulesHash=rulesHash;return;}
  // Secondary class targeting keeps the verified main's live resources,
  // pending actions, encounter identities and reward receipts intact.
  if(b.rulesHash==='60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b'){b.rulesHash=rulesHash;return;}
@@ -712,7 +715,7 @@ function step(b,c){
   if(!warning&&['world','impel-down'].includes(m.source)&&rng()>=characters.hitChance(m.accuracy,stats.evasion)){event(b,'dodge',{id:m.id});return;}
   const defenseStats={...stats,defense:(physical?stats.defense:stats.magicDefense??stats.defense)*(1-Math.max(0,Math.min(.8,warning?.penetration||0)))};
   let raw=pvpAmount===undefined?characters.incoming(defenseStats,attack*(m.kobuDebuffUntil>now?.8:1)*(m.hakiDebuff>0?.85:1)*(physical?1-(stats.impactResistancePercent||0):1),b.guard>0,.85+rng()*.25,{monster:m}):Math.max(0,pvpAmount*(1-(stats.mitigation||0))*(b.guard>0?1-(stats.protection||0):1)*(physical?1-(stats.impactResistancePercent||0):1));
-  if(m.source==='chronicles')raw=Math.min(raw,Math.floor(m.profile.damageLimit*multiplier));
+  if(m.source==='chronicles')raw=Math.min(raw,Math.floor(warning?.chroniclesDamageLimit??m.profile.damageLimit));
   const fruitReaction=fruits.incoming(b,{...c,stats,now},m,raw,attack,physical);if(!fruitReaction.damage)return;
   const r=TC.receive(g,rt,{stats,amount:fruitReaction.damage,physical,melee:m.reach<=60,source:m,random:rng,now});
   if(r.untargetable||r.invulnerable)return;
@@ -871,7 +874,9 @@ function step(b,c){
   b.chroniclesLastImpacts.push(pulse.id);b.chroniclesLastImpacts=b.chroniclesLastImpacts.slice(-32);
   if(action.kind==='basic'&&rng()>=characters.hitChance(source.accuracy,stats.evasion)){event(b,'dodge',{id:source.id});continue;}
   const before=b.hp;
-  damage(source,pulse.multiplier??skill.multiplier,{physical:skill.damageType==='physical',elemental:skill.damageType==='elemental',penetration:skill.penetration||0,groundTrap:['circle','circles','ring'].includes(skill.shape)});
+  // One fixed budget per recipient and complete action, shared by its pulses.
+  const budget=action.kind==='basic'?source.profile.basicDamageLimit:source.profile.damageLimit;
+  damage(source,pulse.multiplier??skill.multiplier,{physical:skill.damageType==='physical',elemental:skill.damageType==='elemental',penetration:skill.penetration||0,groundTrap:['circle','circles','ring'].includes(skill.shape),chroniclesDamageLimit:budget/(skill.pulses||1)});
   source.chronicles.damageBySkill??={};source.chronicles.damageBySkill[skill.id]=(source.chronicles.damageBySkill[skill.id]||0)+Math.max(0,before-b.hp);
  }
  // Internal worker-only impacts. Strict HTTP schemas never accept this context.
