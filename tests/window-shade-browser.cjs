@@ -2,6 +2,7 @@
 // Compare both styles on the same running game, camera and item. Do not gate
 // correctness on absolute frame rates from a shared headless runner.
 const assert = require('node:assert/strict');
+const {profile,installProbes,instrument}=require('./inventory-profile.cjs');
 const {chromium} = require('playwright');
 
 (async()=>{
@@ -10,10 +11,18 @@ const {chromium} = require('playwright');
     const page = await browser.newPage({viewport:{width:1366,height:768}});
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
+    await page.addInitScript(installProbes);
+    await page.route('**/ui-system.js*',async route=>{
+      const response=await route.fetch();
+      const body=instrument(await response.text(),['syncModals','upgrade'],'  root.MareUI={');
+      await route.fulfill({response,body});
+    });
     await page.route('**/game.js*',async route=>{
       const response=await route.fetch();
-      const body=(await response.text()).replace('  window.__mareDiagnostics=',
-        '  window.shadeQA={get game(){return game},openPanel,showConfirmation};\n  window.__mareDiagnostics=');
+      const body=instrument(await response.text(),['frame','renderPanel','renderInventory','updateUI','tick',
+        'inventoryEntries','getDerived','drawWorld','renderPortrait','drawInventoryAvatar','refreshInventoryComparison',
+        'selectInventoryItem'],'  window.__mareDiagnostics=').replace('  window.__mareDiagnostics=',
+        '  window.shadeQA={get game(){return game},openPanel,showConfirmation,closePanel,defs:itemDefs,newItem};\n  window.__mareDiagnostics=');
       await route.fulfill({response,body});
     });
     await page.goto(process.env.MARE_TEST_URL||'http://127.0.0.1:8123/');
@@ -90,6 +99,8 @@ const {chromium} = require('playwright');
     await compare('confirmation');
     await page.click('[data-confirm-cancel]');
     assert.equal(await shade(panel),dim);
+    assert.deepEqual(errors,[]);
+    await profile(page,cdp);
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();
