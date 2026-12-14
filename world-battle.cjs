@@ -256,6 +256,8 @@ function upgradeBalance(b){
  if(!b)return;
  // Berry prices change purchase rules, not existing combat. Resume the exact
  // ada5b32 main state without repricing builds, restarting timers or loot.
+ // Economics revision, identical battle state and geometry.
+ if(b.rulesHash==='1c482e74b9fdc40f0c0d3761c8c2fc8ab46fc5e53dd2c100ac9c8dc02c2a13b4'){b.rulesHash=rulesHash;return;}
  if(b.rulesHash==='65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca'){b.rulesHash=rulesHash;return;}
  // Secondary class targeting keeps the verified main's live resources,
  // pending actions, encounter identities and reward receipts intact.
@@ -655,7 +657,7 @@ function step(b,c){
   if(b.chroniclesInstanceId)c.shared?.recordChroniclesDamage?.(damageOwnerId,amount);
   if(m.hp<=0)kill(m,now);return amount;
  }
- function contact(passive,m){if(passive.heal>0)heal(passive.heal,false,'lifesteal');if(passive.gold>0)talentSteals.push({spawnId:m.id,amount:passive.gold});}
+ function contact(passive,m){if(passive.heal>0)heal(passive.heal,false,'lifesteal');if(passive.gold>0)talentSteals.push({spawnId:m.id,amount:passive.gold,level:m.level});}
  function secondaryProjectile(from,m,amount){
   const attackSeq=b.seq+1,visual={attackSeq,source:'talent'};
   b.projectiles.push(vfx.projectile('gunner',from,m.id,{damage:amount,secondary:true,origin:{x:from.x,y:from.y},visual}));

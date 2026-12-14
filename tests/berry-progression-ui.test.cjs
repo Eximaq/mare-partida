@@ -16,34 +16,35 @@ const fmt=n=>Number(n).toLocaleString('pt-BR');
 function captain(gold){return T.migrate(C.migrate({characterId:'quote-owner',name:'Capitão',classId:'sword',factionId:'pirate',factionName:'Pirata',level:20,talentVersion:3,talentLegacyBudget:54,attributeVersion:2,attributes:C.empty(),gold}));}
 
 test('talent preview shows its Berry total and prevents an unaffordable confirmation',()=>{
-  const game=captain(20000),draft={nodes:{'sword-0-0':2},keystone:null,ultimate:null};
+  const game=captain(1149),draft={nodes:{'sword-0-0':2},keystone:null,ultimate:null};
   const html=UI.render({game,draft,selected:'sword-0-0',message:'',escapeHTML:String});
-  assert.match(html,/data-talent-berry-cost[^>]*>21\.500 Berry/);
+  assert.match(html,/data-talent-berry-cost[^>]*>1\.150 Berry/);
   assert.match(html,/<button[^>]*data-talent-confirm[^>]*disabled/);
-  game.gold=21500;
+  game.gold=1150;
   const affordable=UI.render({game,draft,selected:'sword-0-0',message:'',escapeHTML:String});
   assert.doesNotMatch(affordable,/<button[^>]*data-talent-confirm[^>]*disabled/);
-  assert.equal(game.gold,21500,'preview must never debit the player');
+  assert.equal(game.gold,1150,'preview must never debit the player');
 });
 
 test('attribute preview quotes every point across a price band before enabling confirmation',()=>{
-  const game=captain(3299);game.attributes.strength=49;
+  const game=captain(623);game.attributes.strength=49;
   const d={power:10,preAttributes:C.birth.sword,pearlPercent:C.empty(),attributes:C.birth.sword};
   for(const key of ['maxHP','defense','damageCooldownReduction','physical','elemental','speed','accuracy','crit','evasion','maxEnergy','energyRegen','healthRegen'])d[key]=0;
   const options={game,c:{name:'Espadachim',skills:[]},r:C.roles.sword,d,next:d,remaining:43,pending:3,draft:{...C.empty(),vitality:3},quantity:1,message:'',confirmed:false,attributes:C.attributes,birth:C.birth.sword,keys:C.keys,value:(_k,v)=>String(v),fmt,skillCost:()=>0};
   const html=Studio.status(options);
-  assert.match(html,/data-attribute-berry-cost[^>]*>3\.300 Berry/);
+  assert.match(html,/data-attribute-berry-cost[^>]*>624 Berry/);
+  assert.match(html,/data-attribute-affordable[^>]*>[^<]*2 ponto[^<]*215 Berry/);
   assert.match(html,/<button[^>]*id="confirmAttributes"[^>]*disabled/);
-  game.gold=3300;
+  game.gold=624;
   assert.doesNotMatch(Studio.status(options),/<button[^>]*id="confirmAttributes"[^>]*disabled/);
-  assert.equal(game.gold,3300);
+  assert.equal(game.gold,624);
 });
 
 test('automatic allocation spends only its explicit budget across a multi-level reward',()=>{
-  const game=C.migrate({classId:'sword',level:1,gold:10000,xp:0,stats:{xpEarned:0},attributeBuild:{profile:'sword',automatic:true,goldBudget:3000,credits:R.empty()}});
+  const game=C.migrate({classId:'sword',level:1,gold:10000,xp:0,stats:{xpEarned:0},attributeBuild:{profile:'sword',automatic:true,goldBudget:120,credits:R.empty()}});
   const box={game,ONLINE_GAME:null,MareCharacters:C,MareAttributeRules:R,MareBerryCosts:Costs,session:{xp:0},xpNeeded:()=>100,getDerived:()=>({maxHP:100,maxEnergy:50}),world:{hero:{x:0,y:0}},spawnVisual(){},toast(){},currentPanel:null,renderPanel(){},syncHierarchy(){},log(){},MareArchipelago:{byArea:()=>({minLevel:20})},renderPortrait(){}};
   vm.runInNewContext(extract('gainXP')+';gainXP(200);',box);
-  assert.equal(game.level,3);assert.equal(game.gold,7000);assert.equal(C.spent(game.attributes),3);assert.equal(game.attributePoints,7);
+  assert.equal(game.level,3);assert.equal(game.gold,9890);assert.equal(C.spent(game.attributes),3);assert.equal(game.attributePoints,7);
   assert.deepEqual(game.attributeBuild.credits,R.distribute(3,'sword').credits);
 });
 
@@ -55,10 +56,10 @@ test('legacy automatic builds without an explicit Berry budget preserve all new 
 });
 
 test('reset confirmation presents both the item and non-refundable Berry fee',()=>{
-  const box={game:{gold:175000},MareItemArt:require('../item-art.js'),pointResetStatus:()=>({ok:true,talents:true,definition:{name:'Redefinição de Talentos'},quantity:2,goldCost:100000,refund:4,available:50,total:54})};
+  const box={game:{gold:175000},MareItemArt:require('../item-art.js'),pointResetStatus:()=>({ok:true,talents:true,definition:{name:'Redefinição de Talentos'},quantity:2,goldCost:520,refund:4,available:50,total:54})};
   vm.runInNewContext(extract('pointResetSummary')+';globalThis.quote=pointResetSummary("token");',box);
   const fee=box.quote.costs.find(cost=>cost.name==='Berry');
-  assert.equal(fee.needed,100000);assert.equal(fee.available,175000);assert.equal(fee.remaining,75000);
+  assert.equal(fee.needed,520);assert.equal(fee.available,175000);assert.equal(fee.remaining,174480);
   assert.match(box.quote.notice,/Berry.*não.*devolvid/i);
 });
 

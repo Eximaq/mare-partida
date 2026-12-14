@@ -27,12 +27,12 @@ test('the Haki confirmation quotes both resources and refreshes the remaining Be
 
 test('the profession panel confirms an explicit price before sending a promotion intent',async()=>{
  const calls=[],listeners={},reset={textContent:''},host={innerHTML:'',addEventListener:(key,fn)=>listeners[key]=fn,removeEventListener(){},querySelector:()=>reset};
- const data={profession:'cook',level:1,experience:400,levelStartXp:0,nextLevelXp:400,promotion:{targetLevel:2,requiredXp:400,goldCost:5000,state:'ready'},choices:[{id:'cook',name:'Cozinheiro'}],daily:null};
+ const data={profession:'cook',level:1,experience:400,levelStartXp:0,nextLevelXp:400,promotion:{targetLevel:2,requiredXp:400,goldCost:500,state:'ready'},choices:[{id:'cook',name:'Cozinheiro'}],daily:null};
  const payload={profession:data,crew:{group:null}},client={available:true,controlled:true,data:{online:{crewAvailable:true},character:{id:'fixture'}}};let confirm;
  const context=load('profession-panel.js',{performance:{now:()=>0},document:{hidden:false,addEventListener(){},removeEventListener(){}},addEventListener(){},removeEventListener(){},setInterval:()=>1,clearInterval(){}});
  const panel=context.MareProfessionPanel.create({client,read:async()=>payload,command:async(action,payload)=>{calls.push({action,payload});},confirm:(...args)=>{confirm=args;}});
  panel.open(host);panel.update(payload);
- assert.match(host.innerHTML,/5\.000 Berry/);assert.match(host.innerHTML,/data-profession-promote/);
- listeners.click({target:{closest:selector=>selector==='[data-profession-promote]'?{}:null}});assert.equal(calls.length,0);assert.match(confirm[1],/5\.000 Berry/);
+ assert.match(host.innerHTML,/500 Berry/);assert.match(host.innerHTML,/data-profession-promote/);
+ listeners.click({target:{closest:selector=>selector==='[data-profession-promote]'?{}:null}});assert.equal(calls.length,0);assert.match(confirm[1],/500 Berry/);
  await confirm[2]();assert.equal(calls.length,1);assert.equal(calls[0].action,'crew.profession-promote');assert.equal(calls[0].payload.expectedLevel,1);assert.deepEqual(Object.keys(calls[0].payload),['expectedLevel']);panel.dispose();
 });

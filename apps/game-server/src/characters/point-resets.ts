@@ -11,7 +11,7 @@ const costs=createRequire(import.meta.url)('../../../../berry-costs.js');
 // Item debit, point refund, audit, version and command receipt share its transaction.
 export async function consumePointReset(
   client:PoolClient,id:string,state:CharacterState,requestId:string,itemId:string,
-  kind:'reset-talents'|'reset-attributes',
+  kind:'reset-talents'|'reset-attributes',spent:number,
 ){
   const before=await readOriginalInventory(client,id);
   if(!before)throw new AuthFault(409,'original_inventory_required');
@@ -20,7 +20,7 @@ export async function consumePointReset(
       item.boundToCharacter&&item.boundToCharacter!==id)throw new AuthFault(409,'item_protected');
   const remaining=inventoryBatch.consume(before.inventory,item.id);
   if(!remaining)throw new AuthFault(409,'item_quantity_insufficient');
-  const action=kind==='reset-talents'?'talents.reset':'attributes.reset',goldCost=costs.reset(kind==='reset-talents'?'talents':'attributes');
+  const action=kind==='reset-talents'?'talents.reset':'attributes.reset',goldCost=costs.reset(kind==='reset-talents'?'talents':'attributes',spent);
   const paid=await client.query('UPDATE mare_game.character_progression SET gold=gold-$2 WHERE character_id=$1 AND gold>=$2 RETURNING character_id',[id,goldCost]);
   if(!paid.rowCount)throw new AuthFault(409,'gold_insufficient');
   await recordBerrySpend(client,id,requestId,action,goldCost);

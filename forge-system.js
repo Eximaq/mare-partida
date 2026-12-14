@@ -84,7 +84,7 @@
     return {attack:attack+(nextAttack-attack)*weight,defense:defense+(nextDefense-defense)*weight};
   }
 
-  function repairCost(item,defs) {
+  function repairBase(item,defs) {
     if (!hasDurability(item,defs)) return 0;
     const def = defs[item.def];
     const level = BigInt(Math.max(1,int(item.level)));
@@ -92,7 +92,10 @@
     const denominator = 10000n*BigInt(maxDurability);
     const numerator = base * BigInt(repairRarity[item.rarity] ?? repairRarity[def.rarity] ?? 100)
       * BigInt(repairWeights[def.slot]) * BigInt(maxDurability-durabilityOf(item));
-    return B.serviceCost('repair',Number((numerator + denominator - 1n)/denominator));
+    return Number((numerator + denominator - 1n)/denominator);
+  }
+  function repairCost(item,defs) {
+    return B.serviceCost('repair',repairBase(item,defs));
   }
 
   function repairPlan(game,type,id,defs) {
@@ -253,7 +256,7 @@
     const oldLevelFactor=1+(Math.max(1,item.level||1)-1)*.04;
     return {gold:10*Math.ceil(50*(plus+1)**2*oldLevelFactor),materials:Math.ceil(base*fragmentLevelFactor(item)/1000)};
   }
-  function upgradeCost(item){const cost=legacyUpgradeCost(item);return cost.gold?{...cost,gold:B.serviceCost('refine',cost.gold)}:cost;}
+  function upgradeCost(item){const cost=legacyUpgradeCost(item);return cost.gold?{...cost,gold:B.serviceCost('refine',cost.gold,rarity[item.rarity]?.mult??1)}:cost;}
   const upgradeChance=item=>refinement.chances[int(item.plus)]||0;
   const failedRefinement=item=>Math.max(0,int(item.plus)-(int(item.plus)>=5?1:0));
   const boosterQuantity=item=>item?.quantity??item?.qty??1;
@@ -489,5 +492,5 @@
     }catch(error){return fail('A operação não foi concluída; nenhum recurso foi consumido.');}
   }
   function assertBudget(g){if(!Number.isFinite(g.gold)||!Number.isFinite(g.materials)||g.gold<0||g.materials<0||g.inventory.length>CAPACITY)throw Error('Saldo inválido');const ids=allGear(g).map(i=>i.id);if(new Set(ids).size!==ids.length)throw Error('IDs duplicados');}
-  const api={transferMedal,transferMedals,transferFamily,transferPlan,transferCost,buyTransferMedal,hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,boosterQuantity,boosterItems,boosterPlan,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,isTradablePearl,releasePearlBindings,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,requiredLevel,meetsLevelRequirement,equipmentForLevel,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
+  const api={transferMedal,transferMedals,transferFamily,transferPlan,transferCost,buyTransferMedal,hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairBase,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,boosterQuantity,boosterItems,boosterPlan,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,isTradablePearl,releasePearlBindings,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,requiredLevel,meetsLevelRequirement,equipmentForLevel,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

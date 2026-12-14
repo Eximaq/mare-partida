@@ -13,7 +13,7 @@ test('gunner life steal persists once through the authoritative talent command a
  const send=(value:any)=>f.service.command(login.token,character.id,value);
  for(const action of ['items.initialize','world.initialize','battle.start'])await send(await input(action));
  await f.pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,20)',[character.id]);
- await f.pool.query('UPDATE mare_game.character_progression SET gold=204000 WHERE character_id=$1',[character.id]);
+ await f.pool.query('UPDATE mare_game.character_progression SET gold=21814 WHERE character_id=$1',[character.id]);
  const before=await read(),build={nodes:{'gunner-2-5':10},keystone:null,ultimate:null},request=await input('talents.commit',{build});
  const result=await send(request),after=await read();
  assert.equal(after.talents?.spent,10);assert.equal(after.talents?.available,10);assert.deepEqual(after.talents?.build,build);

@@ -45,7 +45,7 @@ export async function readBerryReceipt(client:PoolClient,id:string,requestId:str
 // Caller owns the character lock and credits amount in this same transaction.
 // Every source shares one durable fractional balance; a small reward may issue 0.
 export async function issueBerry(client:PoolClient,id:string,requestId:string,source:string,raw:bigint|number,
- options:{kill?:boolean;eventKey?:string;capKey?:string}={}){
+ options:{kill?:boolean;level?:number;eventKey?:string;capKey?:string}={}){
  const requested=integral(raw),eventKey=options.eventKey??'',capKey=options.capKey??null;
  if(!await hasBerryEconomy(client))return {amount:BigInt(requested),eligible:requested,enabled:false};
  if(options.kill&&!capKey)throw new AuthFault(503,'berry_kill_receipt_missing');
@@ -57,13 +57,18 @@ export async function issueBerry(client:PoolClient,id:string,requestId:string,so
   if(previous.kind!=='mint'||previous.raw!==String(requested)||previous.cap_key!==capKey)throw new AuthFault(409,'berry_receipt_conflict');
   return {amount:0n,eligible:0,enabled:true};
  }
- let eligible=requested;
+ let used=0;
  if(options.kill){
-  const used=Number((await client.query("SELECT coalesce(sum(eligible),0)::text used FROM mare_game.berry_economy_events WHERE cap_key=$1 AND kind='mint'",[capKey])).rows[0].used);
-  eligible=Math.min(eligible,Math.max(0,rules.KILL_CAP-used));
+  const history=(await client.query(`SELECT coalesce(sum(eligible),0)::text used,
+   bool_or(source='world.kill') AS claimed FROM mare_game.berry_economy_events
+   WHERE cap_key=$1 AND kind='mint'`,[capKey])).rows[0];
+  // A different request or loot owner cannot claim a low roll a second time.
+  if(history.claimed&&source==='world.kill')return {amount:0n,eligible:0,enabled:true};
+  used=Number(history.used);
  }
  const s=await snapshot(client),remainder=Number(balance.remainder);
- const result=rules.issue(eligible,Number(s.factor),remainder);
+ const result=rules.issue(requested,Number(s.factor),remainder,{kill:options.kill,level:options.level,used});
+ const {eligible}=result;
  await client.query('UPDATE mare_game.berry_economy_balances SET remainder=$2 WHERE character_id=$1',[id,String(result.remainder)]);
  await client.query(`INSERT INTO mare_game.berry_economy_events(character_id,request_id,source,event_key,kind,raw,eligible,amount,factor,remainder_before,remainder_after,cap_key,snapshot_bucket,policy_version)
   VALUES($1,$2,$3,$4,'mint',$5,$6,$7,$8,$9,$10,$11,$12,$13)`,

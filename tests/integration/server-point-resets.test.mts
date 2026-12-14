@@ -60,7 +60,7 @@ test('talent reset consumes one selected item, preserves cooldowns and refunds e
   assert.equal(after.talents.earned,2);assert.equal(after.talents.spent,0);assert.equal(after.talents.available,2);
   assert.deepEqual(after.talents.build,build());assert.equal((await a.token(253)).qty,1);
   assert.equal(after.battle.hp,7);assert.equal(after.battle.talentCooldowns.immortalUntil,9999999999999);
-  assert.deepEqual(after.attributes,before.attributes);assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-100000n);
+  assert.deepEqual(after.attributes,before.attributes);assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-280n);
   assert.deepEqual(after.originalInventory.equipment,before.originalInventory.equipment);
   await assert.rejects(a.act('talents.reset',{itemId:token.id}),{code:'talent_build_unchanged'});
   assert.equal((await a.token(253)).qty,1);
@@ -85,7 +85,7 @@ test('attribute reset preserves the immutable ledger, returns the full budget an
   assert.equal(after.attributes.lastRequestId,request.requestId);
   assert.deepEqual(after.attributes.build,{profile:'sword',automatic:false,goldBudget:0,credits:empty});
   assert.equal((await a.token(254)).qty,1);assert.deepEqual(after.talents,before.talents);
-  assert.equal(after.state.experience,before.state.experience);assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-50000n);assert.equal(after.state.level,before.state.level);
+  assert.equal(after.state.experience,before.state.experience);assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-69n);assert.equal(after.state.level,before.state.level);
   assert.deepEqual((await pool.query('SELECT * FROM mare_game.character_attribute_ledger WHERE character_id=$1 ORDER BY version_before',[a.id])).rows,ledger);
   await assert.rejects(a.act('attributes.reset',{itemId:token.id}),{code:'attribute_build_unchanged'});
   assert.equal((await a.token(254)).qty,1);

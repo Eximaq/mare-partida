@@ -63,7 +63,7 @@ export async function resetAttributes(client:PoolClient,id:string,requestId:stri
   assertPointResetIdle(battle);
   const before=await readAttributes(client,id,state);
   if(!before.spent)throw new AuthFault(409,'attribute_build_unchanged');
-  await consumePointReset(client,id,state,requestId,itemId,'reset-attributes');
+  await consumePointReset(client,id,state,requestId,itemId,'reset-attributes',before.spent);
   await client.query(`INSERT INTO mare_game.character_attribute_resets
     (character_id,request_id,version_before,item_id,allocated_before,refunded) VALUES($1,$2,$3,$4,$5,$6)`,
     [id,requestId,state.version,itemId,JSON.stringify(before.allocated),before.spent]);

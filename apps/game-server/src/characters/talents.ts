@@ -36,7 +36,7 @@ export async function mutateTalents(client:PoolClient,id:string,input:CharacterC
   if(w.area!==null||w.mapId!=='lobby')throw new AuthFault(409,'talent_reset_port_only');
   if(!before.spent)throw new AuthFault(409,'talent_build_unchanged');
   assertPointResetIdle(b);
-  await consumePointReset(client,id,state,input.requestId,input.payload.itemId,'reset-talents');
+  await consumePointReset(client,id,state,input.requestId,input.payload.itemId,'reset-talents',before.spent);
   after=T.empty();b.talents=null; // Absolute cooldowns deliberately survive a reset.
  }else{
   const parsed=talentBuildSchema.safeParse(input.payload.build);if(!parsed.success)throw new AuthFault(400,'invalid_request');

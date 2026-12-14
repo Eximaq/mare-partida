@@ -39,7 +39,7 @@ const random = () => randomInt(0, 0x100000000) / 0x100000000;
 const maxGold = 9223372036854775807n;
 export const isOriginalAction = (action: string) =>
   originalActionSchema.options.includes(action as any);
-export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;partyLootOverflow?:boolean;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
+export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number;level?:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;partyLootOverflow?:boolean;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
  const roll=passives.rng??(()=>randomInt(0,0x100000000)/0x100000000),random=()=>{const r=roll();if(!Number.isFinite(r)||r<0||r>=1)throw new RangeError('Invalid loot RNG');return r;};
  const before=await readOriginalInventory(client,id);if(!before)throw new AuthFault(409,'original_inventory_required');
  const after=structuredClone(before),identity=(await client.query('SELECT c.class_id,c.faction_id,p.preferences FROM mare_game.characters c LEFT JOIN mare_game.character_profile p ON p.character_id=c.id WHERE c.id=$1',[id])).rows[0];
@@ -61,16 +61,20 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  const manaPotionsUsed=passives.manaPotionsUsed??0;
  if(!Number.isSafeInteger(manaPotionsUsed)||manaPotionsUsed<0||manaPotionsUsed>(after.manaPotions??0))throw new AuthFault(503,'potion_stock_conflict');
  const make=(def:number,level:number,rarity:string,origin:string)=>forge.generateItem({id:randomUUID(),def,level,rarity,plus:0,locked:false,obtainedAt:Date.now(),origin},defs,random);
- const stolenBySpawn=new Map<string,number>();
+ const economy=require('../../../../berry-economy.js');
+ const stolenBySpawn=new Map<string,{amount:number;level:number}>();
  for(const steal of passives.steals??[]){
   if(T.keystone(g)!=='lightHands'||!Number.isInteger(steal.amount)||steal.amount<1||steal.amount>6)throw new AuthFault(503,'invalid_talent_reward');
   await client.query('INSERT INTO mare_game.battle_talent_steals(character_id,spawn_id,total) VALUES($1,$2,$3) ON CONFLICT(character_id,spawn_id) DO UPDATE SET total=mare_game.battle_talent_steals.total+EXCLUDED.total',[id,steal.spawnId,steal.amount]);
-  stolenBySpawn.set(steal.spawnId,(stolenBySpawn.get(steal.spawnId)??0)+steal.amount);
+  stolenBySpawn.set(steal.spawnId,{amount:(stolenBySpawn.get(steal.spawnId)?.amount??0)+steal.amount,level:steal.level??1});
  }
- for(const [spawnId,raw] of stolenBySpawn)gold+=(await issueBerry(client,id,requestId,'world.steal',raw,{kill:true,eventKey:spawnId,capKey:spawnId})).amount;
+ for(const [spawnId,{amount,level}] of stolenBySpawn)gold+=(await issueBerry(client,id,requestId,'world.steal',amount,{kill:true,level,eventKey:spawnId,capKey:spawnId})).amount;
  // Reserve the whole batch's ordinary rewards before accepting optional sale proceeds.
  for(const k of kills){
-  const issued=await issueBerry(client,id,requestId,'world.kill',crewMonsterBerry(k.reward.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus),{kill:true,eventKey:k.id,capKey:k.id});
+  const level=k.monster.level??1;
+  const base=economy.monsterBase(k.reward.gold,level,Math.max(state.level,k.killerLevel??1));
+  const raw=crewMonsterBerry(base,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus);
+  const issued=await issueBerry(client,id,requestId,'world.kill',raw,{kill:true,level,eventKey:k.id,capKey:k.id});
   gold+=issued.amount;goldBySpawn.set(k.id,issued.amount);
  }
  if(first){

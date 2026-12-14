@@ -15,7 +15,7 @@ test('published script order provides Berry rules before the actual forge consum
  for(const match of html.matchAll(/<script\b[^>]*src="([^"]+)"[^>]*>/g)){
   const file=match[1].split('?')[0];if(relevant.has(file))vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
  }
- assert.equal(context.MareBerryCosts.talentRank(1,1),10000);
+ assert.equal(context.MareBerryCosts.talentRank(1,1),500);
  assert.equal(context.MareBerryEconomy.factor(500000000),.5);
  assert.equal(context.MareForge.transferMedal.price,150000);
 });
@@ -34,16 +34,16 @@ test('local hunt credits are capped after bonuses and retain actual credited sta
 });
 test('fruit confirmation quotes Berry and disables a stale or unaffordable selection',()=>{
  const D=require('../boss-dungeon-system.js'),Costs=require('../berry-costs.js');
- const game=D.migrate({characterId:'quote-owner',gold:4999,inventory:[{id:'frags',materialId:'akuma_fragment_e',rank:'E',quantity:50}],equipment:{}});
+ const game=D.migrate({characterId:'quote-owner',gold:499,inventory:[{id:'frags',materialId:'akuma_fragment_e',rank:'E',quantity:50}],equipment:{}});
  const box={game,MareBossDungeons:D,MareBerryCosts:Costs,fmt:n=>Number(n).toLocaleString('pt-BR')};
  vm.runInNewContext(gameFunction('akumaFormationSummary')+';globalThis.quote=akumaFormationSummary("E",game.bossDungeons.seq);',box);
- const cost=box.quote.costs.find(row=>row.name==='Berry');assert.equal(cost.needed,5000);assert.equal(cost.available,4999);assert.match(box.quote.error,/Berry/);
- box.game.gold=5000;vm.runInNewContext('globalThis.quote=akumaFormationSummary("E",game.bossDungeons.seq);',box);assert.equal(box.quote.error,'');
+ const cost=box.quote.costs.find(row=>row.name==='Berry');assert.equal(cost.needed,500);assert.equal(cost.available,499);assert.match(box.quote.error,/Berry/);
+ box.game.gold=500;vm.runInNewContext('globalThis.quote=akumaFormationSummary("E",game.bossDungeons.seq);',box);assert.equal(box.quote.error,'');
  vm.runInNewContext('globalThis.quote=akumaFormationSummary("E",game.bossDungeons.seq+1);',box);assert.match(box.quote.error,/seleção/);
 });
 test('the live Berry indicator uses the authoritative factor and hides when unavailable',()=>{
  const elements=Object.fromEntries(['berryEmission','miniGold','goldAmount'].map(id=>[id,{hidden:false,textContent:'',title:''}]));
- const box={$:id=>elements[id],ONLINE_GAME:{data:{online:{berryEconomy:{factor:.5,stock:'500000000',smoothedStock:'500000000'}}}},fmt:n=>Number(n).toLocaleString('pt-BR')};
+ const box={$:id=>elements[id],ONLINE_GAME:{data:{online:{berryEconomy:{killCap:300,factor:.5,stock:'500000000',smoothedStock:'500000000'}}}},fmt:n=>Number(n).toLocaleString('pt-BR')};
  vm.runInNewContext(gameFunction('updateBerryPolicyHUD')+';updateBerryPolicyHUD();',box);
  assert.equal(elements.berryEmission.hidden,false);assert.match(elements.berryEmission.textContent,/50/);assert.match(elements.goldAmount.title,/150/);
  box.ONLINE_GAME=null;vm.runInNewContext('updateBerryPolicyHUD();',box);assert.equal(elements.berryEmission.hidden,true);

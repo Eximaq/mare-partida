@@ -12,7 +12,7 @@
     const talents=definition.kind==='reset-talents',build=talents?T.buildFor(state):state.attributes;
     const refund=talents?T.spent(build):C.spent(build),quantity=B.quantity(item);
     const available=talents?T.available(state):Number(state.attributePoints)||0;
-    const goldCost=costs.reset(talents?'talents':'attributes');
+    const goldCost=costs.reset(talents?'talents':'attributes',refund);
     let message='';
     if(!inPort)message='Use este item no Lobby, fora de combate.';
     else if(item.locked)message='Desbloqueie o item para usá-lo.';

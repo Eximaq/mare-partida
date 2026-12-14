@@ -73,8 +73,8 @@ test('read-only and unavailable online systems do not advertise actions, and cac
 });
 
 test('fragment notices refresh when the wallet crosses the formation cost',()=>{
- const g=game(),cache=N.createProgression();g.inventory=[fragment('E',10)];g.gold=4999;
+ const g=game(),cache=N.createProgression();g.inventory=[fragment('E',10)];g.gold=499;
  assert.equal(cache.update(g,defs).inventory,0);
- g.gold=5000;assert.equal(cache.update(g,defs).inventory,1);
+ g.gold=500;assert.equal(cache.update(g,defs).inventory,1);
  g.gold=0;assert.equal(cache.update(g,defs).inventory,0);
 });

@@ -36,12 +36,12 @@ test('server Haki fee debits Berry and fragments together, rolls back failed aud
 }));
 
 test('server Akuma formation consumes exact Berry and fragments once and leaves failed attempts intact',()=>authDatabase(async f=>{
- const a=await actor(f);await a.add('akuma-fragment',{quantity:10,materialId:'akuma_fragment_e',rank:'E'},(d:any)=>d.kind==='akuma-fragment'&&d.rank==='E');await a.wallet(4999);
+ const a=await actor(f);await a.add('akuma-fragment',{quantity:10,materialId:'akuma_fragment_e',rank:'E'},(d:any)=>d.kind==='akuma-fragment'&&d.rank==='E');await a.wallet(499);
  const before=await a.read();await assert.rejects(a.act('dungeon.craft',{rank:'E',expectedSeq:before.dungeons.seq}),{code:'dungeon_craft_insufficient_gold'});assert.deepEqual((await a.read()).originalInventory,before.originalInventory);
- await a.wallet(5000);const request=await a.input('dungeon.craft',{rank:'E',expectedSeq:before.dungeons.seq});assert.deepEqual(...await Promise.all([a.send(request),a.send(request)]));
+ await a.wallet(500);const request=await a.input('dungeon.craft',{rank:'E',expectedSeq:before.dungeons.seq});assert.deepEqual(...await Promise.all([a.send(request),a.send(request)]));
  const after=await a.read();assert.equal(after.state.gold,'0');assert(!after.originalInventory.inventory.some((i:any)=>defs[i.def].kind==='akuma-fragment'));assert(after.dungeons.reveal);
- assert.equal((await f.pool.query("SELECT gold_delta::text FROM mare_game.game_inventory_events WHERE character_id=$1 AND action='dungeon.craft'",[a.id])).rows[0].gold_delta,'-5000');
- assert.deepEqual(await burns(f,a.id,request.requestId),[{source:'dungeon.craft',amount:'5000'}]);
+ assert.equal((await f.pool.query("SELECT gold_delta::text FROM mare_game.game_inventory_events WHERE character_id=$1 AND action='dungeon.craft'",[a.id])).rows[0].gold_delta,'-500');
+ assert.deepEqual(await burns(f,a.id,request.requestId),[{source:'dungeon.craft',amount:'500'}]);
 }));
 
 test('server hierarchy promotion charges the target tier once and insufficient balance changes no rank',()=>authDatabase(async f=>{
@@ -52,19 +52,19 @@ test('server hierarchy promotion charges the target tier once and insufficient b
 }));
 
 test('professional XP is retained until an explicitly paid promotion and duplicate requests charge once',()=>authDatabase(async f=>{
- const a=await actor(f);await a.act('crew.profession',{profession:'cook'});await a.wallet(5000);
+ const a=await actor(f);await a.act('crew.profession',{profession:'cook'});await a.wallet(500);
  await assert.rejects(a.act('crew.profession-promote',{expectedLevel:1}),{code:'profession_xp_required'});
  await f.pool.query('UPDATE mare_game.character_professions SET experience=1000 WHERE character_id=$1',[a.id]);
- let view=(await a.profession()).profession;assert.equal(view.level,1);assert.equal(view.experience,1000);assert.deepEqual(view.promotion,{targetLevel:2,requiredXp:400,goldCost:5000,state:'ready'});
- await a.wallet(4999);await assert.rejects(a.act('crew.profession-promote',{expectedLevel:1}),{code:'profession_gold_required'});
- await a.wallet(5000);const request=await a.input('crew.profession-promote',{expectedLevel:1});
+ let view=(await a.profession()).profession;assert.equal(view.level,1);assert.equal(view.experience,1000);assert.deepEqual(view.promotion,{targetLevel:2,requiredXp:400,goldCost:500,state:'ready'});
+ await a.wallet(499);await assert.rejects(a.act('crew.profession-promote',{expectedLevel:1}),{code:'profession_gold_required'});
+ await a.wallet(500);const request=await a.input('crew.profession-promote',{expectedLevel:1});
  await f.pool.query("CREATE FUNCTION mare_game.fail_profession_training() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture failure'; END $$; CREATE TRIGGER fail_profession_training BEFORE UPDATE OF trained_level ON mare_game.character_professions FOR EACH ROW EXECUTE FUNCTION mare_game.fail_profession_training()");
- await assert.rejects(a.send(request));assert.equal((await a.read()).state.gold,'5000');assert.equal((await a.profession()).profession.level,1);assert.deepEqual(await burns(f,a.id,request.requestId),[]);
+ await assert.rejects(a.send(request));assert.equal((await a.read()).state.gold,'500');assert.equal((await a.profession()).profession.level,1);assert.deepEqual(await burns(f,a.id,request.requestId),[]);
  await f.pool.query('DROP TRIGGER fail_profession_training ON mare_game.character_professions');
  assert.deepEqual(...await Promise.all([a.send(request),a.send(request)]));assert.equal((await a.read()).state.gold,'0');
- view=(await a.profession()).profession;assert.equal(view.level,2);assert.equal(view.experience,1000);assert.equal(view.promotion.goldCost,7500);assert.equal(view.promotion.state,'gold');
- assert.deepEqual(await burns(f,a.id,request.requestId),[{source:'crew.profession-promote',amount:'5000'}]);
- await a.wallet(7500);await a.act('crew.profession-promote',{expectedLevel:2});assert.equal((await a.profession()).profession.level,3);assert.equal((await a.read()).state.gold,'0');
+ view=(await a.profession()).profession;assert.equal(view.level,2);assert.equal(view.experience,1000);assert.equal(view.promotion.goldCost,1500);assert.equal(view.promotion.state,'gold');
+ assert.deepEqual(await burns(f,a.id,request.requestId),[{source:'crew.profession-promote',amount:'500'}]);
+ await a.wallet(1500);await a.act('crew.profession-promote',{expectedLevel:2});assert.equal((await a.profession()).profession.level,3);assert.equal((await a.read()).state.gold,'0');
 }));
 
 test('profession training migration preserves existing levels once and never promotes later XP for free',()=>authDatabase(async f=>{
@@ -77,6 +77,6 @@ test('profession training migration preserves existing levels once and never pro
   await f.pool.query(migration);assert.equal((await a.profession()).profession.level,6);assert.deepEqual((await a.read()).state,before.state);
   assert.equal((await f.pool.query("SELECT has_column_privilege('mare_runtime','mare_game.character_professions','trained_level','UPDATE') allowed")).rows[0].allowed,true);
   await f.pool.query('UPDATE mare_game.character_professions SET experience=10800 WHERE character_id=$1',[a.id]);await f.pool.query(migration);
-  const after=(await a.profession()).profession;assert.equal(after.level,6);assert.equal(after.experience,10800);assert.equal(after.promotion.goldCost,38000);
+  const after=(await a.profession()).profession;assert.equal(after.level,6);assert.equal(after.experience,10800);assert.equal(after.promotion.goldCost,35000);
  }finally{await f.pool.query('DROP OWNED BY mare_runtime; DROP ROLE mare_runtime');}
 }));

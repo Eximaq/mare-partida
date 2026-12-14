@@ -4,10 +4,9 @@ const assert=require('node:assert/strict');
 const E=require('../world-battle.cjs');
 const C=require('../character-system.js');
 
-// Calculated from the exact main revision ada5b32 before the Berry economy.
-const predecessor='65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca';
-
-test('Berry prices resume the deployed fight with its build, timers and already credited loot intact',()=>{
+// Recorded on the prior PR (9bfefda) and main (ada5b32), respectively.
+for(const predecessor of ['1c482e74b9fdc40f0c0d3761c8c2fc8ab46fc5e53dd2c100ac9c8dc02c2a13b4','65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca'])
+test(predecessor.slice(0,7)+' Berry prices resume the deployed fight with its build, timers and already credited loot intact',()=>{
  const player={classId:'gunner',level:60,attributes:{strength:30,dexterity:30,vitality:30,intelligence:30,spirit:30},gold:87654,
   talentBuilds:{gunner:{nodes:{'gunner-0-0':3},keystone:null,ultimate:null}},
   inventory:[{id:'loot-already-received',defIndex:8,forge:0}],attributeBuild:{automatic:true,goldBudget:0}};

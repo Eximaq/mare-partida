@@ -27,7 +27,7 @@ test('Old level 1, 2 and 20 saves receive 0, 5 and 95 points',()=>{
   for(const [level,expected] of [[1,0],[2,5],[20,95]])assert.equal(make('sword',level).attributePoints,expected);
 });
 test('Repeated migration preserves inventory, progress and exact point budget',()=>{
-  let g=make('gunner',12,20777),draft=model.empty();draft.dexterity=13;draft.strength=7;
+  let g=make('gunner',12,1849),draft=model.empty();draft.dexterity=13;draft.strength=7;
   assert(model.commit(g,draft));
   for(let i=0;i<20;i++)g=model.migrate(JSON.parse(JSON.stringify(g)));
   assert.equal(g.attributePoints,35);assert.equal(g.attributes.dexterity,13);assert.equal(g.inventory[0].id,'old');assert.equal(g.gold,777);assert.equal(g.xp,41);

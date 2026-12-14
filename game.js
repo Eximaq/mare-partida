@@ -2152,7 +2152,7 @@
   }
   function applyTalentContact(passive,target){
     if(passive.heal>0)restoreHero(passive.heal);
-    if(passive.gold){game.gold+=passive.gold;game.stats.goldEarned+=passive.gold;session.gold+=passive.gold;spawnVisual(target.x,target.y-60,'+'+passive.gold+' Berry','#edcf83',11);}
+    if(passive.gold){const stolen=awardLocalHuntBerry(passive.gold,target,true);if(stolen)spawnVisual(target.x,target.y-60,'+'+stolen+' Berry','#edcf83',11);}
   }
   function applyUltimateActions(actions){
     for(const action of actions){
@@ -2303,12 +2303,15 @@
     if(game.inventory.length>=BAG_CAPACITY)return false;
     game.inventory.unshift(item);addLoot(MareForge.gearName(item,itemDefs),itemDefs[item.def].symbol,item.def);rewardNotice({item,eventId:'drop:'+item.id});return true;
   }
-  function awardLocalHuntBerry(raw){
+  function awardLocalHuntBerry(raw,monster,steal=false){
     // Offline saves have no shared monetary stock; the server supplies the live factor.
-    const gold=MareBerryEconomy.issue(raw,1,0,{kill:true}).amount;
+    if(monster?.berryClaimed)return 0;
+    const used=monster?.berryPaid||0;
+    const gold=MareBerryEconomy.issue(raw,1,0,{kill:true,level:monster?.level,used}).amount;
+    if(monster){monster.berryPaid=used+gold;if(!steal)monster.berryClaimed=true;}
     game.gold+=gold;game.stats.goldEarned+=gold;session.gold+=gold;return gold;
   }
-  function killMob(m){if(ONLINE_GAME)return;if(!m.alive)return;if(dungeonRun){completeBossDungeonEnemy(m);return;}if(m.spawnId){const p=game.hunts.areas[m.area||game.area];p.respawns||={};p.respawns[m.spawnId]=Date.now()+MareMonsterBehavior.RESPAWN_MS;}if(impelRun){completeImpelEnemy(m);return;}m.alive=false;world.corpses.push({id:m.id,x:m.x,y:m.y,instance:game.area,expires:world.time+12});if(akumaBackend)akumaCorpseQueue=akumaCorpseQueue.then(()=>akumaRequest('corpse',{corpse_id:String(m.id),instance:game.area,x:m.x,y:m.y})).catch(error=>console.warn('Cadáver não sincronizado:',error));const mana=MareTalentCombat.onKill(game,session.talents,getDerived());if(mana>0){game.energy=Math.min(getDerived().maxEnergy,game.energy+mana);spawnVisual(world.hero.x,world.hero.y-56,'+'+Math.round(mana)+' ENERGIA','#8ccfef',11);}world.target=world.target===m?null:world.target;const area=m.area||game.area,reward=MareHunt.rewards(area,m,game.level,Math.random()),record=MareHunt.recordKill(game,area,m.type);game=record.state;let gold=awardLocalHuntBerry(Math.round(reward.gold*(factions[game.factionId]?.gold||1))),xp=reward.xp;game.stats.kills++;game.stats[m.type]=(game.stats[m.type]||0)+1;for(const cycle of Object.values(localRecurring()))MareContracts.applyDaily(cycle,{area,monster:m,berry:gold,reward});xp=gainXP(xp);rewardNotice({gold,xp,eventId:'kill:'+m.id+':'+game.stats.kills});spawnVisual(m.x,m.y-70,'+'+gold+' ✦','#e7cb87',13);world.fx.push({x:m.x,y:m.y,ring:1,life:.7,max:.7,color:'#ffdb9b'});
+  function killMob(m){if(ONLINE_GAME)return;if(!m.alive)return;if(dungeonRun){completeBossDungeonEnemy(m);return;}if(m.spawnId){const p=game.hunts.areas[m.area||game.area];p.respawns||={};p.respawns[m.spawnId]=Date.now()+MareMonsterBehavior.RESPAWN_MS;}if(impelRun){completeImpelEnemy(m);return;}m.alive=false;world.corpses.push({id:m.id,x:m.x,y:m.y,instance:game.area,expires:world.time+12});if(akumaBackend)akumaCorpseQueue=akumaCorpseQueue.then(()=>akumaRequest('corpse',{corpse_id:String(m.id),instance:game.area,x:m.x,y:m.y})).catch(error=>console.warn('Cadáver não sincronizado:',error));const mana=MareTalentCombat.onKill(game,session.talents,getDerived());if(mana>0){game.energy=Math.min(getDerived().maxEnergy,game.energy+mana);spawnVisual(world.hero.x,world.hero.y-56,'+'+Math.round(mana)+' ENERGIA','#8ccfef',11);}world.target=world.target===m?null:world.target;const area=m.area||game.area,reward=MareHunt.rewards(area,m,game.level,Math.random()),record=MareHunt.recordKill(game,area,m.type);game=record.state;let gold=awardLocalHuntBerry(Math.round(MareBerryEconomy.monsterBase(reward.gold,m.level||1,game.level)*(factions[game.factionId]?.gold||1)),m),xp=reward.xp;game.stats.kills++;game.stats[m.type]=(game.stats[m.type]||0)+1;for(const cycle of Object.values(localRecurring()))MareContracts.applyDaily(cycle,{area,monster:m,berry:gold,reward});xp=gainXP(xp);rewardNotice({gold,xp,eventId:'kill:'+m.id+':'+game.stats.kills});spawnVisual(m.x,m.y-70,'+'+gold+' ✦','#e7cb87',13);world.fx.push({x:m.x,y:m.y,ring:1,life:.7,max:.7,color:'#ffdb9b'});
     const lootMultiplier=MareUltimates.selected(game)==='underworld'?2:1;
     if(game.inventory.length<BAG_CAPACITY||MareLootAutomation.active(game.preferences?.huntLoot)){const plan=MareForge.normalLoot(itemDefs,game.level,MareHunt.get(area),Math.random,m);if(plan){const item=newItem(itemDefs[plan.def],plan.level,false,plan.rarity);item.origin=zones[area].name;item.generation.source='map:'+area;receiveHuntEquipment(item);}}
     const fragmentRank=MareForge.rollMapFragment(m);
@@ -3399,7 +3402,7 @@
     const policy=ONLINE_GAME?.data?.online.berryEconomy,factor=policy?.factor,display=$('berryEmission');
     const valid=typeof factor==='number'&&Number.isFinite(factor)&&factor>=.1&&factor<=1;
     if(display){display.hidden=!valid;display.textContent=valid?'Emissão de Berry: '+(factor*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'';}
-    const description=valid?'Controle global: quanto mais Berry existem, menor a emissão. Teto atual por monstro: aproximadamente '+fmt(300*factor)+' Berry, já incluindo bônus. Custos e transferências entre jogadores não recebem esse multiplicador.':'';
+    const description=valid?'Controle global: quanto mais Berry existem, menor a emissão. O teto varia pelo nível do monstro. Máximo aproximado de '+fmt((policy.killCap??MareBerryEconomy.KILL_CAP)*factor)+' Berry, já incluindo bônus. Custos e transferências entre jogadores não recebem esse multiplicador.':'';
     for(const id of ['goldAmount','miniGold','berryEmission']){const element=$(id);if(element)element.title=description;}
   }
   function updateUI(){if(!game||!session)return;updatePartyUI();updateBerryPolicyHUD();
@@ -6822,8 +6825,16 @@ function applySceneHudLayout(){
       return;
     }
     let b=e.target.closest('[data-attribute-add]');
-    if(b&&game&&!b.disabled){const key=b.dataset.attributeAdd,remaining=MareCharacters.earned(game.level)-MareCharacters.spent(game.attributes)-MareCharacters.spent(attributeDraft),amount=attributeQuantity==='max'?remaining:attributeQuantity;
+    if(b&&game&&!b.disabled){
+      const key=b.dataset.attributeAdd,spent=MareCharacters.spent(game.attributes),pending=MareCharacters.spent(attributeDraft);
+      const available=MareCharacters.earned(game.level)-spent,remaining=available-pending;
       if(!MareCharacters.keys.includes(key))return;
+      let amount=attributeQuantity;
+      if(amount==='max'){
+        const budget=Number.isSafeInteger(game.gold)&&game.gold>=0?game.gold:0;
+        amount=MareBerryCosts.affordableAttributes(spent,available,budget).count-pending;
+        if(amount<=0){allocationMessage='Berry insuficientes para adicionar outro ponto.';renderPanel();return;}
+      }
       if(amount>remaining||amount<=0){allocationMessage=`Pontos insuficientes: ${remaining} disponíveis para +${amount}. Escolha uma quantidade menor.`;renderPanel();return;}
       allocationMessage='';attributeDraft[key]+=amount;renderPanel();return;}
     b=e.target.closest('[data-attribute-quantity]');if(b){attributeQuantity=b.dataset.attributeQuantity==='max'?'max':Number(b.dataset.attributeQuantity);allocationMessage='';renderPanel();return;}

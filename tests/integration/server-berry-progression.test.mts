@@ -22,10 +22,10 @@ async function actor(service:any,pool:any,gold=100000){
 test('talent training debits exactly once on concurrent replay and persists the confirmed cost',()=>authDatabase(async({service,pool})=>{
   const a=await actor(service,pool,50000),command=await a.prepare('talents.commit',{build:build({'sword-0-0':2})});
   const results=await Promise.all([a.send(command),a.send(command)]);assert.deepEqual(results[0],results[1]);
-  const after=await a.read();assert.equal(after.state.gold,'28500');assert.equal(after.talents.spent,2);
+  const after=await a.read();assert.equal(after.state.gold,'48850');assert.equal(after.talents.spent,2);
   assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.character_talent_events WHERE character_id=$1',[a.id])).rows[0].n,1);
-  assert.deepEqual((await pool.query("SELECT source,amount::text,kind FROM mare_game.berry_economy_events WHERE character_id=$1 AND kind='burn'",[a.id])).rows,[{source:'talents.commit',amount:'21500',kind:'burn'}]);
-  await pool.query('UPDATE mare_game.character_progression SET gold=13299 WHERE character_id=$1',[a.id]);
+  assert.deepEqual((await pool.query("SELECT source,amount::text,kind FROM mare_game.berry_economy_events WHERE character_id=$1 AND kind='burn'",[a.id])).rows,[{source:'talents.commit',amount:'1150',kind:'burn'}]);
+  await pool.query('UPDATE mare_game.character_progression SET gold=844 WHERE character_id=$1',[a.id]);
   const before=await a.read();
   await assert.rejects(a.act('talents.commit',{build:build({'sword-0-0':3})}),{code:'gold_insufficient'});
   assert.deepEqual((await a.read()).talents,before.talents);assert.deepEqual((await a.read()).state,before.state);
@@ -34,11 +34,11 @@ test('talent training debits exactly once on concurrent replay and persists the 
 test('attribute batches price the full cross-stat ordinal and reject partial payment',()=>authDatabase(async({service,pool})=>{
   const a=await actor(service,pool);
   await a.act('attributes.allocate',{allocation:{...empty,strength:49}});
-  assert.equal((await a.read()).state.gold,'51000');
+  assert.equal((await a.read()).state.gold,'95025');
   const command=await a.prepare('attributes.allocate',{allocation:{...empty,dexterity:1,vitality:2}});
   assert.deepEqual(await a.send(command),await a.send(command));
-  const after=await a.read();assert.equal(after.state.gold,'47700');assert.equal(after.attributes.spent,52);
-  await pool.query('UPDATE mare_game.character_progression SET gold=1149 WHERE character_id=$1',[a.id]);
+  const after=await a.read();assert.equal(after.state.gold,'94401');assert.equal(after.attributes.spent,52);
+  await pool.query('UPDATE mare_game.character_progression SET gold=223 WHERE character_id=$1',[a.id]);
   const before=await a.read();
   await assert.rejects(a.act('attributes.allocate',{allocation:{...empty,spirit:1}}),{code:'gold_insufficient'});
   assert.deepEqual((await a.read()).attributes,before.attributes);assert.deepEqual((await a.read()).state,before.state);
@@ -52,18 +52,18 @@ test('paid reset retains token and points on insufficient funds and debits fee o
   const token=(def:number)=>a.read().then((o:any)=>o.originalInventory.inventory.find((i:any)=>i.def===def));
   const talentItem=await token(253),attributeItem=await token(254);
   const request=await a.prepare('talents.reset',{itemId:talentItem.id});assert.deepEqual(await a.send(request),await a.send(request));
-  assert.equal((await a.read()).state.gold,'86000');assert.equal((await a.read()).talents.spent,0);
-  await pool.query('UPDATE mare_game.character_progression SET gold=49999 WHERE character_id=$1',[a.id]);
+  assert.equal((await a.read()).state.gold,'199130');assert.equal((await a.read()).talents.spent,0);
+  await pool.query('UPDATE mare_game.character_progression SET gold=57 WHERE character_id=$1',[a.id]);
   const before=await a.read();
   await assert.rejects(a.act('attributes.reset',{itemId:attributeItem.id}),{code:'gold_insufficient'});
   for(const key of ['state','attributes','originalInventory'])assert.deepEqual((await a.read())[key],before[key]);
-  await pool.query('UPDATE mare_game.character_progression SET gold=50000 WHERE character_id=$1',[a.id]);
+  await pool.query('UPDATE mare_game.character_progression SET gold=58 WHERE character_id=$1',[a.id]);
   await a.act('attributes.reset',{itemId:attributeItem.id});
   const after=await a.read();assert.equal(after.state.gold,'0');assert.equal(after.attributes.spent,0);assert.equal(after.attributes.available,95);
 }));
 
 test('automatic attribute training respects its Berry budget and leaves unaffordable points free',()=>authDatabase(async({service,pool})=>{
-  const a=await actor(service,pool,2500);
+  const a=await actor(service,pool,100);
   const command=await a.prepare('attributes.build',{profile:'sword',automatic:true,goldBudget:3000});
   await a.send(command);
   const client=await pool.connect();
@@ -73,9 +73,9 @@ test('automatic attribute training respects its Berry budget and leaves unafford
     await distributeAttributes(client,a.id,command.requestId,state,'sword',5,true);
     await client.query('COMMIT');
   }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
-  const after=await a.read();assert.equal(after.state.gold,'500');assert.equal(after.attributes.spent,2);assert.equal(after.attributes.available,93);
+  const after=await a.read();assert.equal(after.state.gold,'28');assert.equal(after.attributes.spent,2);assert.equal(after.attributes.available,93);
   assert.equal(after.attributes.build.goldBudget,3000);
-  assert.deepEqual((await pool.query("SELECT source,amount::text FROM mare_game.berry_economy_events WHERE character_id=$1 AND kind='burn'",[a.id])).rows,[{source:'attributes.automatic',amount:'2000'}]);
+  assert.deepEqual((await pool.query("SELECT source,amount::text FROM mare_game.berry_economy_events WHERE character_id=$1 AND kind='burn'",[a.id])).rows,[{source:'attributes.automatic',amount:'72'}]);
 }));
 
 test('failed command receipt rolls back both training payment and the new build',()=>authDatabase(async({service,pool})=>{

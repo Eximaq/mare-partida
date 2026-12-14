@@ -29,7 +29,7 @@ test('a confirmed multi-tier preview is one persistent investment and cannot be 
  assert.equal(after.state.version,before.state.version+1);
  // 5.5 percentage points from the two nodes, with the existing 1% tier-one hierarchy bonus.
  assert(Math.abs(after.combatPreview.stats.crit-before.combatPreview.stats.crit-.05555)<1e-9);
- assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-3594500n);
+ assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-2175662n);
  assert.equal(after.state.experience,before.state.experience);
  assert.deepEqual(after.originalInventory,before.originalInventory);
  assert.deepEqual(after.attributes,before.attributes);

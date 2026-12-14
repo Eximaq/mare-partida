@@ -55,7 +55,7 @@ test('new characters start with zero PT; a single claimed achievement funds a si
  const after=await a.read();assert.equal(after.talents.spent,1);assert.equal(after.talents.available,0);assert.equal(after.talents.revision,2);
  // Hierarchy tier one multiplies the .4 percentage-point talent by 1.01.
  assert(Math.abs(after.combatPreview.stats.crit-funded.combatPreview.stats.crit-.00404)<1e-9);
- assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-10000n);assert.equal(after.state.experience,before.state.experience);
+ assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-500n);assert.equal(after.state.experience,before.state.experience);
  await assert.rejects(a.doit('talents.commit',{build:build({'sword-0-0':2})}),{code:'talent_build_invalid'});
  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.character_talent_events')).rows[0].n,1);
  assert.deepEqual((await a.read()).talents,after.talents);
@@ -79,7 +79,7 @@ test('reset is port-only, refunds only talent budget and preserves persistent co
  await a.doit('world.return');const before=await a.read(),request=await a.input('talents.reset',{itemId});
  const [x,y]=await Promise.all([a.send(request),a.send(request)]);assert.deepEqual(x,y);
  const after=await a.read();assert.equal(after.talents.spent,0);assert.equal(after.talents.available,1);assert.equal(after.talents.revision,2);
- assert.equal(after.battle.talentCooldowns.immortalUntil,9999999999999);assert.deepEqual(after.originalInventory,{...before.originalInventory,inventory:before.originalInventory.inventory.filter((item:any)=>item.id!==itemId)});assert.deepEqual(after.attributes,before.attributes);assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-100000n);
+ assert.equal(after.battle.talentCooldowns.immortalUntil,9999999999999);assert.deepEqual(after.originalInventory,{...before.originalInventory,inventory:before.originalInventory.inventory.filter((item:any)=>item.id!==itemId)});assert.deepEqual(after.attributes,before.attributes);assert.equal(BigInt(after.state.gold),BigInt(before.state.gold)-220n);
 }));
 
 test('the real worker applies an earned poison build and persists its damage across transactions',async()=>authDatabase(async({service,pool})=>{

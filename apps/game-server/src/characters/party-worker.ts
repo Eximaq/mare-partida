@@ -93,7 +93,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
     // The recipient must be alive, connected and near this exact kill in this
     // instance. An unavailable choice falls back to the actual killer.
     const owner=settings.loot_member_id&&ids.includes(settings.loot_member_id)?settings.loot_member_id:result.id;
-    lootOwners.set(k.id,owner);const received=loot.get(owner)??[];received.push(k);loot.set(owner,received);
+    lootOwners.set(k.id,owner);const received=loot.get(owner)??[];received.push({...k,killerLevel:actors.find(a=>a.id===result.id)!.state.level});loot.set(owner,received);
     if(ids.length){
       const base=E.hunt.referenceXp(k.area,k.monster),shares=P.shares(base,ids,room.seq%ids.length);
       for(const id of ids){const actor=actors.find(a=>a.id===id),factor=E.hunt.mapXpMultiplier(k.area,actor.state.level),grant=crewCombatXp(Math.round(shares[id]*factor),actor.crewBenefits.command);

@@ -82,7 +82,7 @@ test('second clicks build a temporary distribution and only Confirmar prévia pe
   assert.equal(box.rendered.savedRank,0);assert.equal(box.rendered.rank,2);assert.equal(box.rendered.bonus,'+0,8% Chance crítica');
   await activate(null,{control:'confirm'});
   assert.equal(T.buildFor(box.game).nodes['sword-0-0'],2);assert.equal(T.available(box.game),3);assert.equal(saved.length,1);
-  assert.equal(box.game.gold,10000000-21500);
+  assert.equal(box.game.gold,10000000-1150);
 });
 
 test('changing the selected talent never spends a point or confirms the previous selection',async()=>{

@@ -88,10 +88,10 @@ test('transfer charges only successful progression costs and ignores failed upgr
   const out=F.execute(g,{type:'upgrade',itemId:'source',expectedSeq:g.forgeSeq},defs,rng,1000);assert.equal(out.ok,true);g=out.state;
  }
  assert.equal(g.equipment.weapon.plus,2);
- assert.equal(g.gold,985000); // Each of the three attempts costs the 5,000 minimum.
+ assert.equal(g.gold,998642); // All three attempts use the progressive quote.
  const loaded=F.migrate(JSON.parse(JSON.stringify(g)),defs),out=transfer(loaded);
  assert.equal(out.ok,true);assert.equal(out.result.cost.gold,5000); // Only +0 -> +1 -> +2.
- assert.equal(out.state.gold,980000);
+ assert.equal(out.state.gold,993642);
 });
 
 test('old equipment and repeatedly transferred equipment use the same canonical progression cost',()=>{

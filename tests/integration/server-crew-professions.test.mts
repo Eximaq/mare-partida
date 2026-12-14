@@ -96,7 +96,7 @@ test('server caps professional XP and applies the strongest offline specialist s
   await transaction(pool,c=>creditProfessionPrison(c,b.id,'cap-floor',floor));
   assert.equal((await transaction(pool,c=>readProfession(c,b.id)))!.experience,10800);
   assert.equal((await benefits()).cook,.09,'new XP does not bypass paid training');
-  await pool.query('UPDATE mare_game.character_progression SET gold=128200 WHERE character_id=$1',[b.id]);
+  await pool.query('UPDATE mare_game.character_progression SET gold=130000 WHERE character_id=$1',[b.id]);
   await b.act('crew.profession-promote',{expectedLevel:9});
   assert.equal((await benefits()).cook,.10);
   const boosted=await fighter();

@@ -38,20 +38,20 @@ function purchaseFixture(gold=1000000){
   return {box,writes};
 }
 
-test('a 9999-unit potion purchase debits 999900 Berry and persists the complete new stock',async()=>{
+test('a 9999-unit potion purchase debits 9999 Berry and persists the complete new stock',async()=>{
   for(const [kind,stock,expected,other] of [['health','potions',10003,'manaPotions'],['mana','manaPotions',10001,'potions']] as const){
     const {box,writes}=purchaseFixture(),untouched=box.game[other];
     assert.equal(await box.buy(kind,9999),true);
-    assert.equal(box.game.gold,100);
+    assert.equal(box.game.gold,990001);
     assert.equal(box.game[stock],expected);
     assert.equal(box.game[other],untouched);
     assert.equal(writes.length,1);
-    assert.deepEqual(JSON.parse(writes[0]!),{gold:100,potions:kind==='health'?10003:4,manaPotions:kind==='mana'?10001:2});
+    assert.deepEqual(JSON.parse(writes[0]!),{gold:990001,potions:kind==='health'?10003:4,manaPotions:kind==='mana'?10001:2});
   }
 });
 
 test('large purchases preserve Berry and stock when unaffordable, over the limit or unable to save',async()=>{
-  const insufficient=purchaseFixture(999899),before=structuredClone(insufficient.box.game);
+  const insufficient=purchaseFixture(9998),before=structuredClone(insufficient.box.game);
   assert.equal(await insufficient.box.buy('health',9999),false);
   assert.deepEqual(insufficient.box.game,before);
   assert.equal(insufficient.writes.length,0);

@@ -105,7 +105,7 @@ test('a newly created runtime role can issue and audit Berry but cannot rewrite 
   const url=new URL(f.pool.options.connectionString!);url.username=role;url.password=password;runtime=new pg.Pool({connectionString:url.toString(),max:2});
   const a=await actor(f.service);
   await f.pool.query('UPDATE mare_game.character_progression SET gold=500000000 WHERE character_id=$1',[a.character.id]);await refreshSnapshot(f.pool);
-  const paid=await grant(runtime,a.character.id,[kill(300)]);assert.equal(paid.gold,150n);
+  const paid=await grant(runtime,a.character.id,[kill(300)]);assert.equal(paid.gold,75n);
   await assert.rejects(runtime.query('UPDATE mare_game.berry_economy_policy SET reference_players=1'),{code:'42501'});
   await assert.rejects(runtime.query('DELETE FROM mare_game.berry_economy_snapshots'),{code:'42501'});
   await assert.rejects(runtime.query('UPDATE mare_game.berry_economy_events SET amount=0'),{code:'42501'});
@@ -143,6 +143,30 @@ test('one monster shares its 300 eligible Berry cap between a thief and the part
  }catch(error){await c.query('ROLLBACK');throw error;}finally{c.release();}
 }));
 
+test('a veteran cannot avoid the farm reduction by assigning a Dawn kill to a novice',async()=>authDatabase(async f=>{
+ const novice=await actor(f.service),veteran=await actor(f.service);
+ await f.pool.query('UPDATE mare_game.character_progression SET level=180 WHERE character_id=$1',[veteran.character.id]);
+ await refreshSnapshot(f.pool);
+ const dawn=()=>({...kill(35),monster:{type:'cesar',source:'world',level:5}});
+ assert.equal((await grant(f.pool,novice.character.id,[dawn()])).gold,38n);
+ assert.equal((await grant(f.pool,novice.character.id,[{...dawn(),killerLevel:180}])).gold,2n);
+ assert.equal((await grant(f.pool,veteran.character.id,[dawn()])).gold,2n);
+ assert.equal((await veteran.read()).state.gold,'2');
+ assert.equal((await novice.read()).state.gold,'40');
+}));
+
+test('a low roll is final even across new commands and party recipients',async()=>authDatabase(async f=>{
+ const thief=await actor(f.service),recipient=await actor(f.service),spawn=randomUUID(),c=await f.pool.connect();
+ const reward={kill:true,level:5,eventKey:spawn,capKey:spawn};
+ try{
+  await c.query('BEGIN');
+  assert.equal((await issueBerry(c,thief.character.id,randomUUID(),'world.steal',6,reward)).eligible,6);
+  assert.equal((await issueBerry(c,recipient.character.id,randomUUID(),'world.kill',25,reward)).eligible,25);
+  assert.equal((await issueBerry(c,thief.character.id,randomUUID(),'world.kill',1000,reward)).eligible,0);
+  assert.equal((await c.query('SELECT sum(eligible)::text n FROM mare_game.berry_economy_events WHERE cap_key=$1',[spawn])).rows[0].n,'31');
+ }finally{await c.query('ROLLBACK');c.release();}
+}));
+
 test('introductory hunt, legacy combat and contracts apply scarcity and store the amount actually credited',async()=>authDatabase(async f=>{
  const a=await actor(f.service,false);
  await f.pool.query('UPDATE mare_game.character_progression SET gold=500000000 WHERE character_id=$1',[a.character.id]);await refreshSnapshot(f.pool);
@@ -169,11 +193,11 @@ test('world rewards cap all kill bonuses before the global factor and count acti
  await f.pool.query("INSERT INTO mare_game.crews(id,name,name_key,tag,flag,captain_id,treasury,policy,min_level) VALUES($2,'Berry Treasury','berry treasury','BRT',repeat('1',1024),$1,500000000,'open',1)",[a.character.id,randomUUID()]);
  await refreshSnapshot(f.pool);
  const result=await grant(f.pool,a.character.id,[kill(1000000)]);
- assert.equal(result.gold,150n);assert.equal((await a.read()).state.gold,'150');
+ assert.equal(result.gold,75n);assert.equal((await a.read()).state.gold,'75');
  const economy=(await a.read()).berryEconomy;
  assert.equal(economy.stock,'500000000');assert.equal(economy.factor,.5);
  const row=(await f.pool.query("SELECT raw::text,eligible::text,amount::text FROM mare_game.berry_economy_events WHERE character_id=$1 AND source='world.kill'",[a.character.id])).rows[0];
- assert.equal(row.eligible,'300');assert.equal(row.amount,'150');assert.ok(BigInt(row.raw)>300n);
+ assert.equal(row.eligible,'150');assert.equal(row.amount,'75');assert.ok(BigInt(row.raw)>300n);
 }));
 
 test('Berry expenditure is audited once in the debit transaction and failed commands leave no burn',async()=>authDatabase(async f=>{
@@ -214,8 +238,8 @@ test('command receipts separate minted rewards from automatic attribute spending
  await a.send(await a.command('attributes.build',{profile:'sword',automatic:true,goldBudget:5000}));
  await f.pool.query('INSERT INTO mare_game.contract_progress(character_id,contract_id,progress) VALUES($1,$2,$3)',[a.character.id,'rare-patrol',20]);
  const input=await a.command('contract.claim',{contractId:'rare-patrol'}),result=await a.send(input);
- assert.equal(result.state.gold,'6200');
- assert.deepEqual(result.berryReceipt,{minted:'1200',burned:'5000'});
+ assert.equal(result.state.gold,'11008');
+ assert.deepEqual(result.berryReceipt,{minted:'1200',burned:'192'});
  assert.deepEqual(await a.send(input),result);
  assert.deepEqual((await f.pool.query("SELECT result->'berryReceipt' receipt FROM mare_game.character_commands WHERE character_id=$1 AND request_id=$2",[a.character.id,input.requestId])).rows[0].receipt,result.berryReceipt);
 }));
@@ -235,9 +259,9 @@ test('fractional rewards survive committed reloads without a one-Berry minimum, 
  assert.equal((await f.pool.query('SELECT remainder::text FROM mare_game.berry_economy_balances WHERE character_id=$1',[a.character.id])).rows[0].remainder,before);
  assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.berry_economy_events WHERE request_id=$1',[requestId])).rows[0].n,0);
  await f.pool.query('ALTER TABLE mare_game.game_inventory_events DROP CONSTRAINT berry_fail_receipt');
- assert.equal((await grant(f.pool,a.character.id,[spawn],requestId)).gold,150n);
+ assert.equal((await grant(f.pool,a.character.id,[spawn],requestId)).gold,75n);
  await assert.rejects(grant(f.pool,a.character.id,[spawn],requestId));
- assert.equal((await a.read()).state.gold,'500000151');
+ assert.equal((await a.read()).state.gold,'500000076');
 }));
 
 test('NPC sales apply the same factor without the monster cap and replay credits only once',async()=>authDatabase(async f=>{

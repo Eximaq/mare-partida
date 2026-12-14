@@ -34,7 +34,7 @@ test("attribute HTTP spends five earned points once, persists on reload, and rej
   const send=(body:any,token=f.session.token,id=f.character.id,headers={})=>fetch(`${base}/v1/characters/${id}/commands`,{method:"POST",headers:{"content-type":"application/json",origin:"https://localhost:9443",cookie:`__Host-mare_session=${token}`,"x-csrf-token":vault.csrf(token),...headers},body:JSON.stringify(body)});
   try {
     const command=f.input(),response=await send(command);assert.equal(response.status,200);
-    const accepted=await response.json();assert.equal(accepted.state.version,1);assert.equal(accepted.state.experience,"80");assert.equal(accepted.state.gold,"195000");
+    const accepted=await response.json();assert.equal(accepted.state.version,1);assert.equal(accepted.state.experience,"80");assert.equal(accepted.state.gold,"199808");
     const expected={catalogId:"online-attributes-v1",allocated:{...zero,strength:3,vitality:2},earned:5,spent:5,available:0,build:null,lastRequestId:command.requestId};
     assert.deepEqual(accepted.attributes,expected);
     assert.deepEqual(await (await send(command)).json(),accepted);
@@ -62,7 +62,7 @@ for(const same of [true,false]) test(`concurrent attribute allocation ${same?"re
   assert.equal(results.filter(r=>r.status==="fulfilled").length,same?8:1);
   for(const r of results) if(r.status==="rejected") assert.equal(r.reason.code,"state_version_conflict");
   const state:any=await second.onlineState(f.session.token,f.character.id);assert.equal(state.attributes.spent,5);assert.equal(state.attributes.available,0);assert.equal(state.state.version,1);
-  assert.equal(state.state.gold,'195000');
+  assert.equal(state.state.gold,'199808');
   assert.equal((await pool.query("SELECT count(*)::int n FROM mare_game.character_attribute_ledger")).rows[0].n,1);
 }));
 for(const table of ["character_attribute_ledger","character_commands"]) test(`attribute allocation rolls back completely when ${table} rejects its write`,async()=>authDatabase(async({service,pool})=>{
@@ -101,7 +101,7 @@ test("attribute migration preserves existing progression and receipts and starts
       assert.deepEqual(await service.characterState(session.token,actor.id),before);assert.deepEqual((await pool.query("SELECT * FROM mare_game.character_commands")).rows,receipts);
       assert.deepEqual((await service.onlineState(session.token,actor.id) as any).attributes,{catalogId:"online-attributes-v1",allocated:zero,earned:5,spent:0,available:5,build:null,lastRequestId:null});
       const result=await service.command(session.token,actor.id,{requestId:randomUUID(),action:'attributes.allocate',expectedVersion:0,control:{epoch:lease.epoch,token:lease.token},payload:{allocation:{...zero,strength:3,vitality:2}}});
-      assert.equal(result.attributes?.available,0);assert.equal(result.state.gold,'195000');
+      assert.equal(result.attributes?.available,0);assert.equal(result.state.gold,'199808');
     },dir);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
