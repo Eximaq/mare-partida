@@ -124,7 +124,7 @@
    ornamental corners, highlighted edges and glow pixel-for-pixel. */
 #panelOverlay.inventory-mode .op-grid>.op-item:not(.empty),
 #panelOverlay.inventory-mode .op-equip-slot.filled{
-  --slot-rarity-frame:url("assets/ui/inventory-slots/common.png");
+  --slot-rarity-frame:url("assets/ui/inventory-slots/common.webp");
   --slot-rarity-glow:rgba(165,154,133,.32);
   --slot-rarity-tint:rgba(40,40,45,.70);
   position:relative;
@@ -190,37 +190,37 @@
    The color glow is outside the frame; item art and text remain fully opaque. */
 #panelOverlay.inventory-mode .op-grid>.op-item.rarity-common:not(.empty),
 #panelOverlay.inventory-mode .op-equip-slot.filled.rarity-common{
-  --slot-rarity-frame:url("assets/ui/inventory-slots/common.png");
+  --slot-rarity-frame:url("assets/ui/inventory-slots/common.webp");
   --slot-rarity-glow:rgba(165,154,133,.42);
   --slot-rarity-tint:rgba(40,40,45,.70);
 }
 #panelOverlay.inventory-mode .op-grid>.op-item.rarity-uncommon:not(.empty),
 #panelOverlay.inventory-mode .op-equip-slot.filled.rarity-uncommon{
-  --slot-rarity-frame:url("assets/ui/inventory-slots/uncommon.png");
+  --slot-rarity-frame:url("assets/ui/inventory-slots/uncommon.webp");
   --slot-rarity-glow:rgba(60,247,107,.60);
   --slot-rarity-tint:rgba(20,55,35,.70);
 }
 #panelOverlay.inventory-mode .op-grid>.op-item.rarity-rare:not(.empty),
 #panelOverlay.inventory-mode .op-equip-slot.filled.rarity-rare{
-  --slot-rarity-frame:url("assets/ui/inventory-slots/rare.png");
+  --slot-rarity-frame:url("assets/ui/inventory-slots/rare.webp");
   --slot-rarity-glow:rgba(66,154,247,.58);
   --slot-rarity-tint:rgba(20,45,75,.70);
 }
 #panelOverlay.inventory-mode .op-grid>.op-item.rarity-epic:not(.empty),
 #panelOverlay.inventory-mode .op-equip-slot.filled.rarity-epic{
-  --slot-rarity-frame:url("assets/ui/inventory-slots/epic.png");
+  --slot-rarity-frame:url("assets/ui/inventory-slots/epic.webp");
   --slot-rarity-glow:rgba(168,107,244,.60);
   --slot-rarity-tint:rgba(50,28,70,.70);
 }
 #panelOverlay.inventory-mode .op-grid>.op-item.rarity-legendary:not(.empty),
 #panelOverlay.inventory-mode .op-equip-slot.filled.rarity-legendary{
-  --slot-rarity-frame:url("assets/ui/inventory-slots/legendary.png");
+  --slot-rarity-frame:url("assets/ui/inventory-slots/legendary.webp");
   --slot-rarity-glow:rgba(251,177,66,.58);
   --slot-rarity-tint:rgba(85,60,18,.70);
 }
 #panelOverlay.inventory-mode .op-grid>.op-item.rarity-supreme:not(.empty),
 #panelOverlay.inventory-mode .op-equip-slot.filled.rarity-supreme{
-  --slot-rarity-frame:url("assets/ui/inventory-slots/supreme.png");
+  --slot-rarity-frame:url("assets/ui/inventory-slots/supreme.webp");
   --slot-rarity-glow:rgba(252,114,99,.60);
   --slot-rarity-tint:rgba(85,28,28,.70);
 }

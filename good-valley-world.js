@@ -33,7 +33,7 @@
       const atlas=await response.json(),materialData=await materialResponse.json(),sheets={};
       const [materials,emblems,valleyMaterials]=await Promise.all([
         image('assets/lobby-harbor-hd/shared/dawn-materials-v3.png'),
-        Promise.all(D.bases.map(async b=>[b.id,await image('assets/ui/faction-emblems/'+b.id+'.png')])).then(Object.fromEntries),
+        Promise.all(D.bases.map(async b=>[b.id,await image('assets/ui/faction-emblems/'+b.id+'.webp')])).then(Object.fromEntries),
         image('assets/good-valley/'+materialData.image),
         ...Object.entries(atlas.sheets).map(async([key,file])=>{sheets[key]=await image('assets/good-valley/'+file);})
       ]);

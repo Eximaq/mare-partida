@@ -13,9 +13,9 @@ const MareHierarchy=(()=>{
   const costs=Object.freeze({6:15,7:30});
   const bonuses=Object.freeze([1,2,4,8,10,15,20,30]);
   const bonus=tier=>bonuses[tier-1]??0;
-  const asset=(faction,tier)=>'assets/ui/hierarchy/'+faction+'-'+tier+'.png';
-  function art(faction,tier){if(!Object.hasOwn(titles,faction)||!Number.isInteger(tier)||tier<1||tier>8)return null;const i=tier-1;return {id:faction+':'+tier,plaque:'assets/ui/honors-hd/'+faction+'-plaque.png',sheet:'assets/ui/honors-hd/'+faction+'-insignias.png',x:i%4*100/3,y:i<4?0:100};}
-  const flag=faction=>'assets/ui/hierarchy/'+faction+'-flag.png';
+  const asset=(faction,tier)=>'assets/ui/hierarchy/'+faction+'-'+tier+'.webp';
+  function art(faction,tier){if(!Object.hasOwn(titles,faction)||!Number.isInteger(tier)||tier<1||tier>8)return null;const i=tier-1;return {id:faction+':'+tier,plaque:'assets/ui/honors-hd/'+faction+'-plaque.webp',sheet:'assets/ui/honors-hd/'+faction+'-insignias.webp',x:i%4*100/3,y:i<4?0:100};}
+  const flag=faction=>'assets/ui/hierarchy/'+faction+'-flag.webp';
   function migrate(game){
     game.hierarchyPlayerId ||= game.akumaPlayerId || (globalThis.crypto?.randomUUID?.() || 'player-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
     game.hierarchyTier=Number.isInteger(game.hierarchyTier)?Math.max(1,Math.min(8,game.hierarchyTier)):1;

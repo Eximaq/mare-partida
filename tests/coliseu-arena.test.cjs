@@ -5,6 +5,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const file = path.join(__dirname, '../coliseu-arena.js');
 const V = fs.existsSync(file) ? require(file) : {};
+const textCenter=(ctx,x,width)=>['left','start'].includes(ctx.textAlign)?x+width/2:['right','end'].includes(ctx.textAlign)?x-width/2:x;
+function screenTextBox(ctx,text,x,y,maxWidth=Infinity){
+  const width=Math.min(ctx.measureText(text).width,maxWidth),height=Number(ctx.font.match(/([\d.]+)px/)[1]);
+  const center=textCenter(ctx,x,width),matrix=ctx.getTransform();
+  // Canvas text coordinates are local; camera and entry animation both transform them.
+  const points=[[center-width/2,y-height],[center+width/2,y-height],[center-width/2,y],[center+width/2,y]]
+    .map(([px,py])=>({x:matrix.a*px+matrix.c*py+matrix.e,y:matrix.b*px+matrix.d*py+matrix.f}));
+  const left=Math.min(...points.map(point=>point.x)),right=Math.max(...points.map(point=>point.x));
+  const top=Math.min(...points.map(point=>point.y)),bottom=Math.max(...points.map(point=>point.y));
+  return {text,x:(left+right)/2,y:bottom,left,right,width:right-left,height:bottom-top};
+}
 
 function replay() {
   return {id:'duel-1',mapId:'dressrosa-colosseum',durationMs:1000,challengerId:'a',winnerId:'a',result:'win',pointDelta:10,
@@ -174,7 +185,7 @@ test('confirmed fruit visual events receive the replay age and facing through th
 
 test('simultaneous damage labels remain separate when the two fighters meet in melee',async()=>{
   const h=controllerHarness(),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
-  ctx.strokeText=(text,x,y,...rest)=>{if(text.startsWith('−'))labels.push({x,width:ctx.measureText(text).width});stroke(text,x,y,...rest);};
+  ctx.strokeText=(text,x,y,...rest)=>{if(text.startsWith('−'))labels.push(screenTextBox(ctx,text,x,y,rest[0]));stroke(text,x,y,...rest);};
   const battle=replay();battle.frames[1].actors[0].hero.x=1500;battle.frames[1].actors[1].hero.x=1520;
   battle.frames[1].events=[{type:'damage',actorId:'a',id:'b',amount:2000,atMs:500},
     {type:'damage',actorId:'b',id:'a',amount:1800,atMs:500}];
@@ -203,11 +214,141 @@ test('the battle HUD exposes only health already reached by the replay and clear
   }finally{viewer.dispose();}
 });
 
+test('fighter sprites retain names and KO while health is presented only in the top HUD',async()=>{
+  const h=controllerHarness({drawActor:null}),ctx=h.canvas.getContext('2d'),rect=ctx.fillRect.bind(ctx),text=ctx.fillText.bind(ctx),bars=[],labels=[];
+  ctx.fillRect=(x,y,w,height)=>{if(w>40&&height>0&&height<20&&w>height*3)bars.push([x,y,w,height]);rect(x,y,w,height);};
+  ctx.fillText=(label,...args)=>{labels.push(label);text(label,...args);};
+  await withPresentation({MarePlayerVisual:{create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,drawPeer:()=>true})}},async()=>{
+    const viewer=V.create(h.options);
+    try{
+      await viewer.load(replay());
+      assert.deepEqual(bars,[],'the canvas must not duplicate the two HUD health bars');
+      assert(labels.includes('Coruja')&&labels.includes('Aurora'),'names identify both sprites');
+      assert.equal(viewer.snapshot().fighters[0].maxHP,100,'the HUD retains authoritative health');
+      labels.length=0;viewer.seek(1000);assert(labels.includes('K.O.'),'defeat remains visible');
+    }finally{viewer.dispose();}
+  });
+});
+
+test('mobile replay feedback stays on screen for simultaneous damage, recovery and energy',async()=>{
+  const h=controllerHarness({drawActor:null});h.canvas.width=320;h.canvas.height=560;
+  const ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
+  ctx.strokeText=(text,x,y,...rest)=>{
+    if(/^[−+]/.test(text)){
+      labels.push(screenTextBox(ctx,text,x,y,rest[0]));
+    }
+    stroke(text,x,y,...rest);
+  };
+  const battle=replay();battle.frames[1].actors[0].hero.x=1500;battle.frames[1].actors[1].hero.x=1510;
+  battle.frames[1].events=[{type:'damage',actorId:'a',targetId:'b',amount:100000,critical:true,atMs:500},
+    {type:'damage',actorId:'b',targetId:'a',amount:85000,atMs:500},
+    {type:'heal',actorId:'a',targetId:'a',amount:50,atMs:500},
+    {type:'energy',actorId:'b',targetId:'b',amount:25,atMs:500}];
+  const before=JSON.stringify(battle);
+  await withPresentation({MarePlayerVisual:{create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,drawPeer:()=>true})}},async()=>{
+    const viewer=V.create(h.options);
+    try{
+      await viewer.load(battle);labels.length=0;viewer.seek(500);
+      assert.equal(labels.length,4,'all four confirmed feedback categories are painted');
+      for(const label of labels)assert(label.left>=3&&label.right<=317,'feedback remains in the playfield: '+JSON.stringify(label));
+      assert.equal(JSON.stringify(battle),before,'feedback never edits authoritative events');
+    }finally{viewer.dispose();}
+  });
+});
+
+test('paired hurt shows actual health lost after defense once and unmatched hurt stays visible',async()=>{
+  const h=controllerHarness(),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
+  ctx.strokeText=(text,...args)=>{if(text.startsWith('−'))labels.push(text);stroke(text,...args);};
+  const battle=replay();battle.frames[1].events=[
+    {type:'damage',actorId:'a',targetId:'b',amount:53,critical:true,atMs:450},
+    {type:'hurt',actorId:'b',amount:35},
+    {type:'hurt',actorId:'a',amount:12},
+  ];
+  const viewer=V.create(h.options);
+  try{await viewer.load(battle);labels.length=0;viewer.seek(500);assert.deepEqual(labels.sort(),['−12','−35']);}
+  finally{viewer.dispose();}
+});
+
+test('a confirmed zero-loss receipt suppresses the source damage number',async()=>{
+  const h=controllerHarness(),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
+  ctx.strokeText=(text,...args)=>{labels.push(text);stroke(text,...args);};
+  const battle=replay();battle.frames[1].events=[
+    {type:'damage',actorId:'a',targetId:'b',amount:53,critical:true,atMs:450},
+    {type:'hurt',actorId:'b',amount:0,atMs:500},
+  ];
+  const viewer=V.create(h.options);
+  try{await viewer.load(battle);labels.length=0;viewer.seek(500);assert.deepEqual(labels,[],'zero actual loss must not produce a damage label');}
+  finally{viewer.dispose();}
+});
+
+test('a confirmed parry replaces the source damage with its block feedback',async()=>{
+  const h=controllerHarness(),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
+  ctx.strokeText=(text,...args)=>{labels.push(text);stroke(text,...args);};
+  const battle=replay();battle.frames[1].events=[
+    {type:'damage',actorId:'a',targetId:'b',amount:53,atMs:450},
+    {type:'block',actorId:'b',atMs:500},
+  ];
+  const viewer=V.create(h.options);
+  try{await viewer.load(battle);labels.length=0;viewer.seek(500);assert.deepEqual(labels,['APAROU']);}
+  finally{viewer.dispose();}
+});
+
+test('confirmed talent triggers retain shield and status notices in the replay',async()=>{
+  const h=controllerHarness(),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
+  ctx.strokeText=(text,...args)=>{labels.push(text);stroke(text,...args);};
+  const battle=replay();battle.frames[1].events=[
+    {type:'talent',actorId:'a',kind:'energyShield',atMs:500},
+    {type:'talent',actorId:'a',kind:'immortal',atMs:500},
+    {type:'talent',actorId:'b',kind:'guardianAngel',atMs:500},
+    {type:'talent',actorId:'b',kind:'emp',atMs:500},
+    {type:'status',actorId:'b',text:'PROTEÇÃO',atMs:500},
+  ];
+  const viewer=V.create(h.options);
+  try{await viewer.load(battle);labels.length=0;viewer.seek(500);assert.deepEqual(labels,['ESCUDO DE ENERGIA','IMORTAL','ANJO GUARDIÃO','PULSO EMP','PROTEÇÃO']);}
+  finally{viewer.dispose();}
+});
+
+test('critical feedback completes its fade and expires according to replay time',async()=>{
+  const h=controllerHarness(),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
+  ctx.strokeText=(text,...args)=>{if(text.startsWith('−'))labels.push(text);stroke(text,...args);};
+  const battle=replay();battle.durationMs=2000;battle.frames[1].events[0].critical=true;
+  battle.frames[2]={...structuredClone(battle.frames[1]),atMs:2000,events:[]};
+  const viewer=V.create(h.options);
+  try{
+    await viewer.load(battle);labels.length=0;viewer.seek(1700);
+    assert.deepEqual(labels,['−20'],'critical feedback remains during its final fade');
+    labels.length=0;viewer.seek(1900);assert.deepEqual(labels,[],'expired feedback is not drawn');
+    viewer.seek(1700);assert.deepEqual(labels,['−20'],'seeking restores the same confirmed effect');
+  }finally{viewer.dispose();}
+});
+
 async function withPresentation(overrides,run){
   const saved=new Map(Object.keys(overrides).map(key=>[key,globalThis[key]]));
   Object.assign(globalThis,overrides);
   try{return await run();}finally{for(const [key,value] of saved){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
 }
+
+for(const outcome of ['pending','failed'])test('replay entry remains ready while its distinct body aura images are '+outcome,async()=>{
+  const requested=[],battle=replay(),h=controllerHarness();
+  battle.actors[0].fruitId='akuma_yami_yami';
+  battle.actors[1].fruitId='akuma_beri_beri';
+  for(const frame of battle.frames)frame.actors[1].fruitId='akuma_mera_mera';
+  const before=JSON.stringify(battle);
+  let finish;const pending=new Promise(resolve=>{finish=resolve;});
+  await withPresentation({MareFruitBodyAura:{has:id=>['akuma_yami_yami','akuma_mera_mera'].includes(id),
+    preload(id){requested.push(id);return outcome==='pending'?pending:Promise.resolve(false);}}},async()=>{
+    const viewer=V.create(h.options);let loading;
+    try{
+      loading=viewer.load(battle);
+      const ready=await Promise.race([loading,new Promise(resolve=>setImmediate(()=>resolve(false)))]);
+      assert.equal(ready,true,'cosmetic material downloads cannot delay the duel');
+      assert.deepEqual(requested,['akuma_yami_yami','akuma_mera_mera']);
+      assert.equal(viewer.snapshot().paintedActors,2);
+      assert.equal(viewer.play(),true);
+      assert.equal(JSON.stringify(battle),before,'preloading must leave the recorded battle unchanged');
+    }finally{finish(false);await loading;viewer.dispose();}
+  });
+});
 
 test('transformed replay waits for the current Zoan sprite pack without requiring a human wardrobe',async()=>{
   let finish,prepared=false;
@@ -254,7 +395,7 @@ test('the recorded Zoan special uses the approved larger form and its facing whi
 
 test('several impacts on one opponent are stacked without hiding another damage number',async()=>{
   const h=controllerHarness(),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
-  ctx.strokeText=(text,x,y,...rest)=>{if(text.startsWith('−'))labels.push({x,y});stroke(text,x,y,...rest);};
+  ctx.strokeText=(text,x,y,...rest)=>{if(text.startsWith('−'))labels.push(screenTextBox(ctx,text,x,y,rest[0]));stroke(text,x,y,...rest);};
   const battle=replay();battle.frames[1].events=[1,2,3].map(seq=>({seq,type:'damage',actorId:'a',targetId:'b',amount:100*seq,atMs:500}));
   const viewer=V.create(h.options);
   try{await viewer.load(battle);viewer.seek(500);
@@ -266,7 +407,7 @@ test('several impacts on one opponent are stacked without hiding another damage 
 test('stacked melee damage remains outside the fighters nameplates as it rises',async()=>{
   const h=controllerHarness({drawActor:null}),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
   ctx.strokeText=(text,x,y,...rest)=>{if(['Coruja','Aurora'].includes(text)||text.startsWith('−'))
-    labels.push({text,x,y,width:Math.min(ctx.measureText(text).width,rest[0]??Infinity),height:Number(ctx.font.match(/([\d.]+)px/)[1])});stroke(text,x,y,...rest);};
+    labels.push(screenTextBox(ctx,text,x,y,rest[0]));stroke(text,x,y,...rest);};
   const battle=replay();battle.frames[1].events=[1,2,3].map(seq=>({seq,type:'damage',actorId:'a',targetId:'b',amount:100*seq,atMs:500}));
   await withPresentation({MarePlayerVisual:{create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,drawPeer:()=>true})}},async()=>{
     const viewer=V.create(h.options);

@@ -2,6 +2,7 @@ import {createRequire} from 'node:module';
 import {publicAttackPose} from './peer-appearance.js';
 
 const require=createRequire(import.meta.url);
+const talentVisuals=require('../../../../talent-visuals.cjs');
 const N=require('../../../../neko-system.js'),U=require('../../../../ushi-system.js'),W=require('../../../../wolf-system.js'),Y=require('../../../../ryu-system.js');
 const directions=['front','back','left','right'];
 const shortZoans=['akuma_tori_albatroz','akuma_uma_uma','akuma_inu_dachshund'];
@@ -126,8 +127,9 @@ function advancedVisual(actor:any,at:number,start:number){
 }
 export function projectColiseuActor(actor:any,at:number,start:number,previous?:PreviousFrame){
  const fruitVisual=advancedVisual(actor,at,start);
+ const talentVisual=actor.battle?.area==='dressrosa-colosseum'?talentVisuals.view(actor.battle,at,{offset:start}):null;
  // Hie's cosmetic job outlives a freeze broken by damage. Preserve explicit
  // zero: the legacy renderer treats an absent target deadline as still frozen.
  const freeze=actor.control?.rankSFreezeUntil,rankSFreezeUntil=Number.isFinite(freeze)?Math.max(0,freeze-start/1000):0;
- return {pose:attackPose(actor,at,start,previous),rankSFreezeUntil,...(fruitVisual?{fruitVisual}:{})};
+ return {pose:attackPose(actor,at,start,previous),rankSFreezeUntil,...(fruitVisual?{fruitVisual}:{}),...(talentVisual?{talentVisual}:{})};
 }

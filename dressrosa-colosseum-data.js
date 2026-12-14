@@ -13,9 +13,9 @@
 
   const prefix = 'assets/dressrosa-colosseum/living-arena/';
   const assets = {
-    architecture: prefix + 'architecture.png',
-    materials: prefix + 'materials.png',
-    props: prefix + 'props.png'
+    architecture: prefix + 'architecture.webp',
+    materials: prefix + 'materials.webp',
+    props: prefix + 'props.webp'
   };
   const materialRects = {
     arena: [0, 0, 512, 512], water: [512, 0, 512, 512], wall: [1024, 0, 512, 512],

@@ -8,6 +8,7 @@ import argparse
 import subprocess
 from build_portal import version_portal_assets
 from player_v6_release import MODULES as PLAYER_V6_MODULES, verify_release
+from runtime_image_delivery import load_runtime_images, retired_runtime_sources, publish_runtime_images
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--include-reviews", action="store_true", help="Also export optional boss previews and generation references")
@@ -27,6 +28,8 @@ if args.renderer_fixture and args.static_demo:
     parser.error('The public Pages demo requires the complete installation catalog.')
 include_reviews = args.include_reviews
 ROOT = Path(__file__).resolve().parent.parent
+runtime_images = load_runtime_images(ROOT, verify_sources=True)
+retired_runtime_inputs = retired_runtime_sources(runtime_images)
 player_v6_release = verify_release(ROOT)
 OUT = ROOT / 'dist'
 if OUT.exists():
@@ -35,7 +38,7 @@ OUT.mkdir(parents=True)
 web_files = ['index.html', 'ui-preview.html', 'ui-art-direction.css', 'visual-completo.js', 'cosmetics.js', 'cosmetic-art.js', 'luffy-animation.js', 'visual-completo-luffy.js', 'coby-animation.js', 'visual-completo-coby.js', 'visual-completo-renderer.js', 'item-catalog.js', 'journal-feed.json', 'ui-tokens.css', 'ui-components.css', 'ui-finishing.css', 'nautical-windows.css', 'ui-nautical-assets.css', 'ui-hud.css', 'hud-zoom-expedition.css', 'ui-screens.css', 'ui-responsive.css', 'ui-system.js', 'operation-summary.js', 'acquisition-notices.js', 'game-tooltips.css', 'player-hub.css', 'creation-selection.css', 'creation-selection.js', 'gameplay-harmony.css', 'hud-nautical.css', 'captain-hd.css', 'hierarchy.css', 'styles.css', 'ui-nautical.css', 'audio-system.css', 'character-menu.css', 'modes-menu.css', 'inventory-compact.css', 'inventory-reference.css', 'forge-reference.css', 'character-status-nautical.css',
              'inventory-batch.js', 'inventory-controls.js', 'warehouse-system.js', 'loot-automation.js', 'loot-automation-ui.js', 'utilities-ui.js', 'utilities.css', 'point-reset.js', 'attribute-rules.js', 'character-system.js', 'character-catalog.js', 'bounty-system.js', 'akuma-passives.js','rank-c-data.js','rank-c-system.js','rank-c-expansion-data.js','rank-c-expansion.js','rank-b-data.js','rank-b-system.js','hoya-data.js','hoya-system.js','jiki-data.js','jiki-system.js','ryu-data.js','ryu-system.js','combat-action-policy.js', 'akuma-system.js', 'neko-system.js', 'ushi-rules.js', 'ushi-art-data.js', 'ushi-system.js', 'doru-data.js', 'doru-system.js', 'wolf-data.js', 'wolf-system.js', 'supa-art.js', 'zoan-art.js', 'zoan-transition-data.js', 'zoan-transition.js', 'combat-animation.js', 'combat-registry.js', 'combat-assets.js',
              'faction-assets.js', 'faction-sprites.js', 'forge-system.js',
-             'forge-ui.js', 'game-tooltips.js', 'player-hub.js', 'hud-telemetry.js', 'notification-system.js', 'hierarchy-system.js', 'hierarchy-ui.js', 'combat-vfx-data.js', 'combat-vfx.js', 'class-weapon-vfx.js', 'fruit-body-aura.js', 'item-art-data.js', 'item-art.js', 'contract-system.js', 'contracts-board.js', 'game.js', 'audio-system.js', 'island-assets.js', 'island-world.js', 'lobby-map-data.js', 'lobby-world.js', 'impel-down-world.js', 'alabasta-map-data.js', 'alabasta-world.js', 'alubarna-map-data.js', 'alubarna-world.js', 'skypiea-map-data.js', 'skypiea-world.js', 'ambient-weather.js',
+             'forge-ui.js', 'game-tooltips.js', 'player-hub.js', 'hud-telemetry.js', 'notification-system.js', 'hierarchy-system.js', 'hierarchy-ui.js', 'combat-vfx-data.js', 'combat-vfx.js', 'class-weapon-vfx.js', 'fruit-body-aura-material.js', 'fruit-body-aura.js', 'item-art-data.js', 'item-art.js', 'contract-system.js', 'contracts-board.js', 'game.js', 'audio-system.js', 'island-assets.js', 'island-world.js', 'lobby-map-data.js', 'lobby-world.js', 'impel-down-world.js', 'alabasta-map-data.js', 'alabasta-world.js', 'alubarna-map-data.js', 'alubarna-world.js', 'skypiea-map-data.js', 'skypiea-world.js', 'ambient-weather.js',
               'dawn-map-data.js', 'dawn-world.js', 'dawn-renderer.js', 'rare-world.js', 'rare-renderer.js', 'new-islands-data.js', 'new-islands-objects.js', 'new-islands.js', 'monster-catalog.js', 'monster-game-catalog.js', 'new-islands-art.js', 'pixellab-world-maps-data.js', 'conchas-pixellab-data.js', 'conchas-structures.js', 'pixellab-world-maps.js', 'world-system.js', 'world-depth.js', 'orange-world.js', 'conchas-world.js', 'conchas-renderer.js', 'terrain-autotile.js', 'orange-terrain.js', 'orange-renderer.js', 'ember-world.js', 'ember-renderer.js', 'archipelago.js', 'prison-system.js', 'haki-progression.js', 'haki-mastery.css', 'haki-system.js', 'haki-ui.js', 'haki-art.js', 'achievement-system.js', 'achievement-ui.js', 'honors-hd.css', 'ultimate-system.js', 'talent-system.js', 'talent-combat.js', 'talent-ui.js', 'talents-hd.css', 'compendium-ui.js', 'compendium-hd.css', 'voyage-ui.js', 'voyage-hd.css', 'dev-tools.js', 'hunt-system.js', 'monster-behavior.js']
 web_files += ['party-ui.js','party.css','crew-flag.js','crew-ui.js','crew-ui.css','crew-vessel.js','crew-vessel.css','crew-workspace.css','social-ui.js','social-ui.css','market-online-ui.js','market-online-ui.css','market-secondary.css','map-player-hud.js','hud-glass.css','hud-mobile.css','rebrand-adventure.css','rebrand-social.css','rebrand-character.css', 'rebrand-progression.css']
 web_files += ['world-ambient-motion.js', 'lobby-harbor-data.js', 'lobby-harbor-terrain.js', 'lobby-harbor.js']
@@ -102,11 +105,11 @@ web_files += ['marineford-monsters.js','marineford-sprites.js']
 web_files += ['prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','prepared-dungeon-boss-fx.js']
 web_files += ['daily-sword-boss-art-data.js', 'daily-sword-boss-combat.js']
 web_files += ['combat-balance.js']
-web_files += ['skill-remake-manifest.js', 'skill-remake-runtime.js', 'skill-remake-scene.js']
+web_files += ['skill-remake-manifest.js', 'skill-remake-runtime.js', 'skill-remake-scene.js', 'weapon-projectile-data.js', 'weapon-projectile-art.js', 'extra-combat-vfx-data.js', 'extra-combat-vfx.js']
 if include_reviews:
     web_files += ['daily-sword-boss-preview.html', 'daily-sword-boss-preview.js',
                   'daily-sword-boss-preview.css', 'daily-sword-boss-specials.json']
-web_files += ['game-loading.js', 'game-loading.css', 'game-content-worker.js']
+web_files += ['game-loading.js', 'game-loading.css', 'game-content-worker.js', 'combat-feedback.js']
 
 for f in web_files:
     if not (ROOT / f).is_file():
@@ -129,7 +132,8 @@ def version_asset(match):
         digest = hashlib.sha256(source.read_bytes())
         if relative == 'pvp-result.js':
             for image in sorted((ROOT / 'assets/ui/pvp-results').glob('*')):
-                if image.suffix in ('.gif', '.png'):
+                if (image.suffix in ('.gif', '.png', '.webp', '.avif') and
+                        image.relative_to(ROOT).as_posix() not in retired_runtime_inputs):
                     digest.update(image.name.encode() + b'\0' + image.read_bytes())
         if relative == 'sprite-combat-v2.js':
             digest.update((ROOT / 'sprite-combat-v2-data.js').read_bytes())
@@ -145,8 +149,10 @@ def version_asset(match):
             # The on-demand loader forwards its version to lazy modules and art.
             for name in ['world-ambient-motion.js', *dressrosa_colosseum_modules[1:]]:
                 digest.update(name.encode() + b'\0' + (ROOT / name).read_bytes())
-            for image in sorted((ROOT / dressrosa_colosseum_assets).rglob('*.png')):
-                digest.update(image.relative_to(ROOT).as_posix().encode() + b'\0' + image.read_bytes())
+            for image in sorted((ROOT / dressrosa_colosseum_assets).rglob('*')):
+                if (image.suffix in ('.png', '.webp', '.avif') and
+                        image.relative_to(ROOT).as_posix() not in retired_runtime_inputs):
+                    digest.update(image.relative_to(ROOT).as_posix().encode() + b'\0' + image.read_bytes())
         asset_versions[relative] = digest.hexdigest()[:16]
     version = asset_versions[relative]
     return f'{match.group(1)}{relative}?v={version}{match.group(3)}'
@@ -165,6 +171,14 @@ if not (ROOT / dressrosa_colosseum_assets).is_dir():
 # audits. They are not runtime item art and must not enter the installation pack.
 approved_item_manifest = json.loads((ROOT/'assets/ui/items-approved/manifest.json').read_text(encoding='utf-8'))
 retired_item_inputs = set(approved_item_manifest['retiredRuntimePaths'])
+ui_icon_manifest = json.loads((ROOT/'assets/ui/icon-formats/manifest.json').read_text(encoding='utf-8'))
+retired_ui_icon_inputs = set()
+for icon in ui_icon_manifest['entries']:
+    delivered = ROOT / icon['runtime']
+    if not delivered.is_file() or hashlib.sha256(delivered.read_bytes()).hexdigest() != icon['runtimeSha256']:
+        raise SystemExit(f"Ícone de interface ausente ou desatualizado: {icon['runtime']}")
+    if icon['runtime'] != icon['source']:
+        retired_ui_icon_inputs.add(icon['source'])
 for folder in ['assets', 'icones_menu_pirata']:
     if not (ROOT/folder).is_dir():
         raise SystemExit(f'Pasta necessária ausente: {folder}')
@@ -186,10 +200,11 @@ for folder in ['assets', 'icones_menu_pirata']:
     # Cocox now draws from the directional V2 sheets. The import inputs remain in source.
     retired_monster_inputs = {f'assets/rare-animals/cocox/{pose}.png' for pose in ('idle', 'run', 'attack')}
     def ignore_generation_inputs(directory, names):
-        excluded = generation_inputs | retired_player_paths | retired_loading_paths | retired_monster_inputs | retired_item_inputs
+        excluded = generation_inputs | retired_player_paths | retired_loading_paths | retired_monster_inputs | retired_item_inputs | retired_ui_icon_inputs | retired_runtime_inputs
         return [name for name in names if (Path(directory)/name).relative_to(ROOT).as_posix() in excluded]
-    ignored = None if include_reviews or folder != 'assets' else ignore_generation_inputs
+    ignored = None if include_reviews else ignore_generation_inputs
     shutil.copytree(ROOT/folder, OUT/folder, ignore=ignored)
+publish_runtime_images(ROOT, OUT, runtime_images)
 # Apenas artes dos atlas realmente referenciadas no runtime.
 art_paths = [
     'prototypes/maps/rare/assets/rare-fauna-v1.png',

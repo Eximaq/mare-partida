@@ -81,7 +81,7 @@
       image.addEventListener('error',()=>settledArt(false),{once:true});
       const reduced=!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       frame.append(image);
-      const source=assetBase+(outcome==='win'?'victory':'defeat')+(reduced?'.png':'.gif')+version;
+      const source=assetBase+(outcome==='win'?'victory':'defeat')+(reduced?'.webp':'.gif')+version;
       if(!reduced&&root.fetch&&root.URL?.createObjectURL){
         // A new decoder starts a one-shot GIF at frame zero. Keep only the two
         // downloaded GIF blobs; each presentation releases its own object URL.

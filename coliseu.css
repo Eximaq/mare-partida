@@ -39,7 +39,7 @@
 .coliseu-tabs [role=tab][aria-selected=true] { border-color:#d8c18a90; color:var(--glass-gold,var(--coliseu-gold)); background:#d4af371a; text-shadow:none; box-shadow:inset 0 -2px var(--glass-gold,var(--coliseu-gold)); }
 .coliseu-season { display:flex; justify-content:space-between; align-items:center; gap:24px; min-height:78px; padding:12px 22px; margin-bottom:18px; position:relative; border:1px solid #b494556b; border-radius:5px; background:linear-gradient(110deg,#352c1c85,#171c19 58%,#211e16); box-shadow:inset 0 1px #e4ce9612; }
 .coliseu-season-copy { position:relative; padding-left:63px; }
-.coliseu-season-copy:before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:49px; height:49px; background:url(assets/ui/crew/elos/ouro.png) center/contain no-repeat; image-rendering:pixelated; }
+.coliseu-season-copy:before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:49px; height:49px; background:url(assets/ui/crew/elos/ouro.webp) center/contain no-repeat; image-rendering:pixelated; }
 .coliseu-season-copy strong { display:block; color:#f4dc9e; font:700 18px var(--kaizoku-heading,'Bitter',Georgia,serif); text-transform:uppercase; }
 .coliseu-season-copy > span { color:var(--coliseu-muted); font-size:13px; }
 .coliseu-season-clock { padding-left:24px; border-left:1px solid #d0ad6440; text-align:right; }
@@ -242,10 +242,13 @@ body.coliseu-presentation-open { overflow:hidden; }
 .coliseu-combatant .coliseu-profile-face { flex-basis:44px; width:44px; height:48px; }
 .coliseu-combatant-info { min-width:0; flex:1; }
 .coliseu-combatant [data-fighter-name] { display:block; color:#f6efdd; font-size:15px; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.coliseu-combatant-life { height:8px; margin:4px 0 2px; padding:1px; border:1px solid #b9985f66; border-radius:2px; background:#050b0c; overflow:hidden; }
+.coliseu-combatant-caption { display:flex; align-items:baseline; gap:6px; min-width:0; }
+.coliseu-combatant-caption [data-fighter-name] { min-width:0; flex:1; }
+.coliseu-combatant [data-fighter-state] { flex:none; color:#f4be78; font-size:12px; font-weight:800; }
+.coliseu-combatant-life { height:12px; margin:5px 0 4px; padding:2px; border:1px solid #b9985f66; border-radius:3px; background:#050b0c; overflow:hidden; }
 .coliseu-combatant-life i { display:block; height:100%; width:0; background:linear-gradient(#a9e1b8,#55a978); }
 .coliseu-combatant.is-rival .coliseu-combatant-life i { margin-left:auto; background:linear-gradient(#eca594,#c56758); }
-.coliseu-combatant [data-fighter-health] { display:block; color:#b9c4c7; font-size:10px; line-height:1.2; font-variant-numeric:tabular-nums; }
+.coliseu-combatant [data-fighter-health] { display:block; color:#e6ece7; font-size:13px; font-weight:650; line-height:1.3; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .coliseu-combatant.is-defeated .coliseu-profile-face { filter:grayscale(1); opacity:.6; }
 .coliseu-battle-stage .coliseu-stage-close { width:36px; min-height:36px; padding:0; font-size:25px; color:#e7d19b; background:none; border-color:transparent; }
 .coliseu-battle-stage > canvas { display:block; width:100%; height:0; min-height:0; flex:1 1 auto; background:#0a161e; image-rendering:pixelated; }
@@ -361,21 +364,27 @@ body.coliseu-presentation-open { overflow:hidden; }
   .coliseu-reward-title { font-size:12px; }
   .coliseu-reward-title span,.coliseu-skin-pending,.coliseu-skin-pending span { font-size:9px; }
   .coliseu-pending-rewards > div { flex-direction:column; align-items:stretch; }
-  .coliseu-battle-stage > header { min-height:66px; grid-template-columns:minmax(0,1fr) 59px minmax(0,1fr) 28px; padding:7px 8px; gap:7px; }
-  .coliseu-match-clock h3 { font-size:10px; }
+  .coliseu-battle-stage > header { min-height:100px; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"clock close" "self rival"; padding:6px 10px 10px; gap:5px 14px; }
+  .coliseu-combatant[data-coliseu-fighter="0"] { grid-area:self; }
+  .coliseu-combatant[data-coliseu-fighter="1"] { grid-area:rival; }
+  .coliseu-match-clock { grid-area:clock; display:flex; align-items:center; gap:8px; text-align:left; }
+  .coliseu-match-clock h3 { font-size:12px; }
   .coliseu-battle-stage [data-coliseu-view-status] { font-size:17px; }
   .coliseu-combatant { gap:6px; }
   .coliseu-combatant .coliseu-profile-face { flex-basis:31px; width:31px; height:38px; }
-  .coliseu-combatant [data-fighter-name] { font-size:12px; }
-  .coliseu-combatant [data-fighter-health] { font-size:9px; }
-  .coliseu-combatant-life { height:7px; margin:3px 0; }
-  .coliseu-battle-stage .coliseu-stage-close { width:28px; min-height:38px; font-size:23px; }
+  .coliseu-combatant [data-fighter-name] { font-size:14px; }
+  .coliseu-combatant [data-fighter-health] { font-size:12px; }
+  .coliseu-combatant-life { height:11px; margin:4px 0; }
+  .coliseu-battle-stage .coliseu-stage-close { grid-area:close; justify-self:end; width:44px; min-height:44px; font-size:23px; }
   .coliseu-battle-stage > footer { flex-wrap:wrap; gap:5px; padding:5px 7px; min-height:48px; }
   .coliseu-view-controls { gap:5px; width:100%; }
   .coliseu-view-controls button { flex:1; padding:8px 7px; min-height:38px; font-size:11px; white-space:nowrap; }
   .coliseu-view-controls [data-coliseu-op=speed] { flex:0 0 44px; }
   .coliseu-battle-stage [data-coliseu-replay-result] { width:100%; text-align:center; font-size:14px; }
 
+}
+@media(max-width:480px){
+  .coliseu-stage-header .coliseu-profile-face { display:none; }
 }
 @media(max-width:359px){
   .coliseu-header h2 { font-size:18px; }

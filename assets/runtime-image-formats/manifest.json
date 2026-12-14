@@ -1,0 +1,484 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "source": "assets/akuma/reworks/rank-s/hieAura.png",
+      "runtime": "assets/akuma/reworks/rank-s/hieAura.webp",
+      "sourceSha256": "e366a36da8e3c24b5ffc8071ec4c00d4f18b77b4955ee81aa7caac66c79972e6",
+      "sourceBytes": 1897828,
+      "runtimeSha256": "da371bc235f18d43050062386db9a4f8ee925a3a1f967d1b7e04ccd559b70f48",
+      "runtimeBytes": 1624490
+    },
+    {
+      "source": "assets/akuma/reworks/rank-s/meraAura.png",
+      "runtime": "assets/akuma/reworks/rank-s/meraAura.webp",
+      "sourceSha256": "7de7eedc19f5811856fe1d5d8aeb8d78b44268d4211b2414caa6a37ffc560460",
+      "sourceBytes": 1011435,
+      "runtimeSha256": "09918f3558baccbe0ad97a5aa33a62d4fc7dafb3b7e9c9b9ef3644cc0d18211a",
+      "runtimeBytes": 874400
+    },
+    {
+      "source": "assets/akuma/reworks/rank-s/yamiAura.png",
+      "runtime": "assets/akuma/reworks/rank-s/yamiAura.webp",
+      "sourceSha256": "36c4eac25c0372dd881df2e8ca48b17cbeb986ca468e76860d31d16294ed0454",
+      "sourceBytes": 1944248,
+      "runtimeSha256": "26c76cc3c4459aad7f84c7b8162b036df6a87f678a93524c9d6d1889e228d198",
+      "runtimeBytes": 1563640
+    },
+    {
+      "source": "assets/dressrosa-colosseum/living-arena/architecture.png",
+      "runtime": "assets/dressrosa-colosseum/living-arena/architecture.webp",
+      "sourceSha256": "d71bf16256a40495991134297c1e1fd060b33821ea43027da80940863429510e",
+      "sourceBytes": 1583245,
+      "runtimeSha256": "e7c1b825b1209b99e8f359e93e246b3ef5e767809bc08aaca2b72830bdd354c6",
+      "runtimeBytes": 1121876
+    },
+    {
+      "source": "assets/dressrosa-colosseum/living-arena/materials.png",
+      "runtime": "assets/dressrosa-colosseum/living-arena/materials.webp",
+      "sourceSha256": "bf7ff8fba18a18075e47c8ab623817325975290e4ea281b6f8159251ba2f342b",
+      "sourceBytes": 2767823,
+      "runtimeSha256": "444b5489350c7fcce4fb346b44656cef80edf430d1033ff6375df15ac6afbb09",
+      "runtimeBytes": 1922206
+    },
+    {
+      "source": "assets/dressrosa-colosseum/living-arena/props.png",
+      "runtime": "assets/dressrosa-colosseum/living-arena/props.webp",
+      "sourceSha256": "3739941a943f618266454994f20e9c1c4b4c1da521f6fd4c8855131220ec33f8",
+      "sourceBytes": 2197822,
+      "runtimeSha256": "469986b2a37280db706c1a642ad5bcc908ecb04b20457aec89f7cb87cba80fc6",
+      "runtimeBytes": 1502420
+    },
+    {
+      "source": "assets/kingdom-war/bastion/details.png",
+      "runtime": "assets/kingdom-war/bastion/details.webp",
+      "sourceSha256": "0f8fbd83e4e9ce006349510ca815631e5b089f22c58fad18ed047315e249b96a",
+      "sourceBytes": 2290540,
+      "runtimeSha256": "00ce688fe295dcc18e772a5abcb4a09c29e36159f99f68a73d2a37e7f84caacf",
+      "runtimeBytes": 1498826
+    },
+    {
+      "source": "assets/kingdom-war/bastion/nature.png",
+      "runtime": "assets/kingdom-war/bastion/nature.webp",
+      "sourceSha256": "c9dee737b55cdb1f17c522e99eef6ee76d1c3cfa2c2afa6f2683820a90ad8acb",
+      "sourceBytes": 2440045,
+      "runtimeSha256": "838a6ef58091f47fc5f579d87d67efadb1b1493efea28c33a335677f7d36a5c0",
+      "runtimeBytes": 1683662
+    },
+    {
+      "source": "assets/kingdom-war/bastion/props.png",
+      "runtime": "assets/kingdom-war/bastion/props.webp",
+      "sourceSha256": "ea781e5cf6ff88dfd57684f1c9cef09e6b8ff8c0934373e12f0ee91199e63244",
+      "sourceBytes": 2234481,
+      "runtimeSha256": "d469004faf74c264c336aadfedb9b02d36cf4817e5cf37f216d6d708ec2cb109",
+      "runtimeBytes": 1494774
+    },
+    {
+      "source": "assets/kingdom-war/bastion/structures.png",
+      "runtime": "assets/kingdom-war/bastion/structures.webp",
+      "sourceSha256": "7058c7dba119b575d1d78b2cbbb7f875027633160c481ad95a30bf5290fef3d8",
+      "sourceBytes": 2628082,
+      "runtimeSha256": "ee636bd355b20d511ba6347b30eda441c3577638c3d5fa9c5466f8ac8fdd7b45",
+      "runtimeBytes": 1787000
+    },
+    {
+      "source": "assets/lobby-harbor-hd/shared/dawn-ground-details-v3.png",
+      "runtime": "assets/lobby-harbor-hd/shared/dawn-ground-details-v3.webp",
+      "sourceSha256": "e9d1a860ad6dd88fe6e59a3395b24df1d3a8ab86e2f24017181b822db619dc8a",
+      "sourceBytes": 1517271,
+      "runtimeSha256": "d725242ba646d180c42d34e3f23f62e4bb957b59948f7123ff6fde73ab84b4fc",
+      "runtimeBytes": 1059622
+    },
+    {
+      "source": "assets/lobby-harbor-hd/shared/dawn-nature-v2.png",
+      "runtime": "assets/lobby-harbor-hd/shared/dawn-nature-v2.webp",
+      "sourceSha256": "1bc63eab5b3837b914aa37a8b2970d1ada0cbec060c3d6931ddbecf2815a90c2",
+      "sourceBytes": 2170017,
+      "runtimeSha256": "0f10ff1fa5e8c371cb9758e5fa9ee26285691f54b8eb77cb33f59e27889a42b6",
+      "runtimeBytes": 1439014
+    },
+    {
+      "source": "assets/lobby-harbor-hd/shared/dawn-objects.png",
+      "runtime": "assets/lobby-harbor-hd/shared/dawn-objects.webp",
+      "sourceSha256": "38a9af3d1518ef47f247a25f54b162f7c8c4a1a31bbd6c1d7201c929bda0555a",
+      "sourceBytes": 2232079,
+      "runtimeSha256": "7ba9cd38915ad1a66801b53ed2204e35e09c8cc50eb087990ca56bcc597f182d",
+      "runtimeBytes": 1588638
+    },
+    {
+      "source": "assets/lobby-harbor-hd/shared/dawn-plants-v4.png",
+      "runtime": "assets/lobby-harbor-hd/shared/dawn-plants-v4.webp",
+      "sourceSha256": "7f09fe313e6740216ea6198ff3d27cc1bff3f76fb261460e440f7c665ea7f443",
+      "sourceBytes": 1838522,
+      "runtimeSha256": "081cc9902e4db8a2675c98bae269ab62494f1ae186c6f588bc42a35bdec815e4",
+      "runtimeBytes": 1255392
+    },
+    {
+      "source": "assets/lobby-harbor-hd/shared/dawn-props-v2.png",
+      "runtime": "assets/lobby-harbor-hd/shared/dawn-props-v2.webp",
+      "sourceSha256": "6a7071fbb7c048e8d0633856e4a985ba3ade642385bd75b2cec838e79efb51b9",
+      "sourceBytes": 1913410,
+      "runtimeSha256": "27d268da6e7d5e739ed8b68f61d9ea830f73589de00adec035d0b68ddba570e7",
+      "runtimeBytes": 1239184
+    },
+    {
+      "source": "assets/pets/icons/chouchou.png",
+      "runtime": "assets/pets/icons/chouchou.webp",
+      "sourceSha256": "782919bb2d497576e15f27db43add94122108d6f38e3f0e4902e1d53617c26e4",
+      "sourceBytes": 8869,
+      "runtimeSha256": "77814a68bbbc1e42ca61c9f5dd2764a19d1254c2afee76e031aa46a5b0ff80a4",
+      "runtimeBytes": 5956,
+      "alias": true
+    },
+    {
+      "source": "assets/pets/icons/den_den_mushi.png",
+      "runtime": "assets/pets/icons/den_den_mushi.webp",
+      "sourceSha256": "7400299f463844b0c32529d9aef9be00e66e2bcb8a0911817af212f4360589c7",
+      "sourceBytes": 8704,
+      "runtimeSha256": "d62384d654ed02405e755fe500957b3687ac28588537c95cab5358e2c8b1f733",
+      "runtimeBytes": 6866,
+      "alias": true
+    },
+    {
+      "source": "assets/pets/icons/gonbe.png",
+      "runtime": "assets/pets/icons/gonbe.webp",
+      "sourceSha256": "2d5280f667c91053dd2e2bd3854abb5ccab0483150c717e682c5095b89caf245",
+      "sourceBytes": 9213,
+      "runtimeSha256": "0677d093bfe5a09e68a5c3e5f13b51af27fc1e89312a16f6e69b3ff759959204",
+      "runtimeBytes": 6600,
+      "alias": true
+    },
+    {
+      "source": "assets/pets/icons/hattori.png",
+      "runtime": "assets/pets/icons/hattori.webp",
+      "sourceSha256": "28fadca603547a2b48188b528c6ad21ec5421194c6383c864db0d68cb601352d",
+      "sourceBytes": 7580,
+      "runtimeSha256": "64d15a458b077c7b5c8930b2a4d833611e2af7915308f4f6d4cd4d8c3f24d933",
+      "runtimeBytes": 5420,
+      "alias": true
+    },
+    {
+      "source": "assets/pets/icons/karoo.png",
+      "runtime": "assets/pets/icons/karoo.webp",
+      "sourceSha256": "2b2a2f98c91371bf541d807f997687d2f74ad585234751403fe61d67cbcbdd8c",
+      "sourceBytes": 9325,
+      "runtimeSha256": "06ad11e274220967471292bbfd2174675f995a71038a6fe8335881f6190d2b0e",
+      "runtimeBytes": 7640,
+      "alias": true
+    },
+    {
+      "source": "assets/pets/icons/komachiyo.png",
+      "runtime": "assets/pets/icons/komachiyo.webp",
+      "sourceSha256": "85cea40b9adea58ca5414eadf6a49bae1807a1568b2a8765f00bb2aa18ed1460",
+      "sourceBytes": 17482,
+      "runtimeSha256": "315bbc1cc30680ff774b08d17d06b7ea7daac6ffec31dc9f7722039fff1aa66d",
+      "runtimeBytes": 13148,
+      "alias": true
+    },
+    {
+      "source": "assets/pets/icons/kung_fu_dugong.png",
+      "runtime": "assets/pets/icons/kung_fu_dugong.webp",
+      "sourceSha256": "d93bca42d6f07ba021bb713c7431b55ddc6cba153f64105e59c11817b7f18ba8",
+      "sourceBytes": 12109,
+      "runtimeSha256": "c21f4d6eb30dba621aefaa904fe3d2accc280ae31620e3d4e08e12f3202da1d5",
+      "runtimeBytes": 8832,
+      "alias": true
+    },
+    {
+      "source": "assets/pets/icons/onimaru.png",
+      "runtime": "assets/pets/icons/onimaru.webp",
+      "sourceSha256": "bcf9966b4b50c41f05613557048bad44466133666954d3a396c206d340029b8e",
+      "sourceBytes": 8638,
+      "runtimeSha256": "7bed181c324b8d512232d6d8a802a44bcdd5176a75e906a4b888a2ca53b3aaf4",
+      "runtimeBytes": 6142,
+      "alias": true
+    },
+    {
+      "source": "assets/pets/icons/salome.png",
+      "runtime": "assets/pets/icons/salome.webp",
+      "sourceSha256": "350815f9ad712abd0467423c908047dc22dab48920832ea4dc7b99fde5610ab9",
+      "sourceBytes": 10666,
+      "runtimeSha256": "d0c352bf3999e2b8206f8b583e6cdc2f8606350326306035ebf38f2f4f23f2ed",
+      "runtimeBytes": 8080,
+      "alias": true
+    },
+    {
+      "source": "assets/pets/icons/suu.png",
+      "runtime": "assets/pets/icons/suu.webp",
+      "sourceSha256": "64ee851fb1ef1a57c1e540dc959923794f13918b374e6127a9591d45d2d5e7f1",
+      "sourceBytes": 9793,
+      "runtimeSha256": "a820dbaffdd5fcf157e68edfc22e3bddb39e5af842c0f13b8c0cf1af3f3b5dc3",
+      "runtimeBytes": 7054,
+      "alias": true
+    },
+    {
+      "source": "assets/skypiea/celestial-island/scene-4k.webp",
+      "runtime": "assets/skypiea/celestial-island/scene-4k.webp",
+      "sourceSha256": "121d438597e2086162f1a0df7ff3dc8a7c1b20c2f3213611530fb3f0a35ec52a",
+      "sourceBytes": 10558968,
+      "runtimeSha256": "121d438597e2086162f1a0df7ff3dc8a7c1b20c2f3213611530fb3f0a35ec52a",
+      "runtimeBytes": 10558968,
+      "preferred": "assets/skypiea/celestial-island/scene-4k.avif",
+      "preferredSha256": "9bfea20028b7a326bee059f80c0ccc3a6dcc98cf3efce10f7792b8f065e6fad9",
+      "preferredBytes": 8167688
+    },
+    {
+      "source": "assets/skypiea/living-sky/architecture.png",
+      "runtime": "assets/skypiea/living-sky/architecture.webp",
+      "sourceSha256": "2b717c87786dc90b0f9c58eb9f8a568509b91671f943616bc906181c4eb54865",
+      "sourceBytes": 2511300,
+      "runtimeSha256": "00c6f7f57f311b1890c2bed691593caca4735a5274f1aafcb3d5701445557ce9",
+      "runtimeBytes": 1717416
+    },
+    {
+      "source": "assets/skypiea/living-sky/flora.png",
+      "runtime": "assets/skypiea/living-sky/flora.webp",
+      "sourceSha256": "0a61da7906d032c8e6a0fe997466b521a687c6c9b151de3077ffae7d689b5935",
+      "sourceBytes": 2776668,
+      "runtimeSha256": "b416b26fbc5b4df843fc7d636acba69b2feb465a7b5b8577b77eaa4e0167867c",
+      "runtimeBytes": 1977162
+    },
+    {
+      "source": "assets/skypiea/living-sky/monuments.png",
+      "runtime": "assets/skypiea/living-sky/monuments.webp",
+      "sourceSha256": "35782487452f71aa11282c3ffcd19edca6c6bace04dc7c97d6af845a38906e9f",
+      "sourceBytes": 2608014,
+      "runtimeSha256": "5264c1b2679a39beb11cb4b17af0589c3b7023e09da578d212cd5a2e32c80149",
+      "runtimeBytes": 1781774
+    },
+    {
+      "source": "assets/skypiea/living-sky/objects.png",
+      "runtime": "assets/skypiea/living-sky/objects.webp",
+      "sourceSha256": "4ea526166adcbf2ce6eaf59fd869544fa11a15fb2d8dd103058c6aee5ec45d1a",
+      "sourceBytes": 2112460,
+      "runtimeSha256": "e842738f48f588e579d0858e36974809078e4d0ef71dfd562feb1fdf7089ae70",
+      "runtimeBytes": 1362262
+    },
+    {
+      "source": "assets/ui/character-menu/akuma.png",
+      "runtime": "assets/ui/character-menu/akuma.webp",
+      "sourceSha256": "7d7f8d6d92d468a93983b14b2c26735b59dbfe80e166e117d6f0cceb742b28b0",
+      "sourceBytes": 797,
+      "runtimeSha256": "d457ec6be733ee51b024d545e899d18cb6941513a4801ee820e9aef924e756af",
+      "runtimeBytes": 368
+    },
+    {
+      "source": "assets/ui/forge-reference/forge-bench.png",
+      "runtime": "assets/ui/forge-reference/forge-bench.webp",
+      "sourceSha256": "7dcd3004e3550e44511855cfefa012531fcf2c5294577d047f9b855afde3ff0a",
+      "sourceBytes": 601710,
+      "runtimeSha256": "1b953b7905d3f685de82775c950968a2c8f562694910420d758609a364f93c16",
+      "runtimeBytes": 337048
+    },
+    {
+      "source": "assets/ui/hud-expedition/contract.png",
+      "runtime": "assets/ui/hud-expedition/contract.webp",
+      "sourceSha256": "c7983bd2b1255105d9a19d683c2f4a3dc909d04b22249bdeaad1f1933609fabb",
+      "sourceBytes": 20399,
+      "runtimeSha256": "aba71f460f1dfa80ef9f733fb833c4e34028a5518244c55c0d9b550dbf27bba7",
+      "runtimeBytes": 12864
+    },
+    {
+      "source": "assets/ui/inventory-slots/common.png",
+      "runtime": "assets/ui/inventory-slots/common.webp",
+      "sourceSha256": "9360385f0c8758636e4d720e4bea3085b80649e552fc60bca55c4016c8956950",
+      "sourceBytes": 139092,
+      "runtimeSha256": "1478baf9a8d2e4abd615a064d6ee8c00d6dcd8a0a85b400bac37f1756833236b",
+      "runtimeBytes": 94178
+    },
+    {
+      "source": "assets/ui/inventory-slots/epic.png",
+      "runtime": "assets/ui/inventory-slots/epic.webp",
+      "sourceSha256": "3dca6285feea6cd37db5b662d23345f526f3b7c4acad948f730ef336feddfc6e",
+      "sourceBytes": 158581,
+      "runtimeSha256": "d7e994e8953550d580a65d72dd1479653aab38dcf5a6fde9287ee5464f23fd3a",
+      "runtimeBytes": 110144
+    },
+    {
+      "source": "assets/ui/inventory-slots/legendary.png",
+      "runtime": "assets/ui/inventory-slots/legendary.webp",
+      "sourceSha256": "5002741de973c693487154f5a2e3c014e9ab0c150ad6693987deaa5e69925532",
+      "sourceBytes": 157030,
+      "runtimeSha256": "03649892d0b6bad0e948611b7170133559768bd3a2df674c94a904a0da1d5cc2",
+      "runtimeBytes": 108550
+    },
+    {
+      "source": "assets/ui/inventory-slots/rare.png",
+      "runtime": "assets/ui/inventory-slots/rare.webp",
+      "sourceSha256": "50fe0d0e194034c4f706aa3a67157eb129de4a6024dabaacd35c74ce687fb6c6",
+      "sourceBytes": 148891,
+      "runtimeSha256": "43ddbe19f8bf166b4d10cde92c99529888f21796d96c418df243df2e3d806766",
+      "runtimeBytes": 104676
+    },
+    {
+      "source": "assets/ui/inventory-slots/supreme.png",
+      "runtime": "assets/ui/inventory-slots/supreme.webp",
+      "sourceSha256": "92217ec21d2b11b74ee9e8feb8aed64e24af6c315cd29408a4d34c56644a522e",
+      "sourceBytes": 147233,
+      "runtimeSha256": "aee74140655aaa463799d7ad395789939f00706e6147d67bc3c717363e2bc30a",
+      "runtimeBytes": 102302
+    },
+    {
+      "source": "assets/ui/inventory-slots/uncommon.png",
+      "runtime": "assets/ui/inventory-slots/uncommon.webp",
+      "sourceSha256": "d8846fcca9dc7d906beaa72b7d6e559294ef05851e530f98530573b9b0c3dfea",
+      "sourceBytes": 135195,
+      "runtimeSha256": "8bc85e9b76778a842895f3473478844766d910c0a339585508944e841855be67",
+      "runtimeBytes": 93512
+    },
+    {
+      "source": "assets/ui/nav-menu/forge.png",
+      "runtime": "assets/ui/nav-menu/forge.webp",
+      "sourceSha256": "a232838d5b6f92895b9e08b9ce82965d273660ce8e15cb4251c9438558512321",
+      "sourceBytes": 29977,
+      "runtimeSha256": "5ca782fdfa8002fbcd7b6fdc4f7d08b2db95612837151c6e2007f673a92b7289",
+      "runtimeBytes": 14756
+    },
+    {
+      "source": "assets/ui/port-chat/send.png",
+      "runtime": "assets/ui/port-chat/send.webp",
+      "sourceSha256": "c3f7c1199f5838949e6aa29b42c9dcfae99d2262da22f81b07d1c13b57d08c4a",
+      "sourceBytes": 31706,
+      "runtimeSha256": "9aef21d4ea00906962ed6594905b98d9e39f49d38bfe243f7de6c5a40a831bed",
+      "runtimeBytes": 18818
+    },
+    {
+      "source": "assets/ui/pvp-results/defeat.png",
+      "runtime": "assets/ui/pvp-results/defeat.webp",
+      "sourceSha256": "a2f21bb5a2e411ccc602a6cd548f293580e91ce4db9850197ef12ee743baa062",
+      "sourceBytes": 239446,
+      "runtimeSha256": "48b69939c22e800772db484c7604a5a8e904976c6235e278c67322f6f08d708d",
+      "runtimeBytes": 182090
+    },
+    {
+      "source": "assets/ui/pvp-results/victory.png",
+      "runtime": "assets/ui/pvp-results/victory.webp",
+      "sourceSha256": "b86152e5a6f300a7cc7fb2a3f705bf1c1729543f5c4271e93572893385262d47",
+      "sourceBytes": 267430,
+      "runtimeSha256": "2bb5f8f9cef11686144939419047e656079a3c17a85be3519cc24860a798a761",
+      "runtimeBytes": 211360
+    },
+    {
+      "source": "assets/ui/war-v4/coast-0.png",
+      "runtime": "assets/ui/war-v4/coast-0.webp",
+      "sourceSha256": "63886561f9567b1823bc2fa6c2ae34bb60a1465172adc9a482f4a8b3cd8f44a0",
+      "sourceBytes": 4191,
+      "runtimeSha256": "4495ea700e792ec90034351c5ef8cce006281b58f52bf82d854a5a8b6cc49511",
+      "runtimeBytes": 2588
+    },
+    {
+      "source": "assets/ui/war-v4/coast-1.png",
+      "runtime": "assets/ui/war-v4/coast-1.webp",
+      "sourceSha256": "5b230bf6f8457fdec86b0f7575c5c21b931ebc0a21da14cbf90e356218b2c3ef",
+      "sourceBytes": 4911,
+      "runtimeSha256": "cf7d61d307ee525af1cbad501b34a97c067065bae9926406137f38a81b1d66b4",
+      "runtimeBytes": 3076
+    },
+    {
+      "source": "assets/ui/war-v4/coast-2.png",
+      "runtime": "assets/ui/war-v4/coast-2.webp",
+      "sourceSha256": "875bf519595a981d3e874274a89ef97c3cf4fb36fb415053444a5598cafa8894",
+      "sourceBytes": 4251,
+      "runtimeSha256": "09a09324b154e9d549e30d93123eadb2d8451da8f08870cf81e0dbbd70496049",
+      "runtimeBytes": 2638
+    },
+    {
+      "source": "assets/ui/war-v4/coast-3.png",
+      "runtime": "assets/ui/war-v4/coast-3.webp",
+      "sourceSha256": "cf486cd2a80315a91e07ee2d26eeecd81ed8f6c5de488b7929618ca3371eeecb",
+      "sourceBytes": 4487,
+      "runtimeSha256": "d5075f2a55f52c19f986e002e179532c003c70efb1e34ee658b3880f374e05ba",
+      "runtimeBytes": 2808
+    },
+    {
+      "source": "assets/ui/war-v4/coast-4.png",
+      "runtime": "assets/ui/war-v4/coast-4.webp",
+      "sourceSha256": "b997515334f2c7dcff60eb022f3519e715588cde26d2735070f1ec546bc52dce",
+      "sourceBytes": 5029,
+      "runtimeSha256": "fd3831d3607db36785a497399296c750c0fa781a22c01573e113b425b5fe3dc7",
+      "runtimeBytes": 2998
+    },
+    {
+      "source": "assets/ui/war-v4/coast-5.png",
+      "runtime": "assets/ui/war-v4/coast-5.webp",
+      "sourceSha256": "70175b8c740d1f1fa249cf90d01feb57306a9ac46888a15e0ba6f28fe976852e",
+      "sourceBytes": 5230,
+      "runtimeSha256": "5384c74b59287f9de7d230aa6343819b0bbb752a2aaeede1f5190fedbd8a3c4d",
+      "runtimeBytes": 3250
+    },
+    {
+      "source": "assets/ui/war-v4/coast-6.png",
+      "runtime": "assets/ui/war-v4/coast-6.webp",
+      "sourceSha256": "667c90a66721886e538666cf2d99add193a2d579e683512ef11563c82fb6d9aa",
+      "sourceBytes": 4778,
+      "runtimeSha256": "d9dd3b6f34ce0bf933b82f5576141ff082dd3c8af18740209a0aacfd5b7409e5",
+      "runtimeBytes": 2974
+    },
+    {
+      "source": "assets/ui/war-v4/coast-7.png",
+      "runtime": "assets/ui/war-v4/coast-7.webp",
+      "sourceSha256": "aa12acfd39f1ee6d666550de8772f5e2338c6563a87737e47c556facba932d01",
+      "sourceBytes": 4763,
+      "runtimeSha256": "8c7c493c5e9688f48be4da4743d6072d3f4e177800c34908bc05707f95eaaf54",
+      "runtimeBytes": 2770
+    },
+    {
+      "source": "assets/ui/war-v4/coast-8.png",
+      "runtime": "assets/ui/war-v4/coast-8.webp",
+      "sourceSha256": "d7d4c8282e6e0d6e1b2254ce4d0e94a932e835c7b3829863e86aa18054ea91af",
+      "sourceBytes": 5254,
+      "runtimeSha256": "884d8b34b55095b0fbd8b7b9a147c0cda4baa98a4217f0d3e9546491eea3ae0f",
+      "runtimeBytes": 3344
+    },
+    {
+      "source": "icones_menu_pirata/png/48/configuracoes.png",
+      "runtime": "assets/ui/interface-icons/settings.svg",
+      "sourceSha256": "27e39647d12dcd74aa58d0d9d825b687ab06ce53206e8dd2b13b81f87a7c56bd",
+      "sourceBytes": 913,
+      "runtimeSha256": "90a3f6858dd9d4bead7937afbe11699973f2594235d8249d78737b31a343c244",
+      "runtimeBytes": 443
+    }
+  ],
+  "compatibilityAliases": [
+    {
+      "source": "assets/ui/character-studio/attributes/strength.png",
+      "runtime": "assets/ui/character-studio/attributes/strength.webp",
+      "sourceSha256": "622bfc55cbdff2c58a332189b352f4aaa19e77ec2bf6cba40e3db07132029bcb",
+      "runtimeSha256": "c8a3e32ef0025a1cc36948c4f7846a988cb48c1d846b99c03f10f7df535cfd08",
+      "sourceBytes": 2354,
+      "runtimeBytes": 874,
+      "alias": true,
+      "compatibilityPR": 533
+    },
+    {
+      "source": "assets/ui/inventory-reference/attack.png",
+      "runtime": "assets/ui/inventory-reference/attack.webp",
+      "sourceSha256": "8512b7d0624b7b03fe9b5d26b881840b86636f91d36f15ee8fc515a8b1f49320",
+      "runtimeSha256": "2e161e698e989d95acd80c4e5279aa618206c7a4edd07db1455b0e3b8743c9ab",
+      "sourceBytes": 1589,
+      "runtimeBytes": 1100,
+      "alias": true,
+      "compatibilityPR": 533
+    },
+    {
+      "source": "assets/ui/inventory-reference/heart.png",
+      "runtime": "assets/ui/inventory-reference/heart.webp",
+      "sourceSha256": "1d4e52d1c7981d202e1d95dbf5053fc628aa7c73f66cabbe1cc2cad0fdce1910",
+      "runtimeSha256": "975afb75d70fc47f9eca1afb27a887438b1a6fc03078e5001acb1adfbeaaffe9",
+      "sourceBytes": 2217,
+      "runtimeBytes": 1392,
+      "alias": true,
+      "compatibilityPR": 533
+    },
+    {
+      "source": "assets/ui/inventory-reference/shield.png",
+      "runtime": "assets/ui/inventory-reference/shield.webp",
+      "sourceSha256": "08c699d654e9ca2ef1ccda46a64341c4d621d6b6736084f2c581e23d98a6289c",
+      "runtimeSha256": "15ce9429d5a5e3bf16fcd27b1dfcad71ee7ce70fda1c75ee7c1a853ff579f8f6",
+      "sourceBytes": 2369,
+      "runtimeBytes": 1764,
+      "alias": true,
+      "compatibilityPR": 533
+    }
+  ]
+}

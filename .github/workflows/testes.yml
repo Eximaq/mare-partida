@@ -21,6 +21,8 @@ jobs:
           node-version-file: '.node-version'
       - name: Instalar dependências dos testes
         run: npm ci --ignore-scripts
+      - name: Instalar dependência da verificação de imagens
+        run: python3 -m pip install -r tools/requirements-image-formats.txt
       - name: Validar sintaxe
         run: |
           for file in *.js; do node --check "$file"; done

@@ -54,7 +54,7 @@ test('factory stays dormant and concurrent preparation decodes one complete asse
 
 test('failed image load never exposes partial terrain and can be retried',async()=>{
   let broken=true;
-  const renderer=create({loadImage:source=>broken&&source.includes('props.png')?Promise.reject(new Error('fixture image unavailable')):decode(source)});
+  const renderer=create({loadImage:source=>broken&&new URL(source).pathname.endsWith(require('../dressrosa-colosseum-data.js').assets.props)?Promise.reject(new Error('fixture image unavailable')):decode(source)});
   await assert.rejects(renderer.prepare(),/fixture image unavailable/);
   assert.equal(renderer.state(),'failed');
   const ctx=canvas.createCanvas(10,10).getContext('2d');

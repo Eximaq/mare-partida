@@ -10,6 +10,7 @@ const worldMonsterCatalog=require('./monster-game-catalog.js').create({monsters:
 const prisonCatalog=Object.fromEntries(Object.entries(worldMonsterCatalog).filter(([,monster])=>!monster.worldOnly));
 const H=require('./haki-system.js'),fruits=require('./fruit-runtime.cjs'),zoan=require('./zoan-art.js');
 const talents=require('./talent-runtime.cjs'),{T,U,TC}=talents;
+const talentVisuals=require('./talent-visuals.cjs');
 const catalog=require('./character-catalog.js').create({characters});
 require('./combat-vfx-data.js');const vfx=require('./combat-vfx.js');
 const projectileVisuals=require('./projectile-visuals.cjs');
@@ -253,10 +254,13 @@ function applyCurrentEncounterBalance(b){
 }
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
+ // This release only adds confirmed resource-feedback events. Preserve live
+ // encounters, actions, rewards and cooldowns from the exact deployed baseline.
+ if(b?.rulesHash==='60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b'){b.rulesHash=rulesHash;return;}
  if(!b)return;
- // Secondary class targeting keeps the verified main's live resources,
- // pending actions, encounter identities and reward receipts intact.
- if(b.rulesHash==='60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b'){b.rulesHash=rulesHash;return;}
+ // Secondary class targeting and confirmed talent visuals preserve the exact
+ // predecessors, including live resources, cooldowns, jobs and reward state.
+ if(['60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b','f5da8bd27b283725bcdb3bf1a4f7fe7df6af459ee05bdb70a60914ed85a1479e','65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
  // Persistent PvP selection preserves the already published live simulation.
  if(b.rulesHash==='0e82b0547b4581f8b582a3b708b724643bca8ed544f927877df19a14f377e3ce'){b.rulesHash=rulesHash;return;}
  // Exact current main and the published manual-duel branch keep their live
@@ -472,7 +476,31 @@ function create(area,stats,now,rng=Math.random){
 }
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const live=m=>m?.alive&&m.hp>0&&!m.returning;
-function event(b,type,data={}){const next={seq:++b.seq,type,...data};b.events.push(next);projectileVisuals.record(b,next);b.events=b.events.slice(-24);return b.seq;}
+function event(b,type,data={}){const next={seq:++b.seq,type,...data};b.events.push(next);projectileVisuals.record(b,next);talentVisuals.record(b,next);b.events=b.events.slice(-24);return b.seq;}
+// Adapters call this only after committing recovery to a real battle. Temporary
+// ally projections deliberately have no receipt queue and are left untouched.
+function recordRecovery(b,type,amount,at,continuous=false,elapsedMs=0){
+ if(!['heal','energy'].includes(type)||!Number.isFinite(amount)||amount<=0||!Number.isFinite(at)||!Array.isArray(b?.events)||!Number.isSafeInteger(b.seq))return null;
+ if(!continuous)return event(b,type,{amount,continuous:false,at});
+ // Presentation-only JSON state: at most two {amount,startedAt} records.
+ // The worker rehydrates battles every 50ms, so a local Map cannot preserve
+ // this half-second envelope. No combat rule reads these pending amounts.
+ const pending=(b.resourceVisuals??={})[type]??={amount:0,startedAt:at-Math.max(0,Math.min(1000,Number.isFinite(elapsedMs)?elapsedMs:0))};
+ pending.amount+=amount;
+ return null;
+}
+function flushRecovery(b,at,{force=false,maxHP=Infinity,maxEnergy=Infinity}={}){
+ if(!b?.resourceVisuals||!Number.isFinite(at)||!Array.isArray(b.events)||!Number.isSafeInteger(b.seq))return;
+ for(const type of ['heal','energy']){
+  const pending=b.resourceVisuals[type];if(!pending)continue;
+  const capped=type==='heal'?b.hp>=maxHP:b.energy>=maxEnergy;
+  if(force||b.hp<=0||b.respawn>0||capped||at-pending.startedAt>=500){
+   delete b.resourceVisuals[type];
+   if(Number.isFinite(pending.amount)&&pending.amount>0)event(b,type,{amount:pending.amount,continuous:true,at});
+  }
+ }
+ if(!Object.keys(b.resourceVisuals).length)delete b.resourceVisuals;
+}
 function face(a,p){const dx=p.x-a.x,dy=p.y-a.y;a.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';a.emberFacing={left:'west',right:'east',front:'south',back:'north'}[a.direction];}
 function move(a,goal,speed,dt,nav){const old={x:a.x,y:a.y},route=nav.path(a,goal);nav.follow(a,route,speed,dt);a.moving=distance(old,a)>.01?1:0;if(a.moving)face(a,{x:a.x+(a.x-old.x),y:a.y+(a.y-old.y)});}
 function target(b){return b.mobs.find(m=>m.id===b.targetId&&live(m));}
@@ -484,8 +512,8 @@ function retainBasicCadence(b,c,stats,now){
   c.manualPath?.length||c.hero.talentControl?.remaining>0||b.weeklyFrozenUntil>now||!m||m.id!==phase.targetId||
   f?.id!==phase.fruitId||!!f?.transformed!==phase.transformed||distance(c.hero,m)>stats.range||!c.nav.projectileClear(c.hero,m))resetBasicCadence(b);
 }
-function cancel(b){resetBasicCadence(b);b.peerPoseFloor=b.seq;projectileVisuals.clear(b);b.actionLockUntil=0;fruits.reset(b);b.auto=false;b.targetId=null;b.unreachableUntil={};b.autoRoute=null;b.pending=null;b.skillJob=null;b.projectiles=[];}
-function changeArea(b,area,now,rng){cancel(b);resetHaki(b);delete b.prison;delete b.dungeon;b.talents=null;b.area=area;b.mobs=[];populate(b,now,rng);}
+function cancel(b){resetBasicCadence(b);b.peerPoseFloor=b.seq;projectileVisuals.clear(b);talentVisuals.cancel(b);b.actionLockUntil=0;fruits.reset(b);b.auto=false;b.targetId=null;b.unreachableUntil={};b.autoRoute=null;b.pending=null;b.skillJob=null;b.projectiles=[];}
+function changeArea(b,area,now,rng){flushRecovery(b,now,{force:true});cancel(b);resetHaki(b);delete b.prison;delete b.dungeon;b.talents=null;b.area=area;b.mobs=[];populate(b,now,rng);}
 function enterPrison(b,spec,stats,hero,{id=randomUUID(),stolen=0,missionRunId=b.prison?.missionRunId}={}){
  if(!prison.validFloor(spec.floor)||!Number.isFinite(spec.hp)||spec.hp<=0)throw Error('Invalid prison enemy');
  cancel(b);resetHaki(b);delete b.dungeon;b.talents=null;b.prison={floor:spec.floor,token:spec.token,...(missionRunId?{missionRunId}:{}),spec:structuredClone(spec)};b.area='impel-down';b.auto=true;b.autoSkills=true;b.hp=stats.maxHP;b.respawn=0;b.attackClock=0;
@@ -587,16 +615,26 @@ function applyBattlePotion(b,kind,max,now,healing=0,bonus=0){
  const before=b[resource];
  b[resource]=Math.min(max,before+potionRecovery(max)*(1+healing)*(1+bonus));
  b.potionReadyAt=Math.ceil(now)+(b.chroniclesInstanceId?require('./chronicles-rules.cjs').policy.potionCooldownMs:potionCooldownMs(b.dungeon?'boss-dungeon':null));
+ if(b[resource]>before&&Array.isArray(b.events)&&Number.isSafeInteger(b.seq))event(b,'potion',{kind,amount:b[resource]-before,at:now});
  return {restored:b[resource]-before};
 }
 function step(b,c){
  if(!Number.isFinite(c.dt)||c.dt<0||c.dt>1)throw new RangeError('Invalid battle step');
  if(b.rulesHash!==rulesHash)throw new Error('battle_rules_changed');
  projectileVisuals.prune(b,c.now);
+ talentVisuals.prune(b,c.now);
  const {hero,nav,classId}=c,kills=[],talentSteals=[];let potionsUsed=0,manaPotionsUsed=0,rt=talents.load(b),stats=combatStats(b,c,rt),g=talents.game(b,c);
  const chroniclesActorId=b.chroniclesInstanceId?c.shared?.actorId:undefined;
  b.metrics??={seconds:0,damage:0};b.metrics.seconds=Math.min(Number.MAX_SAFE_INTEGER,b.metrics.seconds+c.dt);
  const enemies=()=>b.mobs.filter(live);
+ // Collapse substeps first; continuous totals then enter the bounded visual
+ // envelope below. Active skill/potion receipts keep their original timing.
+ const recovery=new Map();
+ function recovered(recipient,type,amount,continuous=false){
+  if(!Array.isArray(recipient?.events)||!Number.isSafeInteger(recipient.seq)||!Number.isFinite(amount)||amount<=0)return;
+  let pending=recovery.get(recipient);if(!pending){pending={};recovery.set(recipient,pending);}
+  const value=pending[type]??={amount:0,continuous:true};value.amount+=amount;value.continuous&&=continuous;
+ }
  function heal(amount,ignoreEfficiency=false,reason='skill',options={}){
   if(b.hp<=0)return;
   const {nominalAmount=amount,...recoveryOptions}=options;
@@ -604,7 +642,7 @@ function step(b,c){
   // consumed by overheal talents. Both amounts still obey the mode limits.
   const nominal=classBalance.healingAmount(nominalAmount,c,stats,{kind:reason,...recoveryOptions,ignoreEfficiency:true});
   const received=classBalance.healingAmount(amount,c,stats,{kind:reason,ignoreEfficiency,...recoveryOptions});
-  const before=b.hp;b.hp=Math.min(stats.maxHP,b.hp+received);if(b.hp>before)c.pvp?.healed?.(b.hp-before,{reason});
+  const before=b.hp;b.hp=Math.min(stats.maxHP,b.hp+received);if(b.hp>before){recovered(b,'heal',b.hp-before,reason==='regen');c.pvp?.healed?.(b.hp-before,{reason});}
   if(b.area&&(rt.combatRemaining>0||target(b)))actions(U.heal(g,rt.ultimate,{amount:nominal,effective:b.hp-before,stats,hero,enemies:enemies(),clear}));
  }
  const rng=()=>{const n=c.rng();if(!Number.isFinite(n)||n<0||n>=1)throw new RangeError('Invalid RNG');return n;};
@@ -618,7 +656,7 @@ function step(b,c){
   m.corpseUntil=now+12000;
   b.hunts=hunt.recordKill(b,b.area,m.type,now).state.hunts;
   b.hunts.areas[b.area].respawns[m.spawnId]=now+behavior.RESPAWN_MS;
-  b.energy=Math.min(stats.maxEnergy,b.energy+TC.onKill(g,rt,stats));
+  const energyBefore=b.energy;b.energy=Math.min(stats.maxEnergy,b.energy+TC.onKill(g,rt,stats));recovered(b,'energy',b.energy-energyBefore);
   kills.push({id:m.id,area:b.area,monster:structuredClone(m),reward:hunt.rewards(b.area,m,c.level||1,rng())});event(b,'kill',{id:m.id});
  };
  function land(m,raw,now,slow=0,wear=null,physical,visual,ownerId){
@@ -637,7 +675,7 @@ function step(b,c){
     c.pvp.hit(m,raw,slow,physical,{lifesteal:(stats.fruitLifesteal||0)+(b.fruit?.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)});
    }else{
     c.pvp.hit(m,raw,slow,physical);
-    if(stats.fruitLifesteal)b.hp=Math.min(stats.maxHP,b.hp+raw*stats.fruitLifesteal);
+    if(stats.fruitLifesteal){const before=b.hp;b.hp=Math.min(stats.maxHP,b.hp+raw*stats.fruitLifesteal);recovered(b,'heal',b.hp-before);}
    }
    event(b,'damage',{...impact,amount:raw});return raw;
   }
@@ -647,7 +685,7 @@ function step(b,c){
   const owner=b.chroniclesInstanceId&&damageOwnerId!==chroniclesActorId?c.shared?.chroniclesActor?.(damageOwnerId):{b,stats};
   const ownerBattle=owner?.b,ownerStats=owner?.stats?(ownerBattle===b?stats:combatStats(ownerBattle,owner)):null;
   const hpBefore=m.hp,amount=Math.min(hpBefore,characters.monsterDamage(raw));behavior.hurt(m);if(c.shared&&!m.partyTargetId)m.partyTargetId=damageOwnerId??c.shared.actorId;m.hp-=amount;if(amount>0){cp9.recordHit(m,now/1000);sabaody.recordHit(m,amount,now/1000);resolveWear(b,c,wear);}if(slow)m.slow=slow;
-  if(ownerBattle?.hp>0&&ownerStats&&(ownerStats.fruitLifesteal||ownerBattle.fruit?.effects.wolfUntil>now/1000))ownerBattle.hp=Math.min(ownerStats.maxHP,ownerBattle.hp+amount*((ownerStats.fruitLifesteal||0)+(ownerBattle.fruit?.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)));
+  if(ownerBattle?.hp>0&&ownerStats&&(ownerStats.fruitLifesteal||ownerBattle.fruit?.effects.wolfUntil>now/1000)){const before=ownerBattle.hp;ownerBattle.hp=Math.min(ownerStats.maxHP,ownerBattle.hp+amount*((ownerStats.fruitLifesteal||0)+(ownerBattle.fruit?.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)));recovered(ownerBattle,'heal',ownerBattle.hp-before);}
   if(ownerBattle){ownerBattle.metrics??={seconds:0,damage:0};ownerBattle.metrics.damage=Math.min(Number.MAX_SAFE_INTEGER,ownerBattle.metrics.damage+amount);event(ownerBattle,'damage',{...impact,amount,hpBefore,hpAfter:m.hp});}
   if(b.chroniclesInstanceId)c.shared?.recordChroniclesDamage?.(damageOwnerId,amount);
   if(m.hp<=0)kill(m,now);return amount;
@@ -662,7 +700,7 @@ function step(b,c){
   for(const action of list){
    if(action.delay>0){rt.ultimate.delayed.push(action);continue;}
    if(action.selfBurn){b.hp=Math.max(0,b.hp-action.selfBurn);if(!b.hp)die();continue;}
-   if(action.visualOnly){event(b,'talent',{id:action.target.id,kind:action.kind});continue;}
+   if(action.visualOnly){event(b,'talent',{id:action.target.id,kind:action.kind,at:now,x:action.target.x,y:action.target.y});continue;}
    if(!live(action.target)||b.hp<=0)continue;
    if(!clear(action.from||hero,action.target))continue;
    const amount=['artillery','empathy'].includes(action.kind)?characters.damage({...stats,elemental:action.amount},action.target.empRemaining>0?0:(action.target.magicDefense??action.target.defense),{type:'elemental'}):action.amount;
@@ -678,7 +716,10 @@ function step(b,c){
   const offensiveDamage=m?(c.pvp?amount:Math.min(amount,m.hp/characters.monsterBalance.playerDamage)):0;
   const actual=land(m,amount,now,slow,meta?.wear,meta? !meta.magic:undefined,meta?.visual);if(!actual||!meta)return;
   const hitStats=meta.stats,passive=TC.afterHit(g,rt,{target:m,...meta,damage:actual,offensiveDamage,random:rng,actorId:chroniclesActorId});contact(passive,m);
-  actions(U.after(g,rt.ultimate,{target:m,hero,...meta,damage:offensiveDamage,enemies:enemies(),clear,random:rng,actorId:chroniclesActorId}));
+  const fieldCount=rt.ultimate.fields.length;
+  const ultimateActions=U.after(g,rt.ultimate,{target:m,hero,...meta,damage:offensiveDamage,enemies:enemies(),clear,random:rng,actorId:chroniclesActorId});
+  talentVisuals.recordFields(b,rt.ultimate.fields.slice(fieldCount),now);
+  actions(ultimateActions);
   if(passive.pierce)for(const other of TC.piercingTargets(hero,m,enemies(),hitStats.range+125))if(clear(m,other))secondaryProjectile(m,other,offensiveDamage*.5);
  }
  function hit(m,multiplier,damageType,at,area=false,slow=0,basic=false,wear=null,attackSeq,skillIndex){
@@ -713,11 +754,11 @@ function step(b,c){
   const defenseStats={...stats,defense:(physical?stats.defense:stats.magicDefense??stats.defense)*(1-Math.max(0,Math.min(.8,warning?.penetration||0)))};
   let raw=pvpAmount===undefined?characters.incoming(defenseStats,attack*(m.kobuDebuffUntil>now?.8:1)*(m.hakiDebuff>0?.85:1)*(physical?1-(stats.impactResistancePercent||0):1),b.guard>0,.85+rng()*.25,{monster:m}):Math.max(0,pvpAmount*(1-(stats.mitigation||0))*(b.guard>0?1-(stats.protection||0):1)*(physical?1-(stats.impactResistancePercent||0):1));
   if(m.source==='chronicles')raw=Math.min(raw,Math.floor(m.profile.damageLimit*multiplier));
-  const fruitReaction=fruits.incoming(b,{...c,stats,now},m,raw,attack,physical);if(!fruitReaction.damage)return;
+  const fruitReaction=fruits.incoming(b,{...c,stats,now},m,raw,attack,physical);if(fruitReaction.damage<=0){event(b,'hurt',{amount:0});return;}
   const r=TC.receive(g,rt,{stats,amount:fruitReaction.damage,physical,melee:m.reach<=60,source:m,random:rng,now});
-  if(r.untargetable||r.invulnerable)return;
+  if(r.untargetable||r.invulnerable){event(b,'hurt',{amount:0});return;}
   b.energy=Math.max(0,b.energy-(r.energyUsed||0));
-  if(r.parry){if(live(m)&&distance(hero,m)<=stats.range&&clear(hero,m))land(m,characters.damage(stats,m.defense*(1-stats.penetration)),now);return;}
+  if(r.parry){event(b,'block',{at:now});if(live(m)&&distance(hero,m)<=stats.range&&clear(hero,m))land(m,characters.damage(stats,m.defense*(1-stats.penetration)),now);return;}
   const before=b.hp;b.hp=r.shieldTriggered||r.trigger==='immortal'?1:Math.max(0,b.hp-globalThis.MareUshi.receive(r.damage,fruitReaction.ushi));event(b,'hurt',{amount:before-b.hp});
    if(pvpAmount!==undefined&&before>b.hp){
     if(c.pvp?.received)c.pvp.received(m,before-b.hp,{now,physical});
@@ -727,9 +768,9 @@ function step(b,c){
   const reflectedFruit=before>b.hp?fruitReaction.reflected+fruits.P.reflection(before-b.hp,b.fruit?.id,{physical})+(fruitReaction.bariMelee?(before-b.hp)*.2:0):0;
   if((r.reflect||reflectedFruit)&&live(m)&&clear(hero,m))land(m,(r.reflect||0)+reflectedFruit,now,0,null,undefined,{source:'reflection'});
   if(r.trigger==='immortal')b.talentCooldowns.immortalUntil=now+600000;
-  if(r.trigger==='guardianAngel'){b.talentCooldowns.guardianUntil=now+600000;const restored=Math.max(0,stats.maxHP-b.hp);b.hp=stats.maxHP;b.energy=stats.maxEnergy;if(restored)c.pvp?.healed?.(restored,{reason:'regen'});for(const m of enemies().filter(m=>talents.visible(hero,nav.map,m)))m.talentControl={type:'stun',remaining:2};}
+  if(r.trigger==='guardianAngel'){b.talentCooldowns.guardianUntil=now+600000;const restored=Math.max(0,stats.maxHP-b.hp),energyBefore=b.energy;b.hp=stats.maxHP;b.energy=stats.maxEnergy;recovered(b,'heal',restored);recovered(b,'energy',b.energy-energyBefore);if(restored)c.pvp?.healed?.(restored,{reason:'regen'});for(const m of enemies().filter(m=>talents.visible(hero,nav.map,m)))m.talentControl={type:'stun',remaining:2};}
   if(r.trigger==='emp'){b.talentCooldowns.empUntil=now+45000;for(const m of enemies().filter(m=>talents.visible(hero,nav.map,m)))m.empRemaining=10;}
-  if(r.trigger||r.shieldTriggered)event(b,'talent',{kind:r.trigger||'energyShield'});
+  if(r.trigger||r.shieldTriggered)event(b,'talent',{kind:r.trigger||'energyShield',at:now,x:hero.x,y:hero.y});
   if(r.explode&&b.hp>0)for(const other of enemies())if(distance(hero,other)<=120&&clear(hero,other))land(other,characters.damage({...stats,elemental:stats.attack},(other.empRemaining>0?0:(other.magicDefense??other.defense))*(1-stats.magicPen),{type:'elemental',multiplier:.6}),now);
   if(b.hp<=0)die();
  }
@@ -742,13 +783,13 @@ function step(b,c){
   // summons and teleports still own their entire tick, including its last frame.
   const freeMovement=c.manualMovementDuringActions===true,
    priorMotion=freeMovement?{x:hero.x,y:hero.y,owned:!!(b.fruit?.effects.genie||b.fruit?.effects.action||b.fruit?.effects.dash)}:null;
-  fruits.tick(b,{...c,stats,now},dt,{hit:(m,amount,wear)=>land(m,amount*(1+(c.skillBonus||0)),now,0,wear,undefined,{source:'fruit',fruitId:b.fruit?.id}),heal:(amount)=>heal(amount,true,'fruit'),passiveHeal:amount=>c.pvp?.healed?.(amount,{reason:'regen'}),effect:data=>event(b,'fruit',{at:now,...data})});
+  fruits.tick(b,{...c,stats,now},dt,{hit:(m,amount,wear)=>land(m,amount*(1+(c.skillBonus||0)),now,0,wear,undefined,{source:'fruit',fruitId:b.fruit?.id}),heal:(amount)=>heal(amount,true,'fruit'),passiveHeal:amount=>{recovered(b,'heal',amount,true);c.pvp?.healed?.(amount,{reason:'regen'});},recovery:recovered,effect:data=>event(b,'fruit',{at:now,...data})});
   actions(TC.tick(rt,dt,c.pvp?.talentTargets?c.pvp.talentTargets(enemies()):c.shared?enemies().filter(c.shared.owns):enemies()));
   if(b.hp>0)actions(U.tick(g,rt.ultimate,dt,{hero,stats,inCombat:!!b.area&&(rt.combatRemaining>0||!!target(b)),inHunt:!!b.area,enemies:enemies(),statusTargets:b.chroniclesInstanceId&&c.shared?enemies().filter(c.shared.owns):enemies(),clear,move:(m,dx,dy)=>{const p={x:m.x+dx,y:m.y+dy},n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));for(let i=1;i<=n;i++)if(!nav.walkable(m.x+dx*i/n,m.y+dy*i/n))return;if(clear(m,p))Object.assign(m,p);}}));
   b.cooldowns=b.cooldowns.map(n=>Math.max(0,n-dt));b.guard=Math.max(0,b.guard-dt);b.blessing=Math.max(0,b.blessing-dt);b.attackClock=Math.max(0,b.attackClock-dt);
   if(b.hp<=0&&b.chroniclesInstanceId){b.respawn=0;}
   else if(b.hp<=0){b.respawn=Math.max(0,b.respawn-dt);if(b.respawn<=1e-8){b.respawn=0;b.hp=stats.maxHP;b.energy=stats.maxEnergy;if(c.shared){Object.assign(hero,nav.map.spawn);}else if(b.prison){const m=b.mobs[0],auto=b.auto;enterPrison(b,b.prison.spec,stats,hero,{id:m.id,stolen:m.talentStolen||0});b.auto=auto;rt=talents.load(b);}else if(b.dungeon){const m=b.mobs[0],auto=b.auto;enterDungeon(b,b.dungeon.id,b.dungeon.record,stats,hero,{stolen:m?.talentStolen||0});b.auto=auto;rt=talents.load(b);}else Object.assign(hero,nav.map.spawn);b.targetId=null;event(b,'respawn');}}
-  else{const flat=(stats.healthRegen||0)-(stats.vitalityHealthRegen||0)+(b.area?0:1.9)+(b.blessing>0?stats.regenBuff:0);const regeneration=dt*(flat*(1+(stats.healingReceivedPercent||0))+(stats.vitalityHealthRegen||0)),nominalAmount=dt*(flat+(stats.vitalityHealthRegen||0));heal(regeneration,true,'regen',{dt,nominalAmount});b.energy=Math.min(stats.maxEnergy,b.energy+dt*stats.energyRegen);}
+  else{const flat=(stats.healthRegen||0)-(stats.vitalityHealthRegen||0)+(b.area?0:1.9)+(b.blessing>0?stats.regenBuff:0);const regeneration=dt*(flat*(1+(stats.healingReceivedPercent||0))+(stats.vitalityHealthRegen||0)),nominalAmount=dt*(flat+(stats.vitalityHealthRegen||0));heal(regeneration,true,'regen',{dt,nominalAmount});const before=b.energy;b.energy=Math.min(stats.maxEnergy,b.energy+dt*stats.energyRegen);recovered(b,'energy',b.energy-before,true);}
   if(!c.shared)populate(b,now,rng,hero);
   const actionAllowsMovement=freeMovement||!b.pending&&!b.skillJob&&(b.actionLockUntil||0)<=now&&!b.fruit?.job,
    movementOwned=b.fruit?.effects.genie||b.fruit?.effects.action||b.fruit?.effects.dash||
@@ -769,7 +810,6 @@ function step(b,c){
      c.pvp?.healed?.(potionResult.restored,{reason:'potion'});
      if(b.area&&(rt.combatRemaining>0||target(b)))actions(U.heal(g,rt.ultimate,{amount:potionRecovery(stats.maxHP)*(1+(c.potionHealingBonus||0)),effective:potionResult.restored,stats,hero,enemies:enemies(),clear}));
     }else manaPotionsUsed++;
-    event(b,'potion',{kind:potion,amount:potionResult.restored});
    }
   }
   if(b.auto&&b.hp>0&&b.area&&!fruitBusy){
@@ -809,7 +849,7 @@ function step(b,c){
    if(s.type==='heal'){
     const ally=(c.allies||[]).filter(a=>a.b.hp>0&&a.b.hp<a.stats.maxHP&&distance(hero,a.hero)<=180&&clear(hero,a.hero)).sort((a,z)=>a.b.hp/a.stats.maxHP-z.b.hp/z.stats.maxHP)[0];
     const amount=classBalance.restoration(stats,c);
-    if(ally&&ally.b.hp/ally.stats.maxHP<b.hp/stats.maxHP){const before=ally.b.hp;ally.b.hp=Math.min(ally.stats.maxHP,ally.b.hp+classBalance.healingAmount(amount,c,ally.stats,{kind:'class-heal'}));if(ally.b.hp>before)c.pvp?.healed?.(ally.b.hp-before,{reason:'skill',targetId:ally.id});}
+    if(ally&&ally.b.hp/ally.stats.maxHP<b.hp/stats.maxHP){const before=ally.b.hp;ally.b.hp=Math.min(ally.stats.maxHP,ally.b.hp+classBalance.healingAmount(amount,c,ally.stats,{kind:'class-heal'}));if(ally.b.hp>before){recovered(ally.b,'heal',ally.b.hp-before);c.pvp?.healed?.(ally.b.hp-before,{reason:'skill',targetId:ally.id});}}
     else {const before=b.hp;heal(amount,false,'skill',{kind:'class-heal'});selfEffect=b.hp>before;}
     if(classId==='healer'&&!classBalance.isPvp(c)&&live(t))hit(t,classBalance.rules.healerPveStrike,'elemental',now,false,0,false,job.wear,job.attackSeq,job.index);
    }
@@ -906,7 +946,9 @@ function step(b,c){
   const active=new Set(activeWearActions(b).map(action=>action.id));
   b.wearConfirmed=b.wearConfirmed.filter(id=>active.has(id));
  }
+ for(const [recipient,pending] of recovery)for(const [type,value] of Object.entries(pending))recordRecovery(recipient,type,value.amount,now,value.continuous,c.dt*1000);
+ flushRecovery(b,now,{maxHP:stats.maxHP,maxEnergy:stats.maxEnergy});
  talents.save(b,rt);return {kills,hero,potionsUsed,manaPotionsUsed,talentSteals};
 }
 function fruitCast(b,key,c){const accepted=fruits.cast(b,key,{...c,stats:combatStats(b,c),beginActionWear:()=>startWear(c),recordPose:pose=>event(b,'fruitPose',pose)});if(accepted)resetBasicCadence(b);return accepted;}
-module.exports={attack,applyBattlePotion,pendingWearIds,balanceVersion,previousBalanceHash,previousHuntProgressionHash,populate,fruitCast,fruitTransform:fruits.transform,resetFruit:fruits.reset,hakiGame,resetHaki,hakiCast,hakiToggle,combatStats,enterDungeon,enterPrison,prisonCatalog,worldMonsterCatalog,create,step,skill,cancel,changeArea,upgradeBalance,upgradeHuntProfiles,reanchorSkypieaMobs,reanchorLoguetownMobs,reanchorArlongMobs,reanchorBaratieMobs,reanchorSyrupMobs,reanchorRareMobs,reanchorDawnMobs,reanchorConchasMobs,reanchorOrangeMobs,reanchorAlabastaMobs,reanchorAlubarnaMobs,reanchorMarinefordMobs,disengage:behavior.disengage,rulesHash,catalog,hunt,talentStats:talents.stats};
+module.exports={attack,applyBattlePotion,recordRecovery,flushRecovery,pendingWearIds,balanceVersion,previousBalanceHash,previousHuntProgressionHash,populate,fruitCast,fruitTransform:fruits.transform,resetFruit:fruits.reset,hakiGame,resetHaki,hakiCast,hakiToggle,combatStats,enterDungeon,enterPrison,prisonCatalog,worldMonsterCatalog,create,step,skill,cancel,changeArea,upgradeBalance,upgradeHuntProfiles,reanchorSkypieaMobs,reanchorLoguetownMobs,reanchorArlongMobs,reanchorBaratieMobs,reanchorSyrupMobs,reanchorRareMobs,reanchorDawnMobs,reanchorConchasMobs,reanchorOrangeMobs,reanchorAlabastaMobs,reanchorAlubarnaMobs,reanchorMarinefordMobs,disengage:behavior.disengage,rulesHash,catalog,hunt,talentStats:talents.stats};

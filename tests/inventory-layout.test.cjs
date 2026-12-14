@@ -44,7 +44,7 @@ for(const rarity of ['common','uncommon','rare','epic','legendary','supreme']){
     'backpack is missing rarity '+rarity);
   assert.ok(responsive.includes('.op-equip-slot.filled.rarity-'+rarity),
     'equipment is missing rarity '+rarity);
-  assert.ok(responsive.includes('inventory-slots/'+rarity+'.png'),
-    'the original illustrated frame is missing rarity '+rarity);
+  assert.ok(responsive.includes('inventory-slots/'+rarity+'.webp'),
+    'the delivered illustrated frame is missing rarity '+rarity);
 }
 console.log('Inventory dynamic grid, pagination and dark equipment slot contracts passed');

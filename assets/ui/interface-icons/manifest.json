@@ -1,0 +1,398 @@
+{
+  "schema": "kaizoku-interface-icons-v1",
+  "created": "2026-12-11",
+  "purpose": "Declarative SVG symbols for existing navigation and inventory controls.",
+  "artDirection": {
+    "palette": {
+      "stroke": "#e6c580",
+      "shade": "#a98043"
+    },
+    "viewBox": [
+      0,
+      0,
+      32,
+      32
+    ],
+    "strokeWidth": 2,
+    "minimumReviewedSize": 24,
+    "style": "Nautical gold linework, transparent canvas, no raster images or filters."
+  },
+  "scope": "Existing navigation icons only. Inventory control mappings are integrated by the inventory renderer. Source artwork is retained.",
+  "icons": [
+    {
+      "id": "inventory",
+      "label": "Inventário",
+      "file": "inventory.svg"
+    },
+    {
+      "id": "utilities",
+      "label": "Utilidades",
+      "file": "utilities.svg"
+    },
+    {
+      "id": "character",
+      "label": "Personagem",
+      "file": "character.svg"
+    },
+    {
+      "id": "compass",
+      "label": "Modos de jogo",
+      "file": "compass.svg"
+    },
+    {
+      "id": "contracts",
+      "label": "Contratos",
+      "file": "contracts.svg"
+    },
+    {
+      "id": "helm",
+      "label": "Configurações",
+      "file": "helm.svg"
+    },
+    {
+      "id": "talents",
+      "label": "Talentos",
+      "file": "talents.svg"
+    },
+    {
+      "id": "achievement",
+      "label": "Conquistas",
+      "file": "achievement.svg"
+    },
+    {
+      "id": "haki",
+      "label": "Haki",
+      "file": "haki.svg"
+    },
+    {
+      "id": "akuma",
+      "label": "Akuma no Mi",
+      "file": "akuma.svg"
+    },
+    {
+      "id": "swords",
+      "label": "Compêndio de Espadas",
+      "file": "swords.svg"
+    },
+    {
+      "id": "rank",
+      "label": "Hierarquia dos Mares",
+      "file": "rank.svg"
+    },
+    {
+      "id": "journal",
+      "label": "Jornal do Morgan",
+      "file": "journal.svg"
+    },
+    {
+      "id": "map",
+      "label": "Mapa do Arquipélago",
+      "file": "map.svg"
+    },
+    {
+      "id": "close",
+      "label": "Fechar",
+      "file": "close.svg"
+    },
+    {
+      "id": "previous",
+      "label": "Anterior",
+      "file": "previous.svg"
+    },
+    {
+      "id": "next",
+      "label": "Próximo",
+      "file": "next.svg"
+    },
+    {
+      "id": "search",
+      "label": "Buscar",
+      "file": "search.svg"
+    },
+    {
+      "id": "lock",
+      "label": "Bloquear",
+      "file": "lock.svg"
+    },
+    {
+      "id": "unlock",
+      "label": "Desbloquear",
+      "file": "unlock.svg"
+    },
+    {
+      "id": "forge",
+      "label": "Forja",
+      "file": "forge.svg"
+    },
+    {
+      "id": "equip",
+      "label": "Equipar",
+      "file": "equip.svg"
+    },
+    {
+      "id": "remove",
+      "label": "Retirar",
+      "file": "remove.svg"
+    },
+    {
+      "id": "eye",
+      "label": "Visualizar",
+      "file": "eye.svg"
+    },
+    {
+      "id": "shirt",
+      "label": "Visual",
+      "file": "shirt.svg"
+    },
+    {
+      "id": "equipment",
+      "label": "Equipamento",
+      "file": "equipment.svg"
+    },
+    {
+      "id": "anchor",
+      "label": "Âncora",
+      "file": "anchor.svg"
+    },
+    {
+      "id": "berry",
+      "label": "Berry",
+      "file": "berry.svg"
+    },
+    {
+      "id": "up",
+      "label": "Aumentar",
+      "file": "up.svg"
+    },
+    {
+      "id": "down",
+      "label": "Diminuir",
+      "file": "down.svg"
+    },
+    {
+      "id": "equal",
+      "label": "Mesmo valor",
+      "file": "equal.svg"
+    }
+  ],
+  "sourceMappings": [
+    {
+      "source": "assets/ui/nav-menu/inventory.png",
+      "target": "assets/ui/interface-icons/inventory.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/ui/nav-menu/utilities.png",
+      "target": "assets/ui/interface-icons/utilities.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/ui/nav-menu/character.png",
+      "target": "assets/ui/interface-icons/character.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/ui/nav-menu/modes.png",
+      "target": "assets/ui/interface-icons/compass.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/ui/nav-menu/contracts.png",
+      "target": "assets/ui/interface-icons/contracts.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/ui/nav-menu/captain.png",
+      "target": "assets/ui/interface-icons/helm.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "icones_menu_pirata/png/48/personagem.png",
+      "target": "assets/ui/interface-icons/character.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/ui/character-menu/talents.png",
+      "target": "assets/ui/interface-icons/talents.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/ui/character-menu/achievements.png",
+      "target": "assets/ui/interface-icons/achievement.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/haki/mastery/armament.png",
+      "target": "assets/ui/interface-icons/haki.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/ui/character-menu/akuma.png",
+      "target": "assets/ui/interface-icons/akuma.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/ui/items-approved/item-189.png",
+      "target": "assets/ui/interface-icons/swords.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "assets/ui/hierarchy/pirate-flag.png",
+      "target": "assets/ui/interface-icons/rank.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "icones_menu_pirata/png/48/mapa.png",
+      "target": "assets/ui/interface-icons/map.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "icones_menu_pirata/png/48/configuracoes.png",
+      "target": "assets/ui/interface-icons/helm.svg",
+      "scope": "index.html#mainMenu and ui-preview.html#mainMenu only"
+    },
+    {
+      "source": "glyph:▤",
+      "target": "assets/ui/interface-icons/journal.svg",
+      "scope": "[data-captain-section=journal] only"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/anchor.png",
+      "target": "assets/ui/interface-icons/anchor.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/bag.png",
+      "target": "assets/ui/interface-icons/inventory.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/equipment.png",
+      "target": "assets/ui/interface-icons/equipment.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/eye.png",
+      "target": "assets/ui/interface-icons/eye.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/forge.png",
+      "target": "assets/ui/interface-icons/forge.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/lock.png",
+      "target": "assets/ui/interface-icons/lock.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/unlock.png",
+      "target": "assets/ui/interface-icons/unlock.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/search.png",
+      "target": "assets/ui/interface-icons/search.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/shirt.png",
+      "target": "assets/ui/interface-icons/shirt.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/up.png",
+      "target": "assets/ui/interface-icons/up.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/down.png",
+      "target": "assets/ui/interface-icons/down.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-final/icons/equal.png",
+      "target": "assets/ui/interface-icons/equal.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-reference/anchor.png",
+      "target": "assets/ui/interface-icons/anchor.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-reference/bag.png",
+      "target": "assets/ui/interface-icons/inventory.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-reference/equipment.png",
+      "target": "assets/ui/interface-icons/equipment.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-reference/eye.png",
+      "target": "assets/ui/interface-icons/eye.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-reference/forge.png",
+      "target": "assets/ui/interface-icons/forge.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-reference/hammer.png",
+      "target": "assets/ui/interface-icons/forge.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-reference/lock.png",
+      "target": "assets/ui/interface-icons/lock.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-reference/search.png",
+      "target": "assets/ui/interface-icons/search.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-reference/shirt.png",
+      "target": "assets/ui/interface-icons/shirt.svg",
+      "scope": "Existing interface icon consumers"
+    },
+    {
+      "source": "assets/ui/inventory-reference/close.png",
+      "target": "assets/ui/interface-icons/close.svg",
+      "scope": "Existing interface icon consumers"
+    }
+  ],
+  "inventoryKeys": {
+    "close": "assets/ui/interface-icons/close.svg",
+    "previous": "assets/ui/interface-icons/previous.svg",
+    "next": "assets/ui/interface-icons/next.svg",
+    "equipment": "assets/ui/interface-icons/equipment.svg",
+    "eye": "assets/ui/interface-icons/eye.svg",
+    "shirt": "assets/ui/interface-icons/shirt.svg",
+    "bag": "assets/ui/interface-icons/inventory.svg",
+    "lock": "assets/ui/interface-icons/lock.svg",
+    "unlock": "assets/ui/interface-icons/unlock.svg",
+    "equip": "assets/ui/interface-icons/equip.svg",
+    "remove": "assets/ui/interface-icons/remove.svg",
+    "anchor": "assets/ui/interface-icons/anchor.svg",
+    "search": "assets/ui/interface-icons/search.svg",
+    "forge": "assets/ui/interface-icons/forge.svg",
+    "berry": "assets/ui/interface-icons/berry.svg",
+    "up": "assets/ui/interface-icons/up.svg",
+    "down": "assets/ui/interface-icons/down.svg",
+    "equal": "assets/ui/interface-icons/equal.svg"
+  },
+  "outOfScope": [
+    "Maps and backgrounds",
+    "UI frames",
+    "War benefit icons",
+    "Empty-slot placeholders",
+    "Unmapped special title placeholders",
+    "World and character sprites"
+  ]
+}

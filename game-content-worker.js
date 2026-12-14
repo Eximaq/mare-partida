@@ -250,8 +250,25 @@ async function serve(request, clientId, path) {
         // A partially rolled out variant must never prevent drawing the PNG.
       }
     }
-    if (!stored && !binding.onDemand) stored = await legacyUnit(clientId, unit[2]);
-    if (!stored) stored = new Response(await requestUnit(manifest, unit, cache));
+    try {
+      if (!stored && !binding.onDemand) stored = await legacyUnit(clientId, unit[2]);
+      if (!stored) stored = new Response(await requestUnit(manifest, unit, cache));
+    } catch (error) {
+      // Explicit WebP requests are never promoted: they are the browser's
+      // decode/format fallback. Only a failed AVIF image transfer can use this
+      // separately verified WebP entry. Raw reads, SRI and ranges keep exact bytes.
+      const fallback = manifest.files[manifest.imageFallbacks?.[path]];
+      if (type !== 'image/avif' || request.destination !== 'image' || request.integrity ||
+          request.headers.has('Range') || fallback?.[3] !== 'image/webp') throw error;
+      const [fallbackIndex, fallbackOffset, fallbackSize, fallbackType] = fallback;
+      const fallbackUnit = manifest.units[fallbackIndex];
+      let replacement = await storedUnit(cache, fallbackUnit[2]);
+      if (!replacement && !binding.onDemand) replacement = await legacyUnit(clientId, fallbackUnit[2]);
+      if (!replacement) replacement = new Response(await requestUnit(manifest, fallbackUnit, cache));
+      const body = fallbackOffset === 0 && fallbackSize === fallbackUnit[1] ? replacement.body :
+        (await replacement.blob()).slice(fallbackOffset, fallbackOffset + fallbackSize);
+      return new Response(body, {headers: {'Content-Type': fallbackType, 'Content-Length': String(fallbackSize)}});
+    }
 
     const headers = {'Content-Type': type, 'Content-Length': String(size), 'Accept-Ranges': 'bytes'};
     const range = request.headers.get('Range');

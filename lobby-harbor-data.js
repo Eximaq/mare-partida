@@ -49,7 +49,7 @@
   "export-9e2fb430902c2d744280b110": "warehouse",
   "export-9faca6576f7edd5dc8da5c05": "chartTable"
 };
-  const sharedSheets={materials:'shared/dawn-materials-v3.png',groundDetails:'shared/dawn-ground-details-v3.png',nature:'shared/dawn-nature-v2.png',plants:'shared/dawn-plants-v4.png',supplies:'shared/dawn-props-v2.png',objects:'shared/dawn-objects.png'};
+  const sharedSheets={materials:'shared/dawn-materials-v3.png',groundDetails:'shared/dawn-ground-details-v3.webp',nature:'shared/dawn-nature-v2.webp',plants:'shared/dawn-plants-v4.webp',supplies:'shared/dawn-props-v2.webp',objects:'shared/dawn-objects.webp'};
   const sharedFrames={
     treeA:{sheet:'nature',rect:[48,62,418,389],pivotNormalized:[.478,.995]},
     treeB:{sheet:'nature',rect:[553,79,426,368],pivotNormalized:[.354,.995]},

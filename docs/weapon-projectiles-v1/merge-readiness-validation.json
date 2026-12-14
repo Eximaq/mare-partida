@@ -1,0 +1,1173 @@
+{
+  "schemaVersion": 1,
+  "kind": "pr-531-current-main-merge-preparation",
+  "generatedAt": "2026-12-11T13:39:29.303560+00:00",
+  "repository": "Eximaq/mare-partida",
+  "pullRequest": 531,
+  "status": "local-regressions-passed-with-remote-ci-and-complete-client-build-unverified",
+  "integration": {
+    "previousHead": "57142120f65bbc07cddea4663b9b3d72195c9438",
+    "mainCommit": "ada5b32b5190017be9e6cdc4fd8285aef6dfd710",
+    "mainTree": "f7984822557ee2b3e42e317458e82645b8ac589a",
+    "commonBase": "b406c6091ab19e72723b6ddcfbc235df4b54003f",
+    "mainCommitsSinceCommonBase": 23,
+    "filesChangedOnBothSides": 10,
+    "publicationBase": "current main tree plus reviewed PR delta",
+    "mergeCommitParentsInOrder": [
+      "57142120f65bbc07cddea4663b9b3d72195c9438",
+      "ada5b32b5190017be9e6cdc4fd8285aef6dfd710"
+    ],
+    "mainMergePerformed": false,
+    "productionDeployPerformed": false,
+    "readyForReviewExplicitlyRequestedByOwner": true
+  },
+  "preservation": {
+    "mainOnlySourceChangesVerified": 78,
+    "ruleHashInputFiles": 108,
+    "ruleHashFilesDifferentFromMain": [
+      "world-battle.cjs"
+    ],
+    "mainRulesHash": "65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca",
+    "integrationRulesHash": "5d3e8ee9bb2ecf618fb0e3f6799f29851163230c25a1d9fdc6221cc20f860f09",
+    "worldBattleSha256": "98e0f594e6dc42e894a96fc9c93149f2158946ddbff12670adb2ca37e7a915cd",
+    "realMainSnapshotMigrationVerified": true,
+    "pendingFreeSecondarySkillPreservedWithoutSecondEnergyCharge": true,
+    "migrationIdempotent": true,
+    "classSecondaryFreeSkillsAndSoloPoneglyphPreserved": true,
+    "creatureAtlasBuildPipelinePreserved": true,
+    "productionAndPreviewExternalScriptTags": 346,
+    "previewTagOrderAndAttributesEqualProduction": true
+  },
+  "validation": {
+    "npmTest": {
+      "exitCode": 0,
+      "foundationPassed": 248,
+      "foundationTotal": 248,
+      "legacyFilesPassed": 119,
+      "legacyFilesTotal": 119,
+      "legacyBrowserHarnessExcludedByExistingRunner": "supa-browser.test.cjs"
+    },
+    "focusedClient": {
+      "passed": 237,
+      "total": 237,
+      "includesClassSecondaryTests": 22
+    },
+    "focusedServer": {
+      "passed": 138,
+      "total": 138
+    },
+    "runtimeRulesAndPackaging": {
+      "passed": 21,
+      "total": 21
+    },
+    "previewParityAndIntegration": {
+      "passed": 5,
+      "total": 5
+    },
+    "formerSixBaselineFilesOnCurrentMain": {
+      "passed": 17,
+      "total": 17
+    },
+    "sharedAndServerBuild": "passed",
+    "typecheck": "passed",
+    "focusedCountsOverlap": true,
+    "browser": {
+      "extra": {
+        "report": "merge-extra-browser-validation.json",
+        "status": "passed",
+        "sha256": "cd3b6ff5f685afc85f595b49a6b46e0fe967a24527314dd7a8f37061eeaaffc9"
+      },
+      "remake": {
+        "report": "merge-remake-browser-validation.json",
+        "status": "passed",
+        "sha256": "a4d0f47e8f7b8adfe186e12429c1940f13b270045ffcddb7b29d1d6221568b38"
+      }
+    },
+    "browserViewports": [
+      {
+        "width": 1280,
+        "height": 900
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "remakeBrowserCoverage": {
+      "atlases": 171,
+      "consumers": 85,
+      "anchors": 8,
+      "runtimeFrames": 6075,
+      "failures": 0
+    },
+    "extraBrowserCoverage": {
+      "weaponStyles": 16,
+      "extraBindings": 12,
+      "publicTalentBindings": 9,
+      "failures": 0
+    },
+    "logSha256": {
+      "npmTest": "4fe397392e965472534f67304c5b0a539a52c7d272ae91fafd93b5c55677cbb3",
+      "client237": "a7eb596a413688b38604960e6fbddedb768fa52eaf91fa8203cfde5ce67230c8",
+      "server138": "2aa7b6983c711d406605fdd04b1ef42af8c651e055a43925b280a8fcbcea0fe1",
+      "runtime21": "4fb77924982fc797af953731fdfd95a84fc012e7980dd15bfe36f425534683cb",
+      "preview5": "1cb585978edeb1a2094bb82b6754ae3f8c1984136f0732dbc4525b146520f90f",
+      "formerBaseline17": "376cea8855c1931faa8e00cbe57cb2778ae8a2abb8d4bab6596df7b5d6b6b62c",
+      "clientBuild": "d025cce2f9bf9ae61d58b5d5b273e711f6c883905733f17b8c1dacdfa622c11c"
+    }
+  },
+  "targetedOriginalInputRecovery": {
+    "sourceCommit": "ada5b32b5190017be9e6cdc4fd8285aef6dfd710",
+    "files": 98,
+    "bytes": 39624987,
+    "gitBlobVerifiedInBothIntegrationAndMainTrees": true,
+    "originalsOnlyNoRegenerationOrTranscoding": true,
+    "includedInPullRequestDelta": false,
+    "formerlyBlockedTestFiles": 13,
+    "targetedTestsPassedInEachTree": 41,
+    "inventory": [
+      {
+        "path": "assets/akuma/hoya/fruit.png",
+        "bytes": 2960,
+        "gitBlobSHA1": "ea09cfa5ca5f6599c73a4ea13822be2edad33079",
+        "sha256": "4a96625e3e54b382b02a4eda953c2888f29789d54c8e0e88960f7378337963da"
+      },
+      {
+        "path": "assets/akuma/hoya/manifest.json",
+        "bytes": 28924,
+        "gitBlobSHA1": "a02bfaaaaf3c2e018a180d30d6c7e3ad74fcb4e5",
+        "sha256": "56e3225afae878e2a03257e42f6afd268a384ce6890f6fce53173475a88ed36b"
+      },
+      {
+        "path": "assets/akuma/hoya/power-aura-take-6.json",
+        "bytes": 6569,
+        "gitBlobSHA1": "8149bdc5de9644cfe1b286cfdf6dabfe469c4d08",
+        "sha256": "686560f8b66860998590f1b19bb1ed0ba0f3319cd106ea34b93986db0e018ef5"
+      },
+      {
+        "path": "assets/akuma/hoya/power-aura-take-6.png",
+        "bytes": 55010,
+        "gitBlobSHA1": "e8f13205f4495d53d95cfd9b62b7a3f591b14a3b",
+        "sha256": "61bff356fba2be9ccb821ad4bc414e36e1881dd7dcc39577fb79ba62e6bb8a5d"
+      },
+      {
+        "path": "assets/akuma/hoya/power-aura-take-7.json",
+        "bytes": 6569,
+        "gitBlobSHA1": "73d8cddc1eee99e67f3a031ca09024d6347f0625",
+        "sha256": "99e2400688ec05bb319c74fd4ea11a00a85a30528f73d138805ca158d4a9c9b5"
+      },
+      {
+        "path": "assets/akuma/hoya/power-aura-take-7.png",
+        "bytes": 76825,
+        "gitBlobSHA1": "0d618610b288b838a564619a0ff46e1e1a1e2389",
+        "sha256": "247630324061fe7f1fa184f505d62af3c9593de431f0060ed36943dba0a5a25c"
+      },
+      {
+        "path": "assets/arlong-park/shark-palace/scene-hd.png",
+        "bytes": 3838609,
+        "gitBlobSHA1": "39649ad01d009b4969243cc6a5c88e34534684c6",
+        "sha256": "7c46e80612a0ab93293285e5ee63cc1576640d9254bbbafee408c7a5ffb310df"
+      },
+      {
+        "path": "assets/baratie/floating-restaurant/scene-hd.png",
+        "bytes": 3162389,
+        "gitBlobSHA1": "e81c0c9cd94d0085b906928c4814faf2f6ecad17",
+        "sha256": "20861fafc5afa5287390a2436a43dee7c1fd8cd2c9e97624c1d58aedf1a5cb92"
+      },
+      {
+        "path": "assets/new-islands/buchi/attack.png",
+        "bytes": 35340,
+        "gitBlobSHA1": "d16bfa9dc683dd3a3af08d11ae069e4873cd7a27",
+        "sha256": "eadada317bea1eb90c627cf99ca3428780254b126db815679489bf196e893782"
+      },
+      {
+        "path": "assets/new-islands/buchi/idle.png",
+        "bytes": 4360,
+        "gitBlobSHA1": "0abce2fa1f6150b78a54dbcf0b42712ed4cc36d6",
+        "sha256": "1dfcdbf3cd97c6fb09a801981bfb541e14178f094f22a5643a9c6f0a224f90ba"
+      },
+      {
+        "path": "assets/new-islands/buchi/walk.png",
+        "bytes": 11221,
+        "gitBlobSHA1": "c358c6c9793701c472a573028fac8ff8d50cdc36",
+        "sha256": "faa4ccb93b8329baaf64ef1c17c09ab01ac5fb0578dd7a7b3852126a357b9b0c"
+      },
+      {
+        "path": "assets/new-islands/cabaji/attack.png",
+        "bytes": 57691,
+        "gitBlobSHA1": "479e937ada5cbe8aafdadb5788bd130859495fe8",
+        "sha256": "033cb6247417e9aadba70aa298125377fa1ea2eadc0b27c76db5883b5ad51dc1"
+      },
+      {
+        "path": "assets/new-islands/cabaji/idle.png",
+        "bytes": 6720,
+        "gitBlobSHA1": "1fca5d6be74708de741abab255235f7c81113c93",
+        "sha256": "c72b21de2a6a2c9e75ad80757855bd5e408f7816d0c476dc0f3ef8480b50a5ec"
+      },
+      {
+        "path": "assets/new-islands/cabaji/walk.png",
+        "bytes": 29256,
+        "gitBlobSHA1": "3e0f5b37e0bdce1f66a73aab70f044399f4cd9cb",
+        "sha256": "b61949249797fc30d127b9c3fb049150baf7260708e552154d0cb1cb77341fdf"
+      },
+      {
+        "path": "assets/new-islands/chew/attack.png",
+        "bytes": 15653,
+        "gitBlobSHA1": "0d7f8c695f5dea4fbfa95c13cbe590ff74d0f08e",
+        "sha256": "a25715dd753f541d9cb5b390f1ed9a6e226989f6e67692be9b17722a289da4ff"
+      },
+      {
+        "path": "assets/new-islands/chew/idle.png",
+        "bytes": 3332,
+        "gitBlobSHA1": "d12eb25a2f77a918f4505868a95df70328c329a2",
+        "sha256": "d48bbf8ee37b9577ad598990e4fa34ec81b4b7eaac6b2de3252b6058e264c9f3"
+      },
+      {
+        "path": "assets/new-islands/chew/walk.png",
+        "bytes": 12956,
+        "gitBlobSHA1": "3e6bdaaa7d71b5686fe4d1c938763c8c09c54ffe",
+        "sha256": "631cced274e859335dec2caa60342f84136b6107963a55e8e8f4f5b2540c25c3"
+      },
+      {
+        "path": "assets/new-islands/gin/attack.png",
+        "bytes": 13243,
+        "gitBlobSHA1": "50a8970ceebc645e6660216764bcc538a231c288",
+        "sha256": "88caa7d76674965923b25f2b3c39fc71c25e15e6119f9b2da51c3402793b8922"
+      },
+      {
+        "path": "assets/new-islands/gin/idle.png",
+        "bytes": 2999,
+        "gitBlobSHA1": "c7e00bf74dd77ce1df4f09e500adae2c4cea1676",
+        "sha256": "d48344911117af11f92a0646777b5fb6ae0112f688863c7b7ac34d8d3f1fffb8"
+      },
+      {
+        "path": "assets/new-islands/gin/walk.png",
+        "bytes": 8967,
+        "gitBlobSHA1": "55a7812bc023feaf4655d02090bf4534e77ac622",
+        "sha256": "b3ac1d06621f7d340b4cbdddad39b3c2c8f1bc002393af9c51f5f2dfabeb695e"
+      },
+      {
+        "path": "assets/new-islands/kuroobi/attack.png",
+        "bytes": 30164,
+        "gitBlobSHA1": "275e03b4c98c9f7019cb7f6fc671de831407809b",
+        "sha256": "ca675fc6d50e3e2077803864455ac515f4ee9c527ea2b0abc570651fab9473c5"
+      },
+      {
+        "path": "assets/new-islands/kuroobi/idle.png",
+        "bytes": 4683,
+        "gitBlobSHA1": "4ccabfd74b7ea93d68f16c19b383742f5d64efb1",
+        "sha256": "f99425a74d73c620c6d1365fc3f6a566f10ae4afc4fc68997ca6185391e13771"
+      },
+      {
+        "path": "assets/new-islands/kuroobi/walk.png",
+        "bytes": 22061,
+        "gitBlobSHA1": "994b048491d0b9a43ecdb7b7f7e67b0adcb06edf",
+        "sha256": "da7ea44cb1e308a5e5fac747fb6b006cb0c46a78d3a5af946c51dcfbb757effb"
+      },
+      {
+        "path": "assets/new-islands/marinheiro/attack.png",
+        "bytes": 38568,
+        "gitBlobSHA1": "1b5ccf2896e3fdeadbdcf6f9e217fc83d8550f88",
+        "sha256": "26510136dd74d18a687aee7fc1f053e01990f16e93df86f8ef176276c5760879"
+      },
+      {
+        "path": "assets/new-islands/marinheiro/idle.png",
+        "bytes": 5303,
+        "gitBlobSHA1": "0bbc8803e31cbdad12a01a315f48041cbaa08313",
+        "sha256": "a0e7a9186add2092d63231409d0d5195c16526b004e5a59b43fc1fcf41ccf33d"
+      },
+      {
+        "path": "assets/new-islands/marinheiro/walk.png",
+        "bytes": 25202,
+        "gitBlobSHA1": "31f9870a4603d67d9f843263e8c133a3d14f472d",
+        "sha256": "5668b4967ec2161cfa1b1b29eaa944054a2d5af736c4b69e295c5772b351cacb"
+      },
+      {
+        "path": "assets/new-islands/mr3/attack.png",
+        "bytes": 37075,
+        "gitBlobSHA1": "a456ea8a22ca8e0ba52762c0cc55ea2ef65fd3c6",
+        "sha256": "515ac71a5e036f8203063e5fcaf66a00fa8826b92565cef6a05905b60c1e7a72"
+      },
+      {
+        "path": "assets/new-islands/mr3/idle.png",
+        "bytes": 4555,
+        "gitBlobSHA1": "1931f399c2fc05b7421b09c60cb24ff22f5aec6a",
+        "sha256": "b904c8a911768367b69450e6ece61c0c9dc8812991edf2dabf785aa5a962da94"
+      },
+      {
+        "path": "assets/new-islands/mr3/walk.png",
+        "bytes": 20909,
+        "gitBlobSHA1": "a7ff794d5368feb7ae54bb61290e7b52c0014f82",
+        "sha256": "2839bf75ec4af100a4ffaba715e1ab180ca25a06c57b07d237999e5ddccc5b37"
+      },
+      {
+        "path": "assets/new-islands/pearl/attack.png",
+        "bytes": 27571,
+        "gitBlobSHA1": "ed3a2a7eecd077b1103215223d9d34d6589906cc",
+        "sha256": "ad721598131f73a86af734914791ee70d6c1238ef6f510bec26dbb14c15e48f6"
+      },
+      {
+        "path": "assets/new-islands/pearl/idle.png",
+        "bytes": 5195,
+        "gitBlobSHA1": "36c32833584b84987fad41757146225240648cf1",
+        "sha256": "7e4172bc2c9a59b438c5d3a06c73ec3ee929959b7777b938909c2a9e1f904964"
+      },
+      {
+        "path": "assets/new-islands/pearl/walk.png",
+        "bytes": 17915,
+        "gitBlobSHA1": "39b9a2f88d15692e9bb9b4fc6944974ae09010d7",
+        "sha256": "898f20efc4e649653e0725369a2e74aeb0362e92affd67252d73eaef1b542d06"
+      },
+      {
+        "path": "assets/new-islands/sham/attack.png",
+        "bytes": 21505,
+        "gitBlobSHA1": "bfdf5849d30787553c6637657a08c8607035c8cf",
+        "sha256": "e170e48fff2724d85eb1a3c6cc3dd4e32e57c70f5e02fc90686cf0dfb773178c"
+      },
+      {
+        "path": "assets/new-islands/sham/idle.png",
+        "bytes": 3577,
+        "gitBlobSHA1": "d865934a71d05829f211ab123c0a980c2d6c5226",
+        "sha256": "da91798cd683ee7508585e44977b71b8444a70b0d31dff21d18442673764075f"
+      },
+      {
+        "path": "assets/new-islands/sham/walk.png",
+        "bytes": 10006,
+        "gitBlobSHA1": "e5b8fe545e84d7900d6de357d3fa8535e1aacfce",
+        "sha256": "4065e333656948729968f26bf64aa9e15a2c107a3aadaf6d5b920056801ff7ae"
+      },
+      {
+        "path": "assets/rare-animals/gaimon-island/scene-hd.png",
+        "bytes": 4081247,
+        "gitBlobSHA1": "9214d8e429715a0e8761ab63e914a6680612aa0f",
+        "sha256": "c93dae2dfb9a199941c0e38bfcbaf191b8bc3ca4c35942d9ed13bd98c00012e5"
+      },
+      {
+        "path": "assets/regional-bosses-hd/bon-clay-walk.webp",
+        "bytes": 1161142,
+        "gitBlobSHA1": "c96105480dac4c039c7d5f20516208e4af136ab5",
+        "sha256": "0120aeccf19d2205b268d3ee6e0f67138660ac01edc143f74455bd7c40fffa7d"
+      },
+      {
+        "path": "assets/regional-bosses-hd/bon-clay.json",
+        "bytes": 9067,
+        "gitBlobSHA1": "6dc3da2d36a3524743323ca16e47cca360bee4d6",
+        "sha256": "e316218f2734fba6d2fb927116e44aa015334866154833b82c775ce9fdf30322"
+      },
+      {
+        "path": "assets/regional-bosses-hd/brook-walk.webp",
+        "bytes": 730746,
+        "gitBlobSHA1": "5c3447ec7a4ae6fab0c81f47a193749dc48f15bb",
+        "sha256": "429c1ca9e1702c924ce41fc8f7e242238ea6492a207fe70a3d67eac817ddb5b6"
+      },
+      {
+        "path": "assets/regional-bosses-hd/brook.json",
+        "bytes": 9046,
+        "gitBlobSHA1": "8b6be0d0dfc9b6776e3b43d2b0e5562932d027f8",
+        "sha256": "0e32d91d6707ca151415944e9095a9ac3131821507cb1c44da23c9e7555a7caa"
+      },
+      {
+        "path": "assets/regional-bosses-hd/enel-walk.webp",
+        "bytes": 1097720,
+        "gitBlobSHA1": "dcc499986767d5108e2dc87d6e5b5a640632f9d0",
+        "sha256": "191887faeaef4405a1186515f28ef14c2b90cc8f0fefb1cf5c3c0974a256287f"
+      },
+      {
+        "path": "assets/regional-bosses-hd/enel.json",
+        "bytes": 9043,
+        "gitBlobSHA1": "1e192491a8e03fe0ecdc2cfd67f592d9c465b63d",
+        "sha256": "8ed36ee1a4c980f9ece29d3f650140255c84a1040fb62417c292277fb288a6e9"
+      },
+      {
+        "path": "assets/regional-bosses-hd/eustass-kid-walk.webp",
+        "bytes": 1244262,
+        "gitBlobSHA1": "eeb379d50799dffbb362a4a2ff512f9849e3151b",
+        "sha256": "dfcd2135aa28e347d5af607633b39150ac67c8601df5861a3ffd1cc66aaf0050"
+      },
+      {
+        "path": "assets/regional-bosses-hd/eustass-kid.json",
+        "bytes": 9067,
+        "gitBlobSHA1": "313b37b64356e51573ff97d206482d53810511cb",
+        "sha256": "59196013698f5f20e07fe99082cadd24c540f0ea57120f272207eb64413d06bd"
+      },
+      {
+        "path": "assets/regional-bosses-hd/franky-walk.webp",
+        "bytes": 1087256,
+        "gitBlobSHA1": "b253455dd92e7872b239599ceae6d34c7f41481b",
+        "sha256": "5306eb6e83c41651a4d916fd36f5082dc9db85e597c0824867372b2ec16a23cf"
+      },
+      {
+        "path": "assets/regional-bosses-hd/franky.json",
+        "bytes": 9043,
+        "gitBlobSHA1": "7da8beb56ccccc7e45110b5a9b6af120f90153dc",
+        "sha256": "8474f9da3ddb0258106131dcca60e7dbbd7eeac6262380b01f4639e868381008"
+      },
+      {
+        "path": "assets/regional-bosses-hd/marco-walk.webp",
+        "bytes": 971740,
+        "gitBlobSHA1": "03f545a46532ac2195f6d70527e5920ecbcbdfb1",
+        "sha256": "1cc7703d980a9ce2091189e2024cf8e88693ceb95f38ad54059e41e660162d32"
+      },
+      {
+        "path": "assets/regional-bosses-hd/marco.json",
+        "bytes": 9052,
+        "gitBlobSHA1": "30d13c29787f510c0da304fd5a99f22caa4efe20",
+        "sha256": "3451606782a1ed46388840bc7025883e058481e48b4d5d18bf4a3cd582552b73"
+      },
+      {
+        "path": "assets/skins/visual-completo/zoro/sources/combo_de_espadachim_verde_em_pixel_art.png",
+        "bytes": 2042147,
+        "gitBlobSHA1": "af95a397eb8132b160c0e58f9ea6ce15c1ed43cb",
+        "sha256": "8d93208c3c28d146dcb07a91161d7b2225b9ef904904a0f016df8870b2da8746"
+      },
+      {
+        "path": "assets/skins/visual-completo/zoro/sources/espadachim_verde_em_quatro_momentos.png",
+        "bytes": 1309811,
+        "gitBlobSHA1": "e22f78170d7846c6891cbab482852000846f7335",
+        "sha256": "4f7587059815e0b67ba7e019c2d94b8737971860af2d3b40783e94bed4ad608f"
+      },
+      {
+        "path": "assets/skins/visual-completo/zoro/sources/icone_rpg_do_espadachim_verde_em_moldura_dourada.png",
+        "bytes": 1794370,
+        "gitBlobSHA1": "ef616edfc17305eb3d2f74df4320126f3c67621a",
+        "sha256": "32a419ca7dd68d58af37a3d973a80e1c036884b26eecdd7d162a92330b533d99"
+      },
+      {
+        "path": "assets/skins/visual-completo/zoro/sources/sprite_de_caminhada_do_espadachim_verde.png",
+        "bytes": 1374302,
+        "gitBlobSHA1": "a02bf9c011b666f80fb2584a6c3bccf25bf67405",
+        "sha256": "a5647fc64e3ea3dda9f71aa07e2d1995d832b60bb19fb14bf973338c1d4bc3bd"
+      },
+      {
+        "path": "assets/skins/visual-completo/zoro/sources/sprite_de_espadachim_em_arco_horizontal.png",
+        "bytes": 2210805,
+        "gitBlobSHA1": "9a54c9e50f03be16c0ba784eb01300584a4a26c2",
+        "sha256": "71261a476e2dfd39eabdbdae5dd4993589200dc89ccdeedadf51040f59d0926a"
+      },
+      {
+        "path": "assets/skins/visual-completo/zoro/sources/sprite_de_golpe_maré_verde.png",
+        "bytes": 2433625,
+        "gitBlobSHA1": "b8b61d2cd235f2bfc361fe34b0656bfe75a47335",
+        "sha256": "51c4a89d82a5e686037b3ab5d0ad27ce4e83a2f4610cc64749f6f504c6fd5e99"
+      },
+      {
+        "path": "assets/skins/visual-completo/zoro/sources/sprite_sheet_do_espadachim_verde_em_ação.png",
+        "bytes": 1625042,
+        "gitBlobSHA1": "1f30bb0e6689d7ea6f68260b11c82bd95c3c10ea",
+        "sha256": "9cdeeb3b9b2e0bcf2fbc69d8f12d34b29cf2f551a29e5f06f2cc173f229cc990"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/attack-east.png",
+        "bytes": 104712,
+        "gitBlobSHA1": "75fd6d9eba6936624f2690d6a2de528f417e6ca4",
+        "sha256": "3ea55cbae4bd96ad89aae2966d69d07af4f7f84edf5189c2b8e14735cde4179e"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/attack-north-rev2.png",
+        "bytes": 225700,
+        "gitBlobSHA1": "59919716d8b6ebab3b737377a1b9210588d87333",
+        "sha256": "052784293c4d3f4d426d87ca803279b66a310849ef207c59ca92392f82dcc6f1"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/attack-south.png",
+        "bytes": 118236,
+        "gitBlobSHA1": "814bb6f3576f5c937c4455eaaffb7d820d3a7813",
+        "sha256": "9c742ba814f7d4f81647b3b17076da02d5d6e70e959a9d60e2378b1fa9d5868c"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/attack-west.png",
+        "bytes": 100499,
+        "gitBlobSHA1": "8f60ba55417fe21d9c44890b46b332b4facdc100",
+        "sha256": "1b2ec6244c10a55fbfed712e1d0772ff7ab173b8518aa65b6c541ff3815ea54c"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/hurt-east.png",
+        "bytes": 107327,
+        "gitBlobSHA1": "f51dcb9f1531b340a53619492ed7d880e747c53c",
+        "sha256": "c5da105295c3dd89ec63dd9d002bb0510bacf6b5f5783663831d52bdcf07e454"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/hurt-north.png",
+        "bytes": 122619,
+        "gitBlobSHA1": "4369d8a0c3cb18c6ddbdb31a596c88b3afa0cac9",
+        "sha256": "7e07c5f82dfb4a12a94dc9dcd0d1948c464f8c2510999d8e9da1e46612c2adc6"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/hurt-south.png",
+        "bytes": 115777,
+        "gitBlobSHA1": "34fbf64724bf2621e7479b69659f98fccc46f060",
+        "sha256": "8dc872d3d301d733323f0547bec8cbc30f002bcfb51c3238804eaf9d1158608e"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/hurt-west.png",
+        "bytes": 104940,
+        "gitBlobSHA1": "2bb6905360a44e91e80e90bcdcf7ab6ca85cb7e0",
+        "sha256": "bc3f140c44b40c7bbd1cb2518a35a8087576a9aca66e31603369f4d4649bb243"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/idle-east.png",
+        "bytes": 23091,
+        "gitBlobSHA1": "e79278e4f424550726dd7b0765a1af447fbda2da",
+        "sha256": "95c1fdfe1cde13b8fbc8d03f5cf57f933105dfe55164760d6f48cc4453f15ace"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/idle-north-east.png",
+        "bytes": 25297,
+        "gitBlobSHA1": "5e7e9a6e4051503e905eb9d78aa036279a01fd0e",
+        "sha256": "3ccb42031d47efb422c4e560af616a3664498a209edcc12600a9857964237437"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/idle-north-west.png",
+        "bytes": 25851,
+        "gitBlobSHA1": "eba43156854edcbcded7e88b2b359a2fd0727854",
+        "sha256": "74dff1155509601b05ae446d5323ef691ed73ee0f43d1e1822c6e9854839e8c6"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/idle-north.png",
+        "bytes": 26988,
+        "gitBlobSHA1": "43497b3bc04234666f3710d08113a3652f144636",
+        "sha256": "4d19b47bf54e26b5b3bd45603275452fb12db7d4bef5a116b13a6b95d1f52745"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/idle-south-east.png",
+        "bytes": 21023,
+        "gitBlobSHA1": "672f4db71cdd9751f270b37f0b4c445676435b53",
+        "sha256": "587d48ed1bdc6609d475f02c98a209c8c2c35d5050230a9d13783304f63e68fb"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/idle-south-west.png",
+        "bytes": 21381,
+        "gitBlobSHA1": "66bb08d1e61638b20b88cdf2c962bb2c78471764",
+        "sha256": "10466dca56cd4528d91c57a3e1fd9815731900bb910a661fbd7cd017a66bdf59"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/idle-south.png",
+        "bytes": 27092,
+        "gitBlobSHA1": "faf2f0bbc828158536350364c429fba6d228d59d",
+        "sha256": "44cf80d364ee26219c6b74cc79ac4bdc20fcb9fc9558fc4ee3afc70804aea419"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/idle-west.png",
+        "bytes": 22642,
+        "gitBlobSHA1": "de394bf4d77c85e37d6b8a03e140f98c478e604e",
+        "sha256": "7c09c559b229085690ee7d6e0a690e0334867b15a9ec580e1738495cbb8b0f71"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/run-east.png",
+        "bytes": 181373,
+        "gitBlobSHA1": "69bf0248217c2d40e862f92a6e75d6d4a41b0c32",
+        "sha256": "86a1a7052858daf75f5a782cfb5044162e850e851ef6efb370602bc21d8b3d36"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/run-north.png",
+        "bytes": 218045,
+        "gitBlobSHA1": "05d72435e77882753eec4bd7b3e51433294e691b",
+        "sha256": "39f9179807ead69f689fcc0687bc0ef913bcbd9704415315b4cd72cc008f6116"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/run-south.png",
+        "bytes": 220217,
+        "gitBlobSHA1": "f4239763638986a0ebf4ac309c91550e048092d6",
+        "sha256": "13c5d558bdedb1d3afedaaceb36fe01b957daae9a100cc884d82b643cb28642a"
+      },
+      {
+        "path": "assets/sprites-combat-v2/inu/run-west.png",
+        "bytes": 180477,
+        "gitBlobSHA1": "8f7eed0451b0825747f65ec81b6710c0da6c07a9",
+        "sha256": "264b3b2ffa6b8f0af03877c5d8869cf457df5d0ea40979bf7ec9db0ca8b9bc84"
+      },
+      {
+        "path": "assets/sprites-combat-v2/phoenix/hurt-south.png",
+        "bytes": 26925,
+        "gitBlobSHA1": "21464665b34b31c5f421e9158137ee42f9314253",
+        "sha256": "f14d40c6ffa6f03b5dc39810b7604e2b4bbc96026ccf424d593a75c8b757767d"
+      },
+      {
+        "path": "assets/sprites-combat-v2/phoenix/walk-east.png",
+        "bytes": 225102,
+        "gitBlobSHA1": "b1f6986cdd66ae53eaef5186bce3723ce2a7cda8",
+        "sha256": "3c9be2a8689b36a7f89fdf3b05cf7693da1eb6a69e8b344b7934cc511e0061c9"
+      },
+      {
+        "path": "assets/sprites-combat-v2/phoenix/walk-north.png",
+        "bytes": 269972,
+        "gitBlobSHA1": "1448fedea55696bc0d40c3ede268265b13404123",
+        "sha256": "e36f668d38aaae6c4da6e0ea7d400685de279e958fe0a72826a14bc63c9990c2"
+      },
+      {
+        "path": "assets/sprites-combat-v2/phoenix/walk-south.png",
+        "bytes": 262417,
+        "gitBlobSHA1": "d8771872fe2b610045dad8137fd15ce8f9eeeee9",
+        "sha256": "282da64f23779d2dfb499d58237e4017054045d5ebe299d40b52bd813a3c9601"
+      },
+      {
+        "path": "assets/sprites-combat-v2/phoenix/walk-west.png",
+        "bytes": 222544,
+        "gitBlobSHA1": "ba3303e6b66f68484ad7689c9e382c3a6b9a9ba5",
+        "sha256": "541254a05ac683b2653728c837eef3cf26031133c79c86e9bf2191d545c50e82"
+      },
+      {
+        "path": "assets/syrup-village/coastal-village/scene-hd.png",
+        "bytes": 3821390,
+        "gitBlobSHA1": "fadd29ecc882a20b5b3de38a72092b0ea561c27c",
+        "sha256": "32528120a20ef291ad7e32498db928889fe1dbe68eab584eb7e6db1381050920"
+      },
+      {
+        "path": "assets/ui/captain-hd/accessibility-scene.png",
+        "bytes": 175914,
+        "gitBlobSHA1": "d60cf7556580942cc08d669eb46d34d222b362a5",
+        "sha256": "ced82302518ecb918b2da9eff593f1c1529db76f1cd0d73ce03b56e7c0a13f69"
+      },
+      {
+        "path": "assets/ui/captain-hd/audio-scene.png",
+        "bytes": 157720,
+        "gitBlobSHA1": "b3998dd6c24d0d30f47a4168bfd1d49b32386234",
+        "sha256": "2d9bc74f5e50b8a1f0b0b6398bf8c19ad229a46bdd2524de4723f2b5b549bbe7"
+      },
+      {
+        "path": "assets/ui/captain-hd/general-scene.png",
+        "bytes": 174272,
+        "gitBlobSHA1": "a8fc3267261b46482f8b25b93e79d16ba7953dae",
+        "sha256": "6d14c09335e241c158cb36776745bcc1f76e0688074d81ebb0f1bc52ad152ec9"
+      },
+      {
+        "path": "assets/ui/captain-hd/graphics-scene.png",
+        "bytes": 161665,
+        "gitBlobSHA1": "3eba79c9312c89f09dae60d3b7ed9686a633cfda",
+        "sha256": "33ff0decfc1dce093af671718eaaf65c67f0aa71168d1774c6a224216dea0765"
+      },
+      {
+        "path": "assets/ui/captain-hd/interface-scene.png",
+        "bytes": 158026,
+        "gitBlobSHA1": "c1e6e019e741f90e6074d7493c1e473e67ee6ef4",
+        "sha256": "61561291933a1409b57531296b2ba2b0c7a3835bbf6292b5dadfeb0b651d7fd1"
+      },
+      {
+        "path": "assets/ui/captain-hd/morgan-approved.png",
+        "bytes": 896315,
+        "gitBlobSHA1": "db414cba61b0bf96905180fa4c97846bbc00deb0",
+        "sha256": "6411dd933846e85b765b14afdb8bd0973bdcd153f32ea0780e14233e2814ed03"
+      },
+      {
+        "path": "assets/ui/items-pixellab/ame-no-habakiri-animation.png",
+        "bytes": 32541,
+        "gitBlobSHA1": "4bfb746ed4f6cb0822b5132ca5892871affa6ca1",
+        "sha256": "f4538b2eb7193e2eea76bfb0c8380f31b0468f3dc629c34a5199193328704875"
+      },
+      {
+        "path": "assets/ui/items-pixellab/ame-no-habakiri.png",
+        "bytes": 8305,
+        "gitBlobSHA1": "7dbfb72fc46166b6a8581431116ee2d8759956f9",
+        "sha256": "05bdc5efcc1db0464d3a23db0661e671d4a0f12c521d245ba1d99ecffd220fd5"
+      },
+      {
+        "path": "assets/ui/items-pixellab/katana-de-maelstrom-animation.png",
+        "bytes": 82524,
+        "gitBlobSHA1": "94c77c0a3161fd8a17cbdf4d5bb19fa2b5cbd430",
+        "sha256": "75a7dd7f2fc21f35a0beef32148a73bd041152a970cc59f1b7838647a548a52a"
+      },
+      {
+        "path": "assets/ui/items-pixellab/katana-de-maelstrom.png",
+        "bytes": 10872,
+        "gitBlobSHA1": "386e4685a019a98252892afe7d8271ed7c835d19",
+        "sha256": "ca746e9b3c3d86ca816cce7ad9fc244d5bf7d43826a551758fc1dfa105f09a6b"
+      },
+      {
+        "path": "assets/ui/items-pixellab/nodachi-de-fogo-animation.png",
+        "bytes": 36362,
+        "gitBlobSHA1": "fe900941285413d6172307f37242c2c2f3cddae7",
+        "sha256": "4e63b41a4f66ef3bc6c2799886831941f2d4b462056e16d4dac4e140fa1d5512"
+      },
+      {
+        "path": "assets/ui/items-pixellab/nodachi-de-fogo.png",
+        "bytes": 8004,
+        "gitBlobSHA1": "9276bdf50de217631bf08517e1188521bb11608a",
+        "sha256": "6f5519b0e4c595d0ddcee6fea1189d76db6fca5bad87037b59e5dcce271fdc37"
+      },
+      {
+        "path": "assets/ui/items-pixellab/nodachi-de-kairouseki.png",
+        "bytes": 5307,
+        "gitBlobSHA1": "9ba733ce70e45a6f7b8abf948d75a01183658e62",
+        "sha256": "f140c89f5f7a041043542282e02d374a9336865d67129ea6aa6331a6150f417e"
+      },
+      {
+        "path": "data/monsters.json",
+        "bytes": 10615,
+        "gitBlobSHA1": "69169da89e0377073a97710cf701b2106811f859",
+        "sha256": "fd9798545bdba8b68475013f3c633a5e616046be77914b6125545f687fba9fa0"
+      },
+      {
+        "path": "server/monsters.py",
+        "bytes": 2917,
+        "gitBlobSHA1": "3b70b4c55f3bda94d27131ebc5a661d2ed152366",
+        "sha256": "8ce739b3408551ba0b634f28b1f390a29a46c3be0f883d50fa5b128302d970ca"
+      },
+      {
+        "path": "tests/fixtures/coby-atlas.cjs",
+        "bytes": 2187,
+        "gitBlobSHA1": "f03e267b49d7301875aba80100ac0eedadf43989",
+        "sha256": "86ce5af11e455d1737c14f77afb4d29e3d65faf753bc70adec40217d4901a455"
+      },
+      {
+        "path": "tools/audit_maps.cjs",
+        "bytes": 7389,
+        "gitBlobSHA1": "24bda8de7d9aeeea63462385b5300186f1a408ed",
+        "sha256": "47a0568c86ee3d3b988046c73abf90ada5ea35019b1d6ba58daeac12c88d5158"
+      }
+    ]
+  },
+  "limitations": {
+    "fullClientBuild": {
+      "command": "npm run build:client",
+      "exitCode": 1,
+      "firstMissingOriginal": "assets/sprites-combat-v2/absalom/attack-east.png",
+      "initialCreatureSourceInventory": {
+        "required": 1401,
+        "present": 84,
+        "missing": 1317
+      },
+      "missingCountIsBeforeBoundedTestInputRecovery": true,
+      "pipelineChangedToBypassFailure": false,
+      "requiresCompleteCheckout": true
+    },
+    "remoteCI": {
+      "observedMainCommit": "ada5b32b5190017be9e6cdc4fd8285aef6dfd710",
+      "mainPushWorkflowsObserved": 26,
+      "mainPushWorkflowsFailed": 26,
+      "foundationRun": "https://github.com/Eximaq/mare-partida/actions/runs/48787308804",
+      "inspectedJobs": [
+        {
+          "name": "foundation",
+          "conclusion": "failure",
+          "stepsExecuted": 0
+        },
+        {
+          "name": "docker-smoke",
+          "conclusion": "failure",
+          "stepsExecuted": 0
+        },
+        {
+          "name": "shared-lobby-browser",
+          "conclusion": "failure",
+          "stepsExecuted": 0
+        }
+      ],
+      "specificCauseConfirmed": false,
+      "workflowsOrGatesRelaxed": false,
+      "newCommitChecks": "must be read after publication; no successful remote validation claimed here"
+    },
+    "authenticatedTwoAccountCombatVerified": false,
+    "realDeviceFpsBenchmarkVerified": false,
+    "dockerImageActuallyBuilt": false
+  },
+  "reviewedDeltaFileHashes": [
+    {
+      "path": ".dockerignore",
+      "sha": "9ca54b75c00d01c38f3b80fdb7c4bb3e43d89624",
+      "sha256": "0a02d70ee0331153bd48da94f13bb305c9115e24068a8ce8722fd53f67922302",
+      "bytes": 4211
+    },
+    {
+      "path": "class-weapon-vfx.js",
+      "sha": "718af2a53ecceb08c7d3840ec63b373707772ceb",
+      "sha256": "63eebcf4e704e296ab54e3c3eef65068659a0d29cd280e9fb1a452e9cc2900f4",
+      "bytes": 6928
+    },
+    {
+      "path": "coliseu-arena.js",
+      "sha": "6660c1ed2f368f216af2cfd9b7e2f66244c146a0",
+      "sha256": "72dd4e86efbc64e7f084203c203132accf8812a5c25addcf26ba9d1543fd107e",
+      "bytes": 27894
+    },
+    {
+      "path": "game.js",
+      "sha": "3cbac4e82390e7c932fbe369c63eef00918950ea",
+      "sha256": "1d2a327c047cfa24ff774f0497868ab7c117b6bd714f6b9c131d09f9f861d9fe",
+      "bytes": 731074
+    },
+    {
+      "path": "index.html",
+      "sha": "07252c7aaa7486bf7b894fc5984a892d4764dabc",
+      "sha256": "933939a393535abf3ed901c89162ff08b32102402058ddd7ce7da65784f2ac75",
+      "bytes": 65437
+    },
+    {
+      "path": "kingdom-war-presentation.js",
+      "sha": "681a0b39894b83a8f8667dc17fb2f0d4f55147fc",
+      "sha256": "89065a39088bdb2bffae8b71ea34fdea72d4e977f0f2fac513dc04ac183762c3",
+      "bytes": 9068
+    },
+    {
+      "path": "weekly-admiral-art.js",
+      "sha": "67cb18ccfba013d4357b9106db62731a3e0c0451",
+      "sha256": "f836ab34fe630f5f64c199798b4ee984485c7f28433ddb308f72143edd54be17",
+      "bytes": 12725
+    },
+    {
+      "path": "world-battle.cjs",
+      "sha": "6c56ee635e4cef96587aef7274cf6ee6efbdce7c",
+      "sha256": "98e0f594e6dc42e894a96fc9c93149f2158946ddbff12670adb2ca37e7a915cd",
+      "bytes": 81807
+    },
+    {
+      "path": "apps/game-server/src/characters/battle.ts",
+      "sha": "d75d9bb7abcdc3a8d4fd33d6e0bce7700648c9ee",
+      "sha256": "00ed7e036355729dc145c5c4f1369460af542b195ba51ed63d2fa4a7381a2567",
+      "bytes": 23889
+    },
+    {
+      "path": "apps/game-server/src/characters/chronicles.ts",
+      "sha": "493a39ac72e80209de0163393ccdabd2ada3573d",
+      "sha256": "4297b8544b1e2e42e4d8cae9d3e7380ffa4d8987faa979d09c5197bfd2b3279f",
+      "bytes": 17877
+    },
+    {
+      "path": "apps/game-server/src/characters/coliseu-presentation.ts",
+      "sha": "83c6d1726c0707c92ce77e30be6731abf9bc5d47",
+      "sha256": "9e0815c3cf3f1bee1df42867c347e540dc0fe1c60edee446dd998ad8ff6135d5",
+      "bytes": 11359
+    },
+    {
+      "path": "apps/game-server/src/characters/duel.ts",
+      "sha": "e93b7ee38d6e29aae003beb42570a9c0d83ad0a3",
+      "sha256": "8471e26919d3f1e8d327c3a3d87b9a864145214404a943671a501a1d1d8e8c4b",
+      "bytes": 28717
+    },
+    {
+      "path": "apps/game-server/src/characters/god-valley.ts",
+      "sha": "2427ed03838c1558844e03ce1910e35eb5fa11b4",
+      "sha256": "e8f33d07b697edb7f8b20bbaed4347572fbaa9c413ae17e0aa32d80ed5ff0c08",
+      "bytes": 41936
+    },
+    {
+      "path": "apps/game-server/src/characters/kingdom-war.ts",
+      "sha": "6441a4f7e0e50e8bac5a985c3200373994944513",
+      "sha256": "91ab4f543e9e806a5fcffeedbca91c6cc03933dd042f50f891ca629ba05abeec",
+      "bytes": 19577
+    },
+    {
+      "path": "apps/game-server/src/characters/party.ts",
+      "sha": "ee54b2ee971f27cb4761b99194a326c4730df411",
+      "sha256": "4fcf6ced521cf9a4a014ead721ba29c8044c834ed52dfb1c777b7d36b0ec1e41",
+      "bytes": 31311
+    },
+    {
+      "path": "apps/game-server/src/characters/peer-appearance.ts",
+      "sha": "faf98dbe21ea2cfcd397e2f3b37101602adead66",
+      "sha256": "4c22886eec3a29b8b9b4abf2ef9f78edebe292c1f007bd5a8bed7bd7ef0f7e1d",
+      "bytes": 8444
+    },
+    {
+      "path": "apps/game-server/src/characters/weekly-boss.ts",
+      "sha": "e96c1bc39231bb50e5a3678a56670f87829c7177",
+      "sha256": "fe33aead8566269bb451b993373b38abaa7a28c26c09fe3702dfb1af2384b9dc",
+      "bytes": 18588
+    },
+    {
+      "path": "packages/shared/src/schemas/talents.ts",
+      "sha": "1fb5b4addc6c0db3013c37df35903fc7752c4665",
+      "sha256": "44cde7fd8b81ef9d35e9c22085e89dcd3db8561d8552ae3539588766cd8e4d76",
+      "bytes": 2001
+    },
+    {
+      "path": "tools/build_pages.py",
+      "sha": "6790abf07e7fd92ef7729ad85c194ebf601017c3",
+      "sha256": "3d715389a17d6da1bb013ffbceca586781f12b7f0d9d3185bb25a248f8fa477c",
+      "bytes": 22680
+    },
+    {
+      "path": "infra/docker/game-server.Dockerfile",
+      "sha": "1ad146b438738561b98e3d358657ce917eaba313",
+      "sha256": "b1813ed81087ab14cddbe9f41a9cbe9b2d426d349ab5968546095de2b3b0e8da",
+      "bytes": 4827
+    },
+    {
+      "path": "extra-combat-vfx-data.js",
+      "sha": "642dfe5fad0331544c9c15308fc1940f46f6baca",
+      "sha256": "c8cba574e853493df21ba925c6364c135b497d700b0544e8e0f99a685e7e1330",
+      "bytes": 34871
+    },
+    {
+      "path": "extra-combat-vfx.js",
+      "sha": "900c7c1ff427120cc9e77a723684f605d3f845e1",
+      "sha256": "af76977dd545292742e241492d492d6959537f5213005242199358e6f0248d42",
+      "bytes": 5845
+    },
+    {
+      "path": "talent-visuals.cjs",
+      "sha": "2722a88cdb5f2580fb915bfc71e82256cde0b4ad",
+      "sha256": "d42c82b958d26265ebfeace1b9196c261bb071fdf15ae1b65e1a04259e0e45d4",
+      "bytes": 4984
+    },
+    {
+      "path": "weapon-projectile-art.js",
+      "sha": "fd3d0b3ed877401777edec3aaa770b46e81e2a48",
+      "sha256": "f4c8ab21f1a3000264f015db3d1fab6ea8d8e77ae5ce836159f8a88eeb24cce8",
+      "bytes": 2296
+    },
+    {
+      "path": "weapon-projectile-data.js",
+      "sha": "9a9666266f4ffc998a4327e912bee010d5c68355",
+      "sha256": "b4d917e560329bc2faa17254c122f8e3f028e98fdb853ef87d26b6a6715c39c0",
+      "bytes": 44497
+    },
+    {
+      "path": "tools/extra-combat-vfx-v1/package-art.py",
+      "sha": "5f4bac92ca3d7c60d586a1d6cfbe5dd1e72bd924",
+      "sha256": "1c1890d53b97b95f291b4ac7c94953b4045a96291ed247acbbe2ce397a4bcadb",
+      "bytes": 5298
+    },
+    {
+      "path": "tools/weapon-projectiles-v1/beam-generation-1.json",
+      "sha": "78d3f7fdc97cd9876a3773b6e64ad3c7c10bec7e",
+      "sha256": "d01d271f57007d1d102cd099e30848f05fc2f075f16edd693c0035bcfae3ccd6",
+      "bytes": 8840
+    },
+    {
+      "path": "tools/weapon-projectiles-v1/beam-generation-2.json",
+      "sha": "4398a47a2ba33ad0b6694a03e67276192e3b6532",
+      "sha256": "e2b613f6fed438793a846c9108605776cb4a78718b583d0be300bf9009ddf78a",
+      "bytes": 9480
+    },
+    {
+      "path": "tools/weapon-projectiles-v1/beam-layout-1.json",
+      "sha": "bc3e66a48cad1f31c53e996ae9cd2d2ac76addb3",
+      "sha256": "ebf21e52a307f127026b73d0bf585b8fa5bc0deadee3ef248fb02c4ac1780ad4",
+      "bytes": 6957
+    },
+    {
+      "path": "tools/weapon-projectiles-v1/beam-layout-2.json",
+      "sha": "a8d1474647dded8b1b9b09a194507c75306bd5c2",
+      "sha256": "37ebdbab53ef3c2a9feb900378222075b7d1b7fbb9f615d5da40204ab1f08223",
+      "bytes": 7183
+    },
+    {
+      "path": "tools/weapon-projectiles-v1/bullet-generation.json",
+      "sha": "b5de2e538668af4d3be45189c514d05c6b5c0a26",
+      "sha256": "0ff39cde36810aa59644c170995faa6dc3af0b4cca4f5c23f04d83cddc39a68f",
+      "bytes": 9047
+    },
+    {
+      "path": "tools/weapon-projectiles-v1/magic-generation-1.json",
+      "sha": "a1e84ad856b7921710562d14e6e0269897736347",
+      "sha256": "1aa9684c05380b0876546396d4ec3a74c6203a08ebcd1b7893e5ec33782424d2",
+      "bytes": 8672
+    },
+    {
+      "path": "tools/weapon-projectiles-v1/magic-generation-2.json",
+      "sha": "0110809c8257b1a4cb5fac26d712a97499741ec9",
+      "sha256": "d2c785c15d2a44f69dd21f72cd26a9e42860ba59641cbe0285c5fe497eb82f2f",
+      "bytes": 10461
+    },
+    {
+      "path": "tools/weapon-projectiles-v1/magic-generation-3.json",
+      "sha": "26b116b6c3d9d72a5d916c5faba8201e37bf13f8",
+      "sha256": "230b92df6d71562366053434dc3f7751be0891eb6ba98bd034f7f16128d12d03",
+      "bytes": 7499
+    },
+    {
+      "path": "tools/weapon-projectiles-v1/magic-generation-4.json",
+      "sha": "b4590d2f538cc438f49afbfeb8f0294b4a5583e6",
+      "sha256": "8d98cc813d3dcd265ce20ccecf6e939ee770dddf3fbefc449f3f252ba1657940",
+      "bytes": 2664
+    },
+    {
+      "path": "tools/weapon-projectiles-v1/package-art.py",
+      "sha": "a79a964df8a673a2664b53b1164247f3142b6feb",
+      "sha256": "2ccdede53321e8162cf70a41afffbd19dfe9943fff46fc5f95064d2078287eab",
+      "bytes": 5917
+    },
+    {
+      "path": "tests/extra-combat-vfx.test.cjs",
+      "sha": "5fa2c9a1a364aeb6936e5b53d5b1829b8a1ec94e",
+      "sha256": "3b8521bb291b15a993dbda5e0acca62efb261ea10be4aa3fcc44ed8ba66c7434",
+      "bytes": 20352
+    },
+    {
+      "path": "tests/extra-peer-vfx.test.cjs",
+      "sha": "9f8f77e39f6d58e61148cd400b88f6b99e8b59aa",
+      "sha256": "d951aec1c8a57b0acd9725934b56791bb43ca56da160f982d9edc16e204a6ecd",
+      "bytes": 12401
+    },
+    {
+      "path": "tests/extra-vfx-integration.test.cjs",
+      "sha": "f307bf9de793c5143255bccdc27147e77bf3b107",
+      "sha256": "a0a405336f4a63e3a059c6d9181a370f1bc80819ba91c2e50eeefb5eaa7000ce",
+      "bytes": 2543
+    },
+    {
+      "path": "tests/extra-weekly-vfx.test.cjs",
+      "sha": "32bee1a7f3821864162479469bd0acca944acef2",
+      "sha256": "305c08c45bd8edae0e4fff19637eb7900f7226f5c80c284177d63c307a14e1b3",
+      "bytes": 5131
+    },
+    {
+      "path": "tests/fixtures/weapon-extra-vfx-browser.js",
+      "sha": "f66d719498107ecb5b954d29886e064d16446490",
+      "sha256": "65d8384923eb73fa079851f190b84149b129d8675a8c516fc1170e87ac703af0",
+      "bytes": 17709
+    },
+    {
+      "path": "tests/foundation/talent-visuals.test.mts",
+      "sha": "6e884f1182bc6acead7d05bf04e594f86507fef9",
+      "sha256": "b77ed11e81f95de79cd45b2b5e331cb3a8b1ab5402c63f818b8b4a4bb91a413f",
+      "bytes": 14337
+    },
+    {
+      "path": "tests/talent-visuals-packaging.test.cjs",
+      "sha": "883977dd5af9dc808239b45f21694cbf22e7387a",
+      "sha256": "27d8f8561843e24c61ab2e1f553fe9df7cb42989fae272a5429a77f631e33ecf",
+      "bytes": 2191
+    },
+    {
+      "path": "tests/weapon-extra-vfx-browser.cjs",
+      "sha": "3682b72e01add7078d13ca6acd47183e278c1cb5",
+      "sha256": "62c74126c22530cda36cc83a67641236a220f31220cbcc4933917097d27734aa",
+      "bytes": 13177
+    },
+    {
+      "path": "tests/weapon-projectile-art.test.cjs",
+      "sha": "53815ee1992da37393ceb6aa2522b1c406fa1370",
+      "sha256": "8cda64033c7d68d2db20a94da439b0c2ecf94c0a9167325dbd228a6ca497ecf6",
+      "bytes": 11282
+    },
+    {
+      "path": "tests/weapon-projectile-assets.test.cjs",
+      "sha": "d040dbaed36b3d666123925a8e6cae8effb82268",
+      "sha256": "81ff43db4c4ed470840fbaf62186f1d55fbf29366833861a5e8c4302808afcbf",
+      "bytes": 2743
+    },
+    {
+      "path": "assets/effects/extra-combat-vfx-v1/aokiji-frozen-shell32.webp",
+      "sha": "0083ad75b1dfa2de19088ec8b5787ad4ef7cce3f",
+      "sha256": "cb2072af8aa501f364723d2e0e3d35c7098a9fdd9b7323dc0a76d5f04ac6e5b3",
+      "bytes": 1313020
+    },
+    {
+      "path": "assets/effects/extra-combat-vfx-v1/kizaru-light-flight32.webp",
+      "sha": "8c9a088ca0d3648491ca3a7bfd6186625caeb5c4",
+      "sha256": "c5e301ec8bec0d06e89f15625d8b79a7dabd42eaa119381b54e7497f7aa2fa64",
+      "bytes": 675386
+    },
+    {
+      "path": "assets/effects/extra-combat-vfx-v1/manifest.json",
+      "sha": "0877c6ef2d1e4b7de5e2050ad7941a65ef36622a",
+      "sha256": "69f147310350afa888b4f8f5d4777441289a8ccf89dbf7ee346fc4c6dc612413",
+      "bytes": 12296
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/calamity-shot.webp",
+      "sha": "2a4e1643af7de9690e5148b33ba6a1a34c97d4ec",
+      "sha256": "8d1f80b00cee4f34d08a69c48cc81fcd8791a5f0953049adaee2f38c3fa33dbd",
+      "bytes": 1184218
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/celestial-shot.webp",
+      "sha": "10b35360cd73602dbdc289f152ed643e3c6276db",
+      "sha256": "95d8f9c17a1a053b08564399c3fd99d29de8dad3eaeb0bd9785e21dc929f1a50",
+      "bytes": 390246
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/corsair-shot.webp",
+      "sha": "3784c10031b560b6d5057bf7edfbd6d155caab29",
+      "sha256": "770fd7d7372a3966f65110522fab34452e0cbea7f4b71b8b50217be73e929e7a",
+      "bytes": 453306
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/crimson-shot.webp",
+      "sha": "2382c4846c97ceb0cf0e5dfbdb424582f88738ba",
+      "sha256": "dc677877842f7d5511aaf4be972f7ffffb868d1b8eee24d3cfe4b98d5a615414",
+      "bytes": 1202264
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/drum-shot.webp",
+      "sha": "eebf0bed05a5d55bbb8d55094661a20841b3f21e",
+      "sha256": "5ecdacaddd561d0202d52cc687afda921c42106ad72fdf68cb7515ba90e7b2bd",
+      "bytes": 695634
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/horizon-shot.webp",
+      "sha": "e24aa820fdce122f4eb02637a2521d41ac3df86c",
+      "sha256": "660a02d50dc76459107abf1f7598b557f257844dfd297a18a718feecf2aa487b",
+      "bytes": 440022
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/hydraulic-impact.webp",
+      "sha": "a305d35d9241fd2d52e83e5b36bb91668f5c7c50",
+      "sha256": "d5b0c3552054f835061e1b1cad853bc2ac537f730e77d0fe82d20568e679b6e2",
+      "bytes": 534510
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/iron-impact.webp",
+      "sha": "0ac389ffce515f940ecae2a64f597d00393f05c2",
+      "sha256": "30a17230707daa0cfc67cfef74a4821520b399ef65548d3dac051ea189a46894",
+      "bytes": 525408
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/manifest.json",
+      "sha": "486b7ee0814dd9c13e94582634f5bb1257b32696",
+      "sha256": "694fc395a22d7d6c391b2ab663dfe71e49d952802954f103ccd99f266b2979e8",
+      "bytes": 99470
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/miracle-shot.webp",
+      "sha": "4a8dc2f4f0fb5b2d320a615ccb7e0fb796208c8c",
+      "sha256": "e71d55355a13f348883a26326a8db1ed99526fc8e826435194160f98056bb5d5",
+      "bytes": 837760
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/monsoon-shot.webp",
+      "sha": "f9dedb21c6ec27bc243397fdc7f843b19ebf0ab3",
+      "sha256": "d8b74b8017c0061f23164afa03b0bde23de59829217b44cfb553189b6083c699",
+      "bytes": 790896
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/pacifista-shot.webp",
+      "sha": "ec0cd5352293168c44a084892ad9ee5e2ff6a0ed",
+      "sha256": "bc9e091f2813b20b7ab15f602c2d53360b762ee13872cc4bc5141c3f3d133c35",
+      "bytes": 604882
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/sakura-shot.webp",
+      "sha": "8598c638472b48b1253db0e74e6c6790658c8999",
+      "sha256": "acee4698a0e63b69de568b462d0774e1e45fbd3b537015a1d9ed60116ec1da4c",
+      "bytes": 760532
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/seraphim-shot.webp",
+      "sha": "96360f94baaede4d6c8fa9313e03c9d2b077f1eb",
+      "sha256": "5c4d8d00ac9aa55f8cee7010d294fb558c0a0c10473948d133c3a07dbab0b89d",
+      "bytes": 682532
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/thunder-shot.webp",
+      "sha": "947a5c2e305ea88c63276fc19a07d6463e5cf882",
+      "sha256": "24613e9ce47080819599abea0570ee25717b0445a3058a73d38fea605d798206",
+      "bytes": 1243664
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/tides-shot.webp",
+      "sha": "17a1866d06e43742487822bc440a80e989b4d868",
+      "sha256": "4e21ffc5680e85664dce469badcffb468008d4adc805bd1e94e8d67c84ad5b02",
+      "bytes": 955666
+    },
+    {
+      "path": "assets/effects/weapon-projectiles-v1/wind-shot.webp",
+      "sha": "292c27cc8dde04a29287a7e1a6960f61909d6c8e",
+      "sha256": "48d9c0c6481402c4b0f32d06146e8258d214f80c33d389e1fc0a874ad23a53f9",
+      "bytes": 684798
+    },
+    {
+      "path": "tests/skill-remake-chronicles.test.cjs",
+      "sha": "fe64ae963d608f1e4b09c705644df80be3e20127",
+      "sha256": "ab4a9b374be9ce5327ecf7f6f2e2a0e11d473af909f14fa5658290c5799fbf34",
+      "bytes": 6197
+    },
+    {
+      "path": "ui-preview.html",
+      "sha": "b47b2dc0b12506ec6dd3dab74296bca3952716d9",
+      "sha256": "dd68b54333f3830e3d2fa9ca7e586b433b6ba6552be77b00163342d937b477ad",
+      "bytes": 63842
+    }
+  ]
+}

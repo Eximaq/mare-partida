@@ -14,7 +14,7 @@ const compact=/\bdata-remote-game-assets\b/.test(indexHtml);
 if(compact)assert.match(resultAssetBase||'',/^https:\/\/raw\.githubusercontent\.com\/Eximaq\/mare-partida\/[a-f0-9]{40}\/assets\/ui\/pvp-results\/$/,'compact result art uses an immutable source revision');
 else assert.equal(resultAssetBase,null,'the default build keeps same-origin result art');
 const resultRevision=resultAssetBase?.split('/')[5];
-const resultNames=['defeat.gif','defeat.png','victory.gif','victory.png'];
+const resultNames=['defeat.gif','defeat.webp','victory.gif','victory.webp'];
 const resultArt=new Map(resultNames.map(name=>[name,compact?
   execFileSync('git',['show',resultRevision+':assets/ui/pvp-results/'+name],{cwd:repo,maxBuffer:16*1024*1024}):
   fs.readFileSync(path.join(dist,'assets/ui/pvp-results',name))]));
@@ -59,8 +59,13 @@ for(const file of ['index.html','ui-preview.html']){
   assert.match(html,/<link\b[^>]*href="pvp-result\.css\?v=[a-f0-9]{16}"/,`${file}: result styles are published with a version`);
   assert(!/<script\b[^>]*\bsrc="[^\"]*\.cjs(?:\?|\")/.test(html),`${file} cannot rely on a CommonJS extension with nosniff`);
 }
-for(const file of ['architecture.png','materials.png','props.png']){
+for(const file of ['architecture.webp','materials.webp','props.webp']){
   assert(fs.statSync(path.join(dist,'assets/dressrosa-colosseum/living-arena',file)).size>100000,`published arena art: ${file}`);
+  const master=file.replace(/\.webp$/,'.png');
+  assert(fs.existsSync(path.join(repo,'assets/dressrosa-colosseum/living-arena',master)),`arena master retained: ${master}`);
+  assert(!fs.existsSync(path.join(dist,'assets/dressrosa-colosseum/living-arena',master)),`arena master stays outside publication: ${master}`);
+  assert.deepEqual(fs.readFileSync(path.join(dist,'assets/dressrosa-colosseum/living-arena',file)),
+    fs.readFileSync(path.join(repo,'assets/dressrosa-colosseum/living-arena',file)),`published arena WebP: ${file}`);
 }
 for(const tier of ['bronze','prata','ouro','platina','diamante','mestre','lenda']){
   const relative='assets/ui/coliseu/frames/'+tier+'.webp';
@@ -73,6 +78,10 @@ for(const name of resultNames){
   assert.deepEqual(resultArt.get(name),fs.readFileSync(path.join(repo,relative)),`published result art: ${name}`);
 }
 assert(!fs.existsSync(path.join(dist,'assets/ui/pvp-results/source')),'result originals and renderer stay in development');
+for(const name of ['defeat.png','victory.png']){
+  assert(fs.existsSync(path.join(repo,'assets/ui/pvp-results',name)),`result master retained: ${name}`);
+  assert(!fs.existsSync(path.join(dist,'assets/ui/pvp-results',name)),`result master stays outside publication: ${name}`);
+}
 const catalogs=fs.readdirSync(dist).filter(file=>/^game-content-[a-f0-9]+\.json$/.test(file));
 assert.equal(catalogs.length,1,'one initial content manifest');
 const catalog=JSON.parse(fs.readFileSync(path.join(dist,catalogs[0]),'utf8'));

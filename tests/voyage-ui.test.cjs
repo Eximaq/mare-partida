@@ -4,14 +4,44 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const U=require('../voyage-ui.js'),A=require('../archipelago.js'),P=require('../prison-system.js');
 const B=require('../monster-behavior.js'),M=require('../monster-catalog.js');
 const root=path.join(__dirname,'..');
+function assertRenderedDestinationArt(html,island){
+ const cards=[...html.matchAll(/<button\b[^>]*\bdata-island="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)].filter(card=>card[1]===island.id);
+ assert.equal(cards.length,1,'one rendered destination card for '+island.id);
+ const markup=cards[0][2];
+ const image=[...markup.matchAll(/<img\b[^>]*>/g)].map(match=>match[0]).find(tag=>
+  tag.match(/\bclass="([^"]*)"/)?.[1].split(/\s+/).includes('voyage-location'));
+ assert(image,'rendered destination image for '+island.id);
+ const src=image.match(/\bsrc="([^"]+)"/)?.[1];
+ assert(src,'rendered destination image source for '+island.id);
+ const file=path.join(root,src.split(/[?#]/)[0]);
+ assert(fs.existsSync(file)&&fs.statSync(file).isFile(),'Rendered destination art is unavailable: '+src+' ('+island.id+')');
+ return markup;
+}
 test('all canonical destinations expose their supplied art, identifiers, labels and levels',()=>{
  assert.equal(A.islands.length,37);assert.equal(A.regions.length,7);const images=new Set();
  for(const r of A.regions){
   const islands=A.list(r.id),ui=U.voyage({region:r,regions:A.regions,islands,selected:null,game:{area:'beach'},scene:'lobby',canTravel:false});
-  for(const i of islands){assert(ui.body.includes('data-island="'+i.id+'"'));assert(ui.body.includes(i.name));assert(fs.existsSync(path.join(root,i.thumbnail||'assets/ui/voyage-hd/'+i.id+'.png')));images.add(i.id);}
+  for(const i of islands){
+   assert(ui.body.includes('data-island="'+i.id+'"'));assert(ui.body.includes(i.name));
+   const card=assertRenderedDestinationArt(ui.body,i);
+   assert(card.includes(i.name),'destination label for '+i.id);
+   assert(card.includes('Nv. '+U.range(i.recommended)),'recommended levels for '+i.id);
+   images.add(i.id);
+  }
   assert(!ui.body.includes('Oásis Yuba'));assert(!ui.body.includes('data-travel-island='));
  }
  assert.equal(images.size,37);assert.equal(U.range([8,8]),'8');assert.equal(U.range([1,5]),'1–5');
+});
+test('a missing rendered landscape cannot pass because a legacy thumbnail exists',()=>{
+ const island={...A.get('dawn'),thumbnail:'assets/ui/voyage-hd/dawn.png'};
+ const region=A.regions.find(r=>r.id===island.region),missing='assets/ui/voyage-hd/__qa_missing_landscape__.webp';
+ assert(fs.existsSync(path.join(root,island.thumbnail)),'the legacy thumbnail really exists');
+ assert(!fs.existsSync(path.join(root,missing)),'the rendered replacement really is absent');
+ const {body}=U.voyage({region,regions:A.regions,islands:[island],selected:null,game:{area:'beach'},scene:'lobby',canTravel:false});
+ const original='src="'+island.thumbnail+'"';
+ assert.equal(body.split(original).length-1,1,'the real renderer supplies the fixture image');
+ const broken=body.replace(original,'src="'+missing+'"');
+ assert.throws(()=>assertRenderedDestinationArt(broken,island),/Rendered destination art is unavailable/);
 });
 test('every fixed monster type on the 37 maps has a distinct lightweight banner and authentic level',()=>{
  const covered=new Set();

@@ -62,14 +62,14 @@ function html(battle){
     .filter(file=>file!=='character-studio.js');
   assert(avatar.includes('player-v6-runtime.js')&&avatar.includes('player-visual.js'),'arena gate uses the production V6 stack');
   let modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js','character-system.js','character-catalog.js',
-    'faction-sprites.js','faction-assets.js','combat-animation.js','combat-registry.js','combat-assets.js',...avatar,'combat-vfx-data.js','combat-vfx.js','coliseu-arena.js'];
+    'faction-sprites.js','faction-assets.js','combat-animation.js','combat-registry.js','combat-assets.js',...avatar,'combat-vfx-data.js','combat-vfx.js','combat-feedback.js','coliseu-arena.js'];
   if(fruitAppearance){
     const source=require('node:fs').readFileSync(path.join(sourceRoot,'index.html'),'utf8');
     const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
     const start=scripts.indexOf('attribute-rules.js'),end=scripts.indexOf('sprite-combat-v2.js');
     assert(start>=0&&end>start,'fruit gate uses the current production fruit stack');
     const fruit=scripts.slice(start,end+1);
-    modules=[...modules.filter(file=>file!=='coliseu-arena.js'),...fruit,'fruit-body-aura.js','coliseu-arena.js'];
+    modules=[...modules.filter(file=>file!=='coliseu-arena.js'),...fruit,'fruit-body-aura-material.js','fruit-body-aura.js','coliseu-arena.js'];
   }
   return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coliseu — teste visual local</title><link rel="icon" href="data:,">
   <style>*{box-sizing:border-box}body{margin:0;background:#080b10;color:#e9e3d7;font:15px system-ui,sans-serif;padding:16px}main{max-width:1180px;margin:auto;border:1px solid #b1904d;background:#13151bdc;border-radius:12px;overflow:hidden}header{padding:17px 22px;border-bottom:1px solid #b1904d66;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font:700 24px Georgia,serif;margin:0;color:#e4ce96}small{font-size:12px;color:#bbb8b2}canvas{display:block;width:100%;height:min(65vh,660px);background:#17252b}footer{padding:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}button{font:600 13px system-ui;color:#ead7a4;border:1px solid #9a7c46;background:#22212b;border-radius:5px;padding:10px 12px;cursor:pointer}button:focus-visible{outline:2px solid #fff8d4}#status{flex:1 0 190px;color:#c6c4bf;font-size:13px}.rule{font-size:12px;color:#aaa9a6;padding:0 16px 16px;margin:0}@media(max-width:500px){body{padding:8px}header{padding:14px;display:block}h1{font-size:20px}header small{display:block;margin-top:8px}canvas{height:54vh}footer{padding:10px}button{padding:10px}}

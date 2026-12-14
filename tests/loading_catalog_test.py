@@ -14,6 +14,36 @@ from game_loading_catalog import build_catalog, write_catalog
 
 
 class CatalogTest(unittest.TestCase):
+    def test_body_aura_materials_stay_independent_of_boot_icon_packs(self):
+        boot = 'assets/ui/boot-icon.png'
+        optional = {
+            'assets/akuma/body-aura-v2/yami.material.webp': b'yami-aura-material',
+            'assets/akuma/body-aura-v2/mera.material.webp': b'mera-aura-material',
+            'assets/akuma/body-aura-v2/manifest.json': b'{"frames":48}',
+        }
+        originals = {boot: b'boot-icon-pixels', **optional}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, payload in originals.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
+            for external_roots in ((), ('assets/akuma/reworks/',)):
+                with self.subTest(compact=bool(external_roots)):
+                    catalog = build_catalog(root, external_roots=external_roots)
+                    boot_unit = catalog['units'][catalog['files'][boot][0]][0]
+                    boot_bytes = (root / boot_unit).read_bytes()
+                    self.assertIn(originals[boot], boot_bytes)
+                    for name, payload in optional.items():
+                        self.assertNotIn(payload, boot_bytes,
+                                         'Opening an icon also transferred an unequipped aura')
+                        index, offset, size, mime = catalog['files'][name]
+                        self.assertEqual((offset, size), (0, len(payload)))
+                        self.assertEqual(mime, 'application/json' if name.endswith('.json') else 'image/webp')
+                        self.assertEqual(catalog['units'][index],
+                                         [name, len(payload), hashlib.sha256(payload).hexdigest()])
+                        self.assertEqual((root / name).read_bytes(), payload)
+
     def test_creature_atlases_do_not_pull_legacy_sheets_into_boot_packs(self):
         boot = 'assets/ui/boot-icon.png'
         original = 'assets/sprites-combat-v2/monster/idle-south.png'
@@ -368,8 +398,8 @@ class PvpPagesTest(unittest.TestCase):
         self.repo = Path(self.temporary.name)
         self.prefix = 'assets/ui/pvp-results/'
         self.images = {self.prefix + name: bytes([index + 1]) * 65536
-                       for index, name in enumerate(('victory.gif', 'victory.png',
-                                                     'defeat.gif', 'defeat.png'))}
+                       for index, name in enumerate(('victory.gif', 'victory.webp',
+                                                     'defeat.gif', 'defeat.webp'))}
         self.retained = {self.prefix + 'manifest.json': b'{"source":"original-art"}',
                          self.prefix + 'extra.png': b'keep-unregistered-images-local',
                          'assets/ui/loading/common.png': b'common' * 100}
@@ -436,7 +466,7 @@ class PvpPagesTest(unittest.TestCase):
         self.assertNotIn('data-pvp-result-assets', (site / 'index.html').read_text())
 
     def test_untracked_result_art_cannot_be_published_at_an_absent_remote_url(self):
-        name = self.prefix + 'defeat.png'
+        name = self.prefix + 'defeat.webp'
         subprocess.run(['git', 'rm', '--cached', '--quiet', name], cwd=self.repo, check=True)
         revision = self.commit('Leave one result image untracked')
         site = self.site('untracked')

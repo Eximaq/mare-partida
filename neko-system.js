@@ -24,7 +24,7 @@
       "cost": 25,
       "damage_multiplier": 1.45,
       "damage_type": "physical",
-      "icon_path": "assets/akuma/neko/skill-1.png",
+      "icon_path": "assets/akuma/neko/skill-1.webp",
       "description": "Avança até 4 tiles através do alvo, causando 145% de dano físico. Acertar pelas costas garante crítico com o multiplicador ativo."
     },
     {
@@ -34,7 +34,7 @@
       "cost": 32,
       "damage_multiplier": 0.8,
       "damage_type": "physical",
-      "icon_path": "assets/akuma/neko/skill-2.png",
+      "icon_path": "assets/akuma/neko/skill-2.webp",
       "description": "Executa quatro golpes de 80% de dano físico somente no alvo selecionado. Trava o movimento durante o combo e o desaparecimento do efeito."
     }
   ],
