@@ -128,14 +128,14 @@ with sync_playwright() as p:
         mana=q.locator('[data-merchant-order=mana]')
         assert '25% de vida' in health.inner_text()
         assert '25% de energia' in mana.inner_text()
-        assert '35 Berry' in mana.inner_text()
+        assert '1 Berry' in mana.inner_text()
         mana.locator('input').fill('2')
-        assert mana.locator('[data-merchant-total]').inner_text()=='70 Berry'
+        assert mana.locator('[data-merchant-total]').inner_text()=='2 Berry'
         mana.locator('img').evaluate('e=>e.decode()')
         assert mana.locator('img').evaluate('e=>e.complete && e.naturalWidth>0')
         q.screenshot(path=str(OUT/phase/'mercador-pocoes.png'))
         mana.get_by_role('button',name='Comprar').click()
-        assert q.evaluate('__compactQA.game.gold')==old['gold']-70
+        assert q.evaluate('__compactQA.game.gold')==old['gold']-2
         assert q.evaluate('__compactQA.game.manaPotions')==2
         q.keyboard.press('Escape')
         q.clock.run_for(4100)

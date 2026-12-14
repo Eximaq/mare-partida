@@ -30,7 +30,7 @@ with sync_playwright() as p:
         if cls=='sword':template=saved(q)
         c.close()
     record('seven_class_births','All seven created through actual UI; exact birth tables, total50, zero spent/unspent at level1.')
-    seed=copy.deepcopy(template);seed.update(level=25,attributeVersion=1,attributes={'strength':7,'dexterity':3,'vitality':0,'intelligence':0,'spirit':0},attributePoints=999,gold=5000,materials=100,potions=8)
+    seed=copy.deepcopy(template);seed.update(level=25,attributeVersion=1,attributes={'strength':7,'dexterity':3,'vitality':0,'intelligence':0,'spirit':0},attributePoints=999,gold=40000,materials=100,potions=8)
     c,q=page_for(seed);assert diag(q)['attributePoints']==110;assert saved(q)['attributeVersion']==2;assert json.loads(q.evaluate('localStorage.getItem('+json.dumps(KEY+'-before-attributes-v2')+')'))==seed
     panel(q,'character');before=diag(q)
     for amount in [1,5,10,25]:
@@ -43,7 +43,8 @@ with sync_playwright() as p:
     panel(q,'character');q.locator('[data-attribute-quantity=max]').click();q.locator('[data-attribute-add=vitality]').click();assert q.locator('#pointsAvailable').inner_text()=='0';assert '→' in q.locator('[data-derived=maxHP]').inner_text();assert diag(q)['stats']==before['stats'];q.locator('#confirmAttributes').click();assert diag(q)['attributes']['vitality']==110 and diag(q)['attributePoints']==0;assert q.locator('#confirmAttributes').is_disabled()
     committed=saved(q)
     for _ in range(3):q.reload();q.wait_for_load_state('networkidle');assert diag(q)['attributes']==committed['attributes'] and diag(q)['attributePoints']==0
-    for key in ['equipment','inventory','gold','xp','factionId','classId']:assert committed[key]==seed[key]
+    assert committed['gold']==seed['gold']-38910  # Sum of paid points 11 through 120.
+    for key in ['equipment','inventory','xp','factionId','classId']:assert committed[key]==seed[key]
     record('quantity_transactions_migration','+1/+5/+10/+25/MAX, highlight, insufficient budget, preview, cancel/clear, confirm, v1 backup, three reloads preserve investment and progress.')
     panel(q,'character')
     for selector in ['#changeIdentity','#showFactionPreview','.identity-manager','.inv-profile-visible']:
@@ -79,7 +80,7 @@ with sync_playwright() as p:
         q.locator('[data-inv-lock="gallery-1"]').click();assert saved(q)['equipment']['weapon']['locked'];q.locator('[data-inv-lock="gallery-1"]').click()
         q.locator('#invCategory').select_option('consumables');q.locator('[data-item=virtual-potion]').click();potions=saved(q)['potions'];q.locator('[data-inv-use-potion]').click();assert saved(q)['potions']==potions-1
         assert q.locator('[data-panel=shop]').filter(has_text='COMPRAR MAIS').count()==0
-        q.evaluate('__openMerchant()');q.screenshot(path=str(OUT/f'shop-{w}x{h}.png'));gold=saved(q)['gold'];q.locator('[data-buy-potion=health]').click();assert saved(q)['gold']==gold-35;close(q)
+        q.evaluate('__openMerchant()');q.screenshot(path=str(OUT/f'shop-{w}x{h}.png'));gold=saved(q)['gold'];q.locator('[data-buy-potion=health]').click();assert saved(q)['gold']==gold-1;close(q)
         panel(q,'forge');plus=saved(q)['equipment']['weapon']['plus'];q.locator('[data-forge=weapon]').click();q.locator('[data-confirm-accept]').click();assert saved(q)['equipment']['weapon']['plus']==plus+1;close(q)
         panel(q,'help');before=saved(q);q.locator('[data-reset]').click();q.screenshot(path=str(OUT/f'confirmation-{w}x{h}.png'));q.locator('[data-confirm-cancel]').click();after=saved(q)
         for key in ['name','classId','factionId','level','xp','gold','inventory','equipment','potions','materials','attributes']:assert after[key]==before[key],(key,before[key],after[key])
