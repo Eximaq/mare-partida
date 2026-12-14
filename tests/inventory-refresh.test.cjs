@@ -57,15 +57,31 @@ test('repeating the same HUD text preserves its text node',()=>{
 test('only the covered map yields time, closing inventory or entering PvP resumes immediately',()=>{
   let paints=0,now=0,hidden=false,pvp=false;
   const ctx=vm.createContext({performance:{now:()=>now},game:{},currentPanel:'inventory',scene:'lobby',
-    isOnlinePvpCombat:()=>pvp,inventoryPaintAfter:0,presentWorld:skip=>{if(!skip)paints++;},
+    isOnlinePvpCombat:()=>pvp,inventoryPaintAfter:0,inventoryYieldFrame:false,presentWorld:skip=>{if(!skip)paints++;},
     $:()=>({classList:{contains:()=>hidden}})});
   vm.runInContext(fn('presentGameWorld'),ctx);
   const frame=()=>vm.runInContext('presentGameWorld()',ctx);
   frame();now=16;frame();assert.equal(paints,1);
   now=90;frame();assert.equal(paints,2);
-  ctx.currentPanel=null;frame();assert.equal(paints,3);
-  ctx.currentPanel='inventory';frame();assert.equal(paints,4);
-  pvp=true;frame();assert.equal(paints,5);
-  pvp=false;ctx.scene='battlefield';frame();frame();assert.equal(paints,7);
-  ctx.scene='hunt';hidden=true;frame();frame();assert.equal(paints,9);
+  now=205;frame();assert.equal(paints,2,'expensive drawing still leaves one frame for input');
+  now=325;frame();assert.equal(paints,3);
+  ctx.currentPanel=null;frame();assert.equal(paints,4);
+  ctx.currentPanel='inventory';frame();assert.equal(paints,5);
+  pvp=true;frame();assert.equal(paints,6);
+  pvp=false;ctx.scene='battlefield';frame();frame();assert.equal(paints,8);
+  ctx.scene='hunt';hidden=true;frame();frame();assert.equal(paints,10);
+});
+
+test('covered HUD keeps offline comparisons and achievements live, and never throttles PvP',()=>{
+  let now=0,updates=0,comparisons=0,achievements=0,pvp=false;
+  const ctx=vm.createContext({game:{},ONLINE_GAME:null,scene:'hunt',inventoryHudAfter:0,
+    performance:{now:()=>now},isOnlinePvpCombat:()=>pvp,$:()=>({classList:{contains:()=>false}}),
+    refreshInventoryComparison:()=>comparisons++,observeAchievements:()=>{achievements++;return ctx.game},
+    updateUI:()=>updates++});
+  const refresh=()=>vm.runInContext(fn('refreshCoveredHUD')+';refreshCoveredHUD()',ctx);
+  refresh();now=300;refresh();now=600;refresh();
+  assert.equal(updates,1);assert.equal(comparisons,2);assert.equal(achievements,2);
+  ctx.ONLINE_GAME={};now=900;refresh();assert.equal(comparisons,2);
+  now=1000;refresh();assert.equal(updates,2);
+  pvp=true;now=1010;refresh();assert.equal(updates,3);
 });

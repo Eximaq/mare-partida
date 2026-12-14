@@ -82,9 +82,12 @@ async function profile(page,cdp){
   });
   await run('fullClosed');
   await run('full','open');
+  await run('fullOldCadence',null,'oldCadence');
+  await run('fullAgain');
   const grid=await page.locator('.op-grid').elementHandle();
   await run('detail','select');
   assert.ok(await grid.evaluate(el=>el===document.querySelector('.op-grid')),'item detail retains the grid');
+  await run('oldCadence',null,'oldCadence');
   const search=page.locator('#invSearch');
   await search.focus();
   const before=await page.evaluate(()=>{
@@ -103,6 +106,7 @@ async function profile(page,cdp){
   await run('noPanelPaint',null,'','#panelOverlay{opacity:0!important}');
   await run('noHudRefresh',null,'updateUI');
   await run('noWorld',null,'drawWorld');
+  await run('oldCadenceAgain',null,'oldCadence');
   await run('restored');
   await page.evaluate(()=>shadeQA.closePanel());
   await run('closedAgain');

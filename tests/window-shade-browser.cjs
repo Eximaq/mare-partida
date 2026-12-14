@@ -21,7 +21,8 @@ const {chromium} = require('playwright');
     await page.route('**/game.js*',async route=>{
       const response=await route.fetch();
       const source=(await response.text()).replace('function presentGameWorld(){',
-        'function presentGameWorld(){if(window.inventoryQA.skip==="fullMapRate")return presentWorld();');
+        'function presentGameWorld(){if(["oldCadence","fullMapRate"].includes(window.inventoryQA.skip))return presentWorld();')
+        .replace('function refreshCoveredHUD(){','function refreshCoveredHUD(){if(window.inventoryQA.skip==="oldCadence")return updateUI();');
       const body=instrument(source,['frame','renderPanel','renderInventory','updateUI','tick',
         'inventoryEntries','getDerived','drawWorld','renderPortrait','drawInventoryAvatar','refreshInventoryComparison',
         'selectInventoryItem'],'  window.__mareDiagnostics=').replace('  window.__mareDiagnostics=',
