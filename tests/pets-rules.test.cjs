@@ -13,17 +13,24 @@ test('a pet is selectable by a stable species id, without collection/rank stat g
  assert.equal(P.byId('hattori').fragmentId,undefined);assert.equal(P.byId('chouchou').fragmentId,undefined);
 });
 test('objectives require level and permanent power plus any two complementary goals',()=>{
- assert.ok(P);const full={level:35,power:10000,attribute:150,bounty:900000,crewLevel:2};
- for(const [patch,want] of [[{level:34},false],[{power:9999},false],[{attribute:149,bounty:899999,crewLevel:1},false],[{bounty:899999,crewLevel:1},false],[{crewLevel:0},true],[{attribute:0},true],[{},true]]){
+ assert.ok(P);const full={level:35,power:10000,attribute:150,bounty:500000,crewLevel:2};
+ for(const [patch,want] of [[{level:34},false],[{power:9999},false],[{attribute:149,bounty:499999,crewLevel:1},false],[{bounty:499999,crewLevel:1},false],[{crewLevel:0},true],[{attribute:0},true],[{},true]]){
   const r=P.evaluateObjectives('den_den_mushi',{...full,...patch});assert.equal(r.eligible,want,JSON.stringify(patch));assert.ok(r.requirements.complementary.completed<=2);
  }
- assert.equal(P.evaluateObjectives('hattori',{level:70,power:30000,attribute:275,bounty:1750000,crewLevel:0}).eligible,true);
- assert.equal(P.evaluateObjectives('suu',{level:100,power:15000,attribute:400,bounty:3500000,crewLevel:0}).eligible,true);
+ assert.equal(P.evaluateObjectives('hattori',{level:70,power:30000,attribute:275,bounty:1250000,crewLevel:0}).eligible,true);
+ assert.equal(P.evaluateObjectives('suu',{level:100,power:15000,attribute:400,bounty:2500000,crewLevel:0}).eligible,true);
 });
-test('all objective thresholds retain the exact values specified by the owner',()=>{
- assert.deepEqual(P.byId('den_den_mushi').requirements,{level:35,power:10000,attribute:150,bounty:900000,crewLevel:2});
- assert.deepEqual(P.byId('hattori').requirements,{level:70,power:30000,attribute:275,bounty:1750000,crewLevel:4});
- assert.deepEqual(P.byId('suu').requirements,{level:100,power:15000,attribute:400,bounty:3500000,crewLevel:6});
+test('solo objective pets unlock at the poster threshold only when level, power and attribute qualify',()=>{
+ for(const [id,level,power,attribute,bounty,crewLevel] of [
+  ['den_den_mushi',35,10000,150,500000,2],['hattori',70,30000,275,1250000,4],['suu',100,15000,400,2500000,6]
+ ]){
+  const solo={level,power,attribute,bounty,crewLevel:0};
+  assert.equal(P.evaluateObjectives(id,{...solo,bounty:bounty-1}).eligible,false,id);
+  assert.equal(P.evaluateObjectives(id,solo).eligible,true,id);
+  assert.equal(P.evaluateObjectives(id,{...solo,bounty:0,crewLevel:crewLevel-1}).eligible,false,id);
+  assert.equal(P.evaluateObjectives(id,{...solo,bounty:0,crewLevel}).eligible,true,id);
+  for(const key of ['level','power','attribute'])assert.equal(P.evaluateObjectives(id,{...solo,[key]:solo[key]-1}).eligible,false,id+' '+key);
+ }
 });
 test('class objectives select the better allowed attribute or the healer sum from the canonical class role',()=>{
  assert.ok(P);const a={strength:150,dexterity:275,vitality:400,intelligence:200,spirit:100};
