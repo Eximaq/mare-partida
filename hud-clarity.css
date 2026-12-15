@@ -118,10 +118,68 @@
   padding: 9px 7px 7px;
 }
 #app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer > .hud-help-trigger { position: absolute; inset: 2px 2px auto auto; }
-#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer-art { width: 44px; height: 42px; }
-#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer-art img { width: 36px; height: 36px; }
 #app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer h3 { align-self: center; font: 700 14px/1.25 var(--rpg-font); }
 #app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer-summary { font-size: 12px; line-height: 1.25; }
+/* A carteira, o custo e as ações da loja usam o mesmo acabamento do balcão. */
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] {
+ & > .dialog:has(.kairoseki-store){background:linear-gradient(130deg,#172734,#0b151d 70%);border-color:#c8a667}
+ & .dialog-header:has(#dialogTitle){background:linear-gradient(110deg,#223440,#15212c)}
+ & #dialogBody {overscroll-behavior:contain}
+ & .kairoseki-store {font-variant-numeric:tabular-nums}
+ & .kairoseki-store-status{
+  border-color:#a7874e;border-radius:7px;background:linear-gradient(110deg,#204050,#12222c 68%);
+  box-shadow:inset 0 0 0 3px #0f1c2459;
+ }
+ & .kairoseki-store-wallet img {width:42px;height:42px}
+ & .kairoseki-store-wallet strong{font-size:24px;color:#d9f6ff}
+ & .kairoseki-store-wallet small,& .kairoseki-vip-status small,& .kairoseki-rename-offer small {font-size:12px;color:#c6d7dc}
+ & .kairoseki-vip-status b {padding:5px 9px;font-size:13px}
+ & .kairoseki-rename-offer {border-radius:7px;background:#111e28;border-color:#96784477}
+ & #dialogBody .kairoseki-category {background:#0d1822;border:1px solid #88724e;border-radius:7px;gap:7px;padding:7px}
+ & .kairoseki-category > h3 {color:#f4d391;font:700 18px/1.2 Georgia,serif;margin:2px 4px 4px}
+ & .kairoseki-category .kairoseki-offer{
+  border-radius:5px;border-color:#aec1ce2b;background:linear-gradient(145deg,#223744,#16232e);
+  grid-template-rows:44px minmax(35px,auto) minmax(30px,auto) auto auto;
+ }
+ & .kairoseki-offer-art {background:radial-gradient(#5198bc45,transparent 73%);border:0}
+ & .kairoseki-offer-art img {width:42px;height:42px}
+ & .kairoseki-offer h3 {color:#fff1cf;text-wrap:balance}
+ & .kairoseki-offer-summary {color:#d0dfe5;text-wrap:balance}
+ & .kairoseki-currency {color:#d5f1ff;gap:6px}
+ & #dialogBody .kairoseki-store button.dialog-button{
+  min-height:44px;border:1px solid #e0ba72;border-radius:5px;
+  background:linear-gradient(#f2d38b,#c99648);color:#2a1c0c;
+  box-shadow:inset 0 0 0 2px #8b5a236b,inset 0 3px 0 #fff0c678;
+  font:700 14px/1.2 var(--glass-type,system-ui);text-shadow:none;
+ }
+ & #dialogBody .kairoseki-store button.dialog-button:is([data-nickname-cancel],[data-kairoseki-buy=change-name]){
+  background:linear-gradient(#304c59,#172831);border-color:#9e8860;color:#ffe6b1;box-shadow:inset 0 0 0 2px #14222a;
+ }
+ & #dialogBody .kairoseki-store button.dialog-button:disabled {background:#172129;border-color:#47565f;color:#adb8bf;box-shadow:none;opacity:1}
+ & #dialogBody .kairoseki-store button.dialog-button:enabled:hover {filter:brightness(1.1)}
+ & #dialogBody .kairoseki-store button.dialog-button:enabled:active {box-shadow:inset 0 2px 5px #17101277}
+ & #dialogBody .kairoseki-store button.dialog-button:focus-visible {outline:2px solid #ffeea9;outline-offset:2px}
+ @media(max-width:520px){
+  & #dialogBody {padding:7px}
+  & .kairoseki-rename-offer {gap:5px;padding:7px}
+  & .kairoseki-rename-offer small {display:block}
+  & #dialogBody .kairoseki-category {padding:5px;gap:5px}
+  & .kairoseki-offer h3 {font-size:13px}
+ }
+}
+
+/* O atalho de ajuda também ocupa a primeira linha. A navegação de regiões fica inteira na segunda. */
+#app #panelOverlay.hud-density.voyage-hd-mode[data-ui-panel="map"] {
+  & .dialog-header {grid-template-columns:minmax(0,1fr) auto 44px 44px}
+  & .dialog-header > .kaizoku-context-help {grid-column:3;grid-row:1;color:var(--map-gold);font-size:18px}
+  & #closePanel {grid-column:4}
+  @media(max-width:520px){
+    & .dialog > .dialog-header:has(#dialogTitle) {padding-inline:6px;column-gap:2px}
+    & .dialog > .dialog-header:has(#dialogTitle) #dialogTitle {font-size:clamp(12px,4vw,16px);text-wrap:balance;--kaizoku-header-icon:16px;--kaizoku-header-inset:20px}
+    & #expeditionBack {max-width:66px;white-space:normal;padding-inline:2px}
+    & .voyage-map-legend {inset:auto 3px 2px;padding:3px 2px;font-size:10px}
+  }
+}
 
 #app #panelOverlay.hud-density[data-ui-panel="shop"] > .dialog { width: min(710px,100%); height: auto; max-height: calc(100dvh - 32px); }
 #app #panelOverlay.hud-density[data-ui-panel="shop"] #dialogBody { min-height: 0; overflow: auto; }

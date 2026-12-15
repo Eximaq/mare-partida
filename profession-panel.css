@@ -71,4 +71,39 @@
  .profession-collective{gap:4px 8px;flex-wrap:wrap;margin-top:12px;padding-top:7px}.profession-collective>h3{flex:1}.profession-collective>.crew-benefit-summary{order:3;flex-basis:100%}.profession-collective>.crew-benefit-summary strong{font-size:12px}.profession-collective .crew-benefit-limit{max-width:none}.profession-result-values{gap:16px}.profession-result-score{font-size:31px}.profession-result-xp{font-size:17px}.profession-reset{padding-top:10px;margin-top:10px}.profession-reset>small{font-size:11px}
  .profession-panel .crew-profession-selection .crew-choices{grid-template-columns:1fr}.profession-panel .crew-profession-card[aria-pressed=false]{display:none}.profession-panel .crew-profession-card{display:grid;grid-template-columns:100px minmax(0,1fr)}.profession-panel .crew-profession-card>img{height:155px}.profession-panel .crew-profession-card-copy{align-content:center}.profession-panel .crew-profession-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.profession-panel .crew-profession-confirm{flex-wrap:wrap;gap:9px}.profession-panel .crew-profession-confirm>div{display:none}.profession-panel .crew-profession-confirm button{width:100%}.profession-empty{margin:8px auto;padding:16px}
 }
+
+/* Serviços de profissão. Os níveis seguem a ordem salva de Q e E. */
+#app #panelOverlay.hud-density.profession-mode #dialogBody {
+ & :is([data-profession-refresh],.ps-book [data-open-store],.ps-book > [data-service],.ps-priority .ps-row button){
+  min-height:44px;padding:8px 13px;border:1px solid #a28250;border-image:none;border-radius:6px;
+  background:linear-gradient(#2c424a,#15262d);color:#ffe5af;
+  box-shadow:inset 0 1px #fff3,inset 0 -3px #0e1a2199;
+  font:650 14px/1.25 var(--glass-type,system-ui);font-variant-numeric:tabular-nums;text-shadow:none;
+ }
+ & .ps-priority{
+  margin-block:12px;padding:6px 12px;border:1px solid #967844a1;border-radius:7px;
+  background:linear-gradient(105deg,#14242e,#101a22);
+ }
+ & .ps-priority summary{padding-block:8px;color:#f4d08e;cursor:pointer}
+ & .ps-priority .ps-row{
+  display:grid;grid-template-columns:minmax(115px,1fr) repeat(3,minmax(84px,auto)) auto;
+  gap:7px;align-items:center;padding:8px 0;border-top:1px solid #b4975a52;border-bottom:0;
+ }
+ & .ps-priority .ps-row [data-order]{color:#f3cd85;white-space:nowrap}
+ & .ps-priority .ps-row [data-tier]{padding-inline:7px;color:#d1dce1;background:linear-gradient(#263239,#182229);border-color:#51636a}
+ & .ps-priority .ps-row [data-tier][aria-pressed=true]{
+  background:linear-gradient(#44513b,#293b2f);color:#fff3c1;border-color:#f4d086;box-shadow:inset 0 -3px #dcb864;
+ }
+ & .ps-priority .ps-row [data-service]{
+  background:linear-gradient(#a57435,#69441b);border-color:#edc477;color:#fff2cb;box-shadow:inset 0 1px #ffde9a61,inset 0 -3px #301f13a6;
+ }
+ & :is(.ps-priority button,.ps-book > [data-service],[data-open-store],[data-profession-refresh]):enabled:hover{filter:brightness(1.15)}
+ & :is(.ps-priority button,.ps-book > [data-service],[data-open-store],[data-profession-refresh]):focus-visible{outline:2px solid #ffe4a1;outline-offset:2px}
+ @media(max-width:700px){
+  & .ps-priority .ps-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  & .ps-priority .ps-row > :is(div,[data-service]){grid-column:1/-1}
+  & .ps-priority .ps-row [data-tier]{padding-inline:3px;min-width:0;overflow-wrap:anywhere;font-size:13px}
+  & .ps-book > [data-service]{width:100%}
+ }
+}
 @media(prefers-reduced-motion:reduce){.profession-panel *{scroll-behavior:auto!important;transition:none!important}}
