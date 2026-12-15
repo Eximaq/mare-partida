@@ -205,6 +205,29 @@ export class SupabaseProvider implements AuthProvider {
     if (!result.success) throw new AuthFault(503, "authentication_unavailable");
     return this.verified(result.data);
   }
+  async startGoogle(redirect: string) {
+    const storage: Record<string, string> = {};
+    const { data, error } = await this.client(storage).signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: redirect,
+        skipBrowserRedirect: true,
+        queryParams: { prompt: "select_account" },
+      },
+    });
+    this.failure(error);
+    const verifier = storage["mare-auth-code-verifier"];
+    const url = data.url && new URL(data.url);
+    if (
+      !url || !verifier || verifier.length < 43 ||
+      url.origin !== this.config.url || url.pathname !== "/auth/v1/authorize" ||
+      url.searchParams.get("provider") !== "google" ||
+      url.searchParams.get("redirect_to") !== redirect ||
+      url.searchParams.get("code_challenge_method")?.toLowerCase() !== "s256" ||
+      !url.searchParams.get("code_challenge")
+    ) throw new AuthFault(503, "authentication_unavailable");
+    return { url: url.href, state: { "mare-auth-code-verifier": verifier } };
+  }
   async start(
     kind: "signup" | "recovery",
     email: string,
