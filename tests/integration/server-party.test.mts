@@ -307,7 +307,7 @@ test('eligible professionals of different crews add to their individual party sh
  for(const r of rows){
   const native=Math.round(Number(r.base_amount)*(r.character_id===b.c.id?1.02:1));
   const vip=Math.floor(native*120/100);
-  assert.equal(Number(r.amount),Math.round(vip*1.1));
+  assert.equal(Number(r.amount),Math.round(vip*1.05));
  }
  assert.deepEqual(after[0].battle.professionPlus,{navigator:10,command:10});
 }));

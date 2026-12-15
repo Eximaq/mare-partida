@@ -1,6 +1,6 @@
 (function(root){
  'use strict';
- const rates={doctor:[5,10,15,20],cook:[0,3,5,8],carpenter:[0,2,4,6],navigator:[0,5,7,10],command:[0,5,7,10]};
+ const rates={doctor:[5,10,15,20],cook:[0,3,5,8],carpenter:[0,2,4,6],navigator:[0,5,7,10],command:[0,2,3,5]};
  const config={rates,hour:3600000,prices:[100,150,200],world:[100,120,140],instance:[100,110,120],meals:{3:50,5:75,8:100},seasoning:{3:10,5:20,8:30},dropPercent:{cook:5,doctor:3,carpenter:3},lotSize:100,herbs:[0,20,30],wood:{2:10,4:20,6:30,slot:30},
   stocks:{health:['potions','life2','life3'],mana:['manaPotions','energy2','energy3']}};
  const percent=(job,level)=>level>0?rates[job][level>=10?3:level>=7?2:level>=5?1:0]:0;

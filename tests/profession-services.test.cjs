@@ -6,9 +6,15 @@ test('party presence takes the strongest personal specialist from eligible parti
  assert.deepEqual(R.presence?.(group.slice(1,2)),{command:0,navigator:5});
  assert.deepEqual(R.presence?.([]),{command:0,navigator:0});
 });
+test('officer presence grows to five percent without reducing navigator shares',()=>{
+ const levels=[1,4,5,6,7,9,10];
+ assert.deepEqual(levels.map(level=>R.percent('command',level)),[0,0,2,2,3,3,5]);
+ assert.deepEqual(levels.map(level=>R.percent('navigator',level)),[0,0,5,5,7,7,10]);
+ assert.equal(R.reward(1100n,10,'command'),1155n);
+});
 test('ordinary individual amounts including boosts receive one extra and only a level ten navigator can exceed an ordinary ceiling',()=>{
  assert.equal(R.reward?.(125,10,'navigator'),138);
- assert.equal(R.reward(110n,10,'command'),121n);
+ assert.equal(R.reward(110n,10,'command'),116n);
  assert.equal(R.reward(98,7,'navigator',100),100);
  assert.equal(R.reward(98,10,'navigator',100),108);
  assert.equal(R.reward(0,10,'navigator'),0);

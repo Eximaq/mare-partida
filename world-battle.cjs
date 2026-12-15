@@ -257,7 +257,7 @@ function upgradeBalance(b){
  if(b?.rulesHash==='65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca'){b.rulesHash=rulesHash;return;}
  if(!b)return;
  // Preserve existing combat and the health deadline when splitting potion timers.
- if(['ba5b8d3085de87f1d7fcb961f583a82cf1a6db9c692e95aae019151a2148eeda','76614b13b89533c06078eaec998d80e92adcdea569a41fd74818e890444025eb'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
+ if(['ff512a202be75ceaed25fa0a2b7c4def20a70b8a4cb3454d91f40341a2eb6d5a','ba5b8d3085de87f1d7fcb961f583a82cf1a6db9c692e95aae019151a2148eeda','76614b13b89533c06078eaec998d80e92adcdea569a41fd74818e890444025eb'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
  if(b.rulesHash==='a1ffc1ca88be037bfd41e039dd1e4536e032afb8149d3548acf2beb509a8de8b'){b.rulesHash=rulesHash;return;}
 
  // Secondary class targeting keeps the verified main's live resources,

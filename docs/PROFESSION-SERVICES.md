@@ -8,7 +8,7 @@ Base de revisão 2d2d7ba, PR #545. A aba Serviços é separada da Tarefa diária
 | Cozinheiro | +10% de Vitalidade | Uma refeição de +3 / 5 / 8% em um dos cinco atributos por uma hora de relógio |
 | Carpinteiro | 25% de desconto em obras | +2 / 4 / 6% da contribuição de ataque da arma. No 10 pode escolher um encaixe temporário em lugar do ataque |
 | Navegador | +25% de Berry de monstros | +5 / 7 / 10% sobre o Berry individual já calculado na caçada em PT |
-| Oficial de Comando | +10% de XP de combate | +5 / 7 / 10% sobre a XP individual da caçada em PT após divisão e modificadores |
+| Oficial de Comando | +10% de XP de combate | +2 / 3 / 5% sobre a XP individual da caçada em PT após divisão e modificadores |
 
 Os melhores profissionais presentes são escolhidos por abate entre os elegíveis, inclusive de outras tripulações. Basta o próprio profissional estar no alcance em uma PT. O indicador no HUD usa a proximidade do jogador, a liquidação usa o monstro. Baús, chefes com recibo próprio, contratos, vendas e transferências ficam fora. A base não tem teto ordinário de Berry por abate. A função compartilhada admite um limite fornecido pelo consumidor e só o Navegador 10 pode ultrapassá-lo. O destino do loot permanece o do #545.
 

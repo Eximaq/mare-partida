@@ -59,6 +59,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     panel.update(structuredClone(fixture));
     document.querySelector('#dialogBody').scrollTop=0;
    },{job,name});
+   if(job==='command')assert.equal(await page.locator('.ps-medal strong').textContent(),'+5% XP');
    if(job==='doctor'){
     assert.equal(await page.locator('[data-brew]').count(),4);
     await page.locator('[data-brew="mana:3"]').click();

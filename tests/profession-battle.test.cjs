@@ -29,3 +29,10 @@ test('fully socketed supreme weapon accepts one temporary pearl without modifyin
  assert.equal(adjust({kind:'attack',power:6}).attack,gear.attack+F.itemStats(weapon,defs).attack*.06);
  assert.deepEqual(weapon,before);
 });
+
+test('officer rebalance keeps prior battle progress and potion deadlines intact',()=>{
+ const saved={rulesHash:'ff512a202be75ceaed25fa0a2b7c4def20a70b8a4cb3454d91f40341a2eb6d5a',hp:80,energy:49,potionReadyAt:23456,manaPotionReadyAt:12345,mobs:[]};
+ const battle=structuredClone(saved);
+ E.upgradeBalance(battle);
+ assert.deepEqual(battle,{...saved,rulesHash:E.rulesHash});
+});
