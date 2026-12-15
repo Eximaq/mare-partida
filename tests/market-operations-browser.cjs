@@ -23,7 +23,9 @@ const next=page=>page.locator('[data-market-action="operation-next"],[data-marke
 const prev=page=>page.locator('[data-market-action="operation-prev"],[data-market-action="prev"]');
 const names=page=>page.locator('article .market-item-title:visible').allTextContents();
 const ready=page=>page.waitForFunction(()=>document.querySelector('.market-scroll')?.getAttribute('aria-busy')==='false');
-async function tab(page,view){await action(page,'tab',view).click();await page.locator(`[data-market-view="${view}"]`).waitFor();await ready(page);}
+async function tab(page,view){
+  if(['sales','purchases','offers'].includes(view)&&!await page.locator('.market-deals').count())await action(page,'tab','deals').click();
+  await action(page,'tab',view).click();await page.locator(`[data-market-view="${view}"]`).waitFor();await ready(page);}
 async function confirmed(page){await page.locator('#confirm[open]').waitFor();return page.locator('#confirmBody').innerText();}
 async function accept(page){const count=await page.evaluate(()=>marketFixture.writes.length);await page.locator('#acceptConfirm').click();await page.waitForFunction(n=>marketFixture.writes.length===n+1,count);await ready(page);return page.evaluate(()=>marketFixture.writes.at(-1));}
 async function cancel(page){const before=await page.evaluate(()=>marketFixture.writes.length);await page.locator('#cancelConfirm').click();assert.equal(await page.evaluate(()=>marketFixture.writes.length),before,'Cancel must not dispatch a command');}
@@ -41,6 +43,19 @@ async function reveal(page,detail,legacy){
   else if(legacy)await page.locator(legacy).click();
 }
 const cases=[
+  ['one-deals-tab-keeps-real-views-and-keyboard-focus',async page=>{
+    const main=page.locator('.market-tabs [data-market-action="tab"]');
+    assert.deepEqual(await main.allTextContents(),['Mercado','Anunciar','Negociações','Câmbio','Poupança']);
+    await action(page,'tab','deals').click();await ready(page);
+    assert.deepEqual(await page.locator('.market-deals button').allTextContents(),['Vendas','Compras','Propostas']);
+    for(const id of ['sales','purchases','offers']){
+      await tab(page,id);
+      assert.equal(await page.locator('.market-tabs [aria-pressed=true]').textContent(),'Negociações');
+      assert.equal(await page.locator('.market-deals [aria-pressed=true]:focus').getAttribute('data-market-id'),id);
+    }
+    assert(!await page.evaluate(()=>marketFixture.reads.some(x=>x.view==='deals')||marketFixture.writes.length));
+    await tab(page,'market');assert.equal(await page.locator('.market-deals').count(),0);
+  }],
   ['approved-market-and-announce-commands',async page=>{
     await action(page,'select','direct').click();
     assert.deepEqual(await page.evaluate(()=>marketFixture.writes),[],'Selecting an item must not buy it');
