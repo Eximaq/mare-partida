@@ -116,9 +116,10 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
   await page.screenshot({path:path.join(out,'jornal-menu-1366.png')});
   await page.locator('#closePanel').click();
   await page.locator('.location-heading[data-panel=map]').click();
-  for(const [width,height] of [[320,740],[1366,768]]){
+  for(const [width,height] of [[320,740],[390,844],[768,1024],[1366,768]]){
    await page.setViewportSize({width,height});
    await page.locator('#voyageRegionTabs').waitFor();
+   await require('./helpers/voyage-header.cjs').checkVoyageHeader(page);
    const help=await page.locator('#panelOverlay .kaizoku-context-help').boundingBox();
    const close=await page.locator('#closePanel').boundingBox(),tabs=await page.locator('#voyageRegionTabs').boundingBox();
    assert(help.y+help.height<=tabs.y+1&&help.x+help.width<=close.x+1,'Map help stays above regions, beside close at '+width);

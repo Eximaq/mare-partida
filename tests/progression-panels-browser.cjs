@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const path=require('node:path');
 const {preparePostOnboarding}=require('./helpers/post-onboarding-browser.cjs');
+const {checkVoyageHeader}=require('./helpers/voyage-header.cjs');
 
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
@@ -64,11 +65,13 @@ const {preparePostOnboarding}=require('./helpers/post-onboarding-browser.cjs');
    });
    await page.locator('.prison-window').waitFor();
    await capture('prisao-'+width);
-   const aligned=await page.locator('.voyage-hd-mode .dialog-header').evaluate(el=>{
-    const center=q=>{const r=el.querySelector(q).getBoundingClientRect();return r.top+r.height/2};
-    return Math.abs(center('.kaizoku-context-help')-center('#closePanel'))<=4;
-   });
-   if(!aligned)failures.push({width,missing:'help in header'});
+   await checkVoyageHeader(page);
+   if(width===390){
+    await page.setViewportSize({width:320,height:740});
+    await checkVoyageHeader(page);
+    await capture('prisao-320');
+    await page.setViewportSize({width,height});
+   }
    const selected=await page.locator('[data-prison-floor][aria-pressed=true]').getAttribute('data-prison-floor');
    const mark=page.locator('[data-prison-milestone="'+selected+'"]');
    if(await mark.getAttribute('aria-current')!=='true')failures.push({width,missing:'selected reward'});
