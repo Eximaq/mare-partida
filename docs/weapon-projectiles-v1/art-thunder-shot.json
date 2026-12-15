@@ -1,0 +1,617 @@
+{
+  "style": "thunder-shot",
+  "weaponId": 122,
+  "weaponName": "Orbe do Trov\u00e3o de Skypiea",
+  "mode": "projectile",
+  "generator": "image_gen.imagegen built-in",
+  "generationSource": "/workspace/scratch/c11e9c06eaa9/generated_images/exec-b8c300a8-2ab0-43ce-a5b7-cc81e1c738df.png",
+  "source": "docs/weapon-projectiles-v1/art-sources/thunder-shot.png",
+  "sourceSha256": "3795d30f6973535917146ffd28a8a773ba9de92f21e47c7836fb81d076438963",
+  "sourceBytes": 1616240,
+  "runtime": "assets/effects/weapon-projectiles-v1/thunder-shot.webp",
+  "runtimeSha256": "24613e9ce47080819599abea0570ee25717b0445a3058a73d38fea605d798206",
+  "runtimeBytes": 1243664,
+  "sheet": [
+    1774,
+    887
+  ],
+  "canvas": [
+    222,
+    222
+  ],
+  "anchor": [
+    166,
+    111.0
+  ],
+  "frameCount": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "rgbaIdentical": true,
+  "edgeAlphaMax": 13,
+  "minimumVisiblePadding": 0,
+  "visiblePaddingThreshold": 5,
+  "cellCrop": null,
+  "checks": [
+    {
+      "frame": 0,
+      "bboxAlphaAbove5": [
+        30,
+        55,
+        219,
+        183
+      ],
+      "paddingAlphaAbove5": [
+        30,
+        55,
+        3,
+        39
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13424
+    },
+    {
+      "frame": 1,
+      "bboxAlphaAbove5": [
+        30,
+        57,
+        216,
+        183
+      ],
+      "paddingAlphaAbove5": [
+        30,
+        57,
+        6,
+        39
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13478
+    },
+    {
+      "frame": 2,
+      "bboxAlphaAbove5": [
+        30,
+        54,
+        215,
+        179
+      ],
+      "paddingAlphaAbove5": [
+        30,
+        54,
+        6,
+        43
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13377
+    },
+    {
+      "frame": 3,
+      "bboxAlphaAbove5": [
+        32,
+        57,
+        218,
+        178
+      ],
+      "paddingAlphaAbove5": [
+        32,
+        57,
+        4,
+        44
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 13252
+    },
+    {
+      "frame": 4,
+      "bboxAlphaAbove5": [
+        31,
+        53,
+        217,
+        179
+      ],
+      "paddingAlphaAbove5": [
+        31,
+        53,
+        5,
+        43
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 13536
+    },
+    {
+      "frame": 5,
+      "bboxAlphaAbove5": [
+        34,
+        54,
+        215,
+        183
+      ],
+      "paddingAlphaAbove5": [
+        34,
+        54,
+        6,
+        39
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 13453
+    },
+    {
+      "frame": 6,
+      "bboxAlphaAbove5": [
+        34,
+        56,
+        216,
+        181
+      ],
+      "paddingAlphaAbove5": [
+        34,
+        56,
+        6,
+        41
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 13275
+    },
+    {
+      "frame": 7,
+      "bboxAlphaAbove5": [
+        33,
+        53,
+        222,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        33,
+        53,
+        0,
+        40
+      ],
+      "edgeAlphaMax": 8,
+      "visiblePixels": 13300
+    },
+    {
+      "frame": 8,
+      "bboxAlphaAbove5": [
+        37,
+        54,
+        220,
+        180
+      ],
+      "paddingAlphaAbove5": [
+        37,
+        54,
+        2,
+        42
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13379
+    },
+    {
+      "frame": 9,
+      "bboxAlphaAbove5": [
+        38,
+        54,
+        218,
+        181
+      ],
+      "paddingAlphaAbove5": [
+        38,
+        54,
+        4,
+        41
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13293
+    },
+    {
+      "frame": 10,
+      "bboxAlphaAbove5": [
+        33,
+        55,
+        217,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        33,
+        55,
+        4,
+        40
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13709
+    },
+    {
+      "frame": 11,
+      "bboxAlphaAbove5": [
+        31,
+        54,
+        220,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        31,
+        54,
+        2,
+        40
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13573
+    },
+    {
+      "frame": 12,
+      "bboxAlphaAbove5": [
+        31,
+        54,
+        218,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        31,
+        54,
+        4,
+        40
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13694
+    },
+    {
+      "frame": 13,
+      "bboxAlphaAbove5": [
+        28,
+        53,
+        219,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        28,
+        53,
+        2,
+        40
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13891
+    },
+    {
+      "frame": 14,
+      "bboxAlphaAbove5": [
+        28,
+        54,
+        217,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        28,
+        54,
+        5,
+        40
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13899
+    },
+    {
+      "frame": 15,
+      "bboxAlphaAbove5": [
+        28,
+        55,
+        222,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        28,
+        55,
+        0,
+        40
+      ],
+      "edgeAlphaMax": 11,
+      "visiblePixels": 14071
+    },
+    {
+      "frame": 16,
+      "bboxAlphaAbove5": [
+        30,
+        57,
+        222,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        30,
+        57,
+        0,
+        39
+      ],
+      "edgeAlphaMax": 12,
+      "visiblePixels": 13730
+    },
+    {
+      "frame": 17,
+      "bboxAlphaAbove5": [
+        28,
+        56,
+        220,
+        181
+      ],
+      "paddingAlphaAbove5": [
+        28,
+        56,
+        2,
+        40
+      ],
+      "edgeAlphaMax": 4,
+      "visiblePixels": 13820
+    },
+    {
+      "frame": 18,
+      "bboxAlphaAbove5": [
+        29,
+        56,
+        220,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        29,
+        56,
+        1,
+        39
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 14005
+    },
+    {
+      "frame": 19,
+      "bboxAlphaAbove5": [
+        29,
+        54,
+        220,
+        179
+      ],
+      "paddingAlphaAbove5": [
+        29,
+        54,
+        2,
+        42
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 14061
+    },
+    {
+      "frame": 20,
+      "bboxAlphaAbove5": [
+        29,
+        53,
+        222,
+        181
+      ],
+      "paddingAlphaAbove5": [
+        29,
+        53,
+        0,
+        40
+      ],
+      "edgeAlphaMax": 7,
+      "visiblePixels": 14055
+    },
+    {
+      "frame": 21,
+      "bboxAlphaAbove5": [
+        28,
+        55,
+        218,
+        181
+      ],
+      "paddingAlphaAbove5": [
+        28,
+        55,
+        3,
+        40
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13901
+    },
+    {
+      "frame": 22,
+      "bboxAlphaAbove5": [
+        28,
+        56,
+        218,
+        181
+      ],
+      "paddingAlphaAbove5": [
+        28,
+        56,
+        4,
+        40
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 13688
+    },
+    {
+      "frame": 23,
+      "bboxAlphaAbove5": [
+        28,
+        56,
+        222,
+        181
+      ],
+      "paddingAlphaAbove5": [
+        28,
+        56,
+        0,
+        40
+      ],
+      "edgeAlphaMax": 7,
+      "visiblePixels": 13490
+    },
+    {
+      "frame": 24,
+      "bboxAlphaAbove5": [
+        28,
+        56,
+        222,
+        183
+      ],
+      "paddingAlphaAbove5": [
+        28,
+        56,
+        0,
+        39
+      ],
+      "edgeAlphaMax": 6,
+      "visiblePixels": 13412
+    },
+    {
+      "frame": 25,
+      "bboxAlphaAbove5": [
+        30,
+        55,
+        217,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        30,
+        55,
+        5,
+        40
+      ],
+      "edgeAlphaMax": 5,
+      "visiblePixels": 13637
+    },
+    {
+      "frame": 26,
+      "bboxAlphaAbove5": [
+        31,
+        55,
+        217,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        31,
+        55,
+        4,
+        40
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 13626
+    },
+    {
+      "frame": 27,
+      "bboxAlphaAbove5": [
+        30,
+        57,
+        219,
+        181
+      ],
+      "paddingAlphaAbove5": [
+        30,
+        57,
+        3,
+        41
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 13506
+    },
+    {
+      "frame": 28,
+      "bboxAlphaAbove5": [
+        29,
+        57,
+        219,
+        182
+      ],
+      "paddingAlphaAbove5": [
+        29,
+        57,
+        3,
+        40
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13630
+    },
+    {
+      "frame": 29,
+      "bboxAlphaAbove5": [
+        30,
+        57,
+        217,
+        184
+      ],
+      "paddingAlphaAbove5": [
+        30,
+        57,
+        4,
+        38
+      ],
+      "edgeAlphaMax": 3,
+      "visiblePixels": 13483
+    },
+    {
+      "frame": 30,
+      "bboxAlphaAbove5": [
+        29,
+        57,
+        218,
+        184
+      ],
+      "paddingAlphaAbove5": [
+        29,
+        57,
+        4,
+        38
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 13500
+    },
+    {
+      "frame": 31,
+      "bboxAlphaAbove5": [
+        30,
+        58,
+        222,
+        184
+      ],
+      "paddingAlphaAbove5": [
+        30,
+        58,
+        0,
+        38
+      ],
+      "edgeAlphaMax": 13,
+      "visiblePixels": 13723
+    }
+  ],
+  "frameHashes": [
+    "0d21a4d2206e594bc41e0dfef62ed19529a4e83d4324e25cf758f62eb2f23b30",
+    "bd875550082af2c81bfb72b552067d692f4c0ed8bc64cae70214eb2baca2db42",
+    "76fd3a5b6317877a8884108c2fc6902afac6ef70411e41a185419b633e12512a",
+    "e5c3a200a66bd41bfaf9bf957ede6704268295f128e2fc174a1dd23c4086cf0a",
+    "308aa07e660c16552635827311fbab5233b7b7a602c98f9cd6cb41a2bf5f26eb",
+    "b5250eecad9311ca29cfe5bd2402af753274effb5fa2d44df2c6d5cb6d88ad1a",
+    "17169f406be19847d645be19257d78aea00403a091c1ff388faa531fc00c2c23",
+    "d870e9c27655059af56dca059fdee5095538aa412c108d93ce008de71aac68e8",
+    "0c58ced7e1f4bb3c6eb53da0653a34931b9e8f4e23cab439ad1259ff67308e2e",
+    "06146aae5db401f5d1213ab008fe1ab8e005797e0c6e659f211ff2861c811b4f",
+    "bfc845e83a6e09681b89e2d901e27bc615edb39770f33baa207953ef1f1cc4f6",
+    "2bca821b1e93e90367ac9dc948d6a9df443f3185982fdc16e497d66f4a3c1c8e",
+    "9efd89d72d1074b4d63656a37b10ca7afee325794fd04c86dae55480fdd73f2f",
+    "44b9b8daaf37d14073ab5e2d1ea54afef39006b67fcb4b4dc0dc7365f499da21",
+    "e614d110f3711d51ce0c6700b24bc27e92c92feca4f56db85984b74dfc6cb298",
+    "4f08fdcbe2a4f318158d002026bae93974c77b7f34ca7d14926cfc77ac28f822",
+    "7e6fef8072875e187ead766081953428eb316d1b7cd5c36b221752d727f813d5",
+    "6bbd22edfcb984dcdec23d3e132412b1b4a2b44d6093ab877afb041eef2eef94",
+    "db0e0048391a39645f854e448448662540f2398460be67bc65a200033d52cece",
+    "ac8d384538148d8d14728b7de5f0dc333e5232b3bc8c3f7d3494f5f5e17c7477",
+    "957e0f3d0e228dd560b0d8eeb76ed604ea2ae4386bffe28857dd7d8ae75d3c1f",
+    "1d6df8a787ece52e150129a77d541c739d3b255a1ee8f4ae7ba8a7dec74b55b0",
+    "f1fae14196f0dec25425de5f50502ffe166a94097cbe70060ca7228776ed7dc6",
+    "c5a0b7d754450d565ce1b7fb2a5867e41b00aaf36673c0806bdaa50a6993182d",
+    "7478da3d8becd2eb5256e298bf8f5a9b915409db4d61997a766b33d2e93ec560",
+    "494f279297c178446eaa2095696ea230f4350681972218e82f44f19d5e1935d6",
+    "a8941d081f05c8326ce3be0e9ee1e5ebe4f7b37896dbb463d9d480eaf855f736",
+    "9a7c139648b3562a1010d17c90673746af695c484b8388a787b0fa50dc5732db",
+    "c9b4503ac83c905f6fab782619724ba145912ec42b8540739c9ad81d2bc239fe",
+    "2d0c9404b0c7bda96ac4c3faf79b663079f225c3be650829c58b758bfca14bbb",
+    "a6ac65a0c587f3d55e09786f5ecd0d2c6ebef357c3c3ed9707b77f834babe003",
+    "282f01b14f3bb606f653ddc42fa681e915c75d63e57403c0646f9b017aa00887"
+  ],
+  "status": "generated-packaged",
+  "reference": "assets/effects/class-weapons/projectile-122.png",
+  "prompt": "Use case: stylized-concept with visual identity reference. The attached image is the existing in-flight Orbe do Trov\u00e3o de Skypiea projectile from Kaizoku Idle. Preserve its specific visual identity and palette while creating a NEW complete HD pixel-art animation sheet. Exactly32 distinct consecutive animation drawings, exactly8 equal columns by4 equal rows, read left-to-right then top-to-bottom. Sheet aspect ratio2:1, ideally1536x768, equal square cells. In every cell draw a compact deep electric-blue orb outlined by a brilliant cyan-blue circular electrical ring, white-blue lightning branches crackling around the circumference and inside the dark blue core, with a short thin jagged electric trail extending LEFT. Preserve the original round storm orb and angular lightning, palette #80bcff plus vivid electric blue, cyan and white. Animate fine lightning forks travel and reconnect along the circular blue ring, electric filaments change organically inside the dark blue center and flow backward along the short trail over32 distinct phases. Body center, scale, outer silhouette and horizontal rightward direction stay stable; motion is internal, not duplicated frames or whole-sprite rotation/zoom. Loop fluidly through all32 in-flight phases. IMPORTANT SPACING: each entire projectile occupies ONLY the central75 percent of its cell width and at most65 percent of cell height. Keep a generous transparent border on all sides of every cell. The front body center is near65 percent cell width and50 percent cell height; tail points LEFT and ends well before the left cell edge. Crisp controlled pixel clusters, clean material highlights, rich but restrained glow. Readable around40px game scale. Fully transparent RGBA background, alpha=0 throughout every empty area. No added entities, scenery, character, weapon, ground, shadow, text, labels, numbering, frame borders or grid. No impact, explosion or disappearance; all32 frames show sustained travel.",
+  "processing": "Source PNG byte-for-byte copied. Whole source RGBA serialized as exact lossless WebP. No alpha cleanup, resizing, or redrawing. Grid frame rectangles and optional shared integer beam crop are metadata only."
+}

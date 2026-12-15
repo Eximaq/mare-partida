@@ -1,0 +1,617 @@
+{
+  "style": "horizon-shot",
+  "weaponId": 115,
+  "weaponName": "Rifle do Horizonte da Grand Line",
+  "mode": "projectile",
+  "generator": "image_gen.imagegen built-in",
+  "generationSource": "/workspace/scratch/c11e9c06eaa9/generated_images/exec-392b8bc5-9e34-4c48-9645-b57dcfffc41e.png",
+  "source": "docs/weapon-projectiles-v1/art-sources/horizon-shot.png",
+  "sourceSha256": "b3ce1cd8117875b800bef9fc8eabd11ef08cb69ac3fc6457d24068857189a81b",
+  "sourceBytes": 727188,
+  "runtime": "assets/effects/weapon-projectiles-v1/horizon-shot.webp",
+  "runtimeSha256": "660a02d50dc76459107abf1f7598b557f257844dfd297a18a718feecf2aa487b",
+  "runtimeBytes": 440022,
+  "sheet": [
+    1774,
+    887
+  ],
+  "canvas": [
+    222,
+    222
+  ],
+  "anchor": [
+    166,
+    111.0
+  ],
+  "frameCount": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "rgbaIdentical": true,
+  "edgeAlphaMax": 2,
+  "minimumVisiblePadding": 14,
+  "visiblePaddingThreshold": 5,
+  "cellCrop": null,
+  "checks": [
+    {
+      "frame": 0,
+      "bboxAlphaAbove5": [
+        17,
+        100,
+        189,
+        125
+      ],
+      "paddingAlphaAbove5": [
+        17,
+        100,
+        33,
+        97
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2476
+    },
+    {
+      "frame": 1,
+      "bboxAlphaAbove5": [
+        16,
+        100,
+        189,
+        125
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        100,
+        33,
+        97
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2572
+    },
+    {
+      "frame": 2,
+      "bboxAlphaAbove5": [
+        15,
+        100,
+        188,
+        125
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        100,
+        33,
+        97
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2633
+    },
+    {
+      "frame": 3,
+      "bboxAlphaAbove5": [
+        16,
+        99,
+        189,
+        125
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        99,
+        33,
+        97
+      ],
+      "edgeAlphaMax": 2,
+      "visiblePixels": 2925
+    },
+    {
+      "frame": 4,
+      "bboxAlphaAbove5": [
+        16,
+        99,
+        191,
+        125
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        99,
+        31,
+        97
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2992
+    },
+    {
+      "frame": 5,
+      "bboxAlphaAbove5": [
+        15,
+        99,
+        189,
+        126
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        99,
+        32,
+        96
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2942
+    },
+    {
+      "frame": 6,
+      "bboxAlphaAbove5": [
+        16,
+        98,
+        190,
+        126
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        98,
+        32,
+        96
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2943
+    },
+    {
+      "frame": 7,
+      "bboxAlphaAbove5": [
+        17,
+        98,
+        189,
+        128
+      ],
+      "paddingAlphaAbove5": [
+        17,
+        98,
+        33,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3079
+    },
+    {
+      "frame": 8,
+      "bboxAlphaAbove5": [
+        17,
+        93,
+        189,
+        129
+      ],
+      "paddingAlphaAbove5": [
+        17,
+        93,
+        33,
+        93
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3009
+    },
+    {
+      "frame": 9,
+      "bboxAlphaAbove5": [
+        15,
+        93,
+        189,
+        128
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        93,
+        33,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3112
+    },
+    {
+      "frame": 10,
+      "bboxAlphaAbove5": [
+        15,
+        93,
+        188,
+        128
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        93,
+        33,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3002
+    },
+    {
+      "frame": 11,
+      "bboxAlphaAbove5": [
+        14,
+        92,
+        189,
+        130
+      ],
+      "paddingAlphaAbove5": [
+        14,
+        92,
+        33,
+        92
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3082
+    },
+    {
+      "frame": 12,
+      "bboxAlphaAbove5": [
+        16,
+        92,
+        189,
+        128
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        92,
+        33,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3040
+    },
+    {
+      "frame": 13,
+      "bboxAlphaAbove5": [
+        15,
+        92,
+        189,
+        128
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        92,
+        32,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2951
+    },
+    {
+      "frame": 14,
+      "bboxAlphaAbove5": [
+        16,
+        92,
+        190,
+        129
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        92,
+        32,
+        93
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2891
+    },
+    {
+      "frame": 15,
+      "bboxAlphaAbove5": [
+        17,
+        92,
+        190,
+        128
+      ],
+      "paddingAlphaAbove5": [
+        17,
+        92,
+        32,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2973
+    },
+    {
+      "frame": 16,
+      "bboxAlphaAbove5": [
+        17,
+        90,
+        191,
+        125
+      ],
+      "paddingAlphaAbove5": [
+        17,
+        90,
+        31,
+        96
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3059
+    },
+    {
+      "frame": 17,
+      "bboxAlphaAbove5": [
+        15,
+        89,
+        189,
+        127
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        89,
+        33,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2963
+    },
+    {
+      "frame": 18,
+      "bboxAlphaAbove5": [
+        15,
+        88,
+        188,
+        127
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        88,
+        33,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2999
+    },
+    {
+      "frame": 19,
+      "bboxAlphaAbove5": [
+        16,
+        88,
+        189,
+        127
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        88,
+        33,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3092
+    },
+    {
+      "frame": 20,
+      "bboxAlphaAbove5": [
+        16,
+        88,
+        191,
+        127
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        88,
+        31,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3122
+    },
+    {
+      "frame": 21,
+      "bboxAlphaAbove5": [
+        15,
+        88,
+        189,
+        127
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        88,
+        32,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3050
+    },
+    {
+      "frame": 22,
+      "bboxAlphaAbove5": [
+        16,
+        88,
+        190,
+        127
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        88,
+        32,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2993
+    },
+    {
+      "frame": 23,
+      "bboxAlphaAbove5": [
+        15,
+        88,
+        189,
+        127
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        88,
+        33,
+        94
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3096
+    },
+    {
+      "frame": 24,
+      "bboxAlphaAbove5": [
+        17,
+        93,
+        189,
+        125
+      ],
+      "paddingAlphaAbove5": [
+        17,
+        93,
+        33,
+        97
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3272
+    },
+    {
+      "frame": 25,
+      "bboxAlphaAbove5": [
+        15,
+        94,
+        189,
+        124
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        94,
+        33,
+        98
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3271
+    },
+    {
+      "frame": 26,
+      "bboxAlphaAbove5": [
+        15,
+        96,
+        188,
+        124
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        96,
+        33,
+        98
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 3035
+    },
+    {
+      "frame": 27,
+      "bboxAlphaAbove5": [
+        16,
+        96,
+        189,
+        123
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        96,
+        33,
+        99
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2737
+    },
+    {
+      "frame": 28,
+      "bboxAlphaAbove5": [
+        16,
+        96,
+        189,
+        123
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        96,
+        33,
+        99
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2644
+    },
+    {
+      "frame": 29,
+      "bboxAlphaAbove5": [
+        15,
+        98,
+        189,
+        122
+      ],
+      "paddingAlphaAbove5": [
+        15,
+        98,
+        32,
+        100
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2710
+    },
+    {
+      "frame": 30,
+      "bboxAlphaAbove5": [
+        16,
+        98,
+        190,
+        123
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        98,
+        32,
+        99
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2746
+    },
+    {
+      "frame": 31,
+      "bboxAlphaAbove5": [
+        16,
+        96,
+        190,
+        122
+      ],
+      "paddingAlphaAbove5": [
+        16,
+        96,
+        32,
+        100
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 2606
+    }
+  ],
+  "frameHashes": [
+    "56ea6289e42f00d8f1a973009cce862a82e28c5fb9d14a2d19a3741e70bf9849",
+    "c98020e820693acb8b857353eb2aea600832a8fd4b7b8b53a3656d4c83100399",
+    "1629a7026f524051acf066c7a5f459e927bc3edd91db32a9181fa372254ea9b5",
+    "f1407b0d968d788df1bc92d3092f1cf11551349b7e32186ac3c3850fcc43cf7f",
+    "dde1d3384c9d9c0d20279b4aea18b0ab5b41885b7d186a217ce0a8b35550deab",
+    "1e981cde225390b377063bc7ee1b0373689f38f481558406d4cc7e4198dbf29e",
+    "fe21622f41cf0e60c70682b14e9bf0c249d229ee13b455eda7b84aa1508c6e57",
+    "e0eb7983721b9cb53c5e421d9d1d02f8c407b4a70f3ed5228f82403d6682a954",
+    "119b2a15a744f11e324d27da76c3081425a61f46074b88c8c1c10d2c9d35bd59",
+    "ef63a112c1286f1dd764d933efafe1a7825b0df021998ded4e1df3cc300e1262",
+    "f20d8a186e08c1590672726d22428a41a5aab9760b4668d5511c589a236a8296",
+    "6f17b6ce1c82031eff578a8808b78f33b19cec3c0c457c203d43c10249a2193a",
+    "559a214243766e2c22bc9a08b99486f4436354b9f9c7b8cc7c892fee50cceded",
+    "082480d8293318516805500ae5fd9802f2d1b308d43ce57afeb3cc2de236d0f1",
+    "05977e9c6c280895ec2f6fb471033da3706ce14dc00d3b75fc58999284e1f02b",
+    "2954a30c00719afa5bc769b21fd61a198a6f4028e194a1f2959a90ccedc4169b",
+    "32dfc95455745d8bd93a8db396f9fed2d4debadc4f05743ae88dca7fc2181684",
+    "07a73e4e7ef2aba9670b2119daa156bbbd5297c074dad9792a38d3cc50c5e722",
+    "6d4a98bc609819a21a0930d8382363f851c94df2976f859286af310ccfd999c5",
+    "49462c943b61cf3d768fad82b36e9563607c9ee8cb589f53f30501109edba729",
+    "a08c9c28a40de77fd76ad5ffd7e2f8a7d2ab670c70ece0f24ba5867cf493b743",
+    "a088b8f07097f24c4673c2ffceaed13271005f07fff237eaaffb3ee970a108bc",
+    "6de4a45644d0bd9a060cce99a0d1278ae0a98f8dc55dff2decf002a45d8ae934",
+    "763613e718e104fd3bcc6645c229dce982f3f91c9876a7f9c08f9f7be4d368ca",
+    "8f106e702fde92e9627cc38be2dc5e24071e361745cbf9e09568ae12f78a5462",
+    "328f039393125011f0f9456deaea21a5ac29821f025c336f44b5b2295b52ce1d",
+    "ee474343aaaa0dd7b26d881742768409d105b4182c7e727e31aa545747ecb483",
+    "05df67bbc3f06f202b01d8faeb1406807bdfd4ff896b57bfedd947ce4faf70a2",
+    "0ad0fa3c6ab7f0bdb2d1812c13ea4aff95886dd628ebf72f3f230c59e95d18de",
+    "50aed8e52c0cd9e45e0673717c690d034fe98f37365bf5adcc63e153f1083f78",
+    "3e984be56ae09e7094a573e2ea58e51298a88233a24d4596f8854af1675a1b30",
+    "64b24762eb823ae275c366b2e4f232dd94b5ea0450c4e31d1c521b4df82fc533"
+  ],
+  "status": "generated-packaged",
+  "reference": null,
+  "prompt": "Use case: stylized-concept. Production asset for a 2D HD pixel-art RPG, Kaizoku Idle. Create ONE complete transparent sprite animation sheet for the in-flight Rifle do Horizonte da Grand Line projectile (horizon-shot). Exactly 32 distinct consecutive hand-drawn animation frames, arranged in exactly 8 equal columns and 4 equal rows, read left to right then top to bottom. Entire sheet aspect ratio 2:1, ideally 1536 by 768; all cells equal square size. Every cell contains a small long narrow icy blue rifle tracer, palette #95d8ff, white icy center, restrained deep blue edge pixels. A precise needle-like bright bullet head pointing right with two to three razor-thin pale blue linear wake strands trailing left, a little refractive cold shimmer. No chunky ice shard, no snowflake, no orb, no flames. HD pixel art with crisp pixel clusters, sophisticated luminous material, clean silhouette, designed to read at about 40 pixels wide. Animate cold blue tracer ribbons ripple backward in 32 subtle evolving phases, tiny internal highlights move along the long fine wake while the bullet stays fixed throughout a seamless looping flight. 32 genuinely different incremental drawings, not repeated cells, not rotation or scale copies. Stable position, stable scale and horizontal orientation in every frame; bullet head fixed around 70 percent of cell width and 50 percent of cell height, tail confined inside left margin. Keep at least 16 pixels transparent padding inside EVERY cell on EVERY side including faint glows. Absolutely no element crosses its cell. The bullet remains in flight in all 32 frames: no impact, explosion or disappearance. Transparent RGBA background; no checkerboard, labels, text, numbers, grid lines, borders, shadow, ground, character, gun or UI.",
+  "processing": "Source PNG byte-for-byte copied. Whole source RGBA serialized as exact lossless WebP. No alpha cleanup, resizing, or redrawing. Grid frame rectangles and optional shared integer beam crop are metadata only."
+}

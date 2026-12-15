@@ -26,6 +26,7 @@ import {creditCrewActivities,crewHuntEvents} from './crew-activity.js';
 import {crewCombatXp,crewMonsterBerry} from './crew-config.js';
 import {creditProfessionKills} from './crew-professions.js';
 const require=createRequire(import.meta.url),engine=require('../../../../world-battle.cjs'),talentRuntime=require('../../../../talent-runtime.cjs'),maps=require('../../../../world-catalog.cjs').load,prison=require('../../../../prison-system.js');
+const talentVisuals=require('../../../../talent-visuals.cjs');
 const rng=()=>randomInt(0,0x100000000)/0x100000000;
 export const isBattleAction=(action:string)=>(battleActions as readonly string[]).includes(action);
 export function isArchipelagoHunt(b:any){
@@ -78,6 +79,7 @@ export async function storeBattle(client:PoolClient,id:string,b:any,canonical=tr
 function resetTransientTalents(b:any){
  // Reconnecting cancels temporary effects, but it is not a new enemy life.
  // The runtime serializer retains first-hit memory only for live encounter IDs.
+ talentVisuals.clear(b);
  const seen=b.talents?.seen;b.talents=null;
  if(seen?.length){const runtime=talentRuntime.TC.create();runtime.seen=new Set(seen);talentRuntime.save(b,runtime);}
 }

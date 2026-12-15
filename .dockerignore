@@ -138,6 +138,7 @@
 !contract-system.js
 
 !talent-runtime.cjs
+!talent-visuals.cjs
 !talent-system.js
 !talent-combat.js
 !ultimate-system.js
