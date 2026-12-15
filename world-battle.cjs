@@ -240,7 +240,7 @@ function applyCurrentEncounterBalance(b){
   if(prisonSpec&&m.source==='impel-down'){
    if(m.maxHP!==prisonSpec.hp)m.hp=m.alive?Math.min(prisonSpec.hp,Math.ceil(prisonSpec.hp*m.hp/Math.max(1,m.maxHP))):0;
    const {hp,atk,def,magicDefense,speed,accuracy,attributePoints,impelCurveRevision}=prisonSpec;
-   Object.assign(m,{maxHP:hp,atk,attack:atk,defense:def,magicDefense,speed,accuracy,attributePoints,impelCurveRevision});
+   Object.assign(m,{name:prisonSpec.name,maxHP:hp,atk,attack:atk,defense:def,magicDefense,speed,accuracy,attributePoints,impelCurveRevision});
   }
   const area=m.area??b.area;
   if(m.source==='world'&&area==='beach'&&['cesar','boss'].includes(m.type)){
@@ -259,6 +259,7 @@ function upgradeBalance(b){
  if(b.rulesHash===rulesHash&&b.prison)applyCurrentEncounterBalance(b);
 }
 function upgradeBattleRules(b){
+ if(b.rulesHash==='9c69921b566875e77be8084ec1da082452611f3dd817fa2e2cb717ed81191426'){b.rulesHash=rulesHash;return;}
  if(b.rulesHash==='2cae09c95bd36a4779214a7cf05b5ac7c62cd67342d5655f3b198f4b245c63a7'){b.rulesHash=rulesHash;return;}
  // Secondary class targeting keeps the verified main's live resources,
  // pending actions, encounter identities and reward receipts intact.
@@ -490,7 +491,7 @@ function retainBasicCadence(b,c,stats,now){
   c.manualPath?.length||c.hero.talentControl?.remaining>0||b.weeklyFrozenUntil>now||!m||m.id!==phase.targetId||
   f?.id!==phase.fruitId||!!f?.transformed!==phase.transformed||distance(c.hero,m)>stats.range||!c.nav.projectileClear(c.hero,m))resetBasicCadence(b);
 }
-function cancel(b){resetBasicCadence(b);b.peerPoseFloor=b.seq;projectileVisuals.clear(b);b.actionLockUntil=0;fruits.reset(b);b.auto=false;b.targetId=null;b.unreachableUntil={};b.autoRoute=null;b.pending=null;b.skillJob=null;b.projectiles=[];}
+function cancel(b){delete b.prisonStunUntil;resetBasicCadence(b);b.peerPoseFloor=b.seq;projectileVisuals.clear(b);b.actionLockUntil=0;fruits.reset(b);b.auto=false;b.targetId=null;b.unreachableUntil={};b.autoRoute=null;b.pending=null;b.skillJob=null;b.projectiles=[];}
 function changeArea(b,area,now,rng){cancel(b);resetHaki(b);delete b.prison;delete b.dungeon;b.talents=null;b.area=area;b.mobs=[];populate(b,now,rng);}
 function enterPrison(b,spec,stats,hero,{id=randomUUID(),stolen=0,missionRunId=b.prison?.missionRunId}={}){
  if(!prison.validFloor(spec.floor)||!Number.isFinite(spec.hp)||spec.hp<=0)throw Error('Invalid prison enemy');
@@ -770,7 +771,7 @@ function step(b,c){
   else if(b.hp<=0){b.respawn=Math.max(0,b.respawn-dt);if(b.respawn<=1e-8){b.respawn=0;b.hp=stats.maxHP;b.energy=stats.maxEnergy;if(c.shared){Object.assign(hero,nav.map.spawn);}else if(b.prison){const m=b.mobs[0],auto=b.auto;enterPrison(b,b.prison.spec,stats,hero,{id:m.id,stolen:m.talentStolen||0});b.auto=auto;rt=talents.load(b);}else if(b.dungeon){const m=b.mobs[0],auto=b.auto;enterDungeon(b,b.dungeon.id,b.dungeon.record,stats,hero,{stolen:m?.talentStolen||0});b.auto=auto;rt=talents.load(b);}else Object.assign(hero,nav.map.spawn);b.targetId=null;event(b,'respawn');}}
   else{const flat=(stats.healthRegen||0)-(stats.vitalityHealthRegen||0)+(b.area?0:1.9)+(b.blessing>0?stats.regenBuff:0);const regeneration=dt*(flat*(1+(stats.healingReceivedPercent||0))+(stats.vitalityHealthRegen||0)),nominalAmount=dt*(flat+(stats.vitalityHealthRegen||0));heal(regeneration,true,'regen',{dt,nominalAmount});b.energy=Math.min(stats.maxEnergy,b.energy+dt*stats.energyRegen);}
   if(!c.shared)populate(b,now,rng,hero);
-  const actionAllowsMovement=freeMovement||!b.pending&&!b.skillJob&&(b.actionLockUntil||0)<=now&&!b.fruit?.job,
+  const actionAllowsMovement=!(b.prisonStunUntil>now)&&(freeMovement||!b.pending&&!b.skillJob&&(b.actionLockUntil||0)<=now&&!b.fruit?.job),
    movementOwned=b.fruit?.effects.genie||b.fruit?.effects.action||b.fruit?.effects.dash||
     freeMovement&&(priorMotion.owned||hero.x!==priorMotion.x||hero.y!==priorMotion.y);
   if(!(b.weeklyFrozenUntil>now)&&actionAllowsMovement&&!movementOwned&&c.manualPath?.length&&b.hp>0&&now>=(c.manualStart||0))nav.follow(hero,c.manualPath,stats.moveSpeed,Math.min(dt,(now-(c.manualStart||0))/1000));
@@ -885,6 +886,19 @@ function step(b,c){
     if(enemy.attackClock<=0&&distance(enemy,focus)<=enemy.reach+10&&clear(enemy,focus)){face(enemy,focus);const clip=dungeonTiming[enemy.type]?.[enemy.emberFacing];if(dungeonCombat.begin(enemy,'hero',clip)){enemy.attackCount++;enemy.attackClock=enemy.attackSec+Math.max(-dt,enemy.attackClock);continue;}}
     if(distance(enemy,focus)>enemy.reach*.75)move(enemy,focus,speed*.65,dt,nav);
     continue;
+   }
+   if(enemy.source==='impel-down'&&!enemy.telegraph){
+    const t=now/1000,d=distance(enemy,focus),allowed=!rooted&&clear(enemy,focus);
+    if(prison.advance(enemy,d,t,allowed)){
+     move(enemy,focus,Math.min(760,Math.max(0,d-enemy.reach*.65)/dt),dt,nav);
+    }
+    const stun=prison.impact(enemy,distance(enemy,focus),t,allowed&&clear(enemy,focus));
+    if(stun&&focus===hero){
+     b.prisonStunUntil=now+stun*1000;
+     b.actionLockUntil=Math.max(b.actionLockUntil||0,b.prisonStunUntil);
+     b.pending=null;b.skillJob=null;b.autoRoute=null;
+    }
+    if(enemy.rushUntil>t)continue;
    }
    if(enemy.telegraph){const result=hunt.stepWarning(enemy,dt,focus,{clear:clear(enemy,focus)});if(result?.hit)damage(enemy,result.multiplier,result.warning);continue;}
    enemy.attackClock-=dt*(enemy.rankSIceHeavyAttackUntil>now/1000?.5:enemy.rankSIceAttackUntil>now/1000?.6:1);

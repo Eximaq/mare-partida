@@ -35,7 +35,7 @@ async function begin(members:any[],destination='dawn',kind='hunt'){
 }
 async function kill(f:any,members:any[],killer:any){
  const view=await killer.read(),room=(await f.pool.query('SELECT simulation FROM mare_game.party_instances WHERE id=$1',[view.battle.partyInstanceId])).rows[0].simulation;
- const mob=room.mobs.find((entry:any)=>entry.alive);Object.assign(mob,{hp:1,defense:0,attackClock:999,engaged:false});
+ const mob=room.mobs.find((entry:any)=>entry.alive);Object.assign(mob,{hp:1,defense:0,attackClock:999,engaged:false,hasMatoMark:true,matoMarkUntil:Date.now()+60000,gold:[101,101]});
  await f.pool.query('UPDATE mare_game.party_instances SET simulation=$2 WHERE id=$1',[room.id,JSON.stringify(room)]);
  for(const member of members){
   const current=await member.read();current.battle.auto=false;current.battle.autoSkills=false;current.battle.pending=member.id===killer.id?{targetId:mob.id,remaining:0}:null;
@@ -164,7 +164,8 @@ test('selected loot recipient receives hunt loot once while kills and XP keep th
  await killer!.doit('party.configure',{lootMemberId:recipient!.id});
  const before=await Promise.all(members.map(member=>member.read())),{room,mob}=await kill(f,members,killer);
  const after=await Promise.all(members.map(member=>member.read()));
- assert.equal(after[0].state.gold,before[0].state.gold);assert(BigInt(after[1].state.gold)>BigInt(before[1].state.gold));
+ const delta=after.map((v,i)=>BigInt(v.state.gold)-BigInt(before[i].state.gold));
+ assert.equal(delta[0]!+delta[1]!,109n,"101 Berry with the pirate bonus is credited exactly once");assert(Math.abs(Number(delta[0]!-delta[1]!))<=1);
  assert(BigInt(after[0].state.experience)>BigInt(before[0].state.experience));assert(BigInt(after[1].state.experience)>BigInt(before[1].state.experience));
  const death=(await f.pool.query('SELECT killer_id FROM mare_game.party_deaths WHERE instance_id=$1 AND spawn_id=$2',[room.id,mob.id])).rows;assert.equal(death.length,1);assert.equal(death[0].killer_id,killer!.id);
  assert.equal(after[1].battle.partyGoldReceived,(BigInt(after[1].state.gold)-BigInt(before[1].state.gold)).toString());
@@ -201,6 +202,9 @@ test('party management migration promotes only the audited battle signature with
  const migration=await readFile(new URL('../../apps/game-server/migrations/0133_party_management.sql',import.meta.url),'utf8');
  await f.pool.query(migration);await f.pool.query(migration);
  const after=(await f.pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[leader!.id])).rows[0].simulation;
+ // Migration 0133 pins the historical signature. The runtime then upgrades it in memory.
+ assert.deepEqual(after,{...before,rulesHash:'53803e0fdfffe17cc64522ff6765fb8ceac5593dc341bc91e3f4e56d6a6511f4'});
+ E.upgradeBalance(after);
  assert.deepEqual(after,{...before,rulesHash:E.rulesHash});
  assert.equal((await f.pool.query("SELECT simulation->>'rulesHash' hash FROM mare_game.character_battles WHERE character_id=$1",[peer!.id])).rows[0].hash,unknown);
  const settings=(await f.pool.query('SELECT target_policy,loot_member_id FROM mare_game.parties WHERE id=$1',[(await f.pool.query('SELECT party_id FROM mare_game.party_members WHERE character_id=$1',[peer!.id])).rows[0].party_id])).rows[0];

@@ -1,6 +1,6 @@
 # Prisioneiros HD · Impel Down e instâncias normais
 
-Pacote de arte **em revisão**, sem integração ao jogo. Todos os arquivos desta proposta ficam em `docs/prisioneiros-hd/`: não são carregados pelo runtime e não alteram encontros, mapa, colisões, atributos, loot ou saves.
+O jogo lê os manifestos e os atlas sob demanda por meio de `prison-art.js`. As bancadas continuam independentes. O lote de instâncias ocupa as posições 1 a 9 de cada bloco de dez andares de Impel Down. A posição 9 alterna entre Veterano e Batedora, começando pelo Veterano. Os chefes principais aparecem nos múltiplos de dez.
 
 | Lote | Conteúdo | Prévia offline |
 | --- | --- | --- |
