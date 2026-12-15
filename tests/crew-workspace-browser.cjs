@@ -352,6 +352,29 @@ async function fresh(page,options){await page.evaluate(options=>mount(options),o
      assert.deepEqual(await page.evaluate(()=>sent),[]);
    }
  });
+ await check('Ship motion carries the flag and deck together, pauses across previews and respects reduced motion',async()=>{
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   try{
+     await fresh(page,{});await navigate(page,'ship');
+     const ship=page.locator('.crew-ship-vessel');
+     const moving=()=>ship.evaluate(el=>el.getAnimations().some(a=>a.playState==='running'));
+     assert(await moving(),'The vessel should rock as a single unit');
+     const flag=await ship.locator('.crew-ship-sail-design').first().getAttribute('src');
+     assert.match(flag,/^data:image\/png/);
+     await page.getByRole('button',{name:'Pausar movimento do navio'}).click();
+     assert.equal(await moving(),false);
+     await page.locator('[data-crew-facility="galley"]').click();
+     await page.locator('[data-crew-action="ship-preview"][data-value="next"]').click();
+     assert.equal(await moving(),false);
+     assert.equal(await ship.locator('[data-vessel-layer=galley]').getAttribute('data-level'),'2');
+     assert.equal(await ship.locator('.crew-ship-sail-design').first().getAttribute('src'),flag);
+     await page.getByRole('button',{name:'Animar navio'}).click();
+     assert(await moving());
+     await page.emulateMedia({reducedMotion:'reduce'});
+     assert.equal(await moving(),false);
+     assert.deepEqual(await page.evaluate(()=>sent),[]);
+   }finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+ });
  await check('Shipyard magnifies the selected installation and its next stage without replacing the ship',async()=>{
    await fresh(page,{});await navigate(page,'ship');
    await page.locator('[data-crew-facility="infirmary"]').click();

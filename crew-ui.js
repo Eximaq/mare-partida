@@ -174,7 +174,7 @@
 
   function vessel(group,art={},options={}){
     const renderer=root.MareCrewVessel||(typeof module==='object'?require('./crew-vessel.js'):null);
-    if(renderer)return '<div class="crew-vessel" data-stage="'+(group.facilities?.hull||1)+'">'+renderer.render(group,{...options,flagUrl:flags?.dataUrl(group.flag)})+'</div>';
+    if(renderer)return '<div class="crew-vessel" data-stage="'+(group.facilities?.hull||1)+'">'+renderer.render(group,{...options,crewTrim:true,flagUrl:flags?.dataUrl(group.flag)})+'</div>';
     const stage=Math.max(1,Math.min(5,Number(group.facilities?.hull)||1)),src=art.hull?.[stage]?.src||'assets/ui/crew/hull-'+stage+'.png';
     return '<figure class="crew-vessel">'+asset(src,'Navio da tripulação · Casco Nv. '+stage)+'</figure>';
   }
@@ -248,9 +248,10 @@
     const installation=activeFacility!=='hull'&&root.MareCrewVessel?.facilities?.[activeFacility];
     const closeup=installation?'<img width="96" height="72" alt="" src="'+installation.src(shownLevel)+'">':'';
     const caption=(preview?'Prévia · ':'')+name+' · Nv. '+number(shownLevel);
-    const stage='<section class="crew-card crew-ship-stage"><header class="crew-ship-toolbar">'+previewButtons+appearances+'</header>'+
+    const motion='<button type="button" class="crew-motion" data-crew-action="ship-motion" aria-label="'+(tools.shipPaused?'Animar navio':'Pausar movimento do navio')+'"></button>';
+    const stage='<section class="crew-card crew-ship-stage" data-paused="'+tools.shipPaused+'"><header class="crew-ship-toolbar">'+previewButtons+appearances+'</header>'+
       vessel(group,art,{activeFacility,preview,appearance})+
-      '<strong class="crew-ship-caption" role="status">'+closeup+escape(caption)+'</strong></section>';
+      '<footer class="crew-ship-keel"><strong class="crew-ship-caption" role="status">'+closeup+escape(caption)+'</strong>'+motion+'</footer></section>';
     return '<div class="crew-ship-workspace" data-ship-panel="'+tools.shipPanel+'">'+mobileNav+controls+stage+detail+'</div>';
   }
   const portraitProfessions=new Set(['doctor','command','cook','carpenter','navigator']);
@@ -450,7 +451,8 @@
     const resetDraft=()=>{draft={name:'',tag:'',policy:'open',minLevel:1};editor=flags.create();};
     resetDraft();
     const block=()=>body.querySelector('.crew-window');
-    const memberTools=()=>({filter,sort,classIcon,canWrite:canWrite()&&!busy,group:data?.crew.group,professionSelection,contractId,missionFilter,missionIndex,shipPreview,shipAppearance,overviewPanel,professionPanel,shipPanel,identitySaved:notice?.kind});
+    let shipPaused=false;
+    const memberTools=()=>({filter,sort,classIcon,canWrite:canWrite()&&!busy,group:data?.crew.group,professionSelection,contractId,missionFilter,missionIndex,shipPreview,shipAppearance,overviewPanel,professionPanel,shipPanel,shipPaused,identitySaved:notice?.kind});
     function identityBalance(){
       const value=premiumBalance();
       const balance=typeof value==='bigint'?value:
@@ -768,6 +770,12 @@
       }
       if(action==='mission-filter'){missionFilter=['active','completed','all'].includes(value)?value:'active';missionIndex=0;paint(true);return;}
       if(action==='mission-next'||action==='mission-prev'){const page=Math.floor(missionIndex/3);missionIndex=Math.max(0,Math.min(missionList(data.crew.group,missionFilter).length-1,(page+(action==='mission-next'?1:-1))*3));paint(true);return;}
+      if(action==='ship-motion'){
+        shipPaused=!shipPaused;
+        node.closest('.crew-ship-stage').dataset.paused=String(shipPaused);
+        node.setAttribute('aria-label',shipPaused?'Animar navio':'Pausar movimento do navio');
+        return;
+      }
       if(action==='ship-preview'){shipPreview=value==='next'?'next':'current';paint(true);return;}
       if(action==='ship-appearance-preview'){if(['classic','corsair','naval'].includes(value)){shipAppearance=value;paint(true);}return;}
       if(action==='ship-appearance-apply'){if(canWrite()&&data?.crew.group?.role==='captain'&&shipAppearance&&shipAppearance!==(data.crew.group.shipAppearance||'classic'))void send('appearance',{appearance:shipAppearance});return;}
