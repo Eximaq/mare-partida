@@ -11,7 +11,7 @@ test('AoE uses the real defensive damage pipeline and hits two actors in one sha
 test('disconnected actor has no damage, cooldown advance or contribution',()=>{const f=fixture();f.actors[1].connected=false;const before=structuredClone(f.actors[1].b);f.room.mobs[0].nextAoeAt=1000;for(let t=1050;t<=2200;t+=50)step(f,t);assert.equal(f.actors[1].b.hp,before.hp);assert.equal(f.actors[1].b.metrics,undefined);assert.equal(f.room.contributions.b,undefined);});
 test('lethal player damage cancels an in-progress magma cast',()=>{const f=fixture();f.room.mobs[0].nextAoeAt=1000;step(f,1050);f.room.mobs[0].hp=1;f.actors[0].b.pending={targetId:'boss',remaining:0};step(f,1100);for(let t=1150;t<=2400;t+=50)step(f,t);assert.equal(f.actors[0].b.events.filter(e=>e.type==='hurt').length,0);assert.equal(f.room.mobs[0].telegraph,null);});
 test('combat never credits idle observation as damage or healing',()=>{const f=fixture();step(f,1050);assert.equal(f.room.contributions.a.damage,0);assert.equal(f.room.contributions.a.healing,0);});
-test('weekly impacts use a fixed attack independent of defender max HP',()=>{
+test('weekly impacts use each defender max HP and the current 0.80 attack factor exactly once',()=>{
  const D=require('../weekly-admirals.js'),f=fixture();
  f.room.mobs=[D.initialize(A.create({id:'boss',x:300,y:300,profile:D.balanceProfile('kizaru'),now:1000}),'kizaru')];
  const boss=f.room.mobs[0];boss.attack=999999;boss.nextAoeAt=1000;
@@ -25,9 +25,17 @@ test('weekly impacts use a fixed attack independent of defender max HP',()=>{
  for(const [i,a] of f.actors.entries()){
   const max=E.combatStats(a.b,a).maxHP;
   assert.equal(max,base[i]);
-  const expected=Math.floor(500*.8*.87*.975);
+  // The 01/12 combat revision applies 0.80 to weekly attacks before defenses.
+  // With zero defenses and this fixed damage roll, the two hits are 156 / 390.
+  const expected=[156,390][i];
   assert.equal(a.b.events.filter(e=>e.type==='hurt').length,1);
   assert.equal(a.b.events.find(e=>e.type==='hurt').amount,expected);
  }
  assert.equal(boss.attack,999999,'must not mutate the shared boss attack per defender');
+});
+
+test('official event damage continues beyond remaining health without a kill',()=>{
+ const f=fixture(),m=f.room.mobs[0];f.room.mode='official';m.hp=1;
+ f.actors[0].b.pending={targetId:'boss',remaining:0};
+ const r=step(f,1050);assert.ok(m.alive);assert.equal(r[0].kills.length,0);assert.ok(f.room.contributions.a.damage>1);
 });

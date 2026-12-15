@@ -17,7 +17,7 @@ export async function openScheduledWeeklyBoss(c:PoolClient,bossId:WeeklyBossId,s
  if(selected?.balanceApproved!==true)throw new AuthFault(409,'weekly_boss_config_required');
  let config:any;
  try{
-  config={...selected,profile:A.validateProfile(D.balanceProfile(bossId,selected.profile)),admiralId:bossId};
+  config={...selected,durationMinutes:20,profile:A.validateProfile(D.balanceProfile(bossId,selected.profile)),admiralId:bossId};
   R.canActivate(config,{map:navigation,bossId});
  }catch(error){throw new AuthFault(409,(error as Error).message);}
  const occurrence=weeklyBossSchedule(at.getTime()).find(entry=>entry.bossId===bossId)!;

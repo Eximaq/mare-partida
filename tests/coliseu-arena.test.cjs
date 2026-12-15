@@ -414,3 +414,13 @@ test('the authored Hie freeze stops as soon as the server breaks it even while t
     }finally{viewer.dispose();}
   });
 });
+
+test('each cast and shot produces pixels even without a damage event',async()=>{
+ async function paint(type){
+  const source=replay(),h=controllerHarness(),viewer=V.create(h.options);
+  source.frames[1].events=type?[{type,actorId:'a',targetId:'b',index:0,atMs:500}]:[];
+  await viewer.load(source);viewer.seek(620);const png=h.canvas.toBuffer('image/png');viewer.dispose();return png;
+ }
+ const empty=await paint(null);
+ for(const type of ['skill','skillEffect','projectile','fruit'])assert.ok(!(await paint(type)).equals(empty),type);
+});

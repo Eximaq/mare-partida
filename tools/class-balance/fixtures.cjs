@@ -93,7 +93,7 @@ function legalFusion(classId, def, level) {
   }));
   const result = Forge.equipmentFusion({classId, inventory}, inventory.map(i => i.id), 'weapon', Items.items);
   assert.equal(result.error, undefined);
-  assert.equal(result.def, def);
+  assert.ok(result.pool.includes(def));
   assert.equal(result.target, 'rare');
   assert.equal(result.level, level);
 }

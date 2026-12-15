@@ -654,6 +654,7 @@
     & [data-forge-view=upgrade] .forge2-operation:has(.forge2-outcome:not(:empty)) .forge2-tile.forge-booster-slot .item-icon { width: 44px; height: 44px; }
   }
   @media (max-width: 370px) and (max-height: 700px) {
+    & .forge-fusion-equipment .forge-result-scroll > p { grid-column: 1/-1; margin: 0; font-size: 11px; line-height: 1.2; }
     & .forge-fusion-equipment .forge-result-scroll > .forge-fusion-result-stage { grid-column: 1/-1; }
     & .forge-fusion-equipment .forge-fusion-stat-details { grid-column: 2; grid-row: 2; padding: 2px 4px; align-self: center; }
     & .forge-fusion-equipment .forge2-field { grid-column: 1; grid-row: 2; }

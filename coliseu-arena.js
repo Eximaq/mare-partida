@@ -221,6 +221,19 @@
         if(!location)continue;
         const age=event.ageMs/1000,fade=clamp(1-age/1.1,0,1);
         ctx.save();ctx.globalAlpha=fade;ctx.textAlign='center';
+        if(origin&&['skill','skillEffect','fruit','projectile'].includes(event.type)){
+          const key=event.fruitId||origin.classId+'-'+(event.index??event.skillIndex??event.type);
+          const fx=root.MareCombatVfx??(typeof module==='object'?require('./combat-vfx.js'):null);
+          const from={x:origin.hero.x,y:origin.hero.y-52};
+          const destination=Number.isFinite(event.x)&&Number.isFinite(event.y)&&event.type!=='projectile'?event:location;
+          const to={x:destination.x,y:destination.y-44};
+          const progress=age/Math.max(.32,Math.min(.85,event.duration||.46));
+          fx?.enemyFlight?.(ctx,key,from,to,progress,root.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+          if(event.type!=='projectile'&&progress<1){
+            ctx.strokeStyle=event.type==='fruit'?'#b192ff':'#ffdb87';ctx.lineWidth=3;
+            ctx.beginPath();ctx.ellipse(from.x,from.y+42,26+progress*24,11+progress*9,0,0,Math.PI*2);ctx.stroke();
+          }
+        }
         if(['damage','hit','heal','miss'].includes(event.type)){
           const healing=event.type==='heal',value=Number.isFinite(event.amount)?Math.round(event.amount):null;
           const label=event.type==='miss'?'Esquivou':value!=null?(healing?'+':'−')+value:'';

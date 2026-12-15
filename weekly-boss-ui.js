@@ -130,7 +130,8 @@
  }
  function weeklyLoot(r) {
   if(!r)return '';
-  const items=[r.rankBChance>0&&lootRow(root.MareItemArt?.path({id:106})||art.akuma,'Fragmento de Akuma no Mi · Rank B'),
+  const items=[lootRow('assets/ui/items-hd/epic-weapon-fragment.png','Fragmento de arma épica · sobra de Peso'),
+   r.rankBChance>0&&lootRow(root.MareItemArt?.path({id:106})||art.akuma,'Fragmento de Akuma no Mi · Rank B'),
    r.hakiChance*r.armamentShare>0&&lootRow(root.MareItemArt?.path({id:100})||art.armament,'Fragmento de Haki do Armamento'),
    r.hakiChance*(1-r.armamentShare)>0&&lootRow(root.MareItemArt?.path({id:101})||art.observation,'Fragmento de Haki da Observação')].filter(Boolean);
   return items.length?'<section class="event-rewards"><h3>Recompensas possíveis</h3><ul>'+items.join('')+'</ul></section>':'';
@@ -159,7 +160,7 @@
  function render(data,state,selected,now=Date.now()) {
   const m=weeklyModel(data,state,selected,now),c=m.card;
   const facts=escape(c.active?(c.window||c.schedule):(c.next||c.schedule))+' · Brasília';
-  return header('BOSS SEMANAL','weeklyBossTitle','data-weekly-close','assets/ui/modes/weekly-boss.svg',help('weekly-boss-help','Como participar do Boss Semanal','<p>Entre pelo Porto das Correntes quando o encontro estiver disponível. Os horários seguem Brasília.</p><p>Sorteio individual por participante elegível. Entrega pelo Correio.</p>'))
+  return header('BOSS SEMANAL','weeklyBossTitle','data-weekly-close','assets/ui/modes/weekly-boss.svg',help('weekly-boss-help','Como participar do Boss Semanal','<p>Entre pelo Porto das Correntes quando o encontro estiver disponível. Os horários seguem Brasília.</p><p>Vida ilimitada durante 20 minutos. Dano e posição geram Peso para até um raro. A sobra vira fragmentos pelo Correio. Cada tentativa elegível sem raro aumenta a chance base em 5% até dobrá-la.</p>'))
    +'<div class="event-layout">'+cardsMarkup(m.cards,c.id,'data-weekly-preview')
    +'<section class="event-details" data-accent="'+c.accent+'">'+hero(c,c.id==='akainu'?'Marineford':'')
    +'<div class="event-details-content"><div class="event-summary">'+info(c,c.minLevel,c.event?.members,c.event?.maxPlayers)
@@ -171,7 +172,7 @@
  }
  function renderDaily(data,state,selected,now=Date.now(),rules=root.MareSwordCompendium) {
   const m=dailyModel(data,state,selected,now,rules),c=m.card;
-  const title=header('Desafio das Sete Lâminas','swordEventTitle','data-sword-event-close','assets/ui/modes/seven-blades.svg',help('sword-event-help','Como participar das Sete Lâminas','<p>Selecione um espadachim para consultar sua abertura. Entre pelo Porto das Correntes quando a arena estiver disponível.</p><p>Cause dano ou cure um aliado. Após a vitória, resgate os fragmentos pelo Correio. Os horários seguem Brasília.</p>'));
+  const title=header('Desafio das Sete Lâminas','swordEventTitle','data-sword-event-close','assets/ui/modes/seven-blades.svg',help('sword-event-help','Como participar das Sete Lâminas','<p>Selecione um espadachim para consultar sua abertura. Entre pelo Porto das Correntes quando a arena estiver disponível.</p><p>Cause dano ou cure um aliado. A luta dura 20 minutos. O Peso por dano e posição rende até um raro e converte a sobra em fragmentos pelo Correio. Os horários seguem Brasília.</p>'));
   if(!c)return title+'<p class="event-empty">A agenda está indisponível.</p>';
   const daily=data?.daily;
   const schedule=(c.next||c.schedule)+' · Brasília';
@@ -182,7 +183,7 @@
    +swordLoot(rules)+action(m.canLeave,m.canJoin,m.ready,'data-sword-event-join','data-sword-event-join data-event-leave',m.reason,m.canLeave?'Voltar ao porto':'Entrar na arena')
    +'</div></section></div>';
  }
- const fields=[['spawn.x','Nascimento X',0,100000],['spawn.y','Nascimento Y',0,100000],['entry.x','Entrada X',0,100000],['entry.y','Entrada Y',0,100000],['maxPlayers','Lotação',1,16],['minLevel','Nível mínimo do ensaio',1,1000],['durationMinutes','Duração (minutos)',1,180],['profile.speed','Velocidade',1,240],['profile.reach','Alcance do soco',24,160],['profile.aoeCooldown','Recarga da área (s)',4,120],['profile.aoeWindup','Aviso da área (s)',.8,5],['profile.level','Nível do chefe',1,1000],['profile.leash','Limite de perseguição',240,1200]];
+ const fields=[['spawn.x','Nascimento X',0,100000],['spawn.y','Nascimento Y',0,100000],['entry.x','Entrada X',0,100000],['entry.y','Entrada Y',0,100000],['maxPlayers','Lotação',1,16],['minLevel','Nível mínimo do ensaio',1,1000],['durationMinutes','Duração (minutos)',20,20],['profile.speed','Velocidade',1,240],['profile.reach','Alcance do soco',24,160],['profile.aoeCooldown','Recarga da área (s)',4,120],['profile.aoeWindup','Aviso da área (s)',.8,5],['profile.level','Nível do chefe',1,1000],['profile.leash','Limite de perseguição',240,1200]];
  const get=(o,key)=>key.split('.').reduce((v,k)=>v?.[k],o);
  function renderAdmin(data,state,selected,referralAllowed=false) {
   const m=adminModel(data,state,selected);
@@ -199,7 +200,7 @@
   if(!m.config?.balanceApproved)html+='<p>Salve a configuração de '+escape(m.boss.name)+' para habilitar os testes e a agenda automática.</p>';
   const balance=data.balance;
   if(balance)html+='<p>Vida '+number.format(balance.hp)+' · Defesa física '+number.format(balance.defense)
-   +' · Defesa mágica '+number.format(balance.magicDefense)+' · Ataque-base '+number.format(balance.attack)+'.</p>';
+   +' · Defesa mágica '+number.format(balance.magicDefense)+' · Ataque-base '+number.format(100*balance.attackFraction)+'% da vida máxima do alvo.</p>';
 
   for(const e of m.events) {
    html+='<div class="event-admin-actions"><strong>'+(e.mode==='test'?'Ensaio privado · ':'')+escape(admiralName(e))+'</strong>';
@@ -209,11 +210,11 @@
   }
   html+='<details><summary>Configuração do próximo evento</summary><form id="weeklyBossConfig" data-revision="'+escape(data.revision||1)+'"><fieldset'+(m.canConfigure?'':' disabled')+'><div class="weekly-fields">';
   for(const [key,label,min,max] of fields)
-   html+='<label>'+label+'<input name="'+key+'" type="number" min="'+min+'" max="'+max+'" step="'+(['maxPlayers','minLevel','durationMinutes','profile.level'].includes(key)?'1':'any')+'" required value="'+escape(get(m.config??data.defaults?.[m.boss.id],key)??'')+'"></label>';
+   html+='<label>'+label+'<input name="'+key+'" type="number" min="'+min+'" max="'+max+'" step="'+(['maxPlayers','minLevel','durationMinutes','profile.level'].includes(key)?'1':'any')+'" required value="'+escape(key==='durationMinutes'?20:get(m.config??data.defaults?.[m.boss.id],key)??'')+'"></label>';
   return html+'</div><label class="weekly-confirm"><input type="checkbox" name="balanceApproved" required'+(m.config?.balanceApproved?' checked':'')+'>Confirmo que o balanceamento foi revisado.</label><button type="submit" data-weekly-op="configure">Salvar configuração</button></fieldset></form></details></div>';
  }
  function renderDamageRanking(event,state,now=Date.now()) {
-  if(event?.mode!=='official'||event.mapId!=='marineford'||state.mapId!==event.mapId||
+  if(event?.mode!=='official'||!['marineford',arenaMap].includes(event.mapId)||state.mapId!==event.mapId||
      state.weeklyInstanceId!==event.id||!eventLive(event,now)||!(event.boss?.hp>0))return '';
   const ranks=event.damageRanking;
   if(!Array.isArray(ranks)||!ranks.length)return '';
@@ -256,7 +257,7 @@
   const ranking=doc.createElement('aside');
   ranking.id='weeklyDamageHUD';
   ranking.hidden=true;
-  ranking.setAttribute('aria-label','Ranking de dano ao chefe semanal');
+  ranking.setAttribute('aria-label','Ranking de dano ao chefe');
   doc.body.append(hud,ranking);
   const dialogs=[weekly,swords,admin];
   const selection=new Map(),signatures=new Map(),messages=new Map();
@@ -297,6 +298,17 @@
     const life='<div class="weekly-life" role="progressbar" aria-label="Vida de '+escape(b.name)+'" aria-valuemin="0"><i></i></div><span data-boss-health></span>';
     hud.innerHTML=portrait?'<img class="sword-event-combat-portrait" src="'+portrait+'" alt="" width="44" height="44"><div class="sword-event-combat-life">'+title+life+'</div>':title+life;
     combatHud={key,bar:hud.querySelector('.weekly-life'),fill:hud.querySelector('.weekly-life i'),text:hud.querySelector('[data-boss-health]'),hp:null,max:null};
+   }
+   if(active.mode==='official'){
+    const seconds=Math.max(0,Math.ceil((stamp(active.endsAt)-now())/1000));
+    if(combatHud.seconds===seconds)return;
+    combatHud.seconds=seconds;
+    combatHud.fill.style.width=Math.min(100,seconds/12)+'%';
+    combatHud.bar.setAttribute('aria-label','Tempo restante em segundos');
+    combatHud.bar.setAttribute('aria-valuemax','1200');
+    combatHud.bar.setAttribute('aria-valuenow',String(seconds));
+    combatHud.text.textContent='Vida ∞ · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    return;
    }
    if(combatHud.hp===hp&&combatHud.max===max)return;
    combatHud.fill.style.width=Math.min(100,hp/max*100)+'%';

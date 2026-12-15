@@ -84,6 +84,10 @@
       healthRegen:.9,vitalityRegenRate:b.vitalityRegen,damageCooldownReduction:b.damageCooldown,protection:cap((g.classId==='cyborg'?.38:.30)+b.protection,0,R.rules.protectionCap),
       mitigation:g.classId==='cyborg'?.12:0,regenBuff:1.5*(1+b.healing),
       moveSpeed:((g.classId==='rogue'?180:158)+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0)),huntSpeed:(r.huntSpeed+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0))};
+    if(['sword','brawler','rogue'].includes(g.classId)){
+      stats.moveSpeed*=1.2;
+      stats.huntSpeed*=1.2;
+    }
     const sets=globalThis.MareEquipmentSets||(typeof module!=='undefined'?require('./equipment-sets.js'):null);
     return R.finalize(gear.setBonuses&&sets?sets.applyStats(stats,gear.setBonuses,{magic:!!r.magic}):stats);
   }
@@ -97,10 +101,16 @@
   const hitChance=(accuracy=1,evasion=0)=>cap(accuracy-evasion,.05,1);
   const pveDefenseEfficiency=1;
   const dungeonDamageLimit=level=>{const n=Math.max(1,Number(level)||1);return Math.round(75+8*n+.045*n*n);};
+  const advancedHunt=monster=>monster?.source==='world'&&monster.area&&
+    !['beach','swamp','orange','rare','syrup','baratie'].includes(monster.area);
+  const huntBoss=monster=>monster?.type==='boss'||monster?.boss===true;
+  const huntPenetrationScale=.85;
   function incoming(stats,amount,guard=false,variance=1,{monster=false}={}){
-    // Late world monsters used to bypass one of three defense units.
-    const defenseScale=monster?.source==='world'&&monster.level>=45?3-monsterPenetration(1):3;
-    const dealt=Math.max(1,Math.floor(amount*100/(100+stats.defense*pveDefenseEfficiency*defenseScale)*(1-stats.mitigation)*(guard?1-stats.protection:1)*variance));
+    const advanced=advancedHunt(monster);
+    if(advanced)amount*=1.15;
+    const penetration=huntBoss(monster)?1:huntPenetrationScale;
+    const defenseScale=monster?.source==='world'&&monster.level>=45?3-penetration:3;
+    const dealt=Math.max(1,Math.floor(amount*100/(100+stats.defense*(advanced?1-.30*penetration:1)*pveDefenseEfficiency*defenseScale)*(1-stats.mitigation)*(guard?1-stats.protection:1)*variance));
     // A fixed boss-level ceiling protects entry gear from a one-shot without
     // scaling with player HP or removing the benefit of stronger defenses.
     if(monster?.source==='boss-dungeon')return Math.min(dealt,dungeonDamageLimit(monster.level));
@@ -117,8 +127,7 @@
   // Dungeon damage follows its fixed level, never the player's equipped stats.
   // The quadratic growth keeps late bosses ahead of passive healing while
   // preserving their existing HP, defense and authored attack intervals.
-  const monsterPenetration=value=>value*.85;
-  const monsterAttackPower=(amount,source,level=1)=>amount*(source==='boss-dungeon'?.8*(3+(Math.max(1,Number(level)||1)/25)**2):source==='world'||source==='impel-down'?1.6:.8)*.87;
+  const monsterAttackPower=(amount,source,level=1,monster=null)=>amount*(source==='boss-dungeon'?.8*(3+(Math.max(1,Number(level)||1)/25)**2):source==='world'||source==='impel-down'?1.6:.8)*(source==='world'&&!huntBoss(monster)?.87:1);
   const monsterBalance=Object.freeze({version:4,attackSpeed:1.5*1.5,moveSpeed:2,hp:1.5,attack:1.3,defenseAdjustment:1.2,saltedIronChance:.1,worldXpGrowth:1.15,dungeonAttributes:7.5,accuracy:1,attributeBudget:3,defense:1.3,xp:.1,playerDamage:.5,gearChance:.06,respawnSpeed:1.5});
   function monsterProfile(base,{role='balanced',bossMultiplier=1,bossStats={},legacy=false}={}){
     const points=earned(base.level)*monsterBalance.attributeBudget;
@@ -136,7 +145,7 @@
   const monsterAttackVisualDuration=type=>Math.min(monsterAttackInterval,type==='bananawani'?.9:.58);
   const monsterXP=xp=>Math.max(0,Math.round(xp*monsterBalance.xp));
   const monsterDamage=amount=>Math.max(1,Math.floor(amount*monsterBalance.playerDamage));
-  const api={monsterPenetration,monsterAttackInterval,monsterAttackPower,monsterBalance,dexterityCadence,hitChance,pveDefenseEfficiency,monsterProfile,monsterAttackVisualDuration,monsterXP,monsterDamage,attributes,birth,keys,empty,earned,spent,migrate,commit,roles,configure,compendiumMultiplier,derive,damage,incoming,healRecipients};
+  const api={monsterAttackInterval,monsterAttackPower,monsterBalance,dexterityCadence,hitChance,pveDefenseEfficiency,monsterProfile,monsterAttackVisualDuration,monsterXP,monsterDamage,attributes,birth,keys,empty,earned,spent,migrate,commit,roles,configure,compendiumMultiplier,derive,damage,incoming,healRecipients};
   globalThis.MareCharacters=api;
   if(typeof module!=='undefined')module.exports=api;
 })();

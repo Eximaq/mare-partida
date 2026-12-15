@@ -8,6 +8,7 @@ const now=1796200000000;
 function saved(area,layout){
  const state=E.create(area,{maxHP:100,maxEnergy:100},now,()=>.5);
  if(area==='beach'){state.hunts.areas.beach.kills=20;E.populate(state,now,()=>.5,B.slots(area).find(s=>s.boss));}
+ state.mobs=state.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
  const old=require('../'+layout+'-map-data.js').source.slots;
  state.rulesHash=previous;state.hp=43;state.energy=37;state.cooldowns=[7,3];state.auto=true;
  state.pending={targetId:state.mobs[0].id,remaining:.4};state.targetId=state.mobs[0].id;state.projectiles=[{x:10,y:20}];

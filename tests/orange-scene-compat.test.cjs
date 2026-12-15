@@ -6,7 +6,9 @@ const prior='65190d0d471d444bab81b8c46ded2948934fddb0dce0ea72820c91462f949e80';
 // Literal positions from the shipped Orange Town scene, recorded before its replacement.
 const oldSlots=[[984,1912],[1368,2024],[1240,1288],[1480,1448],[1608,1096],[1896,1256],[1992,1576],[2280,1800],[2088,680],[2472,872]];
 function saved(hash=prior){
- const b=E.create('orange',stats,now,()=>.5);b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
+ const b=E.create('orange',stats,now,()=>.5);
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
+ b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:984,y:1912}];
  b.hunts.areas.orange.kills=17;b.hunts.areas.orange.respawns[b.mobs[1].spawnId]=now+60000;
  for(const [i,m] of b.mobs.entries()){

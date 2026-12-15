@@ -8,6 +8,7 @@ const oldSlots=[[1048,1480],[1272,1736],[1272,1448],[1496,1640],[1656,1800],[188
 function saved(hash=prior){
  const b=E.create('beach',stats,now,()=>.5);b.hunts.areas.beach.kills=20;
  E.populate(b,now,()=>.5,B.slots('beach').find(s=>s.boss));
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
  assert.equal(b.mobs.length,15,'fixture includes the unlocked existing boss');
  b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:1048,y:1480}];

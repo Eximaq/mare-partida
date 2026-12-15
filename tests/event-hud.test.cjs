@@ -31,9 +31,9 @@ test('weekly consultation shows three admirals and only permits the live matchin
  assert.match(UI.model(data,{...ready,mapId:'dawn'},undefined,now).reason,/Porto/);
  assert.equal(UI.model(data,ready,undefined,Date.parse(official.endsAt)).card.label,'Encerrado');
  const markup=UI.render(data,ready,undefined,now);
- assert.match(markup,/Sorteio individual por participante elegível/);
+ assert.match(markup,/Peso para até um raro/);
  assert.match(markup,/Fragmento de Akuma no Mi · Rank B/);
- assert.doesNotMatch(markup,/\d(?:,\d+)?\s*%/);
+ assert.doesNotMatch(markup,/1,5\s*%/);
  assert.doesNotMatch(markup,/id="weeklyBossConfig"|data-weekly-op="test"|data-event="private"|Simular|vida compartilhada/i);
  assert.match(UI.renderAdmin(data,ready),/id="weeklyBossConfig"/);
  assert.equal(UI.renderAdmin({...data,canManage:false},ready),'');
@@ -109,6 +109,8 @@ test('weekly damage HUD is confined to the live official fight and displays at m
  const fighting={...ready,mapId:'marineford',weeklyInstanceId:official.id};
  const result={...official,boss:{hp:10},damageRanking:Array.from({length:12},(_,i)=>({name:i===0?'Nauta <3':'Nauta '+i,damage:2000-i}))};
  const html=UI.renderDamageRanking(result,fighting,now);
+ const mapId='arena-espadachins';
+ assert.equal(UI.renderDamageRanking({...result,mapId},{...fighting,mapId},now),html);
  assert.equal((html.match(/<li>/g)||[]).length,10);
  assert.match(html,/Nauta &lt;3.*2.000/);
  assert.doesNotMatch(html,/Nauta 10/);

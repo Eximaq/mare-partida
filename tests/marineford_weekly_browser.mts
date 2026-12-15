@@ -30,15 +30,14 @@ const checksum=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('he
 const config={mapId:'marineford',spawn:{x:1536,y:1280},entry:{x:1536,y:1824},
   maxPlayers:4,minLevel:1,durationMinutes:15,balanceApproved:true,
   profile:{speed:70,reach:65,aoeCooldown:7,aoeWindup:1.2,level:180,leash:700}};
-const approved={...config,admiralId:'akainu',profile:{...config.profile,attackSec:require('../character-system.js').monsterAttackInterval,hp:300000,attack:500,defense:4500,magicDefense:1650,aoeRadius:217.6,aoeMultiplier:1}};
+const approved={...config,admiralId:'akainu',profile:{...config.profile,attackSec:require('../character-system.js').monsterAttackInterval,hp:300000,attack:1,defense:4500,magicDefense:1650,aoeRadius:217.6,aoeMultiplier:1}};
 await mkdir(out,{recursive:true});
 
 await authDatabase(async f=>{
   assert.match(new URL(f.pool.options.connectionString!).pathname,/^\/mare_test_[a-f0-9]{32}$/,'only an isolated test database may host this official fixture');
   for(const [email,name,operator]of [['marine-admin@example.invalid','MarineAdmin',true],['marine-player@example.invalid','MarinePlayer',false]] as const){
     const login=await f.service.login(email,'fixture');
-    const character=await f.service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'});
-    await f.pool.query('UPDATE mare_game.character_progression SET level=180 WHERE character_id=$1',[character.id]);
+    await f.service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'});
     if(operator)await f.pool.query('INSERT INTO mare_game.weekly_boss_operators(account_id,slot) VALUES($1,1)',[(await f.service.me(login.token)).account.id]);
   }
   // Ephemeral TLS is generated in memory. Nothing is installed in a trust store.
@@ -83,7 +82,7 @@ await authDatabase(async f=>{
               if(object)src='marineford-living:prop:'+object.kind;
               else if(image.width===MareMarinefordLayout.source.width&&image.height===MareMarinefordLayout.source.height)src='marineford-living:ground';
             }
-            if(typeof src==='string'&&(/\/assets\/weekly-boss\/admirals\//.test(src)||src.includes('/assets/skills-remake-v4/weekly-magma-eruption-32.webp')||src.includes('/assets/marineford/naval-headquarters/')||src.startsWith('marineford-living:'))){
+            if(typeof src==='string'&&(/\/assets\/weekly-boss\/admirals\//.test(src)||src.includes('/assets/marineford/naval-headquarters/')||src.startsWith('marineford-living:'))){
               const key=globalThis.__marinefordWeeklyDraws.find(d=>d.src===src&&d.map===map);
               if(key)key.count++;else globalThis.__marinefordWeeklyDraws.push({src,map,natural:[image.naturalWidth||image.width,image.naturalHeight||image.height],smooth:this.imageSmoothingEnabled,count:1});
             }
@@ -187,12 +186,12 @@ await authDatabase(async f=>{
     phase='Akainu AoE in the real world canvas';
     await admin.waitForFunction(()=>MareGameSession.data.online.battle.mobs[0]?.action?.kind==='aoe',null,{timeout:30000});
     await admin.screenshot({path:resolve(out,'marineford-weekly-aoe-warning-desktop.png')});
-    for(const page of [admin,player])await page.waitForFunction(()=>__marinefordWeeklyDraws.some(d=>d.map==='marineford'&&d.src.includes('/skills-remake-v4/weekly-magma-eruption-32.webp')),null,{timeout:20000});
+    for(const page of [admin,player])await page.waitForFunction(()=>__marinefordWeeklyDraws.some(d=>d.map==='marineford'&&d.src.includes('/vfx/magma_eruption.webp')),null,{timeout:20000});
     await player.screenshot({path:resolve(out,'marineford-weekly-mobile.png')});
     const draws=[];
     for(const [index,page]of [admin,player].entries()){
       const actual=await page.evaluate(()=>__marinefordWeeklyDraws.filter(d=>d.map==='marineford'));
-      assert(actual.some((d:any)=>d.src.includes('/skills-remake-v4/weekly-magma-eruption-32.webp')),'magma VFX is actually drawn on the game canvas');
+      assert(actual.some((d:any)=>d.src.includes('/vfx/magma_eruption.webp')),'magma VFX is actually drawn on the game canvas');
       assert(actual.some((d:any)=>/\/weekly-boss\/admirals\/akainu\/(south|north|east)-(idle|walk|attack|special_area)\.webp/.test(d.src)),'weekly Akainu body is actually drawn on the game canvas');
       assert(actual.some((d:any)=>d.src==='marineford-living:ground'&&d.natural[0]===3072&&d.natural[1]===2304),'the full-resolution material ground is actually drawn on the game canvas');
       if(index===0)assert(actual.some((d:any)=>d.src.startsWith('marineford-living:prop:')),'the desktop arena draws independent scenery objects');

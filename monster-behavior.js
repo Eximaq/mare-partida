@@ -20,7 +20,51 @@
  }
  for(const list of Object.values(plans)){list.forEach(Object.freeze);Object.freeze(list);}Object.freeze(plans);
  const slots=area=>plans[area]||[];
- const ready=(area,mobs,deadlines,now,boss=false)=>slots(area).filter(s=>!!s.boss===boss&&!mobs.some(m=>m.alive&&m.spawnId===s.id)&&now>=(deadlines?.[s.id]||0));
+ // Extra patrols share the parent sector and type. Positions were checked
+ // against the navigation mesh, spawn route and sector on each map.
+ const patrols={
+  "alabasta":[["alabasta-entrada-0",2128.44,1629.35],["alabasta-oeste-1",1218.3,1147.76],["alabasta-leste-0",2317.26,1052.29]],
+  "rare":[["rare-entrada-0",1512,1768],["rare-subbosque-0",690.13,1102.77],["rare-mata-fechada-1",1289.2328773495335,1763.0412114546968]],
+  "syrup":[["syrup-entrada-0",1593.81,1576.31],["syrup-vila-baixa-0",743.07,1039.56],["syrup-pra\u00e7a-1",1759.29,1124.42]],
+  "baratie":[["baratie-entrada-0",1337.1,1268.69],["baratie-sal\u00e3o-0",1086.76,831.65],["baratie-conv\u00e9s-1",2786.12,1398.1]],
+  "arlong":[["arlong-entrada-0",1536.53,1720.57],["arlong-ala-oeste-0",645.48,1222.01],["arlong-ala-leste-1",2713.99,1576.31]],
+  "beach":[["beach-cais-0",1432,1768],["beach-corsarios-0",872,1128],["beach-estaleiro-1",2180.27,1124.25],["beach-ancoras-0",1251.49,699.27],["beach-farol-1",2010.8400000000001,670.01]],
+  "orange":[["orange-cais-0",1432,1752],["orange-rua-1",1519,1501],["orange-armazens-0",2408,1224]],
+  "loguetown":[["loguetown-cais-0",1923.36,2373.3],["loguetown-avenida-0",2118.54,1980.11],["loguetown-praca-1",2330.7,933.48]],
+  "swamp":[["swamp-areia-sul-0",1464,1848],["swamp-caminho-central-0",1487.3939182790205,1328.9260625150878],["swamp-ruas-do-porto-1",1033.3818704163295,1562.0135457160022]],
+  "alubarna-01":[["alubarna-01-entrada-0",1479.25,1385.37],["alubarna-01-mercado-3",923.4,1245.35],["alubarna-01-bairro-6",2359.69,1111.69]],
+  "alubarna-02":[["alubarna-02-entrada-0",1479.25,1385.37],["alubarna-02-mercado-3",923.4,1245.35],["alubarna-02-bairro-6",2359.69,1111.69]],
+  "alubarna-03":[["alubarna-03-entrada-0",1479.25,1385.37],["alubarna-03-mercado-3",923.4,1245.35],["alubarna-03-bairro-6",2359.69,1111.69]],
+  "alubarna-04":[["alubarna-04-entrada-0",1479.25,1385.37],["alubarna-04-mercado-3",923.4,1245.35],["alubarna-04-bairro-6",2359.69,1111.69]],
+  "alubarna-05":[["alubarna-05-entrada-0",1479.25,1385.37],["alubarna-05-mercado-3",923.4,1245.35],["alubarna-05-bairro-6",2359.69,1111.69]],
+  "skypiea-01":[["skypiea-01-0",1422,1890],["skypiea-01-3",1530,1245]],
+  "skypiea-02":[["skypiea-02-0",1422,1890],["skypiea-02-3",2514,2490]],
+  "skypiea-03":[["skypiea-03-0",3312,1410],["skypiea-03-3",3510,1950]],
+  "skypiea-04":[["skypiea-04-0",2286,690],["skypiea-04-3",1860,840]],
+  "enies-lobby-01":[["enies-lobby-01-0",1601,3837],["enies-lobby-01-3",2271,3131]],
+  "enies-lobby-02":[["enies-lobby-02-0",1601,3837],["enies-lobby-02-3",2271,3131]],
+  "enies-lobby-03":[["enies-lobby-03-0",1601,3837],["enies-lobby-03-3",2271,3131]],
+  "enies-lobby-04":[["enies-lobby-04-0",1601,3837],["enies-lobby-04-3",2271,3131]],
+  "enies-lobby-05":[["enies-lobby-05-0",1601,3837],["enies-lobby-05-3",2271,3131]],
+  "thriller-bark-01":[["thriller-bark-01-0",1985,3198],["thriller-bark-01-3",3047,2281]],
+  "thriller-bark-02":[["thriller-bark-02-0",1985,3198],["thriller-bark-02-3",3047,2281]],
+  "thriller-bark-03":[["thriller-bark-03-0",1985,3198],["thriller-bark-03-3",3047,2281]],
+  "thriller-bark-04":[["thriller-bark-04-0",1985,3198],["thriller-bark-04-3",3047,2281]],
+  "sabaody-01":[["sabaody-01-0",831,936],["sabaody-01-3",2619,2085]],
+  "sabaody-02":[["sabaody-02-0",831,936],["sabaody-02-3",2619,2085]],
+  "sabaody-03":[["sabaody-03-0",831,936],["sabaody-03-3",2619,2085]],
+  "sabaody-04":[["sabaody-04-0",831,936],["sabaody-04-3",2619,2085]],
+  "marineford-01":[["marineford-01-0",1156.77,1103.2],["marineford-01-3",987.05,1569.94]],
+  "marineford-02":[["marineford-02-0",1156.77,1103.2],["marineford-02-3",987.05,1569.94]],
+  "marineford-03":[["marineford-03-0",1156.77,1103.2],["marineford-03-3",987.05,1569.94]],
+  "marineford-04":[["marineford-04-0",1156.77,1103.2],["marineford-04-3",987.05,1569.94]],
+  "marineford-05":[["marineford-05-0",1156.77,1103.2],["marineford-05-3",987.05,1569.94]],
+  "marineford-06":[["marineford-06-0",1156.77,1103.2],["marineford-06-3",987.05,1569.94]]
+ };
+ const population=Object.fromEntries(Object.entries(plans).map(([area,list])=>[area,
+  [...list,...(patrols[area]||[]).map(([src,x,y])=>({...list.find(s=>s.id===src),id:src+'-patrol',x,y}))]
+ ]));
+ const ready=(area,mobs,deadlines,now,boss=false)=>(population[area]||[]).filter(s=>!!s.boss===boss&&!mobs.some(m=>m.alive&&m.spawnId===s.id)&&now>=(deadlines?.[s.id]||0));
  function hurt(m){
   m.engaged=true;m.returning=false;m.patrolTarget=null;m.patrolClock=null;
   return true;

@@ -28,7 +28,7 @@ test('inventory grid ignores combat counters, balance and in-flight state but ke
   }
   ctx.currentPanel='forge';
   const forge=stamp();game.gold++;assert.equal(snapshot()!==forge,true,'forge needs prices');
-  const idle=stamp();client.busy=true;assert.equal(stamp()!==idle,true);
+  const idle=stamp();client.busy=true;assert.equal(stamp(),idle,'background commands preserve the forge controls');
   ctx.currentPanel='inventory';client.busy=false;ctx.selectedItem='virtual-potion';
   game.hp=7;const low=stamp();game.hp=10;assert.equal(stamp()===low,true);
 });

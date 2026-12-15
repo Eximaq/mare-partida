@@ -6,7 +6,7 @@ const B=require('../inventory-batch.js');
 const owner='a73fbe3b-0cb5-4ee2-95f0-dcebc7e8e389';
 const defs=[
  {name:'Espada de origem',slot:'weapon',type:'sword',attack:10,defense:0,hp:0,rarity:'rare'},
- {name:'Espada de destino',slot:'weapon',type:'sword',attack:12,defense:0,hp:0,rarity:'epic'},
+ {name:'Espada de destino',slot:'weapon',type:'sword',attack:12,defense:0,hp:0,rarity:'rare'},
  {name:'Mosquete',slot:'weapon',type:'gunner',attack:12,defense:0,hp:0,rarity:'rare'},
  {name:'Peitoral',slot:'coat',attack:0,defense:12,hp:10,rarity:'epic'},
  {id:'transfer-medal',name:'Medalha de Transferência',kind:'forge-transfer',slot:'consumable',rarity:'rare',stackLimit:99999},
@@ -67,7 +67,7 @@ test('every failure leaves Berry, medals and both pieces untouched',()=>{
 });
 
 test('the last medal is consumed once and non-weapon families are matched by equipment slot',()=>{
- const g=make();g.equipment={};g.inventory.unshift({id:'source',def:3,level:1,plus:2,locked:false});g.inventory[1].def=3;g.inventory[2].qty=1;
+ const g=make();g.equipment={};g.inventory.unshift({id:'source',def:3,level:1,plus:2,locked:false});g.inventory[1].def=3;g.inventory[1].rarity='epic';g.inventory[2].qty=1;
  const out=transfer(g);assert.equal(out.ok,true);assert.equal(out.state.inventory.length,2);
  assert.equal(out.state.inventory.find(i=>i.id==='source').plus,0);assert.equal(out.state.inventory.find(i=>i.id==='target').plus,2);
  assert.equal(out.state.gold,997500);
@@ -149,4 +149,11 @@ test('the exact confirmed medal is consumed even when another available medal ap
  assert.equal(out.state.inventory.some(item=>item.id==='bound-medal'),false);
  assert.equal(out.state.inventory.find(item=>item.id==='target').boundToCharacter,owner);
  assert.equal(out.result.consumedMedal.itemId,'bound-medal');
+});
+
+test('current and original rarity must both match',()=>{
+ const g=make();g.inventory[0].rarity='legendary';assert.equal(transfer(g).ok,false);
+ g.equipment.weapon.rarity='legendary';
+ g.equipment.weapon.generation.nativeRarity='common';g.inventory[0].generation.nativeRarity='legendary';
+ assert.equal(transfer(g).ok,false);
 });

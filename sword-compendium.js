@@ -116,12 +116,12 @@
  const rotation=Object.freeze({Mon:'daily-mihawk',Tue:'daily-shanks',Wed:'daily-ryuma-alive',Thu:'daily-oden',Fri:'daily-rayleigh',Sat:'daily-zoro',Sun:'daily-shiki'});
  const bossNames=Object.freeze({'daily-mihawk':'Mihawk','daily-shanks':'Shanks','daily-ryuma-alive':'Ryuma em vida','daily-oden':'Oden','daily-rayleigh':'Rayleigh','daily-zoro':'Zoro','daily-shiki':'Shiki'});
  const timeZone='America/Sao_Paulo',openingHour=20,closingHour=21;
- const clock=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',hourCycle:'h23'});
+ const clock=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  function day(now){
   const fields=Object.fromEntries(clock.formatToParts(now).map(({type,value})=>[type,value]));
   const hour=Number(fields.hour);
   return {key:[fields.year,fields.month,fields.day].join('-'),boss:rotation[fields.weekday],
-   status:hour<openingHour?'waiting':hour<closingHour?'open':'closed'};
+   status:hour<openingHour?'waiting':hour===openingHour&&Number(fields.minute)<20?'open':'closed'};
  }
  const api=Object.freeze({ranks,catalog,byId,byRank,fragmentKind,definitions,completeKind,completeDefinitions,rollComplete,activateComplete,bonusUnits,multiplier,receive,activate,roll,rotation,bossNames,timeZone,openingHour,closingHour,day});
  root.MareSwordCompendium=api;

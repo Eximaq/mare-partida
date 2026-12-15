@@ -178,3 +178,30 @@ test('slow PvP reads are coalesced instead of producing a backlog of polling req
  for(at=50;at<1000;at+=50)refresh.poll();
  assert.equal(f.frames.length,1);await f.finishFrames();await pending;refresh.dispose();
 });
+
+test('a rejected claim reconciles a background level update once without losing the intent',async()=>{
+ const f=await fixture('hunt');f.holdFull(false);
+ const claim=f.client.command('dailyLogin.claim',{}).catch(e=>e.code);await turn();
+ f.online.state.version++;
+ f.commands[0].resolve(f.response({error:'state_version_conflict'},409));await turn();await turn();
+ assert.equal(f.commands.length,2);
+ assert.equal(f.commands[1].input.expectedVersion,8);
+ assert.equal(f.commands[1].input.requestId,f.commands[0].input.requestId);
+ await f.ack(1);assert.equal((await claim).action,'dailyLogin.claim');
+});
+
+for(const [action,payload,change] of [
+ ['forge.execute',{operation:{type:'upgrade',expectedSeq:0,itemId:'unchanged-item'}},o=>o.originalInventory.forgeSeq++],
+ ['attributes.allocate',{allocation:{strength:1,dexterity:0,vitality:0,intelligence:0,spirit:0}},o=>o.attributes.allocated.strength++],
+ ['dailyLogin.claim',{},o=>o.dailyLogin.dayKey='tomorrow']
+]){
+ test(action+' never retries against changed inputs',async()=>{
+  const f=await fixture('hunt');f.holdFull(false);
+  f.online.attributes={allocated:{strength:0}};f.online.dailyLogin={dayKey:'today',claimedDays:[]};
+  await f.client.read(true);
+  const rejected=assert.rejects(f.client.command(action,payload),{code:'state_version_conflict'});await turn();
+  f.online.state.version++;change(f.online);
+  f.commands[0].resolve(f.response({error:'state_version_conflict'},409));await rejected;
+  assert.equal(f.commands.length,1);
+ });
+}

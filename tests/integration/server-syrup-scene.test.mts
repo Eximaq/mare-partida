@@ -29,6 +29,8 @@ async function snapshot(pool:any,tables=['character_world','character_battles','
  return data;
 }
 function oldMobs(mobs:any[]){
+ // The captured layout predates the extra patrols.
+ for(let i=mobs.length-1;i>=0;i--)if(mobs[i].spawnId.endsWith('-patrol'))mobs.splice(i,1);
  for(const [i,m] of mobs.entries()){
   const [x,y]=oldSlots[i]!;Object.assign(m,{x:x!+8,y:y!+8,anchorX:x,anchorY:y,hp:i===1?0:11,alive:i!==1,engaged:true,telegraph:{fixture:true},attackClock:2.25,corpseUntil:Date.now()+60000});
  }
@@ -72,15 +74,15 @@ test('Syrup migration reanchors only recognized village saves and preserves prog
   },directory);
  }finally{await rm(directory,{recursive:true,force:true});}
 });
-test('new Syrup travel uses the HD village arrival and keeps the same eight encounters and hunt progress',async()=>authDatabase(async f=>{
+test('new Syrup travel uses the HD village arrival and keeps the original encounters and patrols and hunt progress',async()=>authDatabase(async f=>{
  const a=await actor(f);await f.pool.query('UPDATE mare_game.character_progression SET level=20 WHERE character_id=$1',[a.c.id]);
  const locked=await a.read();await assert.rejects(a.doit('world.travel',{islandId:'syrup'}),{code:'world_level_required'});
  const rejected=await a.read();assert.deepEqual(rejected.world.position,locked.world.position);assert.equal(rejected.state.version,locked.state.version);
  await f.pool.query('UPDATE mare_game.character_progression SET level=21 WHERE character_id=$1',[a.c.id]);
  await a.doit('world.travel',{islandId:'syrup'});const first=await a.read();
- assert.deepEqual(first.world.position,sceneSpawn);assert.equal(first.battle.mobs.length,8);
- assert.deepEqual(first.battle.mobs.map((m:any)=>[m.type,m.level]),[['sham',23],['buchi',23],['buchi',23],['sham',23],['sham',23],['buchi',23],['buchi',23],['sham',23]]);
- assert.deepEqual(first.battle.mobs.map((m:any)=>m.spawnId),['syrup-entrada-0','syrup-entrada-1','syrup-vila-baixa-0','syrup-vila-baixa-1','syrup-praça-0','syrup-praça-1','syrup-bosque-0','syrup-bosque-1']);
+ assert.deepEqual(first.world.position,sceneSpawn);assert.equal(first.battle.mobs.length,11);
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>[m.type,m.level]),[['sham',23],['buchi',23],['buchi',23],['sham',23],['sham',23],['buchi',23],['buchi',23],['sham',23]]);
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>m.spawnId),['syrup-entrada-0','syrup-entrada-1','syrup-vila-baixa-0','syrup-vila-baixa-1','syrup-praça-0','syrup-praça-1','syrup-bosque-0','syrup-bosque-1']);
  assert(W.navigation('syrup').path(first.world.position,W.maps.syrup.returnPoint).length);
  first.battle.hunts.areas.syrup.kills=17;first.battle.hunts.areas.syrup.respawns[first.battle.mobs[1].spawnId]=Date.now()+600000;
  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(first.battle)]);

@@ -10,7 +10,7 @@ import {characterCommandSchema} from '@mare/shared';
 import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';
 const require=createRequire(import.meta.url),A=require('../../character-appearance.js'),T=require('../../talent-system.js');
 async function actor(f:any,cls='sword'){
- const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(login.token,{name:'Navegante',classId:cls,factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
+ const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(login.token,{name:'Nauta '+randomUUID().slice(0,8),classId:cls,factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>characterCommandSchema.parse({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}}),send=async(action:string,payload:any={})=>f.service.command(login.token,c.id,await input(action,payload));
  await send('items.initialize');await send('world.initialize');await send('battle.start');return{login,c,lease,read,input,send};
 }
@@ -26,6 +26,12 @@ test('every command rejects injected authority, foreign character, absent CSRF a
  Object.assign(values,{
   'attributes.build':{profile:'sword',automatic:false},'attributes.distribute':{profile:'sword',count:1},
   'profession.daily.finish':{attemptId:randomUUID(),actions:[{type:'seal'}]},
+  'profession.daily.step':{attemptId:randomUUID(),action:{type:'seal'},sequence:0},
+  'items.merge':{itemId:'fixture-owned-item'},'items.split':{itemId:'fixture-owned-item',quantity:1},
+  'profile.rename':{name:'Nauta Teste'},'party.rejoin':{},'party.configure':{targetPolicy:'varied'},
+  'party.member':{memberId:b.c.id,role:'support'},'party.preferences':{autoFollow:true},
+  'chronicles.execute':{op:'prepare',guardianId:'marco'},
+  'duel.execute':{op:'invite',targetId:b.c.id,rules:{allowAkuma:true,allowPotions:true}},
   'coliseu.execute':{op:'challenge',hallId:coliseu.hall!.id,opponentId:coliseu.opponents[0]!.id},'godValley.execute':{op:'register'},'war.execute':{op:'presence'},
   'referral.claim':{milestone:5},'lobby.channel':{channelId:1},'profile.title':{titleId:'beta-golden-age'},
   'profile.change-class':{itemId:'fixture-owned-item',classId:'brawler'},'profile.change-faction':{itemId:'fixture-owned-item',factionId:'marine'},
@@ -71,7 +77,7 @@ test('twelve original worlds advance together without starvation, double reward 
  const times=[];for(let i=0;i<4;i++){
   await f.pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '300 milliseconds'");const start=performance.now();assert.equal(await tickWorldBattles(f.pool),12);times.push(Math.round(performance.now()-start));
  }
- for(const a of actors){const o=await a.read();assert(o.battle.metrics.seconds>=1.2-1e-9,JSON.stringify({seconds:o.battle.metrics.seconds,times}));assert.equal(o.battle.mobs.length,14);assert.equal(o.state.gold,'120');}
+ for(const a of actors){const o=await a.read();assert(o.battle.metrics.seconds>=1.2-1e-9,JSON.stringify({seconds:o.battle.metrics.seconds,times}));assert.equal(o.battle.mobs.length,19);assert.equal(o.state.gold,'120');}
  await Promise.all(actors.map(a=>f.service.logout(a.login.token,'all')));const before=(await f.pool.query('SELECT character_id,simulation FROM mare_game.character_battles ORDER BY character_id')).rows;assert.equal(await tickWorldBattles(f.pool),0);assert.deepEqual((await f.pool.query('SELECT character_id,simulation FROM mare_game.character_battles ORDER BY character_id')).rows,before);
  console.log(JSON.stringify({worlds:12,monsters:168,batches:4,maxBatchMs:Math.max(...times),averageBatchMs:Math.round(times.reduce((a,b)=>a+b,0)/times.length)}));
 }));

@@ -28,6 +28,8 @@ async function snapshot(pool:any,tables=['character_world','character_battles','
  return data;
 }
 function oldMobs(mobs:any[]){
+ // The captured layout predates the extra patrols.
+ for(let i=mobs.length-1;i>=0;i--)if(mobs[i].spawnId.endsWith('-patrol'))mobs.splice(i,1);
  for(const [i,m] of mobs.entries()){
   const [x,y]=oldSlots[i]!;Object.assign(m,{x:x!+8,y:y!+8,anchorX:x,anchorY:y,hp:i===1?0:11,alive:i!==1,engaged:true,telegraph:{fixture:true},attackClock:2.25,corpseUntil:Date.now()+60000});
  }
@@ -73,12 +75,12 @@ test('Arlong migration reanchors only recognized park saves and preserves progre
   },directory);
  }finally{await rm(directory,{recursive:true,force:true});}
 });
-test('new Arlong travel uses the HD port and keeps the same eight encounters and hunt progress',async()=>authDatabase(async f=>{
+test('new Arlong travel uses the HD port and keeps the original encounters and patrols and hunt progress',async()=>authDatabase(async f=>{
  const a=await actor(f);await f.pool.query('UPDATE mare_game.character_progression SET level=100 WHERE character_id=$1',[a.c.id]);
  await a.doit('world.travel',{islandId:'arlong'});const first=await a.read();
- assert.deepEqual(first.world.position,{x:1536,y:2080});assert.equal(first.battle.mobs.length,8);
- assert.deepEqual(first.battle.mobs.map((m:any)=>[m.type,m.level]),[['kuroobi',33],['chew',33],['chew',33],['kuroobi',33],['kuroobi',33],['chew',33],['chew',33],['kuroobi',33]]);
- assert.deepEqual(first.battle.mobs.map((m:any)=>m.spawnId),['arlong-entrada-0','arlong-entrada-1','arlong-ala-oeste-0','arlong-ala-oeste-1','arlong-ala-leste-0','arlong-ala-leste-1','arlong-palacio-0','arlong-palacio-1']);
+ assert.deepEqual(first.world.position,{x:1536,y:2080});assert.equal(first.battle.mobs.length,11);
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>[m.type,m.level]),[['kuroobi',33],['chew',33],['chew',33],['kuroobi',33],['kuroobi',33],['chew',33],['chew',33],['kuroobi',33]]);
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>m.spawnId),['arlong-entrada-0','arlong-entrada-1','arlong-ala-oeste-0','arlong-ala-oeste-1','arlong-ala-leste-0','arlong-ala-leste-1','arlong-palacio-0','arlong-palacio-1']);
  assert(W.navigation('arlong').path(first.world.position,W.maps.arlong.returnPoint).length);
  first.battle.hunts.areas.arlong.kills=17;first.battle.hunts.areas.arlong.respawns[first.battle.mobs[1].spawnId]=Date.now()+600000;
  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(first.battle)]);

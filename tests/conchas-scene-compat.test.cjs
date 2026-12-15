@@ -6,7 +6,9 @@ const prior='b936a87dc26fa164f795e1b77931888790932a37a27acdeb36c3b62152546c07';
 // Literal positions from the shipped Conchas scene, recorded before its replacement.
 const oldSlots=[[1960,2632],[2344,2712],[2056,2376],[2344,2504],[2008,2056],[2296,2120],[2072,1736],[2328,1896]];
 function saved(hash=prior){
- const b=E.create('swamp',stats,now,()=>.5);b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
+ const b=E.create('swamp',stats,now,()=>.5);
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
+ b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:1960,y:2632}];
  b.hunts.areas.swamp.kills=17;b.hunts.areas.swamp.respawns[b.mobs[1].spawnId]=now+60000;
  for(const [i,m] of b.mobs.entries()){

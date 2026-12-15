@@ -163,7 +163,7 @@ test("login, control and journey work with minimum grants, with narrow economic 
         assert.equal(sold.state.gold,"44");
         const intent=async(action:any,payload={})=>service.command(login.token,character.id,{requestId:randomUUID(),action,payload,expectedVersion:(await service.onlineState(login.token,character.id)).state.version,control} as any);
         await intent('items.initialize');await intent('world.initialize');await intent('battle.start');await intent('world.travel',{islandId:'dawn'});
-        const current=await service.onlineState(login.token,character.id);assert.equal(current.battle.mobs.length,14);
+        const current=await service.onlineState(login.token,character.id);assert.equal(current.battle.mobs.length,19);
         assert.equal(current.kairoseki,"0");
         await pool.query(`INSERT INTO mare_game.account_kairoseki(account_id,balance)
           SELECT account_id,$2::bigint FROM mare_game.characters WHERE id=$1`,[character.id,"9007199254740993"]);

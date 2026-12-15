@@ -6,7 +6,9 @@ const prior='315259efc3b292e009398c8951e188f43f791abf03fff5a21ad6dc14bad9f4cc';
 // Literal positions from the pre-Arlong release, never derived from the new map.
 const oldSlots=[[1192,1544],[1512,1576],[744,1208],[984,1544],[1608,1048],[1944,1192],[1176,1048],[1448,1224]];
 function saved(hash=prior){
- const b=E.create('arlong',stats,now,()=>.5);b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
+ const b=E.create('arlong',stats,now,()=>.5);
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
+ b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:1192,y:1544}];
  b.hunts.areas.arlong.kills=17;b.hunts.areas.arlong.respawns[b.mobs[1].spawnId]=now+60000;
  for(const [i,m] of b.mobs.entries()){

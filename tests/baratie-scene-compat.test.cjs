@@ -6,7 +6,9 @@ const prior='b35bd06e55109403600915cb0e386f9928d3f4166b24d527f9912e1bd9b01d61';
 // Literal positions from the pre-Baratie release, never derived from the new map.
 const oldSlots=[[1112,2040],[1320,2280],[1112,1672],[1384,1864],[1336,1448],[1640,1576],[1160,1032],[1384,1192]];
 function saved(hash=prior){
- const b=E.create('baratie',stats,now,()=>.5);b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
+ const b=E.create('baratie',stats,now,()=>.5);
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
+ b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:1112,y:2040}];
  b.hunts.areas.baratie.kills=17;b.hunts.areas.baratie.respawns[b.mobs[1].spawnId]=now+60000;
  for(const [i,m] of b.mobs.entries()){

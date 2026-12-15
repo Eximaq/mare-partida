@@ -33,10 +33,10 @@ test('Fixed-rarity upgrade migrates existing Nodachi copies to Legendary and pre
  const upgraded=F.migrate(old,nodachiDefs),item=upgraded.equipment.weapon;
  assert.equal(F.VERSION,5);assert.equal(item.rarity,'legendary');assert.equal(item.extras.length,F.rarity.legendary.extras);assert.deepEqual(item.extras.slice(0,4),oldExtras);assert.equal(item.sockets.length,F.rarity.legendary.sockets);assert.deepEqual(F.migrate(upgraded,nodachiDefs),upgraded);assert.deepEqual(old.equipment.weapon.extras,oldExtras);
 });
-test('Upgrade guarantees +1, charges for failures, regresses from +5, and supports +20',()=>{
- for(const plus of Array.from({length:20},(_,i)=>i)){
+test('Upgrade can fail at +0, charges for failures, regresses from +5, and stops at +10',()=>{
+ for(const plus of Array.from({length:10},(_,i)=>i)){
   let g=seed();g.equipment.weapon.plus=plus;const cost=F.upgradeCost(g.equipment.weapon),snapshot=JSON.stringify(g),win=run(g,{type:'upgrade',itemId:'weapon'},()=>0);assert(win.ok&&win.result.success);assert.equal(win.state.equipment.weapon.plus,plus+1);assert.equal(win.state.gold,g.gold-cost.gold);assert.equal(win.state.materials,g.materials-cost.materials);assert.equal(JSON.stringify(g),snapshot);
-  const lost=run(g,{type:'upgrade',itemId:'weapon'},()=>.999);assert.equal(lost.result.success,plus===0);assert.equal(lost.state.equipment.weapon.plus,plus===0?1:plus>=5?plus-1:plus);assert.equal(lost.state.gold,g.gold-cost.gold);assert.equal(lost.state.materials,g.materials-cost.materials);
+  const lost=run(g,{type:'upgrade',itemId:'weapon'},()=>.999);assert.equal(lost.result.success,false);assert.equal(lost.state.equipment.weapon.plus,plus>=5?plus-1:plus);assert.equal(lost.state.gold,g.gold-cost.gold);assert.equal(lost.state.materials,g.materials-cost.materials);
   assert(!F.execute(win.state,{type:'upgrade',itemId:'weapon',expectedSeq:g.forgeSeq},defs,()=>0).ok);
  }
  const g=seed();g.equipment.weapon.plus=20;assert(!run(g,{type:'upgrade',itemId:'weapon'}).ok);g.equipment.weapon.plus=0;g.gold=0;assert(!run(g,{type:'upgrade',itemId:'weapon'}).ok);
@@ -88,7 +88,7 @@ test('Individual reforge preserves other lines, unique stats and fixed item data
  assert(!run(g,{type:'reforgeLine',itemId:'weapon',line:99}).ok);item.locked=true;for(const type of ['upgrade','reforge','reforgeLine','remove','imbue'])assert(!run(g,{type,itemId:'weapon',line:0,socket:0}).ok);
 });
 test('Equipment fusion consumes exactly six unlocked bag items, minimum level, compatible weapon; no Supreme shortcut',()=>{
- for(const rarity of ['common','uncommon','rare','epic']){
+ for(const rarity of ['common','uncommon','rare']){
   const g=seed();g.classId='sword';g.inventory=Array.from({length:7},(_,i)=>F.normalizeItem({id:'mat-'+i,def:0,level:i+2,plus:i,rarity,locked:false},defs));
   const ids=g.inventory.slice(0,6).map(i=>i.id),plan=F.equipmentFusion(g,ids,'weapon',defs);assert(!plan.error);const t=run(g,{type:'fuseEquipment',itemIds:ids,slot:'weapon'});assert(t.ok);assert.equal(t.state.inventory.length,2);const output=t.state.inventory.find(i=>i.id!==g.inventory[6].id);assert.equal(output.level,2);assert.equal(output.plus,0);assert.equal(output.rarity,plan.target);assert.equal(output.def,0);assert.equal(t.state.gold,g.gold-plan.cost.gold);assert(t.state.inventory.some(i=>i.id==='mat-6'));assert.equal(t.state.equipment.weapon.id,'weapon');
   assert(!run(g,{type:'fuseEquipment',itemIds:[...ids.slice(0,5),'weapon'],slot:'weapon'}).ok);
@@ -97,9 +97,9 @@ test('Equipment fusion consumes exactly six unlocked bag items, minimum level, c
  const g=seed();g.inventory=Array.from({length:6},(_,i)=>F.normalizeItem({id:'legend-'+i,def:0,rarity:'legendary',level:30},defs));assert(F.equipmentFusion(g,g.inventory.map(i=>i.id),'weapon',defs).error);
 });
 test('Migration preserves +20 and saved metadata, capped persistent history, budget failures atomic',()=>{
- const g=seed();g.equipment.weapon.plus=19;const old=structuredClone(g),cost=F.upgradeCost(g.equipment.weapon);g.gold=cost.gold-1;let called=false;assert(!run(g,{type:'upgrade',itemId:'weapon'},()=>{called=true;return 0}).ok);assert(!called);
- const t=run(old,{type:'upgrade',itemId:'weapon'},()=>0);assert(t.ok);assert.equal(F.migrate(t.state,defs).equipment.weapon.plus,20);assert.equal(t.state.forgeHistory.length,1);assert.equal(t.state.forgeHistory[0].itemId,'weapon');assert(!run(t.state,{type:'upgrade',itemId:'weapon'}).ok);
- let history=seed();history.equipment.weapon.plus=0;history.gold=10000000;for(let i=0;i<15;i++){const t=run(history,{type:'upgrade',itemId:'weapon'});assert(t.ok);history=t.state;}assert.equal(history.forgeHistory.length,12);assert.equal(history.forgeHistory[0].seq,4);
+ const g=seed();g.equipment.weapon.plus=20;assert.equal(F.migrate(g,defs).equipment.weapon.plus,20);g.equipment.weapon.plus=9;const old=structuredClone(g),cost=F.upgradeCost(g.equipment.weapon);g.gold=cost.gold-1;let called=false;assert(!run(g,{type:'upgrade',itemId:'weapon'},()=>{called=true;return 0}).ok);assert(!called);
+ const t=run(old,{type:'upgrade',itemId:'weapon'},()=>0);assert(t.ok);assert.equal(F.migrate(t.state,defs).equipment.weapon.plus,10);assert.equal(t.state.forgeHistory.length,1);assert.equal(t.state.forgeHistory[0].itemId,'weapon');assert(!run(t.state,{type:'upgrade',itemId:'weapon'}).ok);
+ let history=seed();history.equipment.weapon.plus=0;history.gold=10000000;for(let i=0;i<15;i++){const t=run(history,{type:'upgrade',itemId:'weapon'},()=>.99);assert(t.ok);history=t.state;}assert.equal(history.forgeHistory.length,12);assert.equal(history.forgeHistory[0].seq,4);
 });
 test('Pearl slots validate exact owned instances, duplicates, mixed attributes/levels, locked/equipped and replay',()=>{
  const g=seed();g.inventory=Array.from({length:7},(_,i)=>pearl('pearl_for_1',i));const ids=g.inventory.slice(1,6).map(i=>i.id),before=JSON.stringify(g);
@@ -114,12 +114,12 @@ test('Pearl slots validate exact owned instances, duplicates, mixed attributes/l
 test('New material conversion, restricted dismantling, rates, costs and replay',()=>((F)=>{
  const check=(v,m)=>{if(!v)throw Error(m);};
  const defs=[{name:'Espada de Ferro Salgado',slot:'weapon',type:'sword',attack:6,rarity:'common'}];
- check(F.upgradeChance({plus:1})===.7,'+1 → +2 should be 70%');
+ check(F.upgradeChance({plus:1})===.65,'+1 → +2 should be 65%');
  check(F.upgradeCost({plus:1,level:1}).gold===2000,'Berry should be 10×');
  const a=F.migrate({gold:1e7,materials:1e4,characterId:'own',inventory:[{id:'one',def:0,level:1,plus:4},{id:'two',def:0,level:41,plus:20,rarity:'epic',boundToCharacter:'own'}],equipment:{weapon:{id:'worn',def:0,level:1,plus:5}}},defs);
  const run=(g,op,rng=.999)=>F.execute(g,{expectedSeq:g.forgeSeq,...op},defs,()=>rng,0);
  const lose=run(a,{type:'upgrade',itemId:'worn'});
- check(lose.ok&&!lose.result.success&&lose.state.equipment.weapon.plus===4&&lose.state.materials===a.materials-27,'+5 miss must charge and regress');
+ check(lose.ok&&!lose.result.success&&lose.state.equipment.weapon.plus===4&&lose.state.materials===a.materials-77,'+5 miss must charge and regress');
  const lose4=run(a,{type:'upgrade',itemId:'one'});
  check(lose4.ok&&!lose4.result.success&&lose4.result.after===4,'+4 miss must preserve');
  const batch=run(a,{type:'dismantle',itemIds:['one','two']});

@@ -6,7 +6,9 @@ const prior='c69b729bc7c2dcf29503e803e0d6c1e09ffb5293b42bf8bd9eb400377deece91';
 // Literal positions from the pre-Rare release, never derived from the new map.
 const oldSlots=[[1168,528],[1328,752],[1552,848],[1840,1008],[2128,1360],[2416,1520],[2896,784],[3120,912]];
 function saved(hash=prior){
- const b=E.create('rare',stats,now,()=>.5);b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
+ const b=E.create('rare',stats,now,()=>.5);
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
+ b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:1168,y:528}];
  b.hunts.areas.rare.kills=17;b.hunts.areas.rare.respawns[b.mobs[1].spawnId]=now+60000;
  for(const [i,m] of b.mobs.entries()){

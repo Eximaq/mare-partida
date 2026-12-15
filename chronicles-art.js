@@ -107,6 +107,20 @@
   function vfx(ctx,m,layer='front',reduced=false){
     if(layer!=='front')return;
     const id=m.guardianId||m.type,a=m.chroniclesAction,clock=now();
+    const cast=m.action;
+    if(root.MareCombatVfx?.enemyFlight&&cast?.origin&&cast.skill?.center!=='self'&&!cast.skill?.dash){
+      for(const pulse of cast.pulses||[]){
+        const travel=Math.min(420,pulse.at-cast.startedAt),u=1+(clock-pulse.at)/travel;
+        if(!(u>=0&&u<=1))continue;
+        for(const shape of pulse.shapes){
+          if(!['line','circle','cone'].includes(shape.shape)||shape.range<130)continue;
+          const from={x:cast.origin.x,y:cast.origin.y-56};
+          const to=shape.center?{x:shape.center.x,y:shape.center.y-15}:
+            {x:from.x+Math.cos(shape.angle)*shape.range,y:from.y+Math.sin(shape.angle)*shape.range};
+          root.MareCombatVfx.enemyFlight(ctx,cast.skillId,from,to,u*.76,reduced);
+        }
+      }
+    }
     const phaseActive=id==='enel'&&m.chronicles?.phaseUntil>clock;
     if(m.chronicles?.phaseUntil>clock)effect(ctx,id,m.x,m.y-36,m.emberFacing||m.direction,.1+(clock%1200)/1500,reduced,null,id==='enel'?'chronicles:enel:amaru':null,{x:m.x,y:m.y,width:180,height:220,angle:0,flipX:false,elapsedMs:Math.max(0,10000-(m.chronicles.phaseUntil-clock)),durationMs:10000,mode:'loop'});
     if(!a||a.phase!=='impact')return;

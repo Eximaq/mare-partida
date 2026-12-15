@@ -35,7 +35,7 @@ export function weeklyBossSchedule(now:number){
 export function publicWeeklyBossSchedule(now:number,profiles:Record<string,any>){
  return {timezone:weeklyBossTimezone,entries:weeklyBossSchedule(now).map(entry=>{
   const config=profiles[entry.bossId];
-  const duration=Number.isInteger(config?.durationMinutes)&&config.durationMinutes>=1&&config.durationMinutes<=180?config.durationMinutes:null;
+  const duration=Number.isInteger(config?.durationMinutes)&&config.durationMinutes>=1&&config.durationMinutes<=180?20:null;
   return {bossId:entry.bossId,weekday:entry.weekday,hour:entry.hour,
    configured:config?.balanceApproved===true&&duration!==null,durationMinutes:duration,
    nextStartsAt:new Date(entry.nextStartsAt).toISOString()};

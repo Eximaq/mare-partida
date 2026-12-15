@@ -150,9 +150,9 @@ function assertWalk(w,label){
   const layout=await page.evaluate(()=>{const q=__conchasQA,m=q.map(),d=MareMapExports.get('conchas');return {width:m.width,height:m.height,returnPoint:m.returnPoint,districts:d.districts.map(d=>d.id),mobs:q.world.mobs.map(m=>({id:m.spawnId,type:m.type,level:m.level,reachable:q.nav().path(q.world.hero,m).length>0})),outside:q.nav().walkable(8,8)};});
   assert.deepEqual([layout.width,layout.height],[3072,2304],'the active world retains the approved modular dimensions');
   assert.deepEqual({x:layout.returnPoint.x,y:layout.returnPoint.y,radius:layout.returnPoint.radius},returnPoint);
-  assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,8);
-  assert.deepEqual(layout.mobs.map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'swamp-'+id+'-'+n)).sort());
-  assert(layout.mobs.every(m=>m.type==='helmeppo'&&m.level===8&&m.reachable),'all eight Helmeppo encounters must remain reachable and level 8');assert.equal(layout.outside,false);assert.equal(await page.evaluate(()=>MareHunt.get('swamp').boss),null,'Conchas must not gain a boss');
+  assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,11);
+  assert.deepEqual(layout.mobs.filter(m=>!m.id.endsWith('-patrol')).map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'swamp-'+id+'-'+n)).sort());
+  assert(layout.mobs.every(m=>m.type==='helmeppo'&&m.level===8&&m.reachable),'all Helmeppo encounters must remain reachable and level 8');assert.equal(layout.outside,false);assert.equal(await page.evaluate(()=>MareHunt.get('swamp').boss),null,'Conchas must not gain a boss');
   assert.equal(await page.evaluate(()=>__mareDiagnostics().hunt.bossReady),false);results.layout=layout;
   results.pierWater=await page.evaluate(()=>{const point={x:1400,y:2140};return {point,walkable:__conchasQA.nav().walkable(point.x,point.y)};});
   assert.equal(results.pierWater.walkable,false,'the water west of the modular pier must reject a player footprint');

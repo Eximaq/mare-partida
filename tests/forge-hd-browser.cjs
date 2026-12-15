@@ -4,7 +4,7 @@ await p.route('**/api/akuma/catalog',r=>r.fulfill({status:404,body:'{}'}));await
 await p.route('**/game.js*',async r=>{const a=await r.fetch(),source=await a.text();await r.fulfill({response:a,body:source.replace('  window.__mareDiagnostics=','  window.__forgeQA={get game(){return game},get ui(){return forgeUI},defs:itemDefs,newItem,openPanel,refresh:updateUI,render:renderPanel,save:saveGame};\n  window.__mareDiagnostics=').replaceAll('requestAnimationFrame(frame)','window.__testFrame=frame')})});
 await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.__forgeQA&&__mareDiagnostics().lobby96.state==='ready',null,{timeout:90000});
 await p.locator('#characterName').fill('Nauta Forja');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>window.__forgeQA?.game);await p.locator('[data-kaizoku-guide=skip]').click();
-await p.evaluate(()=>{const q=__forgeQA,g=q.game;const priorRandom=Math.random;let artSeed=731;Math.random=()=>((artSeed=(artSeed*1664525+1013904223)>>>0)/4294967296);g.level=30;g.gold=100000;g.materials=1000;const d=q.defs.find(d=>d.slot==='weapon'&&d.type==='sword'),weapon=q.newItem(d,4,false,'epic');weapon.sockets=['pearl_int_1',null,null];g.equipment.weapon=weapon;const head=q.defs.find(d=>d.name==='Capacete do Corsário');g.equipment.head=q.newItem(head,3,false,'uncommon');g.equipment.head.plus=2;g.inventory=q.defs.filter(d=>d.slot&&d.type!=='akuma_no_mi'&&!d.kind).slice(0,8).map((d,i)=>q.newItem(d,i+1,false,'common'));for(const pd of q.defs.filter(d=>d.kind==='pearl'))for(let n=0;n<(pd.pearlId.endsWith('_1')?7:1);n++)g.inventory.push(q.newItem(pd));Math.random=priorRandom;q.ui.itemId=weapon.id;q.openPanel('forge')});
+await p.evaluate(()=>{const q=__forgeQA,g=q.game;const priorRandom=Math.random;let artSeed=731;Math.random=()=>((artSeed=(artSeed*1664525+1013904223)>>>0)/4294967296);g.level=30;g.gold=500000;g.materials=1000;const d=q.defs.find(d=>d.slot==='weapon'&&d.type==='sword'),weapon=q.newItem(d,4,false,'epic');weapon.sockets=['pearl_int_1',null,null];g.equipment.weapon=weapon;const head=q.defs.find(d=>d.name==='Capacete do Corsário');g.equipment.head=q.newItem(head,3,false,'uncommon');g.equipment.head.plus=2;g.inventory=q.defs.filter(d=>d.slot&&d.type!=='akuma_no_mi'&&!d.kind).slice(0,8).map((d,i)=>q.newItem(d,i+1,false,'common'));for(const pd of q.defs.filter(d=>d.kind==='pearl'))for(let n=0;n<(pd.pearlId.endsWith('_1')?7:1);n++)g.inventory.push(q.newItem(pd));Math.random=priorRandom;q.ui.itemId=weapon.id;q.openPanel('forge')});
 await p.evaluate(()=>document.fonts.ready);await p.waitForFunction(()=>[...document.querySelectorAll('#dialogBody img')].every(i=>i.complete&&i.naturalWidth));
 
 const out=process.env.MARE_FORGE_EVIDENCE||path.join(os.tmpdir(),'mare-forge-hd');await fs.mkdir(out,{recursive:true});
@@ -25,10 +25,10 @@ const confirmation=p.getByRole('alertdialog');
 const cardStyle=await confirmation.evaluate(e=>({
  frame:getComputedStyle(e).borderImageSource,
  blur:getComputedStyle(e).backdropFilter,
- border:getComputedStyle(e).borderTopWidth
+ border:parseFloat(getComputedStyle(e).borderTopWidth)*(e.currentCSSZoom||1)
 }));
 assert.equal(cardStyle.frame,'none','The confirmation uses a thin glass frame');
-assert.equal(cardStyle.border,'1px');
+assert.ok(Math.abs(cardStyle.border-1)<.01,'One painted pixel at the active HUD zoom');
 assert.equal(cardStyle.blur,'none');
 const shadeAt=selector=>p.locator(selector).evaluate(e=>getComputedStyle(e).backgroundColor);
 assert.equal(await shadeAt('#panelOverlay'),'rgba(0, 0, 0, 0)');
@@ -76,7 +76,7 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
   assert.equal(await p.locator('[data-forge-tab][aria-selected=true]').count(),1);
   const overflow=await p.locator('.forge2-operation-content').evaluate(e=>e.scrollWidth-e.clientWidth);assert.ok(overflow<=2,JSON.stringify({width,height,tab,overflow}));
   const fields=await p.locator('#dialogBody input,#dialogBody .ui-select-trigger').evaluateAll(xs=>xs.map(e=>({frame:getComputedStyle(e).borderImageSource,font:getComputedStyle(e).fontFamily})));assert.ok(fields.every(x=>x.frame==='none'&&x.font.includes('Inter')),'Forge controls share the modern glass treatment');
-  const legacy=await p.locator('#dialogBody img.item-icon').evaluateAll(xs=>xs.filter(i=>!i.getAttribute('src').includes('items-hd/')).map(i=>i.getAttribute('src')));assert.deepEqual(legacy,[]);
+  const legacy=await p.locator('#dialogBody img.item-icon').evaluateAll(xs=>xs.filter(i=>!(/items-(hd|approved)\//.test(i.getAttribute('src')))).map(i=>i.getAttribute('src')));assert.deepEqual(legacy,[]);
   for(const sel of ['.forge2-tabs','.forge2-operation']){
    const rect=await p.locator(sel).boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width+1,JSON.stringify({width,height,tab,sel,rect}));
   }
@@ -98,7 +98,7 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
    assert.equal(await p.locator('.forge-reference-sidebar').count(),0,'Upgrade gives the smith column to the preview and action');
    await p.locator('.forge2-operation-content').evaluate(e=>e.scrollTop=0);
    for(const selector of ['#panelOverlay > .dialog','.forge2-selection','.forge2-operation']){
-    const frame=await p.locator(selector).evaluate(e=>({image:getComputedStyle(e).borderImageSource,width:parseFloat(getComputedStyle(e).borderTopWidth)}));
+    const frame=await p.locator(selector).evaluate(e=>({image:getComputedStyle(e).borderImageSource,width:parseFloat(getComputedStyle(e).borderTopWidth)*(e.currentCSSZoom||1)}));
     assert.ok(frame.image==='none'&&frame.width<=1,selector+' uses thin glass borders: '+JSON.stringify(frame));
    }
    await p.screenshot({path:path.join(out,'upgrade-desktop.png')});
@@ -143,11 +143,13 @@ assert.equal(await p.locator('.forge-hd-art,.forge-reference-sidebar').count(),0
 
 await p.setViewportSize({width:1672,height:940});
 await p.locator('[data-forge-tab=fusion]').click();await p.locator('[data-forge-fusion-mode=equipment]').click();
-assert.equal(await p.locator('[data-fusion-base-stat=attack]').innerText(),'—');
+const fuseButton=p.locator('[data-forge-action=fuseEquipment]');
+assert.ok(await fuseButton.isDisabled());
 await p.locator('[data-forge-auto]').click();
-const expected=await p.evaluate(()=>{const q=__forgeQA,F=MareForge,plan=F.equipmentFusion(q.game,q.ui.fusionIds,q.ui.outputSlot,q.defs);return F.itemStats({def:plan.def,level:plan.level,rarity:plan.target,plus:0,extras:[]},q.defs)});
-for(const k of ['attack','defense','hp'])assert.equal(await p.locator('[data-fusion-base-stat='+k+']').innerText(),Math.floor(expected[k]).toLocaleString('pt-BR'));
-assert.ok((await p.locator('.forge-fusion-stat-preview').innerText()).includes('sem os extras sorteados'));
+const plan=await p.evaluate(()=>{const q=__forgeQA;return MareForge.equipmentFusion(q.game,q.ui.fusionIds,q.ui.outputSlot,q.defs)});
+assert.ok(plan.pool.length>1&&plan.target!=='legendary');
+assert.ok(await fuseButton.isEnabled());
+assert.match(await p.locator('.forge2-fusion-details').innerText(),/Equipamento aleatório/i);
 await p.evaluate(()=>{const old=Math.random;Math.random=()=>{throw Error('Visual preview must not draw RNG')};try{__forgeQA.render()}finally{Math.random=old}});
 let buttonBox=await p.locator('[data-forge-action=fuseEquipment]').boundingBox();assert.ok(buttonBox.y+buttonBox.height<=940);
 let materialBox=await p.locator('.forge2-fusion-materials').boundingBox(),resultBox=await p.locator('.forge2-fusion-details').boundingBox();assert.ok(resultBox.x>=materialBox.x+materialBox.width);
@@ -167,7 +169,7 @@ for(const [width,height] of [[1920,1080],[1672,940],[1366,768],[1280,720],[1024,
 }
 await p.locator('[data-forge-clear]').click();
 assert.equal(await snapshot(),before,'fusion previews must not mutate gear, balances or inventory');
-console.log('Live base preview, RNG isolation, lateral result, pearl bonus/chance/materials, textured fields and persistent actions: passed');
+console.log('Random equipment preview, RNG isolation, lateral result, pearl bonus/chance/materials, textured fields and persistent actions: passed');
 
 await p.setViewportSize({width:390,height:844});
 await p.evaluate(()=>{
@@ -185,7 +187,7 @@ await failure.waitFor();
 const resultFrame=await failure.evaluate(e=>getComputedStyle(e).borderImageSource);
 assert.equal(resultFrame,'none','Result uses the shared glass frame');
 assert.equal(await failure.evaluate(e=>getComputedStyle(e).backdropFilter),'none');
-assert.equal(await failure.evaluate(e=>getComputedStyle(e).borderTopWidth),'1px');
+assert.ok(await failure.evaluate(e=>Math.abs(parseFloat(getComputedStyle(e).borderTopWidth)*(e.currentCSSZoom||1)-1)<.01));
 assert.equal(await failure.locator('.forge-presentation-art').evaluate(e=>getComputedStyle(e,'::after').animationName),'nw-forge-sparks');
 assert.equal(await failure.locator('h3').innerText(),'Falhou · voltou para +8');
 assert.equal(await failure.getByRole('button',{name:'CONTINUAR'}).evaluate(e=>document.activeElement===e),true);
@@ -204,7 +206,7 @@ assert.ok(continueBox.y>=0 && continueBox.y+continueBox.height<=390);
 await p.keyboard.press('Enter');
 await failure.waitFor({state:'hidden'});
 await p.setViewportSize({width:1366,height:768});
-await p.evaluate(()=>{Math.random=window.__forgeRandom;delete window.__forgeRandom;});
+await p.evaluate(()=>{Math.random=()=>0;});
 await p.emulateMedia({reducedMotion:'reduce'});
 await p.evaluate(()=>{const q=__forgeQA;q.game.equipment.weapon.plus=0;q.render();});
 await p.locator('[data-forge-action=upgrade]').click();
@@ -216,18 +218,33 @@ assert.equal(await success.evaluate(e=>e.getAnimations({subtree:true}).length),0
 await success.getByRole('button',{name:'CONTINUAR'}).click();
 await success.waitFor({state:'hidden'});
 assert.equal(await p.evaluate(()=>__forgeQA.game.equipment.weapon.plus),1);
+await p.evaluate(()=>{Math.random=window.__forgeRandom;delete window.__forgeRandom;});
 await p.emulateMedia({reducedMotion:'no-preference'});
 
 await p.evaluate(()=>{const q=__forgeQA,d=q.defs[q.game.equipment.weapon.def];d.name='Espada Cerimonial das Correntes do Arquipélago de Ventos Ancestrais';q.ui.tab='upgrade';q.render()});
 assert.equal(await p.locator('.forge2-operation-content').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
 await p.evaluate(()=>{const q=__forgeQA;q.game.equipment.weapon=q.newItem(q.defs[q.game.equipment.weapon.def],1,false,'common');q.ui.itemId=q.game.equipment.weapon.id;q.ui.tab='imbue';q.render()});
-assert.ok((await p.locator('.forge2-sockets').innerText()).includes('Comum não possui sockets'));
+assert.ok((await p.locator('.forge2-sockets').innerText()).includes('Comum não possui encaixes'));
 assert.ok(await p.locator('[data-forge-action=imbue]').isDisabled());
 await p.evaluate(()=>{const q=__forgeQA;q.game.equipment={};q.game.inventory=[];q.ui.itemId=null;q.ui.tab='upgrade';q.render()});
 assert.equal(await p.locator('[data-forge-action]').count(),0);
 assert.ok((await p.locator('.forge2-operation').innerText()).includes('Selecione um equipamento'));
 console.log('Long item name, common without sockets and empty inventory: passed');
 
+await p.evaluate(()=>{
+ const q=__forgeQA;
+ q.ui.tab='fusion';q.ui.fusionMode='equipment';q.ui.fusionIds=[];
+ q.game.inventory=Array.from({length:5},(_,i)=>({...q.newItem(q.defs[0],10,false,'epic'),potential:30+i}));
+ q.render();
+});
+await p.locator('[data-forge-auto]').click();
+assert.equal(await p.locator('.forge2-material-slot.filled').count(),5);
+await p.locator('[data-forge-action=fuseEquipment]').click();
+await p.locator('[data-confirm-accept]').click();
+await p.waitForFunction(()=>__forgeQA.game.inventory.length===1);
+const epic=await p.evaluate(()=>__forgeQA.game.inventory[0]);
+assert.equal(epic.rarity,'epic');assert.ok(epic.potential>30&&epic.potential<=100);
+await p.locator('.confirmation-overlay').waitFor({state:'detached'});
 await p.locator('#closePanel').click();await p.evaluate(()=>__forgeQA.openPanel('help'));
 assert.equal(await p.locator('#panelOverlay.forge-hd-mode').count(),0);
 assert.notEqual(await p.locator('.dialog-header small').innerText(),'KAIZOKU IDLE');

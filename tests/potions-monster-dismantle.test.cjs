@@ -76,17 +76,30 @@ test('regular monster attacks execute on the new cadence and use one attack mult
  }
  assert.equal(p.attackSec,1/1.1);
  assert.equal(blows[0].amount,C.incoming(defender,p.attack*1.6*.87,false,1,{monster:enemy}));
- assert.equal(C.monsterAttackPower(100,'boss-dungeon',50),560*.87);
- assert.equal(C.monsterAttackPower(100,'weekly-boss'),80*.87);
+ assert.equal(C.monsterAttackPower(100,'boss-dungeon',50),560);
+ assert.equal(C.monsterAttackPower(100,'weekly-boss'),80);
+ assert.equal(C.monsterAttackPower(100,'world',5,{type:'boss'}),160);
  assert(blows.length>=11);
  const interval=(blows.at(-1).t-blows[0].t)/(blows.length-1);
  assert(Math.abs(interval-1000/1.1)<8,interval);
 });
 
-test('monster penetration falls by 15% for skills and the late world defense bypass',()=>{
- assert.equal(C.monsterPenetration(.8),.68);
- assert.equal(C.monsterPenetration(.2),.17);
+test('late world enemies bypass 15% less defense',()=>{
  const stats={defense:100,mitigation:0,protection:0};
  assert.equal(C.incoming(stats,3150,false,1,{monster:{source:'world',level:45}}),1000);
  assert.equal(C.incoming(stats,4000,false,1,{monster:{source:'world',level:44}}),1000);
+});
+
+test('an Arlong hit stays below 10% and unchanged when only maximum HP changes',()=>{
+ const nav=require('../world-catalog.cjs').load().navigation('arlong');
+ const impacts=[1000,100000].map(maxHP=>{
+  const defender={...stats,maxHP,defense:100,mitigation:0,impactResistancePercent:0,evasion:0};
+  const b=E.create('arlong',defender,1000,()=>.5);
+  const enemy=b.mobs.find(m=>m.type==='kuroobi');
+  Object.assign(enemy,{attack:100,engaged:true,attackClock:0});
+  b.mobs=[enemy];
+  E.step(b,{hero:{x:enemy.x,y:enemy.y,direction:'front'},nav,stats:defender,classId:'sword',factionId:'pirate',level:18,now:1050,dt:.05,rng:()=>.6,shared:{owns:()=>true}});
+  return b.events.find(e=>e.type==='hurt')?.amount;
+ });
+ assert.deepEqual(impacts,[49,49]);
 });

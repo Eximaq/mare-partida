@@ -32,11 +32,25 @@ function eligible(c,bossMaxHP,healerMaxHP,at){
  if(c.hp<=0||bossMaxHP<=0||healerMaxHP<=0||c.damage<0||c.healing<0||c.combatMs<policy.minCombatMs||c.lastSeen>now||now-c.lastSeen>policy.presenceMs)return false;
  return c.damage>=bossMaxHP*policy.minDamageFraction||c.healing>=healerMaxHP*policy.minHealingFraction;
 }
-function damageRanking(contributions){
+function damageRanking(contributions,limit=10){
  return Object.entries(contributions??{})
   .filter(([,entry])=>Number.isFinite(entry?.damage)&&entry.damage>0)
   .map(([id,{damage}])=>({id,damage}))
   .sort((a,b)=>b.damage-a.damage||a.id.localeCompare(b.id,'en'))
-  .slice(0,10);
+  .slice(0,limit);
 }
-module.exports={policy,cycleKey,cycleEnd,canActivate,eligible,damageRanking};
+// Use the full board for payouts. The HUD displays only the leaders.
+function budget(rank,damage,leader,stones=0){
+ const placement=rank>0?Math.max(50,300-50*(rank-1)):50;
+ const share=leader>0?Math.sqrt(Math.min(1,Math.max(0,damage)/leader)):0;
+ return placement+Math.floor(100*share)+100*stones;
+}
+function distribute(points,table,pity,random){
+ const eligible=table.filter(x=>x.cost<=points).sort((a,b)=>b.cost-a.cost);
+ for(const prize of eligible){
+  if(random()<prize.chance*(1+Math.min(20,pity)*.05))
+   return {rare:prize.id,left:points-prize.cost,pity:0};
+ }
+ return {rare:null,left:points,pity:Math.min(20,pity+Number(eligible.length>0))};
+}
+module.exports={budget,distribute,policy,cycleKey,cycleEnd,canActivate,eligible,damageRanking};

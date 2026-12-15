@@ -1,3 +1,4 @@
+import {weights,settleWeight} from './encounter-weight.js';
 import {randomInt,randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import type {PoolClient} from 'pg';
@@ -27,6 +28,7 @@ export async function completeChroniclesEncounter(c:PoolClient,row:any,room:any,
  const materialDef=defs.findIndex(d=>d.kind==='guardian-material'&&d.guardianId===row.guardian_id);
  const fragmentDef=defs.findIndex(d=>d.kind==='weapon-fragment'&&d.materialId==='legendary_weapon_fragment');
  if(materialDef<0||fragmentDef<0)throw new AuthFault(503,'chronicles_catalog_unavailable');
+ const points=weights(room.contributions??{});
  for(const member of members){
   if(member.result)continue;
   const contribution=room.contributions?.[member.character_id];
@@ -37,15 +39,17 @@ export async function completeChroniclesEncounter(c:PoolClient,row:any,room:any,
    const id=member.character_id,requestId=randomUUID(),state=await readCharacterState(c,id);
    const before=await readOriginalInventory(c,id);if(!before)throw new AuthFault(503,'original_inventory_required');
    const after=structuredClone(before),attachments:OriginalItemInstance[]=[];
-   // Two independent Bernoulli trials per member. Hunt bonuses never enter this path.
-   const material=roll(random)<R.policy.materialDropChance,fragment=roll(random)<R.policy.weaponFragmentDropChance;
+   // Each admitted party member spends one stone in the start transaction.
+   const award=members.length>1?await settleWeight(c,'chronicles',row.id,id,points(id,1),random):null;
+   const material=award?Math.min(3,Math.ceil(award.left/175)):Number(roll(random)<R.policy.materialDropChance);
+   const fragment=award?award.rare==='weapon':roll(random)<R.policy.weaponFragmentDropChance;
    const make=(def:number,extra:Partial<OriginalItemInstance>):OriginalItemInstance=>({id:randomUUID(),def,level:1,plus:0,locked:false,
     rarity:'legendary',obtainedAt:at.getTime(),origin:'Crônicas do Século Perdido · '+guardian.name,...extra});
-   for(const item of [...(material?[make(materialDef,{qty:1})]:[]),...(fragment?[make(fragmentDef,{quantity:1,materialId:'legendary_weapon_fragment'})]:[])]){
+   for(const item of [...(material?[make(materialDef,{qty:material})]:[]),...(fragment?[make(fragmentDef,{quantity:1,materialId:'legendary_weapon_fragment'})]:[])]){
     const packed=await compactInventoryStacks(c,id,[...after.inventory,item]);
     const mailbox=packed.length>getGameCatalog().capacity;
     if(mailbox)attachments.push(item);else after.inventory=packed;
-    result.drops.push({defIndex:item.def,name:defs[item.def]!.name,qty:1,mailbox});
+    result.drops.push({defIndex:item.def,name:defs[item.def]!.name,qty:item.qty??1,mailbox});
    }
    const xp=BigInt(fixed.xp),berry=BigInt(fixed.berry);
    if(BigInt(state.experience)+xp>limit||BigInt(state.gold)+berry>limit)throw new AuthFault(409,'progression_limit');
