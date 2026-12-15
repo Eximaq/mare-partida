@@ -63,6 +63,7 @@ test('PvP uses one same-tier credit at zero balance, both modes reset once',asyn
   const inputs=(await readCombatInputs(client,[a.c.id])).get(a.c.id)!;
   const world=inputs.fighter(null),arena=inputs.fighter(null,false,true);
   assert.deepEqual(inputs.pvpBuild,both.talents.pvp);
+  assert(world.rulesetId==='original-character-v1'&&arena.rulesetId==='original-character-v1');
   assert(world.stats.crit>arena.stats.crit);
   assert(arena.stats.maxEnergy>world.stats.maxEnergy);
  }finally{await client.query('ROLLBACK');client.release();}
