@@ -1,0 +1,8 @@
+{
+  "catalogId": 301,
+  "method": "built-in image_gen",
+  "sourcePath": "art-source/accessory-sets/originals/accessory-301.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-7f6893d1-37b9-4a2b-a561-a24711d469fe.png",
+  "prompt": "Create ONE distinct inventory item icon for Kaizoku Idle. Use the supplied existing game icons ONLY as exact art-style references: crisp detailed pixel-art illustration, strong dark contour, compact chunky shapes, metal highlights from upper left, lightly stepped pixel edges, saturated controlled palette, high readability at 128x128. Match the visual family of these approved nautical RPG sprites. Not photorealistic, no smooth 3D render. Center the whole object in a square canvas, approximately 88% occupancy with transparent padding. Draw only this single object on a truly transparent background. No text, letters, numbers, UI card, rarity frame, pedestal, ground shadow, scenery, character, montage, detached particles, or additional objects. The game adds the rarity border separately. Asset 301: Anel dos Arqueólogos de Ohara. A single antique gold signet ring with an open-book relief carved into its broad amber rectangular stone, dark teal enamel panels along the band. No readable writing. Three-quarter view, distinctive scholarly seal, old gold, amber, teal.",
+  "transparentBackground": true
+}

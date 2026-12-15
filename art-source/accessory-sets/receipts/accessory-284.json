@@ -1,0 +1,8 @@
+{
+  "catalogId": 284,
+  "method": "built-in image_gen",
+  "sourcePath": "art-source/accessory-sets/originals/accessory-284.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-5a35bfc0-0ea0-4164-a9ed-54a048c7e634.png",
+  "prompt": "Create ONE distinct inventory item icon for Kaizoku Idle. Use the supplied existing game icons ONLY as exact art-style references: crisp detailed pixel-art illustration, strong dark contour, compact chunky shapes, metal highlights from upper left, lightly stepped pixel edges, saturated controlled palette, high readability at 128x128. Match the visual family of these approved nautical RPG sprites. Not photorealistic, no smooth 3D render. Center the whole object in a square canvas, approximately 88% occupancy with transparent padding. Draw only this single object on a truly transparent background. No text, letters, numbers, UI card, rarity frame, pedestal, ground shadow, scenery, character, montage, detached particles, or additional objects. The game adds the rarity border separately. Asset 284: Dial do Sopro Celeste. A single spiral ivory sea-shell Dial, compact oval shell with a large recognizable spiral groove, pale sky-blue translucent core and a small brass valve fixed to its side. Front three-quarter view, ivory, azure and pale gold; no vapour or surrounding scene.",
+  "transparentBackground": true
+}

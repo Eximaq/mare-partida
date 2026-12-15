@@ -12,10 +12,10 @@ const actor={id:'11111111-1111-4111-8111-111111111111',name:'Navegante',classId:
 const make=(def,id,plus=0)=>forge.normalizeItem({def,id,level:1,plus,rarity:'common',locked:false,obtainedAt:1},catalog.items,()=>0);
 const medalDef=catalog.items.findIndex(item=>item.id==='transfer-medal');
 const equipment=Object.fromEntries([...catalog.inventorySlotsLeft,...catalog.inventorySlotsRight].map(slot=>[slot,null]));
-equipment.weapon=make(0,'transfer-source',3);
+equipment.weapon=make(0,'transfer-source',10);
 const wire={marketAvailable:true,socialAvailable:true,
  state:{characterId:actor.id,version:1,level:2,experience:'80',gold:'200000'},
- originalInventory:{catalogId:'original-game-v1',equipment,inventory:[make(1,'transfer-target'),make(4,'other-family'),{...make(medalDef,'transfer-medals'),qty:2},...Array.from({length:38},(_,i)=>make(8,'boots-'+i))],potions:4,manaPotions:2,materials:100,forgeVersion:forge.VERSION,forgeSeq:0,forgeHistory:[]},
+ originalInventory:{catalogId:'original-game-v1',equipment,inventory:[make(1,'transfer-target',6),make(4,'other-family'),{...make(medalDef,'transfer-medals'),qty:2},...Array.from({length:38},(_,i)=>make(8,'boots-'+i))],potions:4,manaPotions:2,materials:100,forgeVersion:forge.VERSION,forgeSeq:0,forgeHistory:[]},
  inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated:{strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0},available:5},
  progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},kairoseki:'120',
  kairosekiShop:{vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreationCost:10,prices:{'xp-1h':5,'drop-1h':5,'vip-7d':10,'vip-30d':20}}};
@@ -103,7 +103,9 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('[data-forge-item="transfer-source"]').count(),0,'Source cannot be its own destination');
   await page.locator('[data-forge-item="transfer-target"]').click();
   console.log('Tabs, 32-item pagination and same-family selection passed.');
-  assert.match(await page.locator('.forge-transfer-costs').innerText(),/7\.000/);
+  assert.match(await page.locator('.forge-transfer-costs').innerText(),/147\.000/);
+  const priceDetail=await page.locator('.forge-transfer-estimate').innerText();
+  assert.match(priceDetail,/192\.500/);assert.match(priceDetail,/45\.500/);assert.match(priceDetail,/147\.000/);
   assert.match(await page.locator('.forge-transfer-medal').innerText(),/1 Medalha de Transferência/);
   await page.waitForFunction(()=>document.querySelector('.forge-transfer-medal>img')?.naturalWidth>0);
   for(const [width,height] of [[1366,768],[390,844],[844,390]]){
@@ -126,12 +128,12 @@ const server=http.createServer((req,res)=>{
   await page.setViewportSize({width:1366,height:768});
   const transfer=page.locator('[data-forge-action="transfer"]'),accept=page.locator('[data-confirm-accept]'),cancel=page.locator('[data-confirm-cancel]');
   await transfer.click();
-  assert.match(await page.locator('.confirmation-card').innerText(),/7\.000/);
+  assert.match(await page.locator('.confirmation-card').innerText(),/147\.000/);
   assert.match(await page.locator('.confirmation-card').innerText(),/Medalha de Transferência/);
   const beforeCancel=JSON.stringify(wire);await cancel.click();
   assert.equal(JSON.stringify(wire),beforeCancel);assert.equal(commands.length,0,'Cancel preserves Berry, medal and both items');
   await transfer.click();
-  wire.originalInventory.equipment.weapon.plus=4;wire.originalInventory.forgeSeq++;wire.state.version++;refreshFighter();
+  wire.originalInventory.equipment.weapon.plus=11;wire.originalInventory.forgeSeq++;wire.state.version++;refreshFighter();
   await page.evaluate(()=>MareGameSession.read());
   // Accept revalidates the original terms against the latest real session snapshot.
   await accept.click();
@@ -139,18 +141,18 @@ const server=http.createServer((req,res)=>{
   assert.match(await page.locator('.confirmation-card').innerText(),/origem, o destino ou o custo mudou/);
   assert.equal(commands.length,0);assert.equal(wire.state.gold,'200000');assert.equal(medalCount(),2);
   console.log('Cancel and changed-snapshot rejection preserve all resources.');await cancel.click();
-  wire.originalInventory.equipment.weapon.plus=3;wire.state.version++;refreshFighter();
+  wire.originalInventory.equipment.weapon.plus=10;wire.state.version++;refreshFighter();
   await page.evaluate(()=>MareGameSession.read());
   await transfer.click();await accept.click();
   await page.waitForFunction(()=>!MareGameSession.busy&&MareGameSession.data.online.originalInventory.forgeSeq===2);
   await page.locator('.confirmation-overlay').waitFor({state:'detached'});
   assert.equal(commands.length,1,'One accept sends one transfer');
   assert.deepEqual(commands[0].payload.operation,{type:'transfer',itemId:'transfer-source',targetItemId:'transfer-target',medalItemId:'transfer-medals',expectedSeq:1});
-  assert.equal(wire.state.gold,'193000');assert.equal(medalCount(),1);
+  assert.equal(wire.state.gold,'53000');assert.equal(medalCount(),1);
   assert.equal(wire.originalInventory.equipment.weapon.plus,0);
-  assert.equal(wire.originalInventory.inventory.find(item=>item.id==='transfer-target').plus,3);
+  assert.equal(wire.originalInventory.inventory.find(item=>item.id==='transfer-target').plus,10);
   assert.match(await page.locator('#forgeOperationResult').innerText(),/transferid/i);
-  console.log('Exact transfer payload, +0/+3 result and 7,000 Berry + one medal consumption passed.');
+  console.log('Exact transfer payload, +0/+10 result and 147,000 Berry + one medal consumption passed.');
   await screenshot('transferencia-concluida');
   await page.locator('[data-transfer-medal-store]').click();
   const offer=page.locator('.market-forge-offer');await offer.waitFor();
@@ -162,10 +164,10 @@ const server=http.createServer((req,res)=>{
   assert.match(await page.locator('.confirmation-card').innerText(),/50\.000/);
   await cancel.click();assert.equal(commands.length,1,'Canceling a medal purchase does not charge');
   await offer.locator('[data-buy-transfer-medal]').click();await accept.click();
-  await page.waitForFunction(()=>!MareGameSession.busy&&MareGameSession.data.online.state.gold==='143000');
+  await page.waitForFunction(()=>!MareGameSession.busy&&MareGameSession.data.online.state.gold==='3000');
   await page.locator('.confirmation-overlay').waitFor({state:'detached'});
   assert.equal(commands.length,2);assert.equal(commands[1].action,'items.buy-transfer-medal');assert.deepEqual(commands[1].payload,{});
-  assert.equal(wire.state.gold,'143000');assert.equal(medalCount(),2);
+  assert.equal(wire.state.gold,'3000');assert.equal(medalCount(),2);
   await page.locator('#closePanel').click();await page.keyboard.press('i');
   await page.locator('[data-inv-section="bag"]').click();
   await page.locator('.ui-select').filter({has:page.locator('#invCategory')}).getByRole('combobox').click();

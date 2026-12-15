@@ -8,7 +8,9 @@ Os filtros Todos, Venda direta e Leilões, busca, paginação e painel de detalh
 
 ## Conjuntos
 
-O catálogo já contém oito famílias de sete peças: cabeça, torso, luvas, cinto, pernas, botas e capa. Os marcos são **2/7, 4/7 e 7/7**, sem criar uma oitava peça ou mudar índices, preços ou atributos individuais dos itens.
+As vestimentas mantêm oito famílias de sete peças: cabeça, torso, luvas, cinto, pernas, botas e capa. Os marcos são **2/7, 4/7 e 7/7**, sem criar uma oitava peça ou mudar índices, preços ou atributos individuais dessas roupas.
+
+A expansão de acessórios acrescenta dez famílias de três peças — colar, anel e acessório — com marcos cumulativos **2/3 e 3/3**. São 30 modelos novos nos IDs 276–305: três conjuntos Raros, três Épicos, três Lendários e um Supremo, cada um favorecendo uma classe sem impedir o uso pelas outras. As contagens de roupas e acessórios são independentes. A relação de antes/depois, as peças, os bônus e as restrições de obtenção estão em [Acessórios e conjuntos por classe](ACESSORIOS-E-CONJUNTOS.md).
 
 Os bônus dos marcos são **cumulativos**. A tabela mostra o acréscimo de cada marco, mantido enquanto a quantidade necessária estiver equipada.
 
@@ -25,17 +27,19 @@ Os bônus dos marcos são **cumulativos**. A tabela mostra o acréscimo de cada 
 
 Ataque aumenta as bases física e elemental; o personagem continua usando a base correspondente à sua classe. Percentuais de ataque e de dano do mesmo tipo são somados antes de aplicar o multiplicador. Por exemplo, Horizonte Final completo acrescenta 15% às bases física e elemental, além dos 5% de Vida máxima. Limites e arredondamentos finais do jogo permanecem em vigor. O bônus de crítico multiplica o multiplicador existente; não aumenta a chance de crítico. Cura também afeta a regeneração da bênção do curandeiro.
 
-Peças no inventário não contam. A associação usa o ID canônico do catálogo e o slot correto, ignorando um `setId` enviado na instância. As famílias ficam nas regras compartilhadas; as definições e o hash do catálogo publicado permanecem idênticos. Frutas, pérolas, aparências, slots errados e instâncias duplicadas não concedem bônus. Misturar famílias pode ativar os marcos correspondentes de mais de um conjunto.
+Peças no inventário não contam. A associação usa o ID canônico do catálogo e o slot correto, ignorando um `setId` enviado na instância. As famílias ficam nas regras compartilhadas. A implementação original dos bônus de roupas preservava as definições e o hash do catálogo; a expansão de acessórios mantém os IDs e as definições anteriores, mas acrescenta itens e altera esse hash. Frutas, pérolas, aparências, slots errados e instâncias duplicadas não concedem bônus. Misturar famílias pode ativar os marcos correspondentes de mais de um conjunto.
 
 ## Apresentação
 
-O detalhe do item no inventário e no mercado mostra o nome do conjunto, a quantidade equipada e todos os marcos. O tooltip usa uma versão compacta. A lista de sete peças é expansível; o resumo de conjuntos ativos aparece junto dos atributos do inventário. A inspeção pública de outro personagem mostra a composição e os requisitos, sem afirmar o progresso equipado: o perfil público não fornece todos os slots necessários à contagem.
+O detalhe do item no inventário e no mercado mostra o nome do conjunto, a quantidade equipada e todos os marcos. O tooltip usa uma versão compacta. A lista de peças é expansível — sete nas roupas e três nos acessórios; o resumo de conjuntos ativos aparece junto dos atributos do inventário. A inspeção pública de outro personagem mostra a composição e os requisitos, sem afirmar o progresso equipado: o perfil público não fornece todos os slots necessários à contagem.
+
+Os 30 acessórios novos possuem ícones próprios WebP RGBA de 128×128, mantendo os três slots sem efeito sobre o visual do personagem. Também foram preparados ícones com o símbolo de Força para as cinco pérolas desse atributo. Ambos os pacotes permanecem em avaliação visual, com aprovação e ativação de produção desabilitadas nos manifestos. A [prévia](preview-acessorios.html) e o [documento de inventário e Forja](INVENTARIO-E-FORJA-ACESSORIOS.md) concentram as artes, a transferência com desconto, a comparação por seis fontes e o estado das melhorias de armazenamento.
 
 As anotações de bônus usam fonte de leitura da interface, em itálico: cinza fosco quando bloqueadas e verde discreto quando ativas. Os textos “Ativo” e “Requer X peças” complementam a cor. Os dois estados mantêm contraste mínimo de 4,5:1 sobre o fundo do bloco.
 
 ## Integração e persistência
 
-`equipment-sets.js` contém as regras compartilhadas. `forge-system.js` agrega os modificadores das peças equipadas; `character-system.js` os aplica antes da finalização dos atributos. A comparação de equipamento usa essa mesma derivação. `equipment-sets-ui.js` apresenta o progresso sem manter uma cópia dos efeitos.
+`equipment-sets.js` contém as regras compartilhadas. `forge-system.js` agrega os modificadores das peças equipadas; `character-system.js` os aplica antes da finalização dos atributos. A comparação de equipamento usa essa mesma derivação e separa os incrementos de base, potencial, aprimoramento, extras atuais, pérolas e conjuntos. O slot vazio é a referência comum, preservando os demais equipamentos; a parcela de conjunto mede somente os bônus alterados pela peça comparada. `equipment-sets-ui.js` apresenta o progresso sem manter uma cópia dos efeitos.
 
 Os bônus são recalculados ao equipar, retirar, trocar ou carregar o personagem. Não são gravados como atributos extras no save e não requerem migração de banco. O servidor usa a mesma derivação para os lutadores; o módulo está incluído no pacote Docker e nos hashes das regras. O hash exato do motor anterior à mudança é reconhecido para retomar combates existentes, preservando Vida, Energia, alvos, recargas e recompensas. Hashes desconhecidos continuam bloqueados.
 

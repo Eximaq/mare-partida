@@ -44,7 +44,7 @@ test("original catalog is complete, read-only and scoped by authenticated charac
       assert.equal(response.status, 200);
       assert.equal(response.headers.get("cache-control"), "no-store");
       const catalog = await response.json();
-      assert.equal(catalog.items.length, 262);
+      assert.equal(catalog.items.length, 306);
       assert.equal(catalog.items[246]?.id, 'visual_completo_luffy');
       assert.equal(catalog.items[251]?.id, 'visual_completo_coby');
       assert.equal(catalog.items[252]?.id, 'commander-coin');
@@ -58,7 +58,7 @@ test("original catalog is complete, read-only and scoped by authenticated charac
       assert.equal(catalog.items[67].defIndex, 67);
       assert.equal(
         catalog.rulesHash,
-        "fd54bb777e856052ec7882f99cfd69d46fa770fe8979201871ad6895fb7f6351",
+        "95ab12d6b2b23a9255f926b63a054bc4d33defba68135dba4f0e7a7025b4d2a8",
       );
       assert.equal((await get(login.token, "?ownerId=forged")).status, 400);
       assert.equal((await get(login.token, "", "POST")).status, 405);

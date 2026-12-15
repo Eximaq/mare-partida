@@ -5,6 +5,7 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 const art=require('../item-art.js');
 const manifest=require('../assets/ui/items-approved/manifest.json');
+const currentPath=entry=>entry.catalogId>=33&&entry.catalogId<=37?`assets/ui/strength-pearls/pearl-for-${entry.catalogId-32}.webp`:`assets/ui/items-approved/${entry.file}`;
 
 test('all 286 approved icons are complete RGBA PNGs with recorded source and output integrity',()=>{
  assert.equal(manifest.entries.length,286);
@@ -19,7 +20,7 @@ test('all 286 approved icons are complete RGBA PNGs with recorded source and out
   assert.equal(bytes[25],6,`${entry.key}: transparent RGBA`);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.sha256,entry.key);
   assert.equal(bytes.length,entry.bytes,entry.key);
-  assert.equal(art.path(entry.key),`assets/ui/items-approved/${entry.file}`);
+  assert.equal(art.path(entry.key),currentPath(entry));
   assert.match(entry.source.new_atlas,/^artes\/[^/]+\.png$/);
   assert.match(entry.sourceSha256,/^[a-f0-9]{64}$/);
   assert.ok(entry.source.pdf_page>=5&&entry.source.pdf_page<=49,entry.key);
@@ -34,7 +35,7 @@ test('retired icon URLs always resolve to included approved files and never affe
  assert.equal(paths.size,376);
  for(const legacy of paths){
   const current=art.pathForLegacy(legacy+'?v=obsolete');
-  assert.ok(current?.startsWith('assets/ui/items-approved/'),legacy);
+  assert.ok(current?.startsWith('assets/ui/items-approved/')||current?.startsWith('assets/ui/strength-pearls/'),legacy);
   assert.ok(fs.existsSync(path.join(__dirname,'..',current)),legacy);
  }
 });

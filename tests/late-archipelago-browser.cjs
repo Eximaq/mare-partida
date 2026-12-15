@@ -65,7 +65,7 @@ source=source.replace(hook,`  window.__lateQA={paused:true,stepping:false,
    assert(route.includes(type==='hawkins'?'Basil Hawkins':type==='x-drake'?'X Drake':type==='little-oars-jr'?'Little Oars Jr.':type[0].toUpperCase()+type.slice(1)));
    await page.evaluate(()=>__lateQA.open('map'));await page.locator('#closePanel').click();
    if(id.endsWith('-01')||id==='sabaody-04'){
-    await page.evaluate(()=>__lateQA.stage());await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');
+    await page.evaluate(()=>__lateQA.stage());await page.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.state==='ready');
     if(id==='sabaody-04'){
      await page.evaluate(()=>{const q=__lateQA;q.damage(q.world.mobs[0],1);for(let i=0;i<5;i++)q.step(.05);});
      const transformed=await page.evaluate(()=>{const q=__lateQA,m=q.world.mobs[0];return {form:MareSabaodyMonsters.form(m,q.world.time,.18),height:q.height(m)};});

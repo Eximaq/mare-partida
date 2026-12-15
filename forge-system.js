@@ -134,7 +134,7 @@
   function rollExtras(item,def,random){
     const r=rarity[item.rarity],bounds=extraRange(item.level,item.rarity);
     const pool=[...(def.extraPool||[...keys,'hp','energy','crit'])].filter(k=>!(def.slot==='weapon'&&(def.type==='strategist'||def.type==='healer'?k==='strength':k==='intelligence')));
-    return Array.from({length:r.extras},()=>{const stat=pool.splice(range(0,pool.length-1,random),1)[0];let value=range(bounds.min,bounds.max,random);if(stat==='hp')value*=8;if(stat==='energy')value*=4;if(stat==='crit')value=Math.min(.04,value*.0015);return {stat,value};});
+    return Array.from({length:r.extras},(_,index)=>{const signature=index===0?pool.indexOf(def.signatureStat):-1;const stat=pool.splice(signature>=0?signature:range(0,pool.length-1,random),1)[0];let value=range(bounds.min,bounds.max,random);if(stat==='hp')value*=8;if(stat==='energy')value*=4;if(stat==='crit')value=Math.min(.04,value*.0015);return {stat,value};});
   }
 
   // Generation v1: persistent quality, separate from refinement and pearls.
@@ -147,7 +147,20 @@
   const themes={sword:{strength:5,dexterity:3,vitality:2,attackSpeedPercent:3},brawler:{strength:5,vitality:4,hp:3},gunner:{dexterity:6,strength:2,critDamage:4},rogue:{dexterity:5,attackSpeedPercent:5,crit:4,critDamage:3},cyborg:{vitality:6,strength:3,hp:4},strategist:{intelligence:7,spirit:4,energy:2},healer:{spirit:7,intelligence:4,energy:3}};
   function qualityPool(def){const p=[...(def.extraPool||[...keys,'hp','energy','crit'])];if(def.slot==='weapon'){if(['sword','rogue'].includes(def.type))p.push('attackSpeedPercent');if(['rogue','gunner'].includes(def.type))p.push('critDamage');}return [...new Set(p)].filter(k=>units[k]);}
   function weighted(pool,def,random){const weights=pool.map(k=>def.slot==='weapon'?(themes[def.type]?.[k]||.5):1),sum=weights.reduce((a,b)=>a+b,0);let v=draw(random)*sum;for(let i=0;i<pool.length;i++){v-=weights[i];if(v<0)return pool[i];}return pool[pool.length-1];}
-  function qualityExtras(item,def,random){const pool=qualityPool(def),chosen=[];for(let i=0;i<Math.min(rarity[item.rarity].extras,pool.length);i++){const k=weighted(pool,def,random);chosen.push({stat:k,points:1});pool.splice(pool.indexOf(k),1);}if(chosen.every(e=>caps[e.stat]))chosen[0]={stat:def.type==='healer'?'spirit':def.type==='strategist'?'intelligence':'vitality',points:1};let left=item.generation.extraBudget-chosen.length;while(left-->0){const available=chosen.filter(e=>e.points<(caps[e.stat]||Infinity)),e=available[Math.floor(draw(random)*available.length)];e.points++;}return chosen.map(e=>({...e,value:Number((e.points*units[e.stat]).toFixed(6))}));}
+  function qualityExtras(item,def,random){
+    const pool=qualityPool(def),chosen=[],count=Math.min(rarity[item.rarity].extras,pool.length),signature=pool.indexOf(def.signatureStat);
+    if(signature>=0){
+      chosen.push({stat:pool.splice(signature,1)[0],points:1});
+      while(chosen.length<count){const k=weighted(pool,def,random);chosen.push({stat:k,points:1});pool.splice(pool.indexOf(k),1);}
+    }else{
+      // Preserve the historical selection and RNG sequence for every existing model.
+      for(let i=0;i<Math.min(rarity[item.rarity].extras,pool.length);i++){const k=weighted(pool,def,random);chosen.push({stat:k,points:1});pool.splice(pool.indexOf(k),1);}
+    }
+    if(chosen.every(e=>caps[e.stat]))chosen[0]={stat:def.type==='healer'?'spirit':def.type==='strategist'?'intelligence':'vitality',points:1};
+    let left=item.generation.extraBudget-chosen.length;
+    while(left-->0){const available=chosen.filter(e=>e.points<(caps[e.stat]||Infinity)),e=available[Math.floor(draw(random)*available.length)];e.points++;}
+    return chosen.map(e=>({...e,value:Number((e.points*units[e.stat]).toFixed(6))}));
+  }
   function generateItem(original,defs,random=Math.random,{potential,source='catalog',family,nativeRarity}={}){const item=normalizeItem(original,defs),d=defs[item.def];if(!isGear(item,defs))return item;const p=potential===undefined?rollPotential(random):potential;if(!Number.isInteger(p)||p<0||p>100)throw Error('Potencial inválido');family ||=d.rarity==='common'?'basic':'native';nativeRarity ||=d.rarity||'common';const mult=family==='basic'&&item.rarity!==nativeRarity?1+(rarity[item.rarity].mult-1)*generationRules.basicFusionGrowth:rarity[item.rarity].mult;
     const bounds=extraRange(item.level,item.rarity),count=rarity[item.rarity].extras,factor=family==='basic'&&item.rarity!==nativeRarity?mult/rarity[item.rarity].mult:1,min=Math.max(count,Math.ceil(count*bounds.min*factor)),max=Math.max(min,Math.ceil(count*bounds.max*factor));item.potential=p;item.generation={version:1,family,nativeRarity,source,baseMultiplier:mult,extraBudget:Math.round(min+(max-min)*p/100),minBudget:min,maxBudget:max};item.baseStats={attack:d.attack||0,defense:d.defense||0,hp:d.hp||0};item.baseAttributes=Object.fromEntries(keys.map(k=>[k,d.attributes?.[k]||0]));item.extras=qualityExtras(item,d,random);return item;}
   const weaponFragment=Object.freeze({id:'epic_weapon_fragment',materialId:'epic_weapon_fragment',name:'Fragmento de arma épica',kind:'weapon-fragment',slot:'material',rarity:'epic',fixedRarity:true,attack:0,defense:0,hp:0,icon_path:'assets/ui/items-hd/epic-weapon-fragment.png',description:'Combine 20 fragmentos para formar uma arma Épica nativa aleatória e negociável. O resultado pode pertencer a qualquer classe.'});
@@ -173,7 +186,7 @@
     if(roll<(d+c+eWeight)*multiplier/scale)return 'E';
     return null;
   }
-  function normalLoot(defs,level,region,random=Math.random,monster,multiplier=1){if(draw(random)>=generationRules.normalGearChance*multiplier)return null;const r=rollRarity(random,monster),pool=defs.map((d,def)=>({d,def})).filter(({d})=>!d.kind&&d.type!=='akuma_no_mi'&&d.rarity===r&&!d.unavailable);if(!pool.length)throw Error('Pool de equipamentos vazio: '+r);return {def:pool[Math.floor(draw(random)*pool.length)].def,rarity:r,level:lootLevel(level,region)};}
+  function normalLoot(defs,level,region,random=Math.random,monster,multiplier=1){if(draw(random)>=generationRules.normalGearChance*multiplier)return null;const r=rollRarity(random,monster),pool=defs.map((d,def)=>({d,def})).filter(({d})=>!d.kind&&d.type!=='akuma_no_mi'&&d.rarity===r&&!d.unavailable&&d.normalDrop!==false);if(!pool.length)throw Error('Pool de equipamentos vazio: '+r);return {def:pool[Math.floor(draw(random)*pool.length)].def,rarity:r,level:lootLevel(level,region)};}
   function gearName(item,defs){const d=defs[item?.def];return isGear(item,defs)?'LV. '+item.level+' '+d.name+(item.plus?' +'+item.plus:''):d?.name||'Item';}
 
   function normalizeItem(original,defs,random=null){
@@ -258,9 +271,11 @@
   const ownsItem=(g,item)=>!!item&&(!item.boundToCharacter||item.boundToCharacter===g.characterId)&&
     (item.binding!=='character'||!!item.boundToCharacter&&item.boundToCharacter===g.characterId);
   const availableItem=(g,item)=>ownsItem(g,item)&&!item.locked&&!item.reserved&&!g.reservedItemIds?.includes(item.id);
-  function transferCost(item){
+  function transferCost(item,target){
     let gold=0;
-    for(let plus=0;plus<Math.min(refinement.max,int(item?.plus));plus++)gold+=upgradeCost({...item,plus}).gold;
+    // Credit existing target refinement on the source's price scale. Using the
+    // target's equipment level here would let unlike levels distort the credit.
+    for(let plus=Math.min(refinement.max,int(target?.plus));plus<Math.min(refinement.max,int(item?.plus));plus++)gold+=upgradeCost({...item,plus}).gold;
     return {gold};
   }
   function transferFamily(item,defs){
@@ -276,8 +291,9 @@
   function transferPlan(g,sourceItemId,targetItemId,defs,medalItemId){
     const source=find(g,sourceItemId),target=find(g,targetItemId),available=transferMedals(g,defs);
     const medal=(medalItemId===undefined?available[0]:available.find(item=>item.id===medalItemId))||null;
+    const fullCost=transferCost(source),cost=transferCost(source,target);
     const plan={source:source||null,target:target||null,medal,
-      cost:transferCost(source),
+      cost,fullCost,discount:{gold:fullCost.gold-cost.gold},
       sourcePlus:int(source?.plus),targetPlus:int(target?.plus),sourceAfter:0,targetAfter:int(source?.plus)};
     const fail=error=>({...plan,error});
     if(!transferFamily(source,defs)||!availableItem(g,source)||source.binding==='account'||
@@ -358,11 +374,17 @@
   function equipmentFusion(g,ids,slot,defs){
     if(!Array.isArray(ids)||ids.length!==equipmentFusionCount||new Set(ids).size!==equipmentFusionCount)return {error:'Selecione '+equipmentFusionCount+' equipamentos diferentes.'};
     const items=ids.map(id=>g.inventory.find(i=>i.id===id));
-    if(items.some(i=>!isGear(i,defs)||i.locked||i.sockets?.some(Boolean)))return {error:'Use somente equipamentos da mochila, desbloqueados e sem pérolas instaladas.'};
+    if(items.some(i=>!isGear(i,defs)||!availableItem(g,i)||i.binding==='account'||i.sockets?.some(Boolean)))return {error:'Use somente equipamentos disponíveis deste personagem, desbloqueados, sem reserva e sem pérolas instaladas.'};
     const source=items[0].rarity,order=['common','uncommon','rare','epic','legendary'];
     if(items.some(i=>i.rarity!==source))return {error:'Os equipamentos precisam ter a mesma raridade.'};
     const rank=order.indexOf(source);if(rank<0||rank>=4)return {error:'Lendário → Supremo exige receita especial e permanece desabilitado.'};
-    const def=defs.map((d,i)=>({...d,index:i})).filter(d=>d.slot===slot&&!d.kind&&d.rarity==='common'&&!d.fixedRarity&&d.type!=='akuma_no_mi'&&(slot!=='weapon'||d.type===g.classId)).sort((a,b)=>((a.attack||0)+(a.defense||0)+(a.hp||0))-((b.attack||0)+(b.defense||0)+(b.hp||0))||a.index-b.index)[0];
+    const basicOrder=(a,b)=>((a.attack||0)+(a.defense||0)+(a.hp||0))-((b.attack||0)+(b.defense||0)+(b.hp||0))||a.index-b.index;
+    const models=defs.map((d,i)=>({...d,index:i}));
+    let def=models.filter(d=>d.slot===slot&&!d.kind&&d.rarity==='common'&&!d.fixedRarity&&d.type!=='akuma_no_mi'&&(slot!=='weapon'||d.type===g.classId)).sort(basicOrder)[0];
+    // These slots started at Uncommon. Their existing variable-rarity models
+    // can carry basic fusion quality without creating IDs or granting a set.
+    if(!def&&['necklace','ring','charm'].includes(slot))def=models.filter(d=>d.slot===slot&&!d.kind&&!d.fixedRarity&&d.type!=='akuma_no_mi'&&!d.unavailable&&d.normalDrop!==false&&order.indexOf(d.rarity)>=0&&order.indexOf(d.rarity)<=rank+1)
+      .sort((a,b)=>order.indexOf(a.rarity)-order.indexOf(b.rarity)||basicOrder(a,b))[0];
     if(!def)return {error:'Escolha um tipo de equipamento compatível com sua classe.'};
     const level=Math.min(...items.map(i=>i.level)),target=order[rank+1],mult=rarity[target].mult;
     return {items,source,target,level,def:def.index,cost:{gold:Math.ceil((100+level*25)*mult),materials:3*Math.ceil((3+level/5)*Math.sqrt(mult))}};
@@ -474,7 +496,8 @@
       }else if(type==='fuseEquipment'){
         const plan=equipmentFusion(g,command.itemIds,command.slot,defs);if(plan.error)return fail(plan.error);cost=plan.cost;if(!pay(cost))return fail('Recursos insuficientes.');
         const ids=new Set(command.itemIds);g.inventory=g.inventory.filter(i=>!ids.has(i.id));let suffix=0,id;do{id=`forge-gear-${g.forgeSeq+1}-${suffix++}`;}while(find(g,id));
-        const output=generateItem({id,def:plan.def,rarity:plan.target,level:plan.level,plus:0,locked:false,obtainedAt:int(now),origin:'Fusão de equipamentos'},defs,random,{family:'basic',nativeRarity:'common',source:'fusion'});g.inventory.push(output);
+        const owner=plan.items.find(i=>i.boundToCharacter)?.boundToCharacter;
+        const output=generateItem({id,def:plan.def,rarity:plan.target,level:plan.level,plus:0,locked:false,obtainedAt:int(now),origin:'Fusão de equipamentos',...(owner?{binding:'character',boundToCharacter:owner}:{})},defs,random,{family:'basic',nativeRarity:'common',source:'fusion'});g.inventory.push(output);
         result={type,success:true,cost,itemId:output.id,message:`Fusão concluída: ${defs[output.def].name} · ${rarity[plan.target].name} · Nv.${output.level}.`};
       }else if(type==='reforge'||type==='reforgeLine'){
         if(!requireItem())return fail('Selecione um equipamento desbloqueado.');

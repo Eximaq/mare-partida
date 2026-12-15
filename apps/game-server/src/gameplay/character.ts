@@ -28,8 +28,12 @@ export function deriveOriginalFighter(classId:string,factionId:string,state:Char
   const stats=require('../../../../attribute-rules.js').finalize(modified,hierarchyTier);
   const damageType=characters.roles[classId].magic?'elemental':'physical';
   const basicMultiplier=A.zoanBasicMultiplier(A.byId(fruitId),battle?.fruit?.id===fruitId&&battle?.fruit?.transformed);
+  // Explicit server-owned context for permanent equipment projections. Rewards
+  // and other territorial effects are not part of the character stat derivation.
+  const combatTerritory=Object.fromEntries((['attack','defense','hp','energy'] as const)
+    .flatMap(key=>territory[key]===undefined?[]:[[key,territory[key]]]));
   return fighterSchema.parse({rulesetId:'original-character-v1',rulesHash,classId,factionId,level:state.level,sourceVersion:state.version,
-    allocated,total:stats.attributes,crewVitality,...(fruitId?{fruitId}:{}),stats,baseStats:{...baseStats,hierarchyTier},equipped:{weapon:null,armor:null},damageType,maxHp:stats.maxHP,
+    allocated,total:stats.attributes,crewVitality,...(Object.keys(combatTerritory).length?{territory:combatTerritory}:{}),...(fruitId?{fruitId}:{}),stats,baseStats:{...baseStats,hierarchyTier},equipped:{weapon:null,armor:null},damageType,maxHp:stats.maxHP,
     attackMin:characters.damage(stats,0,{type:damageType,multiplier:basicMultiplier,variance:.9}),attackMax:characters.damage(stats,0,{type:damageType,multiplier:basicMultiplier,variance:1.12,critical:true}),
     armor:stats.defense,cooldownMs:Math.ceil(1000/stats.speed)});
 }

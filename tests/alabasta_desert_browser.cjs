@@ -285,7 +285,7 @@ function assertWalk(w,label){
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__alabastaQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot('alabasta-combat');
+  await page.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.state==='ready');await shot('alabasta-combat');
   const combat=await page.evaluate(()=>__alabastaQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Deserto de Alabasta hunt ledgers');assert(combat.respawns[opponent]>0,'the defeated stable slot must retain its respawn deadline');assert(combat.xp>0&&combat.gold>0,'a real Bananawani defeat must award XP and Berry');assert.equal(combat.bosses,0);assert.equal(combat.firstRewardClaimed,false,'a common desert encounter must not grant a boss first-victory reward');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__alabastaQA;q.save();return q.progress();});
   await page.reload({waitUntil:'domcontentloaded'});await ready();

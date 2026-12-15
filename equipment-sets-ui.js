@@ -19,9 +19,10 @@
     }).join('');
     const list=!compact&&pieces?'<details class="equipment-set-pieces"><summary>Peças do conjunto</summary><ul>'+model.pieces.map(piece=>
       '<li data-set-piece="'+piece.catalogId+'" data-equipped="'+(known&&piece.equipped)+'"><span>'+escape(piece.name||'Peça do conjunto')+'</span><small>'+(known?(piece.equipped?'Equipado':'Não equipado'):'Peça do conjunto')+'</small></li>').join('')+'</ul></details>':'';
+    const vocation=model.preferredClassName?'<p class="equipment-set-vocation">Favorece: '+escape(model.preferredClassName)+'</p>':'';
     return '<section class="equipment-set'+(compact?' equipment-set-compact':'')+'" data-equipment-set="'+escape(model.id)+'" data-set-count="'+(known?model.count:'')+'" aria-label="'+escape('Conjunto '+model.name)+'">'+
       '<div class="equipment-set-heading"><strong>'+escape(model.name)+'</strong><span class="equipment-set-count"'+(known?' aria-label="'+model.count+' de '+model.total+' peças equipadas"':'')+'>'+count+'</span></div>'+
-      '<ul class="equipment-set-bonuses" aria-label="Bônus cumulativos do conjunto">'+bonuses+'</ul>'+list+'</section>';
+      vocation+'<ul class="equipment-set-bonuses" aria-label="Bônus cumulativos do conjunto">'+bonuses+'</ul>'+list+'</section>';
   }
   const itemHTML=(item,equipment,defs,options)=>render(itemModel(item,equipment,defs),options);
   function summary(equipment,defs){

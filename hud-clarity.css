@@ -33,6 +33,11 @@
   min-height: 36px;
   border-bottom: 1px solid #ffffff14;
 }
+/* Unread notices precede the channels and must leave the same close-button lane. */
+#app.hud-nautical #floatingChat > .port-chat-alerts {
+  flex: none;
+  margin-inline-end: 42px;
+}
 #app.hud-nautical #floatingChat .journal-block { min-height: 0; flex: 1; }
 #app.hud-nautical #floatingChat :is(.log-scroller,.social-chat-log) { min-height: 0; }
 @media (min-width: 951px) {
@@ -52,6 +57,7 @@
 @media (max-width: 950px) {
   #app.hud-nautical #floatingChat > .floating-title { height: 36px; }
   #app.hud-nautical #floatingChat > .chat-tabs { padding-right: 46px; }
+  #app.hud-nautical #floatingChat > .port-chat-alerts { margin-inline-end: 46px; }
   #app.hud-nautical #hudProfileBlock .hud-identity { gap: 3px; }
 }
 

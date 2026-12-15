@@ -205,7 +205,7 @@ function assertWalk(w,label){
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__rareQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot('rare-combat');
+  await page.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.state==='ready');await shot('rare-combat');
   const cocoxPoint=await page.evaluate(id=>__rareQA.cocoxScreen(id),opponent);
   assert.equal(cocoxPoint.hitId,'worldCanvas','the Cocox body must be exposed for a real canvas click');
   await page.mouse.click(cocoxPoint.x,cocoxPoint.y);

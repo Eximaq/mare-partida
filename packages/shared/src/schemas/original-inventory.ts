@@ -26,7 +26,7 @@ const stat = z.number().finite().min(0).max(1000000);
 export const akumaRankSchema=z.enum(['E','D','C','B','A','S']);
 export const originalItemSchema = z.strictObject({
   id: instanceIdSchema,
-  def: z.number().int().min(0).max(275),
+  def: z.number().int().min(0).max(305),
   level: z.number().int().min(1).max(1000),
   plus: z.number().int().min(0).max(20),
   locked: z.boolean(),
@@ -79,6 +79,8 @@ export const originalItemSchema = z.strictObject({
   fruitId: z.string().regex(/^[a-z0-9_]{1,60}$/).optional(),
   origin: z.string().max(120).optional(),
 }).superRefine((item,ctx)=>{
+  if((item.type==='akuma_no_mi'||item.fruitId!==undefined)&&item.quantity!==undefined)
+    ctx.addIssue({code:'custom',message:'Fruit stacks use qty'});
   if(item.def>=262&&item.def<=275&&(item.rarity!=='legendary'||item.quantity!==undefined||!item.qty||item.qty>9999||item.binding||item.boundToCharacter))
     ctx.addIssue({code:'custom',message:'Invalid Chronicles item stack'});
 });
@@ -102,6 +104,9 @@ export const originalInventorySchema = z.strictObject({
   forgeVersion: z.union([z.literal(4),z.literal(5)]),
   forgeSeq: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   forgeHistory: z.array(z.record(z.string(), z.unknown())).max(12),
+}).superRefine((inventory,ctx)=>{
+  const fruit=inventory.equipment.akuma_no_mi;
+  if(fruit&&(fruit.qty??1)!==1)ctx.addIssue({code:'custom',path:['equipment','akuma_no_mi'],message:'Equip exactly one fruit'});
 });
 const revision = {
   expectedSeq: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),

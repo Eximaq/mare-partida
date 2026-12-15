@@ -1,0 +1,9 @@
+{
+  "catalogId": 34,
+  "pearlId": "pearl_for_2",
+  "method": "built-in image_gen edit",
+  "sourcePath": "art-source/strength-pearls/originals/pearl-for-2.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-52a70818-1e37-41c3-92d6-60f9bbcc910f.png",
+  "prompt": "Edit the FIRST supplied image: the existing red Strength Pearl level 2 inventory icon. Preserve its red spherical pearl, dark pixel-art contour, upper-left glossy highlight, original compact silhouette, transparency, size relationships, and existing silver metal bottom tier band exactly in spirit. Add ONLY one clearly recognizable ivory-white clenched fist emblem centered on the pearl, with a fine dark gray edge and simple pixel-art finger shapes. The fist should occupy about 45% of the orb's diameter, legible at 32px. Match the embedded white attribute symbols of the second image (green pearl/feather) and third image (orange pearl/shield); those are STYLE REFERENCES ONLY, do not borrow their colors or symbols. Maintain the same detailed crisp game pixel-art finish, no text, numbers, extra badge, frame or object. Do not change the level band or introduce ornaments. Output a single centered inventory pearl on a fully transparent square canvas with safe padding.",
+  "transparentBackground": true
+}

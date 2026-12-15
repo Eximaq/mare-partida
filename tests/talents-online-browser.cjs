@@ -54,7 +54,8 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
   });
   await p.route(process.env.MARE_TEST_URL,async route=>{if(lost)reloaded=true;const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
-  await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await tree();
+  await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);
+  await p.locator('[data-kaizoku-guide="skip"]').click();await tree();
   await node().focus();await p.keyboard.down('Enter');await p.keyboard.down('Enter');await p.keyboard.up('Enter');
   await p.waitForFunction(()=>!MareGameSession.busy);
   assert.equal(sent.length,0,'Holding Enter must inspect without confirming or allocating points');

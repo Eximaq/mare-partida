@@ -20,6 +20,7 @@
 .equipment-set .equipment-set-heading {display:flex;align-items:start;justify-content:space-between;gap:10px;margin:0 0 9px}
 .equipment-set .equipment-set-heading strong {color:#e4ce96;font-size:13px;font-weight:650;line-height:1.4}
 .equipment-set .equipment-set-count {flex:none;color:#c8d1d6;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.equipment-set .equipment-set-vocation {margin:0 0 8px;color:#c8d1d6;font-size:12px;line-height:1.45}
 .equipment-set .equipment-set-bonuses {display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .equipment-set .equipment-set-bonus {display:grid;grid-template-columns:30px minmax(0,1fr);gap:1px 7px;margin:0;padding:0;color:var(--set-inactive);font-style:italic;font-size:12px;line-height:1.45}
 .equipment-set .equipment-set-bonus[data-active="true"] {color:var(--set-active)}

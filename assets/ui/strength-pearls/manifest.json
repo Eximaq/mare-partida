@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "collection": "Pérolas de Força — símbolo de atributo",
+  "status": "approved",
+  "approved": true,
+  "productionEnabled": true,
+  "generation": {
+    "method": "built-in image_gen edit",
+    "individualImages": 5,
+    "originalsPreserved": true
+  },
+  "export": {
+    "canvas": [
+      128,
+      128
+    ],
+    "maximumContentDimension": 114,
+    "format": "lossless WebP RGBA",
+    "resampling": "nearest-neighbor",
+    "decodedPixelParity": true,
+    "embeddedRarityFrame": false
+  },
+  "items": [
+    {
+      "catalogId": 33,
+      "key": "item-33",
+      "pearlId": "pearl_for_1",
+      "name": "Pérola de Força Nv.1",
+      "symbol": "ivory clenched fist",
+      "level": 1,
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/strength-pearls/originals/pearl-for-1.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 882286,
+        "sha256": "14c2316b398fadaf5c8bec61abebbe042dff9f60a7af9e5ba4c33cafbe8be58c"
+      },
+      "icon": {
+        "path": "assets/ui/strength-pearls/pearl-for-1.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 14530,
+        "sha256": "b7406ef64cd317c18eb7e517a230fabb748b8b8c8a3f015eeab0695e272d3d2f"
+      },
+      "sourceVisibleBounds": [
+        179,
+        167,
+        1072,
+        1085
+      ],
+      "previousApprovedIcon": {
+        "path": "assets/ui/items-approved/item-33.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 16665,
+        "sha256": "2f90ba66c2507638f946b4f15b94f2150f8d71d1bea75ba805994192c4dedf44"
+      },
+      "receipt": "art-source/strength-pearls/receipts/pearl-for-1.json"
+    },
+    {
+      "catalogId": 34,
+      "key": "item-34",
+      "pearlId": "pearl_for_2",
+      "name": "Pérola de Força Nv.2",
+      "symbol": "ivory clenched fist",
+      "level": 2,
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/strength-pearls/originals/pearl-for-2.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 956418,
+        "sha256": "ffa062ff1442afc114d8766ad42b047a3f3770581dec70d7e1ff99442a39bbe0"
+      },
+      "icon": {
+        "path": "assets/ui/strength-pearls/pearl-for-2.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 14124,
+        "sha256": "7a36e4cb35a60fc17cf762d0851ac02887fd2dc8fe0869882ab06473d1766592"
+      },
+      "sourceVisibleBounds": [
+        142,
+        114,
+        1111,
+        1134
+      ],
+      "previousApprovedIcon": {
+        "path": "assets/ui/items-approved/item-34.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 18302,
+        "sha256": "06c1807eb7f4ca2fa721579484a84a3a1fb3aa18ec5f19a4eae180533657865e"
+      },
+      "receipt": "art-source/strength-pearls/receipts/pearl-for-2.json"
+    },
+    {
+      "catalogId": 35,
+      "key": "item-35",
+      "pearlId": "pearl_for_3",
+      "name": "Pérola de Força Nv.3",
+      "symbol": "ivory clenched fist",
+      "level": 3,
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/strength-pearls/originals/pearl-for-3.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 748040,
+        "sha256": "6ee1930fe2ec0a3964987cb5d6a450cbdc95d54dd7eded54bbd70806803dced4"
+      },
+      "icon": {
+        "path": "assets/ui/strength-pearls/pearl-for-3.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 15378,
+        "sha256": "9e2f971374c4ffb6952dcc5a55a389f7fbe5ae874eabfbac4f6c8ce95aced648"
+      },
+      "sourceVisibleBounds": [
+        185,
+        171,
+        1070,
+        1095
+      ],
+      "previousApprovedIcon": {
+        "path": "assets/ui/items-approved/item-35.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 18932,
+        "sha256": "a4189c417b6af03b67bad63b183541361636367c66044ff1a804be8bd2a3eb82"
+      },
+      "receipt": "art-source/strength-pearls/receipts/pearl-for-3.json"
+    },
+    {
+      "catalogId": 36,
+      "key": "item-36",
+      "pearlId": "pearl_for_4",
+      "name": "Pérola de Força Nv.4",
+      "symbol": "ivory clenched fist",
+      "level": 4,
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/strength-pearls/originals/pearl-for-4.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 821579,
+        "sha256": "02c5d10d1c58ef43c00e2a6e9e4e1484245cac3c6f33117cf75013a6de9f3ef4"
+      },
+      "icon": {
+        "path": "assets/ui/strength-pearls/pearl-for-4.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 15388,
+        "sha256": "5cb0836aeba97695015f5fae76254c7e13b95f22179edca4cd2f32d9d94d27bd"
+      },
+      "sourceVisibleBounds": [
+        140,
+        167,
+        1114,
+        1121
+      ],
+      "previousApprovedIcon": {
+        "path": "assets/ui/items-approved/item-36.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 17697,
+        "sha256": "486a7db19b64c39a3b052198b8e83ebe0859b2dce4e6cb76c99a3f3bea60a2ad"
+      },
+      "receipt": "art-source/strength-pearls/receipts/pearl-for-4.json"
+    },
+    {
+      "catalogId": 37,
+      "key": "item-37",
+      "pearlId": "pearl_for_5",
+      "name": "Pérola de Força Nv.5",
+      "symbol": "ivory clenched fist",
+      "level": 5,
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/strength-pearls/originals/pearl-for-5.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 693753,
+        "sha256": "370d13066f9d360072d06cc5f96b03d2524e01e199e96b685b0cfe9164c4b5de"
+      },
+      "icon": {
+        "path": "assets/ui/strength-pearls/pearl-for-5.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 15476,
+        "sha256": "7c0017323117716956014da1108a2253ee0bac2c0fcc889002621d24bfa21e4e"
+      },
+      "sourceVisibleBounds": [
+        187,
+        177,
+        1067,
+        1113
+      ],
+      "previousApprovedIcon": {
+        "path": "assets/ui/items-approved/item-37.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 19696,
+        "sha256": "2ec3adbcf2496a3349254aad4f763b3bd3ed7dc53243f22314e13df9b3e48a8c"
+      },
+      "receipt": "art-source/strength-pearls/receipts/pearl-for-5.json"
+    }
+  ],
+  "totals": {
+    "runtimeBytes": 74896
+  }
+}

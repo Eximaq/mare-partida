@@ -22,7 +22,13 @@ async function beforeImpel(run:(f:any)=>Promise<void>){
  const directory=await mkdtemp(join(tmpdir(),'mare-impel-hd-'));
  try{
   for(const name of await readdir(source))if(/^\d{4}_.+\.sql$/.test(name)&&name<'0082')await copyFile(new URL(name,source),join(directory,name));
-  await authDatabase(run,directory);
+  await authDatabase(async f=>{
+   // Today's prison reader needs these columns while seeding the old world.
+   // They are removed before the real migration chain, keeping its ledger and
+   // historical keys unchanged until migration 0136 creates the daily receipts.
+   await f.pool.query('ALTER TABLE mare_game.prison_floors ADD COLUMN cycle_day date; ALTER TABLE mare_game.prison_milestones ADD COLUMN cycle_day date');
+   await run(f);
+  },directory);
  }finally{await rm(directory,{recursive:true,force:true});}
 }
 async function actor(f:any){
@@ -38,6 +44,10 @@ async function preserved(pool:any){
  const result:any={};for(const table of preservedTables)result[table]=await rows(pool,table);
  result.versions=(await pool.query('SELECT id,state_version::text FROM mare_game.characters ORDER BY id')).rows;return result;
 }
+async function upgradeHistoricalPrison(pool:any){
+ await pool.query('ALTER TABLE mare_game.prison_floors DROP COLUMN cycle_day; ALTER TABLE mare_game.prison_milestones DROP COLUMN cycle_day');
+ await applyMigrations(pool);
+}
 
 for(const [release,priorWorld,priorBattle] of predecessors){
 test(`Impel HD promotion from ${release} keeps saved positions, active encounters and earned rewards while unknown world signatures stay blocked`,async()=>beforeImpel(async f=>{
@@ -45,13 +55,13 @@ test(`Impel HD promotion from ${release} keeps saved positions, active encounter
  const progress=P.migrate({}).impelDown;progress.cleared=14;progress.claimed=Array.from({length:14},(_,i)=>i+1);
  await f.pool.query('INSERT INTO mare_game.character_prison(character_id,state) VALUES($1,$2) ON CONFLICT(character_id) DO UPDATE SET state=EXCLUDED.state',[prisoner.c.id,progress]);
  await prisoner.doit('prison.enter',{floor:15});await traveler.doit('world.travel',{islandId:'dawn'});await unknown.doit('prison.enter',{floor:1});
- const original=(await prisoner.read()).battle,enemy=original.mobs[0];
+ const initialized=await prisoner.read(),original=initialized.battle,enemy=original.mobs[0],cycleDay=initialized.prison.day;
  Object.assign(original,{rulesHash:priorBattle,hp:31,energy:19,auto:false,cooldowns:[7,3],pending:{targetId:enemy.id,remaining:.4},projectiles:[{id:'saved-shot',x:1000,y:640}]});
  Object.assign(enemy,{x:1344,y:640,anchorX:1744,anchorY:736,hp:enemy.maxHP-5,attackClock:2.25,engaged:true});
  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[prisoner.c.id,original]);
  const receipt=(await f.pool.query('SELECT request_id FROM mare_game.character_commands WHERE character_id=$1 ORDER BY request_id LIMIT 1',[prisoner.c.id])).rows[0].request_id;
- await f.pool.query('INSERT INTO mare_game.prison_floors(character_id,floor,spawn_id,request_id,monster,rules_hash) VALUES($1,14,$2,$3,$4,$5)',[prisoner.c.id,randomUUID(),receipt,enemy.type,original.rulesHash]);
- await f.pool.query("INSERT INTO mare_game.prison_milestones(character_id,floor,request_id,item_id) VALUES($1,14,$2,'impel-milestone-14')",[prisoner.c.id,receipt]);
+ await f.pool.query('INSERT INTO mare_game.prison_floors(character_id,floor,spawn_id,request_id,monster,rules_hash,cycle_day) VALUES($1,14,$2,$3,$4,$5,$6)',[prisoner.c.id,randomUUID(),receipt,enemy.type,original.rulesHash,cycleDay]);
+ await f.pool.query("INSERT INTO mare_game.prison_milestones(character_id,floor,request_id,item_id,cycle_day) VALUES($1,14,$2,'impel-milestone-14',$3)",[prisoner.c.id,receipt,cycleDay]);
  for(const [a,hash] of [[prisoner,priorWorld],[traveler,priorWorld],[unknown,'f'.repeat(64)]] as const){
   await f.pool.query(`UPDATE mare_game.character_world SET rules_hash=$2,x=1000,y=640,path='[{"x":1200,"y":640}]',speed=120,direction='right',
    started_at='2026-11-01T12:00:00Z',motion_until='2026-11-01T12:00:30Z' WHERE character_id=$1`,[a.c.id,hash]);
@@ -59,7 +69,7 @@ test(`Impel HD promotion from ${release} keeps saved positions, active encounter
  const before=await rows(f.pool,'character_world'),saved=await preserved(f.pool);
  // Migration 0118 adds empty storage without changing any prior inventory field.
  for(const row of saved.game_inventory)row.warehouse=[];
- await applyMigrations(f.pool);
+ await upgradeHistoricalPrison(f.pool);
  const after=await rows(f.pool,'character_world');
  for(const old of before){
   const current=after.find((r:any)=>r.character_id===old.character_id),expected=old.rules_hash===priorWorld?{...old,rules_hash:W.rulesHash}:old;
@@ -88,7 +98,7 @@ test(`Impel HD promotes ${release} weekly return snapshots without changing thei
  }
  const before=await rows(f.pool,'weekly_boss_members'),saved=await preserved(f.pool),events=await rows(f.pool,'weekly_boss_events');
  for(const row of saved.game_inventory)row.warehouse=[];
- await applyMigrations(f.pool);
+ await upgradeHistoricalPrison(f.pool);
  const after=await rows(f.pool,'weekly_boss_members');
  for(const old of before)assert.deepEqual(after.find((r:any)=>r.character_id===old.character_id),old.return_world.rulesHash===priorWorld?{...old,return_world:{...old.return_world,rulesHash:W.rulesHash}}:old);
  assert.deepEqual(await rows(f.pool,'weekly_boss_events'),events.map((row:any)=>({...row,occurrence_key:null})),

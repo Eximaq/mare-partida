@@ -22,7 +22,7 @@
     m.result='Fortalecimento +'+plan.sourcePlus+' no equipamento de destino.';
     m.success='A origem volta a +0. O fortalecimento anterior do destino é substituído. As duas peças permanecem com suas pérolas, potencial e atributos extras.';
    }
-   m.notice='Berry: soma dos aprimoramentos bem-sucedidos de +0 até o nível da origem. Falhas e tentativas repetidas não entram no custo.';
+   m.notice='Custo integral: '+plan.fullCost.gold.toLocaleString('pt-BR')+' Berry. Desconto do destino +'+plan.targetPlus+': '+plan.discount.gold.toLocaleString('pt-BR')+' Berry. Total: '+plan.cost.gold.toLocaleString('pt-BR')+' Berry. Só os passos de fortalecimento que faltam no destino são cobrados, com os preços do nível do equipamento de origem. Falhas não entram no custo.';
    if(plan.source?.boundToCharacter||medal?.boundToCharacter)m.notice+=' O destino ficará vinculado a este personagem.';
    if(c.expectedSeq!==s.forgeSeq)m.error='A Forja mudou. Reabra a operação para conferir a seleção.';
    else if(s.gold<plan.cost.gold)m.error='Berry insuficientes para esta transferência.';

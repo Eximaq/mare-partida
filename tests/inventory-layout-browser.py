@@ -20,9 +20,13 @@ def verify_grid(page, columns):
     result=page.locator('#panelOverlay.inventory-mode .op-grid').evaluate("""e=>{
       const wrap=e.parentElement, item=e.querySelector('.op-item');
       const r=e.getBoundingClientRect(),p=wrap.getBoundingClientRect(),s=item.getBoundingClientRect();
+      // DOMRects include the HUD zoom; the CSS gap is in unscaled layout pixels.
+      // Compare both in the same space without changing how many rows must fit.
+      const style=getComputedStyle(e),scale=r.width/parseFloat(style.width);
+      const rowGap=(parseFloat(style.rowGap)||0)*scale;
       return {grid:r.width,wrap:p.width,slotWidth:s.width,slotHeight:s.height,
         fillsHeight:innerWidth>760,gridGap:p.height-r.height,
-        rows:innerWidth>760?Math.max(1,Math.floor((r.height+6)/(s.width+6))):7,
+        rows:innerWidth>760?Math.max(1,Math.floor((r.height+rowGap)/(s.height+rowGap))):7,
         lastRowGap:r.bottom-e.lastElementChild.getBoundingClientRect().bottom,
         iconFits:[...e.querySelectorAll('.item-icon')].every(i=>getComputedStyle(i).objectFit==='contain'),
         visibleColumns:getComputedStyle(e).gridTemplateColumns.split(' ').length,

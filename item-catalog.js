@@ -1300,6 +1300,76 @@
       description:material?`Material exclusivo de ${entry.guardian}, reservado para futuras receitas de fabricação.`
         :`Consumido ao iniciar um desafio contra ${entry.guardian} nas Crônicas do Século Perdido. Cada participante utiliza o seu próprio Poneglyph.`});
   } // Append only: Poneglyphs 262–268 and guardian materials 269–275.
+  // Append only: accessories 276–305 occupy existing non-visual slots.
+  // Keep slot bases below the existing quality floors: identity comes from the
+  // signature extra and the shared set rules, without inflating older models.
+  const accessoryBases={
+    necklace:{slot:'necklace',attack:3,defense:1,hp:7,symbol:'♢'},
+    ring:{slot:'ring',attack:2,defense:1,hp:11,symbol:'◉'},
+    charm:{slot:'charm',attack:3,defense:0,hp:10,symbol:'✧'},
+  };
+  const accessoryClasses={rogue:'Assassino',brawler:'Lutador',strategist:'Mago',gunner:'Atirador',cyborg:'Ciborgue',healer:'Curandeiro',sword:'Espadachim'};
+  const signatureNames={strength:'Força',dexterity:'Destreza',vitality:'Vitalidade',intelligence:'Inteligência',spirit:'Espírito',hp:'Vida',energy:'Energia',crit:'chance de crítico'};
+  const accessoryFamily=(id,name,rarity,recommendedClass,pieces)=>{
+    for(const [index,[itemName,signatureStat,extraPool,specialty]] of pieces.entries()){
+      const slot=['necklace','ring','charm'][index];
+      itemDefs.push({...accessoryBases[slot],icon_path:'assets/ui/accessory-sets/accessory-'+itemDefs.length+'.webp',id:'accessory-'+id+'-'+slot,catalogId:itemDefs.length,name:itemName,
+        rarity,fixedRarity:true,normalDrop:rarity!=='legendary'&&rarity!=='supreme',equipmentSet:name,recommendedClass,
+        signatureStat,extraPool,specialty,
+        description:specialty+'. Conjunto '+name+'; favorece '+accessoryClasses[recommendedClass]+'. '+signatureNames[signatureStat]+' garantido ao gerar o item ou reforjar todos os atributos; a reforja individual permite personalizar essa linha.'+
+          (rarity==='legendary'||rarity==='supreme'?' Fora do drop comum e das caixas aleatórias; obtenção especial ainda não definida.':'')});
+    }
+  };
+  accessoryFamily('passos-de-sabaody','Passos de Sabaody','rare','rogue',[
+    ['Colar do Salto de Sabaody','dexterity',['dexterity','energy','vitality','hp'],'Agilidade e fôlego para investidas'],
+    ['Anel da Sombra dos Manguezais','crit',['crit','dexterity','strength','energy'],'Precisão crítica do assassino'],
+    ['Vivre Card do Fugitivo','energy',['energy','dexterity','hp','spirit'],'Reserva de Energia e recuperação'],
+  ]);
+  accessoryFamily('punhos-de-dressrosa','Punhos de Dressrosa','rare','brawler',[
+    ['Colar do Gladiador de Dressrosa','vitality',['vitality','strength','hp','dexterity'],'Resistência para combate corpo a corpo'],
+    ['Anel do Rei do Coliseu','strength',['strength','dexterity','crit','energy'],'Força concentrada nos golpes'],
+    ['Medalhão da Arena Corrida','hp',['hp','strength','energy','spirit'],'Vida para sustentar a troca de golpes'],
+  ]);
+  accessoryFamily('ecos-de-skypiea','Ecos de Skypiea','rare','strategist',[
+    ['Colar das Nuvens de Skypiea','spirit',['spirit','intelligence','energy','vitality'],'Recuperação de Energia do conjurador'],
+    ['Anel do Sino de Shandora','intelligence',['intelligence','dexterity','crit','energy'],'Inteligência para habilidades mágicas'],
+    ['Dial do Sopro Celeste','energy',['energy','intelligence','vitality','hp'],'Energia para prolongar as conjurações'],
+  ]);
+  accessoryFamily('mira-de-water-seven','Mira de Water Seven','epic','gunner',[
+    ['Colar do Atirador de Water Seven','energy',['energy','dexterity','strength','hp','vitality'],'Fôlego para sequências de disparos'],
+    ['Anel da Mira Ferroviária','crit',['crit','dexterity','strength','vitality','energy'],'Precisão crítica a distância'],
+    ['Luneta do Trem Oceânico','dexterity',['dexterity','crit','energy','spirit','hp'],'Destreza para manter a mira'],
+  ]);
+  accessoryFamily('nucleo-de-enies-lobby','Núcleo de Enies Lobby','epic','cyborg',[
+    ['Colar do Aço de Enies Lobby','hp',['hp','vitality','strength','energy','spirit'],'Reserva de Vida para absorver impactos'],
+    ['Anel do Núcleo Mecânico','vitality',['vitality','strength','dexterity','crit','hp'],'Vitalidade da blindagem mecânica'],
+    ['Regulador de Energia de Enies Lobby','energy',['energy','vitality','hp','spirit','strength'],'Sustentação energética dos protocolos'],
+  ]);
+  accessoryFamily('bencao-de-ryugu','Bênção de Ryugu','epic','healer',[
+    ['Colar das Pérolas de Ryugu','spirit',['spirit','intelligence','energy','hp','vitality'],'Espírito para cura e recuperação'],
+    ['Anel do Palácio das Marés','intelligence',['intelligence','spirit','crit','dexterity','energy'],'Inteligência para o suporte ofensivo'],
+    ['Talismã da Árvore Eva','hp',['hp','intelligence','spirit','vitality','energy'],'Sobrevivência para manter o grupo de pé'],
+  ]);
+  accessoryFamily('voto-de-wano','Voto de Wano','legendary','sword',[
+    ['Colar do Juramento de Wano','vitality',['vitality','strength','dexterity','hp','energy','spirit'],'Resistência para duelos prolongados'],
+    ['Anel das Duas Lâminas','strength',['strength','dexterity','vitality','crit','energy','hp'],'Força para cortes decisivos'],
+    ['Omamori do Voto de Wano','energy',['energy','strength','dexterity','vitality','hp','spirit'],'Energia para encadear técnicas de espada'],
+  ]);
+  accessoryFamily('sombra-de-thriller-bark','Sombra de Thriller Bark','legendary','rogue',[
+    ['Colar da Névoa de Thriller Bark','dexterity',['dexterity','strength','vitality','hp','energy','spirit'],'Destreza para aproximação e retirada'],
+    ['Anel do Passo Sem Sombra','crit',['crit','dexterity','strength','vitality','energy','hp'],'Precisão crítica em ataques rápidos'],
+    ['Relógio da Meia-Noite de Thriller Bark','spirit',['spirit','dexterity','crit','hp','energy','vitality'],'Recuperação entre investidas'],
+  ]);
+  accessoryFamily('sabedoria-de-ohara','Sabedoria de Ohara','legendary','strategist',[
+    ['Colar da Árvore do Conhecimento','energy',['energy','intelligence','spirit','vitality','hp','dexterity'],'Reserva de Energia para magia prolongada'],
+    ['Anel dos Arqueólogos de Ohara','intelligence',['intelligence','spirit','dexterity','crit','energy','hp'],'Inteligência para ampliar o dano mágico'],
+    ['Fragmento do Saber de Ohara','spirit',['spirit','intelligence','vitality','hp','crit','energy'],'Espírito para recuperar Energia'],
+  ]);
+  accessoryFamily('legado-de-joy-boy','Legado de Joy Boy','supreme','brawler',[
+    ['Colar dos Tambores da Libertação','vitality',['vitality','strength','dexterity','hp','energy','spirit','crit'],'Vitalidade para resistir até o fim'],
+    ['Anel do Riso do Amanhecer','strength',['strength','dexterity','vitality','hp','energy','crit','spirit'],'Força para golpes de grande impacto'],
+    ['Relicário da Vontade de Joy Boy','hp',['hp','strength','vitality','energy','crit','spirit','dexterity'],'Reserva de Vida para combate contínuo'],
+  ]);
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
  const api={create,potions,potionRules,potionCooldownMs,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;

@@ -44,6 +44,26 @@ test('official medal purchase and transfer each commit exactly once under concur
  assert.deepEqual(events.rows,[{action:'forge.execute',gold_delta:'-7000'},{action:'items.buy-transfer-medal',gold_delta:'-50000'}]);
 }));
 
+test('a +6 target credits existing refinement in the authoritative transaction and replay',()=>authDatabase(async({service,pool})=>{
+ const a=await actor(service,pool),seeded=await a.read();
+ const equipment=seeded.originalInventory.equipment,inventory=seeded.originalInventory.inventory;
+ equipment.weapon.plus=10;inventory.find((item:any)=>item.id===a.targetId).plus=6;
+ await pool.query('UPDATE mare_game.game_inventory SET equipment=$2::jsonb,inventory=$3::jsonb WHERE character_id=$1',[a.id,JSON.stringify(equipment),JSON.stringify(inventory)]);
+ await pool.query('UPDATE mare_game.character_progression SET gold=197000 WHERE character_id=$1',[a.id]);
+ await a.act('items.buy-transfer-medal');
+ const ready=await a.read(),medal=ready.originalInventory.inventory.find((item:any)=>defs[item.def]?.id==='transfer-medal');
+ assert.equal(ready.state.gold,'147000');
+ const command=await a.prepare('forge.execute',{operation:{type:'transfer',itemId:a.sourceId,targetItemId:a.targetId,medalItemId:medal.id,expectedSeq:0}});
+ const sent=await Promise.all([a.send(command),a.send(command)]);assert.deepEqual(sent[0],sent[1]);
+ const after=await a.read();
+ assert.equal(after.state.gold,'0');assert.equal(after.originalInventory.equipment.weapon.plus,0);
+ assert.equal(after.originalInventory.inventory.find((item:any)=>item.id===a.targetId).plus,10);
+ assert.equal(after.originalInventory.inventory.some((item:any)=>item.id===medal.id),false);
+ assert.equal(after.originalInventory.forgeSeq,1);assert.equal(after.originalInventory.forgeHistory.at(-1).cost.gold,147000);
+ const events=await pool.query('SELECT gold_delta::text FROM mare_game.game_inventory_events WHERE character_id=$1 AND request_id=$2',[a.id,command.requestId]);
+ assert.deepEqual(events.rows,[{gold_delta:'-147000'}]);
+}));
+
 test('missing medal, cross-family equipment, stale sequence and insufficient Berry reject without economic change',()=>authDatabase(async({service,pool})=>{
  const a=await actor(service,pool);
  const operation={type:'transfer',itemId:a.sourceId,targetItemId:a.targetId,medalItemId:randomUUID(),expectedSeq:0};

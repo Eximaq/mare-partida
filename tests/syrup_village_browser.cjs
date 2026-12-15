@@ -274,7 +274,7 @@ function assertWalk(w,label){
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
 
   phase='normal combat';await travel();const opponent=await page.evaluate(()=>__syrupQA.stageCombat());
-  await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot('syrup-combat');
+  await page.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.state==='ready');await shot('syrup-combat');
   const combat=await page.evaluate(()=>__syrupQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Syrup hunt ledgers');assert(combat.respawns[opponent]>0,'the defeated stable slot must retain its respawn deadline');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__syrupQA;q.save();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.syrup.kills,respawns:{...q.game.hunts.areas.syrup.respawns}};});
   await page.reload({waitUntil:'domcontentloaded'});await ready();

@@ -45,7 +45,7 @@ const catalog = require('../item-catalog.js').create({ forge: require('../forge-
       <section class="hd-frame op-panel op-bag-panel"><div class="op-panel-head">MOCHILA</div><div class="op-grid-wrap"><div class="op-grid" style="--bag-columns:6">${bag}<span class="op-item empty"></span></div></div></section>
       <section class="hd-frame op-panel op-detail-panel"><div class="op-detail-head"><span class="op-detail-icon rarity-supreme">${icon}</span><h3>Armadura do Horizonte Final</h3></div></section>
     </div></div></div></div></div></main></body></html>`;
-  const proofRarity = key => (key.startsWith('item-') ? catalog.items[Number(key.slice(5))] : key.startsWith('compendium-') ? catalog.items.find(def => def.swordId === key.slice(11)) : null)?.rarity || 'common';
+  const proofRarity = key => (/^(item|accessory)-\d+$/.test(key) ? catalog.items[Number(key.split('-').pop())] : key.startsWith('compendium-') ? catalog.items.find(def => def.swordId === key.slice(11)) : catalog.items.find(def=>def.id===key))?.rarity || 'common';
   const proof = (size, keys = art.keys) => `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8">${styles}<style>body { height:auto; min-height:100vh; overflow:auto; background:#09171e; } #app { position:static; display:block; min-height:0; height:auto; } #app #panelOverlay { position:static; display:block; padding:16px; min-height:0; height:auto; } #app #panelOverlay .op-inventory-shell { margin:0; height:auto; max-height:none; padding:18px; } .art-proof { display:grid; grid-template-columns:repeat(${keys.length === 7 ? 7 : 13},max-content); gap:12px; width:max-content; margin:auto; } .art-proof > h1 { grid-column:1/-1; margin:0 0 12px; font:600 18px system-ui; color:#fff4d7; } .art-proof figure { margin:0; width:${Math.max(size, 76)}px; display:grid; justify-items:center; gap:5px; } .art-proof figcaption { font:10px/1.3 system-ui; color:#e0e3e8; text-align:center; overflow-wrap:anywhere; } #app #panelOverlay .art-proof .op-grid { display:block; height:auto; width:${size}px; } #app #panelOverlay .art-proof .op-item { width:${size}px; height:${size}px; } </style></head><body><main id="app" class="hud-nautical"><div id="panelOverlay" class="overlay inventory-mode pirate-hd"><div class="op-inventory-shell"><div class="art-proof"><h1>${keys.length === 7 ? 'Horizonte Final · Supremo' : `Catálogo aprovado · ${keys.length} ícones · ${size}px`}</h1>${keys.map((key, i) => `<figure><div class="op-grid" style="width:${size}px;height:${size}px"><button style="width:${size}px;height:${size}px" class="op-item rarity-${keys.length === 7 ? 'supreme' : proofRarity(key)}"><span class="op-item-icon"><img class="item-icon item-icon-hd" src="${art.path(key)}" alt="${key}" width="128" height="128"></span></button></div><figcaption>${keys.length === 7 ? catalog.items[Number(key.slice(5))].name : key}</figcaption></figure>`).join('')}</div></div></div></main></body></html>`;
   const server = http.createServer(async (req, res) => {
     try {
@@ -121,7 +121,7 @@ const catalog = require('../item-catalog.js').create({ forge: require('../forge-
     for (const size of [32, 40, 56, 72]) {
       await page.goto('http://127.0.0.1:' + server.address().port + '/?size=' + size);
       const images = page.locator('.art-proof .item-icon');
-      assert.equal(await images.count(), 286, 'Every approved image appears in the size proof');
+      assert.equal(await images.count(), 330, 'Every registered image appears in the size proof, including regional relics and new accessories');
       await images.evaluateAll(images => Promise.all(images.map(img => img.decode())));
       assert(await images.evaluateAll(images => images.every(img => img.naturalWidth === 128 && img.naturalHeight === 128)), 'All art decodes at its native 128px size');
       assert(await page.locator('.art-proof .op-item').evaluateAll((items, size) => items.every(el => Math.abs(el.getBoundingClientRect().width - size) < 1 && Math.abs(el.getBoundingClientRect().height - size) < 1), size), 'Proof icons retain the requested screen size');
@@ -130,6 +130,6 @@ const catalog = require('../item-catalog.js').create({ forge: require('../forge-
     await page.goto('http://127.0.0.1:' + server.address().port + '/?size=72&set=1');
     await page.locator('.art-proof .item-icon').evaluateAll(images => Promise.all(images.map(img => img.decode())));
     await page.locator('.art-proof').screenshot({ path: path.join(out, 'horizonte-final-supreme.png') });
-    console.log('Inventory item art: full-square icons, six rarity surfaces, labels, overlays, focus and Visual Completo passed at five viewports; 286 approved PNGs decoded at 32/40/56/72px.');
+    console.log('Inventory item art: full-square icons, six rarity surfaces, labels, overlays, focus and Visual Completo passed at five viewports; 330 PNG/WebP icons decoded at 32/40/56/72px.');
   } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

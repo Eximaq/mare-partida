@@ -1,0 +1,8 @@
+{
+  "catalogId": 305,
+  "method": "built-in image_gen",
+  "sourcePath": "art-source/accessory-sets/originals/accessory-305.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-ac4f28c3-189e-494f-a2ec-b2c4218baae3.png",
+  "prompt": "Create ONE distinct inventory item icon for Kaizoku Idle. Use the supplied existing game icons ONLY as exact art-style references: crisp detailed pixel-art illustration, strong dark contour, compact chunky shapes, metal highlights from upper left, lightly stepped pixel edges, saturated controlled palette, high readability at 128x128. Match the visual family of these approved nautical RPG sprites. Not photorealistic, no smooth 3D render. Center the whole object in a square canvas, approximately 88% occupancy with transparent padding. Draw only this single object on a truly transparent background. No text, letters, numbers, UI card, rarity frame, pedestal, ground shadow, scenery, character, montage, detached particles, or additional objects. The game adds the rarity border separately. Asset 305: Relicário da Vontade de Joy Boy. A single ornate oval ivory-and-gold reliquary locket, slightly open just enough to reveal a small warm white inner pearl, sun-ray clasp, short crimson loop and subtle curling wave ornament. Compact heirloom, white, warm gold and red, no glow outside silhouette.",
+  "transparentBackground": true
+}

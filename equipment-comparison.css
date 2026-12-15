@@ -1,0 +1,30 @@
+/* Keep the contribution ledger inside the approved nautical inventory panel. */
+.op-power-breakdown{margin-top:9px;border:1px solid var(--line,#8d744448);border-radius:6px;background:var(--ink,#071922);color:var(--ivory,#f5ebd4);font-size:12px;line-height:1.45;overflow:hidden}
+.op-power-breakdown>summary{min-height:44px;box-sizing:border-box;padding:11px 9px;cursor:pointer;color:var(--gold,#ffda85);font-weight:700;touch-action:manipulation;-webkit-tap-highlight-color:#ffda8533}
+.op-power-breakdown summary:focus-visible{outline:2px solid var(--gold,#ffda85);outline-offset:-3px}
+.op-power-breakdown-content{padding:0 8px 9px}
+.op-power-breakdown-content>p,.op-source-note{margin:8px 0;color:inherit;line-height:1.5}
+.op-power-breakdown-content h4{margin:15px 0 5px;font-size:13px;font-weight:700;line-height:1.4;color:var(--gold,#ffda85)}
+.op-source-columns,.op-comparison-source>summary,.op-source-total{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:4px;align-items:center}
+.op-source-columns{padding:7px 4px;color:#c7c4b7;font-size:11px}
+.op-source-columns>span:not(:first-child),.op-comparison-source>summary>span:not(:first-child),.op-source-total>span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.op-comparison-source{border-top:1px solid var(--line,#8d744448)}
+.op-comparison-source>summary{min-height:44px;padding:7px 4px;box-sizing:border-box;cursor:pointer;list-style:none;touch-action:manipulation;-webkit-tap-highlight-color:#ffda8533}
+.op-comparison-source>summary::-webkit-details-marker{display:none}
+.op-comparison-source>summary>span:first-child::before{content:'▸ ';color:var(--gold,#ffda85)}
+.op-comparison-source[open]>summary>span:first-child::before{content:'▾ '}
+.op-comparison-source[open]>summary{color:var(--gold,#ffda85)}
+.op-source-note{padding:0 4px;font-size:12px}
+.op-source-total{border-top:2px solid var(--line,#8d744448);padding:9px 4px;font-weight:700}
+.op-power-equation{padding:8px 4px;border-top:1px solid var(--line,#8d744448);font-variant-numeric:tabular-nums}
+.op-comparison-table-wrap{max-width:100%;margin:5px 0 10px}
+.op-comparison-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+.op-comparison-table caption{text-align:left;padding:5px 4px;color:#c7c4b7}
+.op-comparison-table th,.op-comparison-table td{padding:6px 3px;border-bottom:1px solid var(--line,#8d744448);text-align:right;vertical-align:top;overflow-wrap:anywhere}
+.op-comparison-table th:first-child{width:32%;text-align:left;font-weight:500}
+.op-comparison-table thead th{color:#c7c4b7;font-weight:600}
+.op-power-breakdown [data-change=gain]{color:#94dfb0}
+.op-power-breakdown [data-change=loss]{color:#ffb2a7}
+.op-power-breakdown [data-change=equal]{color:#c7c4b7}
+@media(hover:hover){.op-power-breakdown>summary:hover,.op-comparison-source>summary:hover{background:#ffda8514;color:#fff1cd}}
+@media(pointer:coarse){.op-power-breakdown>summary,.op-comparison-source>summary{min-height:calc(48px / var(--mare-hud-scale,1))}.op-comparison-table{font-size:12px}}

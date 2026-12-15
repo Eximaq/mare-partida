@@ -66,6 +66,8 @@
     const a=Object.fromEntries(keys.map(k=>[k,preAttributes[k]*(1+Math.max(0,Number(gear.pearlPercent?.[k])||0))*(k==='vitality'?1+crewVitality:1)]));
     const swordMultiplier=g.swords?swordCollection()?.multiplier(g.swords)??1:1;
     if(swordMultiplier!==1)for(const key of keys)a[key]*=swordMultiplier;
+    const sets=globalThis.MareEquipmentSets||(typeof module!=='undefined'?require('./equipment-sets.js'):null);
+    if(gear.setBonuses&&sets)Object.assign(a,sets.applyAttributes(a,gear.setBonuses));
     const {strength:S,dexterity:D,vitality:V,intelligence:I,spirit:E}=a;
     const b=R.bonuses(a,g.classId);
     const physical=(c.attack+lvl*c.attackStep+gear.attack)*f.attack*(1+b.physical);
@@ -84,7 +86,6 @@
       healthRegen:.9,vitalityRegenRate:b.vitalityRegen,damageCooldownReduction:b.damageCooldown,protection:cap((g.classId==='cyborg'?.38:.30)+b.protection,0,R.rules.protectionCap),
       mitigation:g.classId==='cyborg'?.12:0,regenBuff:1.5*(1+b.healing),
       moveSpeed:((g.classId==='rogue'?180:158)+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0)),huntSpeed:(r.huntSpeed+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0))};
-    const sets=globalThis.MareEquipmentSets||(typeof module!=='undefined'?require('./equipment-sets.js'):null);
     return R.finalize(gear.setBonuses&&sets?sets.applyStats(stats,gear.setBonuses,{magic:!!r.magic}):stats);
   }
 

@@ -130,6 +130,7 @@ export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
   if(inventoryBatch.isStackable(def)&&inventoryBatch.quantity(item)>inventoryBatch.stackLimitFor(def))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='sword-fragment'&&(!item.qty||item.binding||item.boundToCharacter||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
   if((item.type==='akuma_no_mi'||item.fruitId!==undefined)&&(def?.type!=='akuma_no_mi'||item.fruitId!==def.fruitId))throw new AuthFault(503,'original_inventory_unavailable');
+  if(def?.type==='akuma_no_mi'&&(item.quantity!==undefined||!Number.isSafeInteger(item.qty??1)||(item.qty??1)<1||(item.qty??1)>inventoryBatch.stackLimitFor(def)||item.rank!==undefined&&item.rank!==def.rank))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='weapon-fragment'&&(item.materialId!==def.materialId||!item.quantity||(def.materialId==='epic_weapon_fragment'&&(!item.boundToCharacter||item.binding!=='character'))))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='sword-collection'&&(item.binding||item.boundToCharacter||item.materialId!==undefined||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
   if(inventoryBatch.isStackable(def)&&def?.kind!=='akuma-fragment'&&item.quantity!==undefined)throw new AuthFault(503,'original_inventory_unavailable');
@@ -579,9 +580,16 @@ export async function mutateOriginalInventory(
           throw new AuthFault(409, "item_class_mismatch");
         const slot = def.slot as keyof typeof i.equipment,
           previous = i.equipment[slot];
-        i.inventory = i.inventory.filter((x) => x.id !== item.id);
-        i.equipment[slot] = item;
-        if (previous) i.inventory.push(previous);
+        if(def.type==='akuma_no_mi'){
+          await assertEquipmentTransferReady(client,id,[item.id]);
+          const result=require('../../../../akuma-system.js').equipInventoryFruit({...i,characterId:id},item.id,defs,{newId:randomUUID(),capacity:catalog.capacity,reserved:await reservedInventoryItems(client,id)});
+          if(!result.ok)throw new AuthFault(409,result.error);
+          i.inventory=result.state.inventory;i.equipment=result.state.equipment;
+        }else{
+          i.inventory = i.inventory.filter((x) => x.id !== item.id);
+          i.equipment[slot] = item;
+          if (previous) i.inventory.push(previous);
+        }
       }
     } else if (input.action === "items.use-xp-boost" || input.action === "items.use-drop-boost") {
       const drop=input.action==='items.use-drop-boost',kind=drop?'drop-boost':'xp-boost';
@@ -625,9 +633,15 @@ export async function mutateOriginalInventory(
       const slot = input.payload.slot,
         item = i.equipment[slot];
       if (!item) throw new AuthFault(409, "equipment_empty");
-      if (i.inventory.length >= catalog.capacity) throw new AuthFault(409, "inventory_full");
-      i.equipment[slot] = null;
-      i.inventory.unshift(item);
+      if(slot==='akuma_no_mi'){
+        const result=require('../../../../akuma-system.js').unequipInventoryFruit({...i,characterId:id},defs,{capacity:catalog.capacity,reserved:await reservedInventoryItems(client,id)});
+        if(!result.ok)throw new AuthFault(409,result.error);
+        i.inventory=result.state.inventory;i.equipment=result.state.equipment;
+      }else{
+        if (i.inventory.length >= catalog.capacity) throw new AuthFault(409, "inventory_full");
+        i.equipment[slot] = null;
+        i.inventory.unshift(item);
+      }
     } else if (input.action === "items.buy-transfer-medal") {
       if (BigInt(state.gold) > BigInt(Number.MAX_SAFE_INTEGER))throw new AuthFault(409,"original_currency_limit");
       if (BigInt(state.gold) < BigInt(forge.transferMedal.price))throw new AuthFault(409,"gold_insufficient");

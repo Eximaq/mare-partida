@@ -26,6 +26,11 @@ on:
       - 'equipment-sets.js'
       - 'equipment-sets-ui.js'
       - 'equipment-sets.css'
+      - 'equipment-comparison.js'
+      - 'equipment-comparison.css'
+      - 'tests/equipment-comparison.test.cjs'
+      - 'tests/inventory-comparison-browser.cjs'
+      - 'tests/helpers/inventory-comparison-server.cjs'
       - 'game-tooltips.js'
       - 'market-online-ui.js'
       - 'market-online-ui.css'
@@ -56,6 +61,8 @@ on:
       - 'assets/ui/nav-menu/utilities.png'
       - 'tests/utilities-browser.cjs'
       - 'tests/warehouse-batch-browser.cjs'
+      - 'tests/warehouse-withdraw-browser.cjs'
+      - 'tests/warehouse-withdraw-ui.test.cjs'
       - 'reward-items.js'
       - 'daily-login*.js'
       - 'daily-login.css'
@@ -73,6 +80,10 @@ on:
       - 'item-art.js'
       - 'item-art-data.js'
       - 'assets/ui/items-approved/**'
+      - 'assets/ui/accessory-sets/**'
+      - 'assets/ui/strength-pearls/**'
+      - 'tests/accessory-item-icons.test.cjs'
+      - 'tests/strength-pearl-art.test.cjs'
       - 'tests/approved-item-art*.test.cjs'
       - 'tests/inventory-item-art-browser.cjs'
       - 'tools/build_item_art_registry.py'
@@ -115,7 +126,9 @@ jobs:
 
   inventory:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    # The complete 16-window / 7-viewport HUD sweep takes about eight minutes,
+    # in addition to setup, inventory HD, Forja and transaction regressions.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -187,11 +200,12 @@ jobs:
           MARE_QA_DIR=/tmp/mare-inventory-visual/hierarchy node tests/hierarchy-readability-browser.cjs
           MARE_QA_DIR=/tmp/mare-inventory-visual/sword-compendium node tests/sword-compendium-density-browser.cjs
           MARE_QA_DIR=/tmp/mare-inventory-visual/equipment-sets node tests/equipment-sets-browser.cjs
+          MARE_QA_DIR=/tmp/mare-inventory-visual/equipment-comparison node tests/inventory-comparison-browser.cjs
       - name: Inventário desktop, tablet e mobile
         run: |
           python -m http.server 8123 --bind 127.0.0.1 > /tmp/mare-inventory-http.log 2>&1 &
           sleep 2
-          node --test tests/item-art.test.cjs tests/approved-item-art.test.cjs tests/approved-item-art-consumers.test.cjs
+          node --test tests/item-art.test.cjs tests/approved-item-art.test.cjs tests/approved-item-art-consumers.test.cjs tests/accessory-item-icons.test.cjs tests/strength-pearl-art.test.cjs tests/equipment-comparison.test.cjs
           NODE_PATH=/tmp/mare-inventory-node/node_modules MARE_QA_DIR=/tmp/mare-inventory-visual/approved-items node tests/inventory-item-art-browser.cjs
           python -X utf8 tests/inventory-layout-browser.py
           python -X utf8 tests/hud_responsive_browser.py
@@ -221,6 +235,7 @@ jobs:
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/utilities-browser.cjs
           node tests/warehouse-batch-browser.cjs
+          node tests/warehouse-withdraw-browser.cjs
       - name: Capturas e métricas de revisão
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4

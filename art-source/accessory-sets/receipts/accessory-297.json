@@ -1,0 +1,8 @@
+{
+  "catalogId": 297,
+  "method": "built-in image_gen",
+  "sourcePath": "art-source/accessory-sets/originals/accessory-297.png",
+  "generatedPath": "/workspace/scratch/2b97d2e421f3/generated_images/exec-cd08b4ea-899a-47e4-94e8-f25c0a8b9e38.png",
+  "prompt": "Create ONE distinct inventory item icon for Kaizoku Idle. Use the supplied existing game icons ONLY as exact art-style references: crisp detailed pixel-art illustration, strong dark contour, compact chunky shapes, metal highlights from upper left, lightly stepped pixel edges, saturated controlled palette, high readability at 128x128. Match the visual family of these approved nautical RPG sprites. Not photorealistic, no smooth 3D render. Center the whole object in a square canvas, approximately 88% occupancy with transparent padding. Draw only this single object on a truly transparent background. No text, letters, numbers, UI card, rarity frame, pedestal, ground shadow, scenery, character, montage, detached particles, or additional objects. The game adds the rarity border separately. Asset 297: Colar da Névoa de Thriller Bark. A single aged dark-silver chain necklace with a large violet moonstone enclosed in a bat-wing crescent mount. Sharp but clean angular pendant, restrained eerie purple center, no actual fog, skull character, or environmental effects.",
+  "transparentBackground": true
+}

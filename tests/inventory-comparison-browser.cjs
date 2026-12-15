@@ -1,15 +1,36 @@
-const assert=require('node:assert/strict');const {chromium}=require('playwright');const fs=require('fs/promises');const out=process.env.MARE_QA_DIR||require('node:path').join(require('node:os').tmpdir(),'mare-inventory-hd-qa');(async()=>{await fs.mkdir(out,{recursive:true});const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});try{const p=await b.newPage({hasTouch:true,viewport:{width:Number(process.env.QA_WIDTH)||1672,height:Number(process.env.QA_HEIGHT)||941}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+const assert=require('node:assert/strict');const {chromium}=require('playwright');const fs=require('fs/promises');const {startComparisonServer}=require('./helpers/inventory-comparison-server.cjs');const out=process.env.MARE_QA_DIR||require('node:path').join(require('node:os').tmpdir(),'mare-inventory-hd-qa');
+async function assertComparisonSurvivesResize(page,viewport){
+ const before=await page.evaluate(()=>{window.__comparisonResizeProbe={originalGrid:document.querySelector('.op-grid'),lastGrid:null,signature:null,stableFrames:0};return __invQA.ui.pageSize});
+ await page.setViewportSize(viewport);
+ await page.waitForFunction(size=>__invQA.ui.pageSize!==size,before,{timeout:5000});
+ // Sample actual animation frames so an observer/render loop cannot pass on
+ // the first frame in which the disclosure has briefly been restored.
+ await page.waitForFunction(()=>{
+  const probe=window.__comparisonResizeProbe,grid=document.querySelector('.op-grid'),rect=grid.getBoundingClientRect();
+  const signature=[__invQA.ui.pageSize,rect.width,rect.height].join(':');
+  probe.stableFrames=probe.lastGrid===grid&&probe.signature===signature?probe.stableFrames+1:0;
+  probe.lastGrid=grid;probe.signature=signature;
+  return probe.stableFrames>=20;
+ },null,{timeout:5000});
+ assert(await page.evaluate(()=>__comparisonResizeProbe.originalGrid!==document.querySelector('.op-grid')),'resize must exercise a real grid rebuild');
+ assert(await page.locator('[data-comparison-details]').evaluate(node=>node.open),'resize must preserve the open comparison');
+ assert(await page.locator('[data-comparison-source="base"]').evaluate(node=>node.open),'resize must preserve the open source');
+ assert(await page.locator('[data-comparison-source="base"] > summary').evaluate(node=>node===document.activeElement),'resize must preserve keyboard focus');
+ await page.evaluate(()=>delete window.__comparisonResizeProbe);
+}
+(async()=>{await fs.mkdir(out,{recursive:true});const server=process.env.MARE_TEST_URL?null:await startComparisonServer();let b;try{b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});const p=await b.newPage({hasTouch:true,viewport:{width:Number(process.env.QA_WIDTH)||1672,height:Number(process.env.QA_HEIGHT)||941}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.route('**/api/akuma/catalog',r=>r.fulfill({status:404,body:'{}'}));
 await p.route('**/__dev_version',r=>r.fulfill({body:'stable'}));
 await p.route('**/game.js*',async r=>{const a=await r.fetch();
 await r.fulfill({response:a,body:(await a.text()).replace('  window.__mareDiagnostics=','  window.__invQA={get game(){return game},defs:itemDefs,newItem,openPanel,renderPanel,get ui(){return inventoryUI},stats:getDerived,compare:inventoryComparisonData,rows:inventoryItemStatRows,selectOnly:selectInventoryItem,get forge(){return forgeUI},save:saveGame,refresh:updateUI,select(id){selectedItem=id;renderPanel()}};\n  window.__mareDiagnostics=').replaceAll('requestAnimationFrame(frame)','window.__testFrame=frame')})});
-await p.goto(process.env.MARE_TEST_URL||'http://127.0.0.1:8159/');
+await p.goto(process.env.MARE_TEST_URL||server.url);
 await p.waitForFunction(()=>window.__invQA&&__mareDiagnostics().lobby96.state==='ready',null,{timeout:90000});
 await p.locator('#characterName').fill('Papacapim');
 await p.locator('#nextToClass').click();
 await p.locator('#nextToAppearance').click();
 await p.locator('#createCharacter').click();
 await p.locator('[data-confirm-accept]').click();
+await p.locator('[data-kaizoku-guide=skip]').click();
 
 const ids=await p.evaluate(()=>{const q=__invQA,g=q.game;g.level=200;g.gold=0;g.materials=7;const d=q.defs.find(d=>d.slot==='coat');const make=(id,defense)=>({def:q.defs.indexOf(d),id,level:1,plus:0,rarity:'common',baseStats:{attack:0,defense,hp:0},extras:[],sockets:[]});g.equipment.coat=make('reference',20);g.inventory=[make('better',60),make('worse',1),make('equal',20),make('negative',-5)];q.openPanel('inventory');return g.inventory.map(i=>i.id)});
 await p.waitForFunction(()=>{const c=document.getElementById('inventorySprite');return c&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)},null,{timeout:90000});
@@ -22,6 +43,14 @@ for(const [id,state,title] of [['better','better','MAIOR PODER QUE O EQUIPADO'],
  assert.equal(await p.locator('[data-item-stat="attack"]').count(),0);
  assert.equal(await p.locator('[data-item-stat="hp"]').count(),0);
  assert.equal(await p.locator('.op-slot-refine').count(),0);
+ const sources=p.locator('[data-comparison-details]');
+ await sources.locator(':scope > summary').tap();
+ assert(await sources.evaluate(node=>node.open));
+ assert.equal(await sources.locator('[data-comparison-source]').count(),6);
+ await sources.locator('[data-comparison-source="base"] > summary').tap();
+ assert(await sources.locator('[data-comparison-source="base"]').evaluate(node=>node.open));
+ const reconciliation=await p.evaluate(id=>{const q=__invQA,d=q.compare(q.game.inventory.find(i=>i.id===id)).breakdown;return {sum:d.stages.reduce((n,s)=>n+s.delta,0),delta:d.after.power-d.before.power};},id);
+ assert.equal(reconciliation.sum,reconciliation.delta);
  await p.mouse.move(1500,800);
  assert.equal(await p.evaluate(()=>JSON.stringify(__invQA.game)),canonical);
  assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),storage);
@@ -37,6 +66,18 @@ assert.match(await p.locator('[data-item="negative"] .op-item-refine').innerText
 await p.evaluate(()=>{__invQA.game.inventory.find(i=>i.id==='negative').plus=0;__invQA.selectOnly('better');window.__cmpNode=document.querySelector('#invPowerComparison');window.__bagNode=document.querySelector('.op-grid');__invQA.game.equipment.coat.baseStats.defense=60;__invQA.refresh()});
 assert.equal(await p.locator('#invPowerComparison').getAttribute('data-state'),'equal');
 assert(await p.evaluate(()=>window.__cmpNode===document.querySelector('#invPowerComparison')&&window.__bagNode===document.querySelector('.op-grid')));
+await p.locator('[data-comparison-details] > summary').tap();
+await p.locator('[data-comparison-source="base"] > summary').tap();
+await p.locator('[data-comparison-source="base"] > summary').focus();
+await p.evaluate(()=>{__invQA.game.equipment.coat.baseStats.defense=55;__invQA.refresh()});
+assert(await p.locator('[data-comparison-details]').evaluate(node=>node.open));
+assert(await p.locator('[data-comparison-source="base"]').evaluate(node=>node.open));
+assert(await p.locator('[data-comparison-source="base"] > summary').evaluate(node=>node===document.activeElement));
+const desktopViewport=p.viewportSize();
+await assertComparisonSurvivesResize(p,{width:desktopViewport.width===1280?1440:1280,height:720});
+await assertComparisonSurvivesResize(p,desktopViewport);
+await p.keyboard.press('Enter');
+assert.equal(await p.locator('[data-comparison-source="base"]').evaluate(node=>node.open),false);
 await p.evaluate(()=>{__invQA.game.equipment.coat=null;__invQA.refresh()});
 assert.equal(await p.locator('#invPowerComparison').getAttribute('data-state'),'empty');
 await p.evaluate(()=>{const q=__invQA;q.game.equipment.coat={...q.game.inventory.find(i=>i.id==='equal'),id:'reference'};q.selectOnly('worse')});
@@ -61,5 +102,16 @@ assert.equal(await p.locator('[data-inventory-forge="better"]').count(),1);
 for(let n=0;n<10;n++)await p.evaluate(id=>__invQA.selectOnly(id),n%2?'better':'equal');
 assert.equal(await p.locator('.op-grid').count(),1);
 const dimensions=await p.locator('[data-inv-tab="equipment"]').boundingBox();await p.locator('[data-inv-tab="equipment"]').hover();assert.deepEqual(await p.locator('[data-inv-tab="equipment"]').boundingBox(),dimensions);
-assert.deepEqual(errors,[]);console.log('Comparison: greater/lower/equal, empty/equipped/incompatible, canonical equip result, negative/zero/+2, immutable selection, reference refresh without grid replacement, forge target/no cost/return context passed.');
-}catch(e){throw e}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+await p.setViewportSize({width:390,height:844});
+await p.evaluate(()=>__invQA.selectOnly('better'));
+await p.locator('[data-inv-section="detail"]').tap();
+await p.locator('[data-comparison-details] > summary').tap();
+await p.locator('[data-comparison-source="base"] > summary').tap();
+assert(await p.locator('[data-comparison-source="base"] .op-comparison-table').isVisible());
+const layout=await p.locator('[data-comparison-details]').evaluate(node=>({width:node.clientWidth,scroll:node.scrollWidth,rect:node.getBoundingClientRect().width,touch:node.querySelector('summary').getBoundingClientRect().height}));
+assert(layout.scroll<=layout.width+1,'source tables must not overflow the narrow detail panel');
+assert(layout.rect<=390,'the detailed comparison must fit the touch viewport');
+assert(layout.touch>=43,'summary keeps a usable physical target after HUD scaling');
+await p.screenshot({path:out+'/comparison-sources-mobile.png'});
+assert.deepEqual(errors,[]);console.log('Comparison: greater/lower/equal, empty/equipped/incompatible, canonical equip result, negative/zero/+2, immutable selection, reference refresh without grid replacement, resize preserves disclosures/focus and stabilizes, forge target/no cost/return context, mobile source table passed.');
+}catch(e){throw e}finally{try{await b?.close();}finally{await server?.close();}}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -44,6 +44,7 @@ export const originalFighterSchema=z.strictObject({
   classId:characterCreateSchema.shape.classId,factionId:characterCreateSchema.shape.factionId,
   level:z.number().int().min(1).max(2147483647),sourceVersion:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   equipped:inventorySnapshotSchema.shape.equipped,allocated:attributeValuesSchema,total:totals,
+  territory:z.strictObject({attack:scalar.optional(),defense:scalar.optional(),hp:scalar.optional(),energy:scalar.optional()}).optional(),
   crewVitality:z.number().min(0).max(1).optional(),fruitId:z.string().regex(/^akuma_[a-z_]{1,50}$/).optional(),stats:originalCharacterStatsSchema,baseStats:originalCharacterStatsSchema.optional(),damageType:z.enum(["physical","elemental"]),
   maxHp:z.number().min(30).max(2147483647),attackMin:scalar,attackMax:scalar,armor:scalar,
   cooldownMs:z.number().int().min(167).max(10000),

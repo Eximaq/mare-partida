@@ -8,7 +8,7 @@ const catalog = require('../item-catalog.js').create({
   haki: require('../haki-system.js'), akuma: require('../akuma-system.js'),
   hakiProgression: require('../haki-progression.js'),
 });
-const approved = key => `assets/ui/items-approved/${key}.png`;
+const approved = key => /^item-(33|34|35|36|37)$/.test(key)?`assets/ui/strength-pearls/pearl-for-${Number(key.slice(5))-32}.webp`:`assets/ui/items-approved/${key}.png`;
 const regionalIcons = Object.fromEntries([
   'poneglyph-aurora','poneglyph-pluton','poneglyph-poseidon',
   'poneglyph-justica-silenciada','poneglyph-almas-perdidas',
@@ -22,6 +22,7 @@ const visualIcons = {
   246:'assets/skins/visual-completo/luffy/icon.png',
   251:'assets/skins/visual-completo/coby/icon.png',
 };
+const accessoryIcons = Object.fromEntries(Array.from({length:30},(_,index)=>[276+index,`assets/ui/accessory-sets/accessory-${276+index}.webp`]));
 function gameRenderer(registry) {
   const game = fs.readFileSync(require.resolve('../game.js'),'utf8');
   const start = game.indexOf('  function itemIcon(');
@@ -47,12 +48,12 @@ test('every non-cosmetic catalog item resolves to its own approved icon without 
       return [];
     }
     const path = art.path(index, def);
-    assert.equal(path, regionalIcons[index] || approved(`item-${index}`), `${index}: ${def.name}`);
+    assert.equal(path, accessoryIcons[index] || regionalIcons[index] || approved(`item-${index}`), `${index}: ${def.name}`);
     assert.equal(art.path({def: index, id: 'saved-instance'}), path);
     return [path];
   });
-  assert.equal(paths.length, 273);
-  assert.equal(new Set(paths).size, 273);
+  assert.equal(paths.length, 303);
+  assert.equal(new Set(paths).size, 303);
   assert.equal(JSON.stringify(catalog.items), before);
 });
 
@@ -106,7 +107,7 @@ test('the actual game renderer uses the same approved art in every panel, includ
     context.currentPanel=panel;
     for (const index of [...catalog.items.keys(),...Object.keys(virtual)]) {
       const markup=context.renderItem(index,'Item',true);
-      const expected=visualIcons[index]||regionalIcons[index]||approved(virtual[index]||'item-'+index);
+      const expected=visualIcons[index]||accessoryIcons[index]||regionalIcons[index]||approved(virtual[index]||'item-'+index);
       assert.equal(markup.match(/\bsrc="([^"]+)"/)?.[1],expected,`${panel}/${index}`);
       assert.ok(!markup.includes('slot-item-animation'),`${panel}/${index}`);
     }

@@ -1,0 +1,1126 @@
+{
+  "schemaVersion": 1,
+  "collection": "Kaizoku Idle — 30 acessórios de conjuntos",
+  "status": "approved",
+  "approved": true,
+  "productionEnabled": true,
+  "reference": {
+    "commit": "ada5b32b5190017be9e6cdc4fd8285aef6dfd710",
+    "paths": [
+      "assets/ui/items-approved/item-20.png",
+      "assets/ui/items-approved/item-27.png",
+      "assets/ui/items-approved/item-10.png"
+    ],
+    "canvas": [
+      128,
+      128
+    ],
+    "maximumContentDimension": 114
+  },
+  "generation": {
+    "method": "built-in image_gen",
+    "individualImages": 30,
+    "originalsPreserved": true,
+    "prompts": "art-source/accessory-sets/art-direction.json"
+  },
+  "export": {
+    "canvas": [
+      128,
+      128
+    ],
+    "maximumContentDimension": 114,
+    "resampling": "nearest-neighbor",
+    "alphaBoundsThreshold": 8,
+    "format": "lossless WebP RGBA",
+    "decodedPixelParity": true,
+    "embeddedFrame": false,
+    "rarityHandledByInventory": true,
+    "originalAlphaUnchanged": true
+  },
+  "items": [
+    {
+      "id": "accessory-276",
+      "catalogId": 276,
+      "name": "Colar do Salto de Sabaody",
+      "slot": "necklace",
+      "rarity": "rare",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-276.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 793487,
+        "sha256": "86146ebd52a85fde69f2a6bfc7d72c9dfd0d7f6575c7af202864e1cdbb744ac3"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-276.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 14166,
+        "sha256": "804603a6abadaf1d4e7e8c3c2c45cca66ee10fd6660016c86b8efdd045c9c9ee"
+      },
+      "sourceVisibleBounds": [
+        162,
+        87,
+        1121,
+        1186
+      ],
+      "iconVisibleBounds": [
+        14,
+        7,
+        113,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-276.json"
+    },
+    {
+      "id": "accessory-277",
+      "catalogId": 277,
+      "name": "Anel da Sombra dos Manguezais",
+      "slot": "ring",
+      "rarity": "rare",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-277.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 910261,
+        "sha256": "9b288301e877045d935d0eb13cf83a064c8429b75855f05fc609b827dc0bd973"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-277.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 15428,
+        "sha256": "d90db48fe298faa1cea490d92bda06c32fafe648463ce14561cb72117e81bb4f"
+      },
+      "sourceVisibleBounds": [
+        149,
+        88,
+        1098,
+        1175
+      ],
+      "iconVisibleBounds": [
+        14,
+        7,
+        114,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-277.json"
+    },
+    {
+      "id": "accessory-278",
+      "catalogId": 278,
+      "name": "Vivre Card do Fugitivo",
+      "slot": "charm",
+      "rarity": "rare",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-278.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 716339,
+        "sha256": "61dd8114726f58182d1d76f33a2ef3428ee3cd686d59b4372110abd0b6020f50"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-278.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 12156,
+        "sha256": "bae33f54b539e2cd5dec54e2ea82332bf52e76f1df297951357925f0ebb846eb"
+      },
+      "sourceVisibleBounds": [
+        120,
+        85,
+        1077,
+        1189
+      ],
+      "iconVisibleBounds": [
+        14,
+        7,
+        113,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-278.json"
+    },
+    {
+      "id": "accessory-279",
+      "catalogId": 279,
+      "name": "Colar do Gladiador de Dressrosa",
+      "slot": "necklace",
+      "rarity": "rare",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-279.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 953250,
+        "sha256": "8281cb5b6e3d12c1032475d457e9fceccc61e5a8380de1e60b7b32db221d8b5e"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-279.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 16622,
+        "sha256": "6b1c511077bf51d1716c833d8d0740b746932dcd1432a1ee44e9a9e0da379f41"
+      },
+      "sourceVisibleBounds": [
+        174,
+        71,
+        1074,
+        1190
+      ],
+      "iconVisibleBounds": [
+        18,
+        7,
+        110,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-279.json"
+    },
+    {
+      "id": "accessory-280",
+      "catalogId": 280,
+      "name": "Anel do Rei do Coliseu",
+      "slot": "ring",
+      "rarity": "rare",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-280.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1114923,
+        "sha256": "d7751cf77cbdf837e037fd1ff3c3b547c6741594d373ad4e7f850011047a327f"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-280.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 18874,
+        "sha256": "91c8db42ba71e07aef53c211e536c5f3ee00f2e24410765e5b9b7662e6185746"
+      },
+      "sourceVisibleBounds": [
+        132,
+        117,
+        1129,
+        1179
+      ],
+      "iconVisibleBounds": [
+        10,
+        7,
+        117,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-280.json"
+    },
+    {
+      "id": "accessory-281",
+      "catalogId": 281,
+      "name": "Medalhão da Arena Corrida",
+      "slot": "charm",
+      "rarity": "rare",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-281.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1014543,
+        "sha256": "6a7672230c697dc5cfcb371f6c8950f10a75bd215de123c1432e5750a7316c94"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-281.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 15022,
+        "sha256": "c8d8fc2d6470e9b3fcceb471bd5abd2319c44d564f7fe12903356fb553a8a7be"
+      },
+      "sourceVisibleBounds": [
+        193,
+        42,
+        1037,
+        1232
+      ],
+      "iconVisibleBounds": [
+        23,
+        7,
+        104,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-281.json"
+    },
+    {
+      "id": "accessory-282",
+      "catalogId": 282,
+      "name": "Colar das Nuvens de Skypiea",
+      "slot": "necklace",
+      "rarity": "rare",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-282.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 828682,
+        "sha256": "1eca02b5ee3cc6b8630ab6af8e55a635951c8af49bda1ab3786de54656020d4b"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-282.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 14736,
+        "sha256": "3ad5581bc487f5aa79b8933d74a0ef64245a83fbf558d34215d7c7781c9a3b20"
+      },
+      "sourceVisibleBounds": [
+        171,
+        114,
+        1085,
+        1177
+      ],
+      "iconVisibleBounds": [
+        15,
+        7,
+        113,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-282.json"
+    },
+    {
+      "id": "accessory-283",
+      "catalogId": 283,
+      "name": "Anel do Sino de Shandora",
+      "slot": "ring",
+      "rarity": "rare",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-283.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 943549,
+        "sha256": "ee1a6dcd5275a9fb573be70b268b7e215480e0fac18853efe0664673dbb9f596"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-283.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 15148,
+        "sha256": "ed7daa8f5ea2ea39ba6f01fdd9dcdd1977a3f29c7963f7d230a7289084d8ea00"
+      },
+      "sourceVisibleBounds": [
+        131,
+        58,
+        1103,
+        1210
+      ],
+      "iconVisibleBounds": [
+        16,
+        7,
+        112,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-283.json"
+    },
+    {
+      "id": "accessory-284",
+      "catalogId": 284,
+      "name": "Dial do Sopro Celeste",
+      "slot": "charm",
+      "rarity": "rare",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-284.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 974635,
+        "sha256": "0ddecc9a352d88b3af0e433bb7f07bf2d9a56a802161e9a94696615adcbc2fd3"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-284.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 18036,
+        "sha256": "0ae47f4de06abf1d403dd77768e5b4292c6db70b0bcb2cb0a3393307d366327c"
+      },
+      "sourceVisibleBounds": [
+        103,
+        154,
+        1157,
+        1131
+      ],
+      "iconVisibleBounds": [
+        7,
+        11,
+        121,
+        117
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-284.json"
+    },
+    {
+      "id": "accessory-285",
+      "catalogId": 285,
+      "name": "Colar do Atirador de Water Seven",
+      "slot": "necklace",
+      "rarity": "epic",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-285.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 999661,
+        "sha256": "e5f73908debe89cab3736f99d1f93772ac1f3e9b1a1539d1129da7542a8c79a8"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-285.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 15832,
+        "sha256": "a0895bfdecf4998e6f38eb9613f8abd6783185274a6d64dec1a15e1e942d8fd8"
+      },
+      "sourceVisibleBounds": [
+        127,
+        64,
+        1126,
+        1197
+      ],
+      "iconVisibleBounds": [
+        13,
+        7,
+        114,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-285.json"
+    },
+    {
+      "id": "accessory-286",
+      "catalogId": 286,
+      "name": "Anel da Mira Ferroviária",
+      "slot": "ring",
+      "rarity": "epic",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-286.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 939847,
+        "sha256": "a12dbc1b5f2e08a62d3d120640219336cbd8693e0e4ceb1147f6f942eadc6931"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-286.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 13960,
+        "sha256": "d1d3abc9e9a8256595d3f2ee2bfa0d692b0fd6e7a38d1630c96becbd3f416e28"
+      },
+      "sourceVisibleBounds": [
+        117,
+        73,
+        1122,
+        1203
+      ],
+      "iconVisibleBounds": [
+        13,
+        7,
+        114,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-286.json"
+    },
+    {
+      "id": "accessory-287",
+      "catalogId": 287,
+      "name": "Luneta do Trem Oceânico",
+      "slot": "charm",
+      "rarity": "epic",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-287.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 675556,
+        "sha256": "ae2de96dee4fff70f6e6c9e731b1750ad84c1fc1c33250669d9b250edbb41f75"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-287.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 11604,
+        "sha256": "a7581192197578e32f59b56aadf7272b038364c07066f891171e3871ce0e3ea3"
+      },
+      "sourceVisibleBounds": [
+        101,
+        127,
+        1155,
+        1162
+      ],
+      "iconVisibleBounds": [
+        7,
+        8,
+        121,
+        120
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-287.json"
+    },
+    {
+      "id": "accessory-288",
+      "catalogId": 288,
+      "name": "Colar do Aço de Enies Lobby",
+      "slot": "necklace",
+      "rarity": "epic",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-288.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 860828,
+        "sha256": "ee07517819f8566a4ceb857d338fbda720ae2d88f91e51488b2382e87b2f159c"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-288.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 14368,
+        "sha256": "313d50463183f4863f315224f727903752f403ac9a4c8a04a07e22123bc5b5e4"
+      },
+      "sourceVisibleBounds": [
+        141,
+        75,
+        1109,
+        1152
+      ],
+      "iconVisibleBounds": [
+        13,
+        7,
+        115,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-288.json"
+    },
+    {
+      "id": "accessory-289",
+      "catalogId": 289,
+      "name": "Anel do Núcleo Mecânico",
+      "slot": "ring",
+      "rarity": "epic",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-289.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1001262,
+        "sha256": "2d2faefe79120960adcd11559edae0f014bd5c84f890fda33f7839a43b0d0bbf"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-289.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 17280,
+        "sha256": "ec9eaec337970977091dfe3b6d9794c3fd69babcd248a29de4ff958b9ac42dcf"
+      },
+      "sourceVisibleBounds": [
+        139,
+        119,
+        1121,
+        1165
+      ],
+      "iconVisibleBounds": [
+        10,
+        7,
+        117,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-289.json"
+    },
+    {
+      "id": "accessory-290",
+      "catalogId": 290,
+      "name": "Regulador de Energia de Enies Lobby",
+      "slot": "charm",
+      "rarity": "epic",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-290.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 852934,
+        "sha256": "2f17675538b817355b85cac44bdeebfe6a37c637b45cc4b2aaca808144b55e53"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-290.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 13894,
+        "sha256": "0498ba356fea21c5e15cc69fc3a576a2a61548f5b394d89b6ebbde5607879993"
+      },
+      "sourceVisibleBounds": [
+        128,
+        82,
+        1152,
+        1155
+      ],
+      "iconVisibleBounds": [
+        9,
+        7,
+        118,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-290.json"
+    },
+    {
+      "id": "accessory-291",
+      "catalogId": 291,
+      "name": "Colar das Pérolas de Ryugu",
+      "slot": "necklace",
+      "rarity": "epic",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-291.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 895436,
+        "sha256": "39cff54d9aec4e4999d44720e6fd098ff6e035f0c88d635d1f4aaa1b07cbe767"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-291.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 16588,
+        "sha256": "2f6c618d3ceadf64e2a2788dbaf6bfc39f287193ed0d0c2e4ea1ee99cb996e2d"
+      },
+      "sourceVisibleBounds": [
+        106,
+        119,
+        1148,
+        1170
+      ],
+      "iconVisibleBounds": [
+        7,
+        7,
+        120,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-291.json"
+    },
+    {
+      "id": "accessory-292",
+      "catalogId": 292,
+      "name": "Anel do Palácio das Marés",
+      "slot": "ring",
+      "rarity": "epic",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-292.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 939658,
+        "sha256": "3303d9b0b7e391bc2f6aa3a99b2bfe51afcbdeb1565b136ec2cd12ee36e78285"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-292.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 16584,
+        "sha256": "121bd59083ffec328589d71e24bbd2f49fe555aafe6cb4688155951d6179b9d5"
+      },
+      "sourceVisibleBounds": [
+        169,
+        102,
+        1075,
+        1180
+      ],
+      "iconVisibleBounds": [
+        16,
+        7,
+        112,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-292.json"
+    },
+    {
+      "id": "accessory-293",
+      "catalogId": 293,
+      "name": "Talismã da Árvore Eva",
+      "slot": "charm",
+      "rarity": "epic",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-293.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1006089,
+        "sha256": "f672ae015329a2094ecb6664ebc74b0082ee394f6cc4500c2595cacd24b9803b"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-293.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 16326,
+        "sha256": "1955fe9e9678ab6ef7216e7de2819519edc233523e347896041cc479857f955f"
+      },
+      "sourceVisibleBounds": [
+        251,
+        103,
+        995,
+        1197
+      ],
+      "iconVisibleBounds": [
+        25,
+        7,
+        103,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-293.json"
+    },
+    {
+      "id": "accessory-294",
+      "catalogId": 294,
+      "name": "Colar do Juramento de Wano",
+      "slot": "necklace",
+      "rarity": "legendary",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-294.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 928514,
+        "sha256": "14c977ba89ce409c4dedfcba9bdf96913b6183023059a7194e9fdd8e4094f9c2"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-294.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 15386,
+        "sha256": "0cd91cdaf66c18df9f546eaa52f201aa78cc2b4a8d95cf1dab6142e9533e75f1"
+      },
+      "sourceVisibleBounds": [
+        160,
+        62,
+        1099,
+        1205
+      ],
+      "iconVisibleBounds": [
+        17,
+        7,
+        111,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-294.json"
+    },
+    {
+      "id": "accessory-295",
+      "catalogId": 295,
+      "name": "Anel das Duas Lâminas",
+      "slot": "ring",
+      "rarity": "legendary",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-295.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 916817,
+        "sha256": "82f4f262c99875623996d158046cb2d5d24e1a0db5fbc2998a47d5c8615d8295"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-295.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 17042,
+        "sha256": "6aca0e6cb80623229b9a93135af8ca621f8986f4f399618fd575135dfa432c8d"
+      },
+      "sourceVisibleBounds": [
+        133,
+        108,
+        1109,
+        1171
+      ],
+      "iconVisibleBounds": [
+        11,
+        7,
+        116,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-295.json"
+    },
+    {
+      "id": "accessory-296",
+      "catalogId": 296,
+      "name": "Omamori do Voto de Wano",
+      "slot": "charm",
+      "rarity": "legendary",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-296.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1274423,
+        "sha256": "3a2fdcf1907908325b70f4a714eaf2d2795b28d0be69dbb4f07b7159a7114a13"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-296.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 20680,
+        "sha256": "86e84e510deaf9d04e47f7099b341328f4690149f71c5dcb139d86677cebcae0"
+      },
+      "sourceVisibleBounds": [
+        133,
+        87,
+        1110,
+        1194
+      ],
+      "iconVisibleBounds": [
+        13,
+        7,
+        114,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-296.json"
+    },
+    {
+      "id": "accessory-297",
+      "catalogId": 297,
+      "name": "Colar da Névoa de Thriller Bark",
+      "slot": "necklace",
+      "rarity": "legendary",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-297.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 925274,
+        "sha256": "5aceffaa4ea7e12eb03883badde1bcd0767f58ad3d95ba4dd0abd5e9c0c82596"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-297.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 14964,
+        "sha256": "6be854f195b5a9b3bf1125bf01a49550193a3fe4f4164aecaecc676906a5a99f"
+      },
+      "sourceVisibleBounds": [
+        139,
+        83,
+        1119,
+        1208
+      ],
+      "iconVisibleBounds": [
+        14,
+        7,
+        113,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-297.json"
+    },
+    {
+      "id": "accessory-298",
+      "catalogId": 298,
+      "name": "Anel do Passo Sem Sombra",
+      "slot": "ring",
+      "rarity": "legendary",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-298.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 810709,
+        "sha256": "0a0882c8786cf0266992ac61cd2f8fdbe75f3032d2b999082281dbc13dc3fbee"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-298.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 15410,
+        "sha256": "2e867d151abd851276bbf70eb8e07bdb06841663934c74489118179ad7f83ab0"
+      },
+      "sourceVisibleBounds": [
+        176,
+        168,
+        1075,
+        1129
+      ],
+      "iconVisibleBounds": [
+        10,
+        7,
+        117,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-298.json"
+    },
+    {
+      "id": "accessory-299",
+      "catalogId": 299,
+      "name": "Relógio da Meia-Noite de Thriller Bark",
+      "slot": "charm",
+      "rarity": "legendary",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-299.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1143962,
+        "sha256": "eac67d71a5dc820dde5ac10ea532a839867f92a869c331f03e0a6b4d62124e7b"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-299.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 16330,
+        "sha256": "c63e4d889ada34c2baccd911b12c896be04d7d2dec9d84d3255e74e508cddb9b"
+      },
+      "sourceVisibleBounds": [
+        146,
+        57,
+        1165,
+        1208
+      ],
+      "iconVisibleBounds": [
+        13,
+        7,
+        114,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-299.json"
+    },
+    {
+      "id": "accessory-300",
+      "catalogId": 300,
+      "name": "Colar da Árvore do Conhecimento",
+      "slot": "necklace",
+      "rarity": "legendary",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-300.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 831722,
+        "sha256": "a3c9752128cccacc40706a504a4d90dafc442440c95d22ac02ecf6ac9d2657f4"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-300.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 14948,
+        "sha256": "53aef5be190d1d54053151ce98c078031dec13c1b0d0e58b8814cc97fd228da9"
+      },
+      "sourceVisibleBounds": [
+        161,
+        67,
+        1094,
+        1195
+      ],
+      "iconVisibleBounds": [
+        17,
+        7,
+        111,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-300.json"
+    },
+    {
+      "id": "accessory-301",
+      "catalogId": 301,
+      "name": "Anel dos Arqueólogos de Ohara",
+      "slot": "ring",
+      "rarity": "legendary",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-301.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1124664,
+        "sha256": "e0bbbcc15955d80417ee7231ade56848fb8f6e1edbb9f978c71f25b317827c09"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-301.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 20634,
+        "sha256": "aa62ba8ba5e8891f6f1cf731d5bc0b40840fc8b8ce6b108b4253725b285075f3"
+      },
+      "sourceVisibleBounds": [
+        93,
+        121,
+        1154,
+        1148
+      ],
+      "iconVisibleBounds": [
+        7,
+        9,
+        121,
+        119
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-301.json"
+    },
+    {
+      "id": "accessory-302",
+      "catalogId": 302,
+      "name": "Fragmento do Saber de Ohara",
+      "slot": "charm",
+      "rarity": "legendary",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-302.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 971590,
+        "sha256": "680354c7377a7ed3eee4fd97dc12fc227bf53c5b9cae1d2bc0d0d60f6544ad5e"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-302.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 16544,
+        "sha256": "e37f83fa8061e6cf5f935ceae731ea47e3575f356be60078903029339eb99764"
+      },
+      "sourceVisibleBounds": [
+        150,
+        76,
+        1094,
+        1178
+      ],
+      "iconVisibleBounds": [
+        15,
+        7,
+        113,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-302.json"
+    },
+    {
+      "id": "accessory-303",
+      "catalogId": 303,
+      "name": "Colar dos Tambores da Libertação",
+      "slot": "necklace",
+      "rarity": "supreme",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-303.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 836950,
+        "sha256": "1c904ba022337ba06571ba035b50dc69fbd318686825c118c1c3b5ad38e9c0aa"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-303.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 14674,
+        "sha256": "e60f27bfc812fa0f55d22aff9f8f44541f5e46443fdea2d8a2a24c068fd40d5b"
+      },
+      "sourceVisibleBounds": [
+        182,
+        78,
+        1071,
+        1178
+      ],
+      "iconVisibleBounds": [
+        18,
+        7,
+        110,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-303.json"
+    },
+    {
+      "id": "accessory-304",
+      "catalogId": 304,
+      "name": "Anel do Riso do Amanhecer",
+      "slot": "ring",
+      "rarity": "supreme",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-304.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 885216,
+        "sha256": "f35ef97d7212b396092a9b56ac10d103c1a512b6ab24d4f21f38ac78df283b8c"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-304.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 15594,
+        "sha256": "752a2623dacbca8ea447a054d89f26d7dd01609f449e3711af594799a38c3489"
+      },
+      "sourceVisibleBounds": [
+        159,
+        91,
+        1072,
+        1184
+      ],
+      "iconVisibleBounds": [
+        16,
+        7,
+        111,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-304.json"
+    },
+    {
+      "id": "accessory-305",
+      "catalogId": 305,
+      "name": "Relicário da Vontade de Joy Boy",
+      "slot": "charm",
+      "rarity": "supreme",
+      "approved": true,
+      "productionEnabled": true,
+      "original": {
+        "path": "art-source/accessory-sets/originals/accessory-305.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1025737,
+        "sha256": "e1ad24bfa652c6f7c309ba02ba8b8360994977bf65bec468c0a7b9d95c380668"
+      },
+      "icon": {
+        "path": "assets/ui/accessory-sets/accessory-305.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 16506,
+        "sha256": "9c5cc6b62461dae8286038caaa935655d7364a423ac504347524e92da4bf3f7b"
+      },
+      "sourceVisibleBounds": [
+        127,
+        58,
+        1170,
+        1228
+      ],
+      "iconVisibleBounds": [
+        13,
+        7,
+        115,
+        121
+      ],
+      "receipt": "art-source/accessory-sets/receipts/accessory-305.json"
+    }
+  ],
+  "totals": {
+    "originalBytes": 28096518,
+    "runtimeBytes": 475336
+  }
+}

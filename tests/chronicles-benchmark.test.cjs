@@ -19,6 +19,7 @@ test('strong fixtures obey level gates, talent budgets and available equipment r
       assert.equal(item.plus,20);
       assert.equal(item.potential,100);
       assert.notEqual(item.rarity,'supreme','unavailable Supreme recipes cannot inflate the benchmark');
+      assert.notEqual(F.items[item.def].normalDrop,false,'reserved accessories without an acquisition source cannot inflate an obtained-build fixture');
       assert.ok(item.sockets.every(id=>id&&Forge.pearlById[id]));
     }
   }
