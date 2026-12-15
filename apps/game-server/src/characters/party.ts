@@ -186,12 +186,16 @@ export async function refreshPartyLeader(c:PoolClient,partyId:string,roster:any[
 export async function mutateParty(c:PoolClient,id:string,input:CharacterCommand,_state:CharacterState){
  if(!await partyAvailable(c))throw new AuthFault(503,'party_unavailable');
  if(_state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
- const p:any=input.payload,partyId=await lockParty(c,id);const party=partyId?(await c.query('SELECT * FROM mare_game.parties WHERE id=$1',[partyId])).rows[0]:null;
- if(input.action==='party.create'){
+ const p:any=input.payload,partyId=await lockParty(c,id);
+ let party=partyId?(await c.query('SELECT * FROM mare_game.parties WHERE id=$1',[partyId])).rows[0]:null;
+ // Creation and the first invite share one transaction and one command receipt.
+ if(input.action==='party.create'||(input.action==='party.invite'&&!party)){
   if(party)throw new AuthFault(409,'party_already_joined');
   const b=await readBattle(c,id);if(b?.prison||b?.dungeon)throw new AuthFault(409,'party_member_unavailable');
-  const key=randomUUID();await c.query('INSERT INTO mare_game.parties(id,leader_id) VALUES($1,$2)',[key,id]);await c.query('INSERT INTO mare_game.party_members(character_id,party_id) VALUES($1,$2)',[id,key]);
- }else if(input.action==='party.respond'){
+  party=(await c.query('INSERT INTO mare_game.parties(id,leader_id) VALUES($1,$2) RETURNING *',[randomUUID(),id])).rows[0];
+  await c.query('INSERT INTO mare_game.party_members(character_id,party_id) VALUES($1,$2)',[id,party.id]);
+ }
+ if(input.action==='party.respond'){
    if(party&&p.accept)throw new AuthFault(409,'party_already_joined');
   const invite=(await c.query('SELECT * FROM mare_game.party_invites WHERE id=$1 AND target_id=$2',[p.inviteId,id])).rows[0];if(!invite)throw new AuthFault(404,'party_invite_missing');
   await c.query('SELECT id FROM mare_game.parties WHERE id=$1 FOR UPDATE',[invite.party_id]);
@@ -207,7 +211,7 @@ export async function mutateParty(c:PoolClient,id:string,input:CharacterCommand,
    await c.query('INSERT INTO mare_game.party_members(character_id,party_id) VALUES($1,$2)',[id,g.id]);await c.query('UPDATE mare_game.parties SET preparation=NULL WHERE id=$1',[g.id]);
   }
   await c.query('UPDATE mare_game.party_invites SET status=$2 WHERE id=$1',[invite.id,p.accept?'accepted':'declined']);
- }else{
+ }else if(input.action!=='party.create'){
   if(!party)throw new AuthFault(409,'party_not_joined');
   const leader=party.leader_id===id,roster=await presence(c,party.id),active=(await c.query('SELECT id FROM mare_game.party_instances WHERE party_id=$1 AND ended_at IS NULL',[party.id])).rows[0];
   if(!['party.leave','party.ready','party.preferences','party.rejoin'].includes(input.action)&&!leader)throw new AuthFault(403,'party_leader_required');

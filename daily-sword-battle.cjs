@@ -1,4 +1,5 @@
 'use strict';
+const {monsterMoveSpeed}=require('./combat-balance.js');
 const geometry=require('./daily-sword-boss-combat.js');
 const {actors}=require('./daily-sword-boss-specials.json');
 const names=require('./sword-compendium.js').bossNames;
@@ -63,7 +64,7 @@ function step(b,players,{nav,now,dt=.05}){
   }
   return [];
  }
- const from={x:b.x,y:b.y};nav.follow(b,nav.path(b,focus.hero),b.speed,dt);
+ const from={x:b.x,y:b.y};nav.follow(b,nav.path(b,focus.hero),monsterMoveSpeed(b),dt);
  if(distance(b,anchor)>b.profile.leash)Object.assign(b,from);
  b.moving=distance(b,from)>.01?1:0;
  return [];

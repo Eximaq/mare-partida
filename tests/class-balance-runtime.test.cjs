@@ -24,15 +24,15 @@ function fighter(classId,{pvp=false,enemy=true}={}){
 // self heal; an absent/blocked enemy must never prevent the healing itself.
 test('PvE healer restores the hybrid amount and can damage a valid enemy in the same cast',()=>{
  const f=fighter('healer');f.b.hp=900;f.b.skillJob={index:0,targetId:f.target.id,remaining:0};
- f.step();assert.equal(f.b.hp,1130,'30 from own HP plus 200 from healing potency');
+ f.step();assert.equal(f.b.hp,1210,'30 from own HP plus 280 from healing potency');
  for(let i=0;i<10;i++)f.step(.1);
- assert.ok(f.target.hp<10000,'the restoration cast also releases its offensive hit');
+ assert.equal(10000-f.target.hp,530,'170% elemental strike, healer bonus and monster mitigation each apply once');
  assert.equal(f.b.events.filter(e=>e.type==='projectile').length,1);
 });
 
 test('PvE healer still heals without an enemy and refuses a needless full-health cast',()=>{
  const f=fighter('healer',{enemy:false});f.b.hp=900;f.b.skillJob={index:0,remaining:0};
- f.step();assert.equal(f.b.hp,1130);assert.equal(f.b.events.filter(e=>e.type==='damage'||e.type==='projectile').length,0);
+ f.step();assert.equal(f.b.hp,1210);assert.equal(f.b.events.filter(e=>e.type==='damage'||e.type==='projectile').length,0);
  f.b.hp=2000;assert.equal(E.skill(f.b,0,{...f.context,now:1000}),false);
 });
 
@@ -57,7 +57,7 @@ test('a restorative cast reserves its equipment before an approaching enemy beco
 test('restoration on an ally follows the same PvE formula and actual missing health',()=>{
  const f=fighter('healer',{enemy:false}),ally={id:'ally',b:{hp:700},stats:{maxHP:1000,healingReceivedPercent:0},hero:{x:1020,y:1000}};
  f.b.hp=1800;f.b.skillJob={index:0,remaining:0};f.step(.05,{allies:[ally]});
- assert.equal(ally.b.hp,930);assert.equal(f.b.hp,1800);
+ assert.equal(ally.b.hp,1000);assert.equal(f.b.hp,1800);
  ally.b.hp=980;f.b.hp=2000;f.b.skillJob={index:0,remaining:0};f.step(.05,{allies:[ally]});assert.equal(ally.b.hp,1000);
 });
 
@@ -111,4 +111,59 @@ test('current live encounters keep their HP, cooldowns and targets during the ru
  const f=fighter('sword');f.b.hp=911;f.b.cooldowns=[2.4,6.8];f.b.rulesHash='e07bc3273bfb4b36015bf76d40a3b96bfaee8ead67fa4f29ae8aa2ea06d0a808';
  const expected=structuredClone({...f.b,rulesHash:E.rulesHash});
  E.upgradeBalance(f.b);assert.deepEqual(f.b,expected);E.upgradeBalance(f.b);assert.deepEqual(f.b,expected);
+});
+
+test('class damage raises melee in both modes and healer only against monsters',()=>{
+ const B=require('../combat-balance.js');
+ const classes={sword:[10700,10700],brawler:[14338,10700],rogue:[9951,10700],cyborg:[19260,10700],
+  healer:[15456,10000],gunner:[12700,10000],strategist:[8600,10000]};
+ for(const [classId,[pve,pvp]] of Object.entries(classes))for(const combatMode of ['pve','pvp']){
+  const context={classId,combatMode};
+  for(const source of ['basic','class']){
+   const value=B.classDamage(10000,context,source,{});
+   assert.ok(Math.abs(value-(combatMode==='pve'?pve:pvp))<1e-8,classId+' '+combatMode+' '+source);
+   assert.equal(B.classDamage(10000,context,source,{fruit:{transformed:true}}),10000);
+  }
+  assert.equal(B.classDamage(10000,context,'fruit',{}),10000);
+ }
+});
+
+test('manual support with full HP defers party targeting to the shared impact tick',()=>{
+ const f=fighter('healer',{enemy:false});
+ f.b.partyInstanceId='party-room';
+ assert.equal(E.skill(f.b,0,{...f.context,now:1000}),true);
+ const ally={id:'friend',b:{hp:200},stats:{maxHP:1000},hero:{x:1050,y:1000}};
+ f.step(1,{allies:[ally]});
+ assert.equal(ally.b.hp,510);
+ assert.equal(f.b.hp,2000);
+});
+
+test('healer resolves party support on living visible allies within range, once per cast',()=>{
+ const f=fighter('healer',{enemy:false});f.b.partyInstanceId='party-room';f.b.hp=1000;
+ const ally=(id,x,hp=100)=>({id,b:{hp,guard:0,blessing:0},stats:{maxHP:1000},hero:{x,y:1000}});
+ const allies=[ally('near',1020),ally('edge',1180,990),ally('dead',1010,0),ally('far',1181),ally('wall',1040)];
+ allies[0].stats.healingReceivedPercent=.5;
+ f.nav.projectileClear=(_,to)=>to.x!==1040;
+ f.b.skillJob={index:0,remaining:0};f.step(.05,{allies});
+ assert.equal(f.b.hp,1310);
+ assert.deepEqual(allies.map(a=>a.b.hp),[565,1000,0,100,100]);
+ f.b.skillJob={index:1,remaining:0};f.step(.05,{allies});
+ assert.deepEqual(allies.map(a=>[a.b.guard,a.b.blessing]),[[8,8],[8,8],[0,0],[0,0],[0,0]]);
+ assert.equal(f.b.blessing,8);
+ const B=require('../combat-balance.js');
+ assert.ok(Math.abs(B.classAttackStats({physical:100},{classId:'sword'},allies[0].b).physical-112)<1e-8);
+});
+
+test('world bosses, prison guardians and dungeon enemies advance faster without compounding or changing regular mobs',()=>{
+ for(const [source,type,boss,moved] of [['world','boss',false,8.775],['boss-dungeon','alvida',true,8.775],
+  ['impel-down','bandit',true,8.775],['impel-down','bandit',false,6.5],['world','cesar',false,6.5]]){
+  const f=fighter('sword');
+  Object.assign(f.target,{source,type,boss,x:1200,engaged:true,speed:100,attackClock:20,slow:0});
+  f.nav.path=(_,goal)=>[goal];
+  f.nav.follow=(mob,_route,speed,dt)=>{mob.x-=speed*dt;};
+  f.step(.1,{shared:{actorId:'self',owns:()=>true}});
+  assert.ok(Math.abs(1200-f.target.x-moved)<1e-8,source+' '+type);
+  assert.equal(f.target.speed,100);
+  assert.ok(Math.abs(f.target.attackClock-19.9)<1e-8);
+ }
 });

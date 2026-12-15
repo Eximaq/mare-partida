@@ -33,3 +33,49 @@ test('weekly impacts use each defender max HP and the current 0.80 attack factor
  }
  assert.equal(boss.attack,999999,'must not mutate the shared boss attack per defender');
 });
+
+test('the daily swordsmen and both weekly boss controllers cover 35% extra distance per tick',()=>{
+ const D=require('../weekly-admirals.js'),daily=require('../daily-sword-battle.cjs');
+ for(const kind of ['daily','admiral','legacy']){
+  const f=fixture(),options={id:'boss',x:300,y:300,now:1000};
+  if(kind==='daily')f.room.mobs=[daily.create({...options,boss:'daily-mihawk'})];
+  if(kind==='admiral')f.room.mobs=[D.initialize(A.create({...options,profile:D.balanceProfile('kizaru')}),'kizaru')];
+  for(const a of f.actors)a.hero={x:620,y:300};
+  const boss=f.room.mobs[0];
+  step(f,1100,.1);
+  const distance={daily:8.64,admiral:12.15,legacy:10.8}[kind];
+  assert.ok(Math.abs(boss.x-300-distance)<1e-8,kind+' moved '+(boss.x-300));
+ }
+});
+
+test('in a public raid group support reaches only active members of the healer party',()=>{
+ const f=fixture(),[caster,friend]=f.actors;
+ caster.partyId=friend.partyId='crew-a';caster.classId='healer';
+ const stranger=structuredClone(friend);stranger.id='other';stranger.partyId='crew-b';f.actors.push(stranger);
+ for(const a of f.actors){a.b.hp=100;Object.assign(a.stats,{maxHP:3000,healing:100,healthRegen:0,vitalityHealthRegen:0,vitalityRegenRate:0});}
+ caster.b.skillJob={index:0,remaining:0};step(f,1050);
+ assert.ok(friend.b.hp>300);
+ assert.ok(stranger.b.hp<101);
+ caster.b.skillJob={index:1,remaining:0};step(f,1100);
+ assert.ok(friend.b.guard>7);
+ assert.equal(stranger.b.blessing,0);
+});
+
+test('automatic restoration in a raid saves its cooldown when only another party needs healing',()=>{
+ function attempt(casterParty,friendParty,hp){
+  const f=fixture(),[caster,friend]=f.actors;
+  Object.assign(caster,{classId:'healer',partyId:casterParty,preferences:{healThreshold:.7}});
+  friend.partyId=friendParty;
+  for(const a of f.actors)Object.assign(a.stats,{maxHP:3000,maxEnergy:300,healthRegen:0,vitalityHealthRegen:0,vitalityRegenRate:0});
+  Object.assign(caster.b,{hp,energy:300,auto:true,autoSkills:true,targetId:'boss',attackClock:30,cooldowns:[0,30]});
+  friend.b.hp=2000;
+  step(f,1100,.1);
+  return caster.b;
+ }
+ const other=attempt('party-a','party-b',2900);
+ assert.equal(other.cooldowns[0],0);
+ assert.equal(other.energy,300);
+ assert.equal(attempt('party-a','party-a',3000).skillJob?.index,0,'a wounded member can trigger a full-health caster');
+ assert.equal(attempt('party-a','party-b',1800).skillJob?.index,0,'the caster can still self-heal');
+ assert.equal(attempt(null,'party-b',2900).skillJob?.index,0,'solo raid triage remains unchanged');
+});

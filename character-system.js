@@ -53,8 +53,8 @@
       {name:'Chama Concentrada',cost:18,cd:6,type:'strike',damageType:'elemental',element:'fire',multiplier:2.4,desc:'Fogo de 240% do dano elemental; escala com Inteligência.'},
       {name:'Tempestade das Correntes',cost:28,cd:11,type:'area',damageType:'elemental',element:'lightning',multiplier:1.7,desc:'Eletricidade em área de 170% do dano elemental; lentidão por 4,5s no PvE e 1,5s no PvP.'}]};
     classes.healer={name:'Suporte / Curandeiro',baseHP:135,hpStep:11,attack:10,attackStep:1.8,defense:6,defenseStep:1.1,speed:1.05,range:180,energy:130,energyStep:7,crit:.10,color:'#8ce0b5',symbol:'✚',skills:[
-      {name:'Maré Restauradora',cost:24,cd:8,type:'heal',desc:'PvE: cura 1,5% da própria vida máxima + 200% da potência de cura e atinge um inimigo ao alcance com 130% do ataque elemental. PvP: cura pela potência de cura.'},
-      {name:'Bênção do Farol',cost:27,cd:13,type:'blessing',desc:'Proteção e regeneração por 8s, com Espírito. No PvE, +12% ao ataque de básicos e habilidades de classe.'}]};
+      {name:'Maré Restauradora',cost:24,cd:8,type:'heal',desc:'No PvE, cura você e a party ao alcance em 1,5% da sua vida máxima + 280% da potência de cura. Atinge um monstro com 170% do ataque elemental. No PvP, cura pela potência de cura.'},
+      {name:'Bênção do Farol',cost:27,cd:13,type:'blessing',desc:'Proteção e regeneração por 8s. No PvE, também alcança a party próxima e concede +12% de ataque aos golpes básicos e habilidades de classe.'}]};
     return classes;
   }
   const swordCollection=()=>globalThis.MareSwordCompendium||(typeof module!=='undefined'?require('./sword-compendium.js'):null);

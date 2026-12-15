@@ -278,3 +278,22 @@ test('Party auto hunt survives a discarded tab, keeps the instance and resumes i
  await f.service.logout(b.login.token,'local');
  assert.equal(await connected(),false,'logout immediately ends autonomous presence');
 }));
+
+test('a first invitation creates one party atomically without joining the target or duplicating on replay',async()=>authDatabase(async f=>{
+ const leader=await actor(f),peer=await actor(f);
+ await assert.rejects(leader.doit('party.invite',{name:leader.name}),{code:'party_self_invite'});
+ const before=await leader.read();
+ assert.equal(before.party.group,null);
+ const command=await leader.input('party.invite',{name:peer.name});
+ const result=await leader.send(command);
+ assert.deepEqual(await leader.send(command),result);
+ const group=(await leader.read()).party.group;
+ assert.equal(group.leaderId,leader.c.id);
+ assert.equal(group.members.length,1);
+ const invited=(await peer.read()).party;
+ assert.equal(invited.group,null);
+ assert.equal(invited.invites.length,1);
+ await peer.doit('party.respond',{inviteId:invited.invites[0].id,accept:true});
+ assert.equal((await leader.read()).party.group.members.length,2);
+ await assert.rejects(peer.doit('party.invite',{name:leader.name}),{code:'party_leader_required'});
+}));

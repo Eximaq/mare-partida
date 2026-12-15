@@ -37,10 +37,10 @@ test('one manual click approaches a distant opponent and resolves only one strik
  assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});
  assert.equal(f.a.battle.pending,null);assert.ok(D.motion(f.match,'a').path.length);
  f.step(100);assert.ok(f.a.hero.x>origin);assert.equal(f.b.hp,10000);
- f.step(3900);assert.equal(f.b.hp,9899);assert.equal(f.a.battle.events.filter(e=>e.type==='attack').length,1);
+ f.step(3900);assert.equal(f.b.hp,9892);assert.equal(f.a.battle.events.filter(e=>e.type==='attack').length,1);
  assert.equal(f.a.battle.auto,false);assert.equal(f.a.battle.autoSkills,false);
  assert.ok(Math.abs(f.b.hero.x-f.a.hero.x)>20,'approach stops at weapon range, not inside its opponent');
- const at=f.a.hero.x;f.step(3000);assert.equal(f.a.hero.x,at);assert.equal(f.b.hp,9899);
+ const at=f.a.hero.x;f.step(3000);assert.equal(f.a.hero.x,at);assert.equal(f.b.hp,9892);
 });
 for(const action of ['world.move','world.stop','battle.target'])test('a later '+action+' replaces a pending click approach',()=>{
  const f=fixture({gap:240});f.a.stats.range=f.a.baseStats.range=45;
@@ -55,7 +55,7 @@ test('a click approach follows a moving opponent at the authored speed',()=>{
  assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});f.step(300);
  f.b.hero.x+=70;f.b.hero.y+=40;const start={...f.a.hero};f.step(50);
  assert.ok(Math.hypot(f.a.hero.x-start.x,f.a.hero.y-start.y)<=6.001,'no teleport while retargeting');
- f.step(3900);assert.equal(f.b.hp,9899);assert.equal(f.a.battle.events.filter(e=>e.type==='attack').length,1);
+ f.step(3900);assert.equal(f.b.hp,9892);assert.equal(f.a.battle.events.filter(e=>e.type==='attack').length,1);
 });
 test('approaching cannot bypass a pending strike cooldown or borrow elapsed wind-up time',()=>{
  const f=fixture({gap:240});f.a.stats.range=f.a.baseStats.range=45;f.a.stats.moveSpeed=f.a.baseStats.moveSpeed=500;
@@ -64,7 +64,7 @@ test('approaching cannot bypass a pending strike cooldown or borrow elapsed wind
  assert.equal(f.a.battle.events.some(e=>e.type==='attack'),false);assert.equal(f.b.hp,10000);
  f.step(500);const pose=f.a.battle.events.find(e=>e.type==='attack');assert.equal(pose.startedAt,101000);
  assert.equal(f.a.battle.pending.remaining,.5);f.step(450);assert.equal(f.b.hp,10000);
- f.drain();assert.equal(f.b.hp,9899);f.step(2000);assert.equal(f.a.battle.events.filter(e=>e.type==='attack').length,1);
+ f.drain();assert.equal(f.b.hp,9892);f.step(2000);assert.equal(f.a.battle.events.filter(e=>e.type==='attack').length,1);
 });
 test('a click approach follows arena corners instead of crossing blocked geometry',()=>{
  const f=fixture({gap:240});f.a.stats.range=f.a.baseStats.range=45;
@@ -98,8 +98,8 @@ test('a duel never starts, pursues, transforms or casts without player intent, i
 test('target selection never attacks; one explicit strike uses the Coliseu 25% damage scale',()=>{
  const f=fixture(),hp=f.b.hp;assert.deepEqual(f.act('battle.target',{targetId:'b'}),{ok:true});f.step(1000);assert.equal(f.b.hp,hp);
  assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});assert.equal(f.b.hp,hp);f.step(100);assert.equal(f.b.hp,hp);
- f.drain();assert.equal(hp-f.b.hp,101,'404 authored damage is reduced once to 101');
- assert.equal(f.a.battle.events.filter(e=>e.type==='damage').length,1);f.step(3000);assert.equal(hp-f.b.hp,101);
+ f.drain();assert.equal(hp-f.b.hp,108,'404 base damage plus 7% melee, reduced once to 108');
+ assert.equal(f.a.battle.events.filter(e=>e.type==='damage').length,1);f.step(3000);assert.equal(hp-f.b.hp,108);
  assert.deepEqual(f.a.battle.mobs,[]);assert.equal(f.a.battle.respawn,0);
 });
 test('north-facing gunner basic attacks emit a pose and a real projectile before impact',()=>{
@@ -112,7 +112,7 @@ test('north-facing gunner basic attacks emit a pose and a real projectile before
 });
 test('manual class skills share authoritative damage, pose and cooldown timing',()=>{
  const f=fixture();f.act('battle.target',{targetId:'b'});assert.deepEqual(f.act('battle.skill',{index:0}),{ok:true});
- assert.equal(f.b.hp,10000);assert.ok(f.a.battle.cooldowns[0]>0);f.drain();assert.equal(10000-f.b.hp,252);
+ assert.equal(f.b.hp,10000);assert.ok(f.a.battle.cooldowns[0]>0);f.drain();assert.equal(10000-f.b.hp,270);
  const hit=f.a.battle.events.find(e=>e.type==='damage');assert.equal(hit.skillIndex,0);assert.equal(hit.source,'class');
  assert.equal(hit.attackSeq,f.a.battle.events.find(e=>e.type==='skill').seq);assert.ok(f.act('battle.skill',{index:0}).error);
 });
@@ -269,7 +269,7 @@ test('manual stop halts walking while the accepted strike resolves once',()=>{
  const f=walkingFixture(),origin={...f.a.hero};f.act('duel.execute',{op:'attack',targetId:'b'});
  f.act('world.move',{x:origin.x,y:origin.y+150});f.step(100);assert.equal(f.a.hero.y,origin.y+12);
  assert.deepEqual(f.act('world.stop'),{ok:true});f.step(700);
- assert.equal(f.a.hero.y,origin.y+12);assert.equal(f.a.hero.moving,0);assert.equal(f.b.hp,9899);
+ assert.equal(f.a.hero.y,origin.y+12);assert.equal(f.a.hero.moving,0);assert.equal(f.b.hp,9892);
  assert.equal(f.a.battle.events.filter(e=>e.type==='damage').length,1);
 });
 test('leaving melee range while winding up does not create a remote hit',()=>{

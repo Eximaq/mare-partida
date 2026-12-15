@@ -4,13 +4,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),out=process.env.MARE_QA_DIR||path.join(os.tmpdir(),'kaizoku-party-portraits');
 const skin='assets/skins/visual-completo/luffy/',atlas=JSON.parse(fs.readFileSync(path.join(root,skin,'atlas.json'),'utf8'));
-const source=atlas.sources[atlas.clips.idle_brawler_bare.directions.south.source];
+// The party fixture wears the brawler's gauntlets (def 2) under the full skin.
+const expectedPose='idle_brawler_gauntlets';
+const source=atlas.sources[atlas.clips[expectedPose].directions.south.source];
 assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,skin,source.file))).digest('hex'),source.sha256,'Use the authored production atlas pixels');
 const styles=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<link[^>]*href="([^"?]+\.css)"[^>]*>/g)].map(m=>m[1]);
 const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles.map(f=>'<link rel="stylesheet" href="/'+f+'">').join('')+'<style>body{margin:0;background:#182a34}#app{width:100vw;height:100dvh}#panelOverlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}.hidden{display:none!important}</style><main id="app" class="hud-nautical"><section id="panelOverlay" class="overlay hud-density party-mode" data-ui-panel="party" role="dialog" aria-modal="true"><div class="dialog"><header class="dialog-header"><h2>Grupo de Caçada</h2></header><div id="dialogBody" class="dialog-body"></div></div></section><aside id="partyCompact"></aside></main>';
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
- const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:['--no-sandbox','--disable-dev-shm-usage']});
+ // Keep the same raster backend for byte-identical PNG comparisons across viewport changes.
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:['--no-sandbox','--disable-dev-shm-usage','--disable-accelerated-2d-canvas']});
  try{
   const page=await browser.newPage({viewport:{width:1366,height:900}}),errors=[],missing=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -54,7 +57,7 @@ const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="
    assert.ok(portrait.displayWidth>=40&&portrait.displayHeight>=44,'Portrait remains readable at compact display size');
   }
   const pose=await page.evaluate(()=>MareLuffyVisual.snapshot().last);
-  assert.equal(pose.skinId,'visual_completo_luffy');assert.equal(pose.action,'idle_brawler_bare');assert.equal(pose.direction,'south');assert.equal(pose.consumer,'social-portrait');
+  assert.equal(pose.skinId,'visual_completo_luffy');assert.equal(pose.action,expectedPose);assert.equal(pose.direction,'south');assert.equal(pose.consumer,'social-portrait');
   assert.ok((await page.locator('#party-pane-members img').evaluateAll(images=>images.map(image=>image.complete&&image.naturalWidth>0))).every(Boolean),'All faction emblems decode');
   await page.screenshot({path:path.join(out,'party-portraits-full.png')});
   await page.locator('#panelOverlay .dialog').screenshot({path:path.join(out,'party-portraits-panel.png')});

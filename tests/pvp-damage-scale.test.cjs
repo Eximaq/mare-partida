@@ -21,13 +21,13 @@ function fixture({pvp=true,fruitId=null,classId='sword'}={}){
 }
 
 test('basic and class hits use a single PvP reduction before their authoritative impact',()=>{
- for(const [kind,want] of [['basic',101],['class',252]]){
+ for(const [kind,want] of [['basic',108],['class',270]]){
   const f=fixture();
   if(kind==='basic')f.b.pending={targetId:f.target.id,remaining:0};
   else f.b.skillJob={targetId:f.target.id,index:0,remaining:0};
   f.step();
   assert.equal(f.hits.length,1);
-  assert.equal(f.hits[0].amount,want,kind+' uses 25% of the authored 404 / 1010 damage');
+  assert.equal(f.hits[0].amount,want,kind+' applies the 7% melee bonus to 404 / 1010 before the 25% PvP scale');
   assert.equal(f.b.events.find(e=>e.type==='damage').amount,want,'replay records the scaled amount');
  }
 });
@@ -46,7 +46,7 @@ test('projectiles, fruit damage and periodic damage share the PvP reduction',()=
 
 test('PvE damage and incoming already-scaled hits retain their own rules',()=>{
  const pve=fixture({pvp:false});pve.b.pending={targetId:pve.target.id,remaining:0};pve.step();
- assert.equal(pve.target.hp,9798,'PvE still applies its existing 50% monster damage factor to 404');
+ assert.equal(pve.target.hp,9784,'PvE applies the 7% melee bonus to 404 before the 50% monster damage factor');
  const pvp=fixture();
  pvp.step(0,{pvp:{hit:()=>{},impacts:[{source:pvp.target,amount:100,physical:true}]}});
  assert.equal(pvp.b.hp,1900,'incoming 100 was scaled by the attacker and is not reduced again');

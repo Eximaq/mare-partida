@@ -24,7 +24,29 @@
 #app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-person {min-width:0;gap:7px;}
 #app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-person-meta small {max-width:100%;flex-wrap:wrap;row-gap:2px;overflow-wrap:anywhere;}
 #app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-actions {min-width:0;flex-wrap:wrap;gap:4px;}
-#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .contact-face {width:36px;}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean [data-friends-section="contacts"] {
+  border:0;background:none;
+  & > h3 {font-size:14px;color:#fff0ca;}
+  & .social-line {padding:10px;gap:9px;background:#1b1d1980;border-color:#c7a4633d;}
+  & .social-line:has(.social-online) {border-inline-start:3px solid #76cda8;padding-inline-start:8px;}
+  & .social-person {gap:10px;}
+  & .contact-face {width:44px;flex:none;}
+  & .social-person-meta {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;}
+  & .social-person-meta b {color:#fff0ca;font-size:14px;}
+  & .social-person-meta small {grid-column:1/-1;color:#d3cdbe;font-size:12px;line-height:1.4;}
+  & .friend-rank {gap:4px 12px;}
+  & .friend-power {color:#eac985;font-weight:650;font-variant-numeric:tabular-nums;}
+  & .social-person-meta .social-online {grid-column:2;grid-row:1;color:#9de3c6;font-weight:600;}
+  & .social-actions {border-top:1px solid #e4c28024;padding-top:8px;gap:6px;}
+  & .social-button[data-social-action="remove"] {margin-inline-start:auto;}
+  & .social-button:focus-visible {outline:2px solid #eac985;outline-offset:2px;}
+  @media (max-width:450px) {
+    & .social-person-meta {grid-template-columns:minmax(0,1fr);}
+    & .social-person-meta .social-online {grid-column:1;grid-row:auto;}
+    & .social-actions {gap:4px;}
+    & .social-button[data-social-action="remove"] {margin-inline-start:0;}
+  }
+}
 #app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-field {
   display:flex;align-items:center;gap:7px;margin-bottom:6px;
 }

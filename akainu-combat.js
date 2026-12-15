@@ -1,6 +1,7 @@
 /* Pure encounter simulation. No map registration, spawning, saves or rendering. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.KaizokuAkainu=api;})(globalThis,function(){
  'use strict';
+ const combatBalance=globalThis.MareCombatBalance||(typeof module==='object'&&module.exports?require('./combat-balance.js'):null);
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const directions={left:'west',right:'east',front:'south',back:'north'};
  function validateProfile(p){
@@ -16,7 +17,7 @@
  }
  function face(b,point){const dx=point.x-b.x,dy=point.y-b.y;b.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';b.emberFacing=directions[b.direction];}
  function pause(b,now){b.action=null;b.telegraph=null;b.moving=0;b.attackAnim=0;b.nextPunchAt=now+1000;b.nextAoeAt=Math.max(b.nextAoeAt||0,now+2000);}
- function move(b,point,nav,dt){const before={x:b.x,y:b.y},path=nav.path(b,point);nav.follow(b,path,b.speed*(b.slow>0?.55:1),dt);if(distance(b,{x:b.anchorX,y:b.anchorY})>b.profile.leash+2&&!b.returning){b.x=before.x;b.y=before.y;}b.moving=distance(before,b)>.01?1:0;if(b.moving)face(b,{x:2*b.x-before.x,y:2*b.y-before.y});}
+ function move(b,point,nav,dt){const before={x:b.x,y:b.y},path=nav.path(b,point);nav.follow(b,path,(combatBalance?.monsterMoveSpeed(b)??b.speed)*(b.slow>0?.55:1),dt);if(distance(b,{x:b.anchorX,y:b.anchorY})>b.profile.leash+2&&!b.returning){b.x=before.x;b.y=before.y;}b.moving=distance(before,b)>.01?1:0;if(b.moving)face(b,{x:2*b.x-before.x,y:2*b.y-before.y});}
  function step(b,actors,{nav,now,dt=.05}){
   if(!Number.isFinite(now)||!Number.isFinite(dt)||dt<0||dt>1)throw RangeError('Invalid Akainu step');
   const hits=[];b.moving=0;b.emberElapsed=(b.emberElapsed||0)+dt;b.attackAnim=Math.max(0,(b.attackAnim||0)-dt);b.slow=Math.max(0,(b.slow||0)-dt);

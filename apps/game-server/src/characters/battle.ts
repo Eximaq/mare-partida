@@ -4,7 +4,7 @@ import {recordExpeditionRewards} from './expedition-rewards.js';
 import {weeklyRoom,storeWeeklyRoom} from './weekly-boss-store.js';
 import {partition,type SimulationPartition} from '../simulation-partition.js';
 import {simulationBudget} from '../simulation-budget.js';
-import {partyRoom,storeRoom} from './party-store.js';
+import {membership,partyRoom,storeRoom} from './party-store.js';
 import {readCombatInputs} from './combat-inputs.js';
 import {completeDungeonVictory} from './dungeons.js';
 import {completePrisonFloor,advancePrison} from './prison.js';
@@ -131,7 +131,8 @@ export async function mutateBattle(client:PoolClient,id:string,input:CharacterCo
   }else if(input.action==='battle.skill'){
    const actor={...w.position,direction:w.direction};
    const wear=equipmentWear(await readOriginalInventory(client,id),id);
-   if(!engine.skill(b,input.payload.index,{wear,hero:actor,nav:maps().navigation(w.mapId),stats:fighter.stats,baseStats:fighter.baseStats,fruitId:fighter.fruitId,build:(await readTalents(client,id,state))?.build,classId:fighter.classId,factionId:fighter.factionId,now:Date.parse(w.serverNow)}))throw new AuthFault(409,'battle_skill_unavailable');
+   const partyId=fighter.classId==='healer'&&(b.weeklyBossInstanceId||b.chroniclesInstanceId)?await membership(client,id):undefined;
+   if(!engine.skill(b,input.payload.index,{wear,partyId,hero:actor,nav:maps().navigation(w.mapId),stats:fighter.stats,baseStats:fighter.baseStats,fruitId:fighter.fruitId,build:(await readTalents(client,id,state))?.build,classId:fighter.classId,factionId:fighter.factionId,now:Date.parse(w.serverNow)}))throw new AuthFault(409,'battle_skill_unavailable');
    await storeWorld(client,id,{...w,direction:actor.direction,path:[],motionUntil:w.serverNow});
   }else if(input.action==='battle.first'){
    const area=b.hunts.areas[b.area],region=engine.hunt.get(b.area);

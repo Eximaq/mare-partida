@@ -2,9 +2,9 @@
 
 ((root)=>{
   const rules=Object.freeze({
-    version:1,base:10000,maximum:1000000000,
+    version:2,base:10000,maximum:1000000000,curveScale:2.1,
     reference:Object.freeze({power:100000,level:200,berry:10000000,crew:2000000,gvg:50,duels:200}),
-    weights:Object.freeze({power:.30,impel:.12,level:.12,hierarchy:.12,haki:.09,achievements:.06,berry:.02,crew:.07,gvg:.06,duels:.04}),
+    weights:Object.freeze({power:.15,impel:.06,level:.06,hierarchy:.06,haki:.045,achievements:.03,berry:.01,crew:.035,gvg:.06,duels:.04}),
     competitive:Object.freeze({gvg:false,duels:false})
   });
   const fraction=(value,limit)=>limit>0?Math.max(0,Math.min(1,(Number(value)||0)/limit)):0;
@@ -28,15 +28,17 @@
       duels:logScale(input.duels,r.duels)
     };
     const active=id=>config.competitive[id]!==false;
-    const activeWeight=Number(Object.entries(config.weights).reduce((sum,[id,weight])=>sum+(active(id)?weight:0),0).toFixed(12));
+    // Absolute score caps. Inactive modes never redistribute points to other sources.
     const entries=Object.entries(config.weights).map(([id,weight])=>{
       const enabled=active(id);
-      const effectiveWeight=enabled?weight/activeWeight:0;
+      const effectiveWeight=enabled?weight:0;
       return {id,weight,effectiveWeight,enabled,normalized:enabled?normalized[id]:null,
         contribution:enabled?normalized[id]*effectiveWeight:0};
     });
     const score=Math.min(1,Number(entries.reduce((sum,row)=>sum+row.contribution,0).toFixed(12)));
-    return {version:config.version,score,berry:Math.round(config.base*(config.maximum/config.base)**score),entries};
+    // Keep the eight caps at 45% while retaining 94.5% of the old log progression.
+    const exponent=Math.min(1,score*config.curveScale);
+    return {version:config.version,score,berry:Math.round(config.base*(config.maximum/config.base)**exponent),entries};
   }
   const api={rules,calculate,countAchievements};
   root.MareBounty=api;

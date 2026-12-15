@@ -16,6 +16,9 @@ const world={rulesetId:'original-world-v1',rulesHash:maps.rulesHash,mapId:'lobby
 const serverNow=new Date().toISOString();
 const weeklyBoss={serverNow,events:[],daily:{boss:'daily-zoro',status:'waiting',minLevel:100,members:0,maxPlayers:16,serverNow}};
 const wire={state,originalInventory:original,world,weeklyBoss,battle:engine.create(null,stat,Date.now(),()=>.5),inventory:{items:[],equipped:{weapon:null,armor:null}},attributes:{allocated,available:0},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:300,playerMaxHp:300},combatPreview:{rulesetId:'original-character-v1',stats:stat,maxHp:stat.maxHP}};
+wire.kairoseki='25';
+wire.kairosekiShop={serverNow:Date.now(),vipUntil:0,dropBoostUntil:0,crewCreationCost:10,
+  prices:{'xp-1h':5,'drop-1h':5,'change-class':8,'change-faction':5,'reset-attributes':7,'reset-talents':7,'change-name':5,'vip-7d':10,'vip-30d':20}};
 const pixCode='PIX-SIMULADO-SEM-VALOR';
 const amountCents=9990;
 const root=new URL(process.env.MARE_TEST_URL);
@@ -72,6 +75,8 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
    assert(res.ok());
    assert.equal(createHash('sha256').update(await res.body()).digest('hex'),digest);
   }
+  // Returning player. The first visit presents the tutorial before the journal.
+  await page.addInitScript(()=>localStorage.setItem('mare-partida-player-ui-v1',JSON.stringify({tutorialStatus:'complete'})));
   await page.goto(new URL('/game',root).href);
   await page.waitForFunction(()=>window.MareGameSession?.controlled&&document.querySelector('#betaAnnouncementToggle img')?.naturalWidth===2172);
   await page.locator('#gameLoading').waitFor({state:'hidden'});
@@ -86,6 +91,22 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
   };
   await journal.waitFor({state:'visible'});
   assert.equal(await activeSection(),'welcome');
+  async function verifyWelcome(width,height){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>document.fonts.ready);
+   const welcome=journal.locator('.journal-welcome');
+   const fit=el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1;
+   assert(await welcome.evaluate(fit),'Welcome, offers and votes fit without scrolling at '+width);
+   assert(await journal.evaluate(fit),'Journal header and opt-out fit at '+width);
+   assert(await welcome.locator('.journal-votes a').evaluateAll(links=>links.length===2&&links.every(a=>a.offsetHeight>=40&&a.scrollWidth<=a.clientWidth+1)),'Both votes are usable at '+width);
+   for(const summary of await welcome.locator('summary').all()){
+    await summary.click();
+    assert(await welcome.evaluate(fit),'Details remain in view at '+width);
+    await summary.click();
+   }
+   await page.screenshot({path:path.join(out,'jornal-boas-vindas-'+width+'.png')});
+  }
+  for(const size of [[320,740],[390,844],[1920,1080],[1280,720],[1366,768]])await verifyWelcome(...size);
   const startupLayout=await journalLayout();
   await page.screenshot({path:path.join(out,'jornal-entrada-1366.png')});
   await page.locator('#closePanel').click();
@@ -93,6 +114,30 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
   assert.equal(await activeSection(),'welcome');
   assert.deepEqual(await journalLayout(),startupLayout,'same journal layout on entry and through the menu');
   await page.screenshot({path:path.join(out,'jornal-menu-1366.png')});
+  await page.locator('#closePanel').click();
+  await page.locator('.location-heading[data-panel=map]').click();
+  for(const [width,height] of [[320,740],[390,844],[768,1024],[1366,768]]){
+   await page.setViewportSize({width,height});
+   await page.locator('#voyageRegionTabs').waitFor();
+   await require('./helpers/voyage-header.cjs').checkVoyageHeader(page);
+   const help=await page.locator('#panelOverlay .kaizoku-context-help').boundingBox();
+   const close=await page.locator('#closePanel').boundingBox(),tabs=await page.locator('#voyageRegionTabs').boundingBox();
+   assert(help.y+help.height<=tabs.y+1&&help.x+help.width<=close.x+1,'Map help stays above regions, beside close at '+width);
+   const hint=await page.locator('.voyage-map-legend').boundingBox();
+   assert(await page.locator('.archipelago-island').evaluateAll((tiles,y)=>tiles.every(t=>t.getBoundingClientRect().bottom<=y+1),hint.y),'Map hint clear of destinations at '+width);
+   await page.screenshot({path:path.join(out,'ajuda-mapa-'+width+'.png')});
+  }
+  await page.locator('#closePanel').click();
+  await page.locator('#hudKairoseki').click();
+  for(const [width,height] of [[390,844],[1366,768]]){
+   await page.setViewportSize({width,height});
+   const store=page.locator('.kairoseki-store');
+   await store.waitFor();
+   assert.equal(await store.locator('[data-kairoseki-buy]').count(),9);
+   assert(await store.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Kairoseki offers fit at '+width);
+   assert(await store.locator('[data-kairoseki-buy]').evaluateAll(buttons=>buttons.every(b=>b.clientHeight>=40&&b.scrollWidth<=b.clientWidth+1)),'Readable purchase buttons at '+width);
+   await page.screenshot({path:path.join(out,'loja-kairoseki-'+width+'.png')});
+  }
   await page.locator('#closePanel').click();
   const trigger=page.locator('#betaAnnouncementToggle'),dialog=page.locator('#betaAnnouncementDialog');
   const art=dialog.locator('.beta-benefits figure img'),donate=dialog.getByRole('button',{name:'Doar agora'}),close=dialog.getByRole('button',{name:'Fechar divulgação do BETA'});
@@ -176,6 +221,8 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
    assert.equal(await dialog.getByLabel('Pix Copia e Cola').inputValue(),pixCode);
    assert.match(await dialog.locator('.beta-character').textContent(),/R\$\s*99,90/);
    await dialog.getByAltText('QR Code Pix').evaluate(img=>img.decode());
+   assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Pix code does not widen the checkout at '+width);
+   assert(await dialog.locator('[data-beta-action]').evaluateAll(buttons=>buttons.every(b=>b.clientHeight>=40)),'Tap targets for Pix actions at '+width);
    const checkoutRect=await dialog.boundingBox();
    assert(checkoutRect.x>=0&&checkoutRect.y>=0&&checkoutRect.x+checkoutRect.width<=width+1&&checkoutRect.y+checkoutRect.height<=height+1,'checkout fits '+width);
    assert.equal(creates,priorCreates+1,'repeated click and recovery create one order');

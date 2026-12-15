@@ -101,7 +101,7 @@ test('Restorative Tide heals with the shared potency and commits one offensive i
   const f=fixture('healer'),stats=f.box.getDerived();f.game.hp=stats.maxHP*.3;
   const before=f.game.hp,energy=f.game.energy;
   assert(f.box.useSkill(0));f.session.basicAttack.clock.step(.3);
-  near(f.game.hp-before,stats.maxHP*.015+stats.healing*2);
+  near(f.game.hp-before,stats.maxHP*.015+stats.healing*2.8);
   near(1000000-f.mob.hp,serverAttack(f.fighter,{skillIndex:0}));
   const hp=f.game.hp,mobHp=f.mob.hp;f.session.basicAttack.clock.step(.3);
   near(f.game.hp,hp);near(f.mob.hp,mobHp);near(f.game.energy,energy-24);
@@ -115,7 +115,7 @@ test('the healer can recover without an enemy and never attacks an invalid targe
     if(condition==='far')f.mob.x=2000;
     if(condition==='blocked')f.box.combatLine=()=>false;
     const before=f.game.hp;assert(f.box.useSkill(0));f.session.basicAttack.clock.step(.3);
-    near(f.game.hp-before,stats.maxHP*.015+stats.healing*2);near(f.mob.hp,1000000);
+    near(f.game.hp-before,stats.maxHP*.015+stats.healing*2.8);near(f.mob.hp,1000000);
   }
   const full=fixture('healer');full.game.hp=full.box.getDerived().maxHP;
   const energy=full.game.energy;assert.equal(full.box.useSkill(0),false);near(full.game.energy,energy);near(full.mob.hp,1000000);
@@ -161,7 +161,7 @@ test('received-healing bonuses restore HP but do not increase the nominal Eterna
   const f=fixture('healer'),fruitId='akuma_kuku_kuku';
   f.game.equipment.akuma_no_mi={type:'akuma_no_mi',fruitId,level:1,plus:0};
   f.game.talentBuilds.healer.ultimate='eternalBlessing';
-  const stats=f.box.getDerived(),nominal=stats.maxHP*.015+stats.healing*2;
+  const stats=f.box.getDerived(),nominal=stats.maxHP*.015+stats.healing*2.8;
   assert(stats.healingReceivedPercent>0,'the real Kuku item supplies the received-healing bonus');
   f.game.hp=stats.maxHP;f.box.restoreHero(nominal);
   const clientBudget=f.session.talents.ultimate.holyHP;

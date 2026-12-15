@@ -111,7 +111,7 @@ test('amizade cruzada exige aceite, mensagens são privadas e bloqueio protege c
   await pool.query(`INSERT INTO mare_game.character_hierarchy(character_id,tier,power)
     VALUES($1,2,7654) ON CONFLICT(character_id) DO UPDATE SET tier=EXCLUDED.tier,power=EXCLUDED.power`,[target.id]);
   await pool.query("UPDATE mare_game.character_profile SET preferences=jsonb_set(preferences,'{hideItems}','true') WHERE character_id=$1",[target.id]);
-  await sender.act('party.create');
+  assert.equal((await sender.party())!.group,null);
   await seedKairoseki(pool,sender.id,10,true);
   await sender.act('crew.create',{name:'Tripulação Coral',tag:'CRL',flag:'1'+'0'.repeat(1023),policy:'approval',minLevel:1});
   const activeFriend=(await sender.contacts()).friends[0]!;
@@ -120,6 +120,7 @@ test('amizade cruzada exige aceite, mensagens são privadas e bloqueio protege c
   assert.equal(activeFriend.actions.party,null);
   assert.equal(activeFriend.actions.crew,null);
   await sender.act('party.invite',{targetId:target.id});
+  assert.equal((await sender.party())!.group?.leaderId,sender.id);
   await sender.act('crew.invite',{targetId:target.id});
   const pendingFriend=(await sender.contacts()).friends[0]!;
   assert.equal(pendingFriend.actions.party,'party_invite_pending');

@@ -269,8 +269,15 @@
     }
     function person(p){
       if(!p)return '';
-      const faction=o.faction(p.factionId);
-      return '<div class="social-person">'+portrait(p)+'<span class="social-person-meta"><b>'+(p.crew?.tag?o.identity(p.crew,p.name):esc(p.name))+'</b><small>'+(faction?'<img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt="">':'')+'Nv. '+esc(p.level)+' · '+esc(o.className(p.classId))+(faction&&root.MareUI?.factionLabel?' · '+root.MareUI.factionLabel(p.factionId):'')+'</small><small'+(p.online?' class="social-online"':'')+'>'+esc(status(p))+'</small></span></div>';
+      const faction=o.faction(p.factionId),profile=view==='friends'?p.publicProfile:null;
+      const emblem=faction?'<img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" width="14" height="14" alt="">':'';
+      const rank=profile?.title?'<span>'+esc(profile.title)+'</span>':'';
+      const power=Number.isFinite(profile?.power)?'<strong class="friend-power">Poder '+profile.power.toLocaleString('pt-BR')+'</strong>':'';
+      return '<div class="social-person">'+portrait(p)+'<span class="social-person-meta">'+
+        '<b>'+(p.crew?.tag?o.identity(p.crew,p.name):esc(p.name))+'</b>'+
+        '<small>'+emblem+'Nv. '+esc(p.level)+' · '+esc(o.className(p.classId))+(faction&&root.MareUI?.factionLabel?' · '+root.MareUI.factionLabel(p.factionId):'')+'</small>'+
+        (rank||power?'<small class="friend-rank">'+rank+power+'</small>':'')+
+        '<small class="friend-presence'+(p.online?' social-online':'')+'">'+esc(status(p))+'</small></span></div>';
     }
     const explain=value=>reasons[value]||'Indisponível para este contato.';
     function contactActions(p,{friend=false,trade=true,showProfile=true}={}){
@@ -331,7 +338,9 @@
     const line=(p,content)=>'<article class="social-line">'+person(p)+content+'</article>';
     const group=(title,content)=>'<section class="social-group"><h3>'+esc(title)+'</h3>'+content+'</section>';
     function friends(data){
-      const f=data.friends.length>1?friendsFilter.toLocaleLowerCase('pt-BR'):'',list=data.friends.filter(p=>p.name.toLocaleLowerCase('pt-BR').includes(f));
+      const f=data.friends.length>1?friendsFilter.trim().toLocaleLowerCase('pt-BR'):'';
+      const list=data.friends.filter(p=>p.name.toLocaleLowerCase('pt-BR').includes(f))
+        .sort((a,b)=>Number(!!b.online)-Number(!!a.online));
       const help='<button type="button" class="hud-help-trigger" data-hud-help="friendsCompactHelp" aria-label="Ajuda de Amigos" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="friendsCompactHelp" data-hud-help-title="Amigos"><p>Busque pelo nome público do personagem para enviar uma solicitação. A amizade começa quando o outro jogador aceitar.</p><p>Os botões de cada contato abrem o perfil, a mensagem ou os convites. O clique direito no retrato também abre o menu do jogador.</p><p>Use o filtro para encontrar quem já está na sua lista.</p></template>';
       const section=(id,title,content)=>'<section class="social-group" data-friends-section="'+id+'"><h3>'+esc(title)+'</h3>'+content+'</section>';
       const matches=search?section('search','Resultados da busca',data.matches.map(p=>line(p,p.friendState==='none'?button('Adicionar amigo','add',p.id,{disabled:!canWrite()}):'<small>'+esc({accepted:'Já é seu amigo',incoming:'Solicitação recebida',outgoing:'Solicitação enviada'}[p.friendState])+'</small>')).join('')||blank('Nenhum personagem encontrado.')):'';
@@ -339,7 +348,7 @@
       const outgoing=data.outgoing.map(r=>line(r.character,button('Cancelar','friend-cancel',r.id,{disabled:!canWrite()})));
       return '<section class="friends-desk friends-clean" aria-label="Contatos e solicitações"><header class="friends-overview"><strong>'+Number(data.onlineCount||0)+' online</strong><span>'+data.friends.length+' no total</span>'+help+'</header><form class="social-tools friends-search" data-social-form="friends"><label for="socialFriendSearch">Adicionar</label><input id="socialFriendSearch" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Nome público do personagem…" maxlength="40" required value="'+esc(search)+'"><button class="social-button social-primary">Buscar</button></form><div class="friends-list" tabindex="0" role="region" aria-label="Lista de contatos">'+matches+
         (incoming.length||outgoing.length?section('requests','Solicitações · '+(incoming.length+outgoing.length),incoming.concat(outgoing).join('')):'')+
-        section('contacts','Seus amigos',(data.friends.length>1?'<label class="social-field">Filtrar <input id="socialFriendsFilter" type="search" placeholder="Nome do amigo…" autocomplete="off" data-social-filter="friends" maxlength="40" value="'+esc(friendsFilter)+'"></label>':'')+
+        section('contacts','Seus amigos',(data.friends.length>1?'<label class="social-field">Filtrar <input id="socialFriendsFilter" name="contactFilter" type="search" spellcheck="false" placeholder="Nome do amigo…" autocomplete="off" data-social-filter="friends" maxlength="40" value="'+esc(friendsFilter)+'"></label>':'')+
           (list.map(p=>line(p,contactActions(p,{friend:true}))).join('')||(data.friends.length?blank('Nenhum amigo corresponde ao filtro.'):'<div class="friends-welcome">'+blank('Você ainda não adicionou amigos.')+'</div>')))+
         (data.blocked.length?section('blocked','Contatos bloqueados',data.blocked.map(p=>line(p,button('Desbloquear','block',p.id,{disabled:!canWrite()}))).join('')):'')+'</div></section>';
     }

@@ -28,7 +28,7 @@ test('server energy efficiency and archmage affect actual skill cost without byp
 });
 test('server asura persists delayed hits on the live target and cannot recursively make ghosts',()=>{
  const f=fixture('sword',null,'asura');f.hit();const hp=f.b.mobs[0].hp;f.reload();f.step(.3);
- assert.equal(hp-f.b.mobs[0].hp,26);assert.equal(f.b.talents.ultimate.delayed.length,0);assert.equal(f.b.talents.ultimate.procs.attacks,1);
+ assert.equal(hp-f.b.mobs[0].hp,28);assert.equal(f.b.talents.ultimate.delayed.length,0);assert.equal(f.b.talents.ultimate.procs.attacks,1);
 });
 test('independent talent effects use canonical offense in both PvE and PvP',()=>{
  for(const pvp of [false,true]){
@@ -112,7 +112,7 @@ test('intermediate kill, defense, healing and secondary projectile hooks use aut
 });
 test('ultimate attacks implement execution, artillery, marks and half-strength clones without recursive procs',()=>{
  const execute=fixture('sword',null,'execution');execute.b.pending={targetId:execute.b.mobs[0].id,remaining:0};const before=execute.b.mobs[0].hp;assert.equal(execute.step().kills.length,0);assert(execute.b.mobs[0].hp<before);
- const boss=fixture('sword',null,'execution');boss.b.mobs[0].type='boss';boss.hit();assert.equal(boss.b.mobs[0].hp,9455);
+ const boss=fixture('sword',null,'execution');boss.b.mobs[0].type='boss';boss.hit();assert.equal(boss.b.mobs[0].hp,9452);
  const artillery=fixture('gunner',null,'artillery');for(let i=0;i<5;i++)artillery.hit();assert.equal(artillery.b.mobs[0].hp,10000-5*classHit('gunner',90)-C.monsterDamage(100*4));
  const marks=fixture('rogue',null,'assassinMark');marks.stats.crit=1;for(let i=0;i<5;i++)marks.hit();assert.equal(marks.b.mobs[0].hp,10000-5*classHit('rogue',Math.floor(90*1.65))-C.monsterDamage(10000*.12));assert.equal(marks.b.mobs[0].assassinMarks,0);
  const clone=fixture('rogue','poison','shadowClone');clone.hit();clone.step(.3);assert.equal(clone.b.mobs[0].hp,10000-classHit('rogue',90)-C.monsterDamage(classRaw('rogue',90)*.5));assert.equal(clone.b.mobs[0].clonePoison.power,10);assert.equal(clone.b.talents.ultimate.delayed.length,0);
