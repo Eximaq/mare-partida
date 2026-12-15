@@ -169,6 +169,13 @@
  #weeklyBossDialog.event-dialog .event-details-content{padding-block:12px 14px;gap:12px}
 }
 
+/* Room for an extra row on tall desktops, keeping the shared HUD margins. */
+@media(min-width:1101px){
+ #app #panelOverlay.hud-density.contracts-mode[data-ui-panel="contracts"] > .dialog {
+  height:min(820px,calc(100dvh - 58px));
+  max-height:min(820px,calc(100dvh - 58px));
+ }
+}
 #app #panelOverlay.hud-density.contracts-mode[data-ui-panel="contracts"] #dialogBody .contracts-board {
  & .contract-tab{background:linear-gradient(#242827,#161a19);color:#dfd8c8;border:1px solid #806338;box-shadow:inset 0 1px #ffffff12,inset 0 -2px #0005}
  & .contract-tab[aria-pressed=true]{background:linear-gradient(#514128,#302718);border-color:#d6ae68;color:#ffe0a2;box-shadow:inset 0 -2px #eabc68}
