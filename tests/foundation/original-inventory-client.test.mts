@@ -75,6 +75,17 @@ test("native online inventory projects only server instances and never aliases s
   assert.equal(g.potions, 5);
   assert.equal(g.materials, 3);
   assert.equal(g.forgeSeq, 1);
+  const current = { ...data, character: { ...data.character, id: "player" } };
+  const boots = { ...item, id: "equipped", durability: 99000 };
+  const wear = { ...current, online: { ...current.online, originalInventory: {
+    ...current.online.originalInventory, equipment: { boots },
+  } } };
+  const updated = project(g, wear, current);
+  assert.equal(updated.inventory, g.inventory, "wear alone should reuse the local bag");
+  assert.equal(updated.materials, 3);
+  assert.equal(updated.potions, 5);
+  assert.equal(updated.equipment.boots.durability, 99000);
+  assert.notEqual(updated.equipment.boots, boots);
   g.inventory[0].locked = true;
   assert.equal(
     item.locked,

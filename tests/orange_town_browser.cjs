@@ -170,9 +170,9 @@ function assertWalk(w,label){
   const layout=await page.evaluate(()=>{const q=__orangeQA,m=q.map(),d=MareMapExports.get('orange');return {width:m.width,height:m.height,returnPoint:m.returnPoint,districts:d.districts.map(d=>d.id),mobs:q.world.mobs.map(m=>({id:m.spawnId,type:m.type,level:m.level,reachable:q.nav().path(q.world.hero,m).length>0})),outside:q.nav().walkable(8,8)};});
   assert.deepEqual([layout.width,layout.height],[worldSize.width,worldSize.height],'the active world retains the approved modular dimensions');
   assert.deepEqual({x:layout.returnPoint.x,y:layout.returnPoint.y,radius:layout.returnPoint.radius},returnPoint);
-  assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,10);
-  assert.deepEqual(layout.mobs.map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'orange-'+id+'-'+n)).sort());
-  assert(layout.mobs.every(m=>m.type===(m.id.endsWith('-0')?'mr3':'cabaji')&&m.level===13&&m.reachable),'all ten stable encounters must keep alternating Mr. 3 and Cabaji, level 13 and reachable spawns');assert.equal(layout.outside,false);assert.equal(await page.evaluate(()=>MareHunt.get('orange').boss),null,'Orange Town must not gain a boss');
+  assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,13);
+  assert.deepEqual(layout.mobs.filter(m=>!m.id.endsWith('-patrol')).map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'orange-'+id+'-'+n)).sort());
+  assert(layout.mobs.every(m=>m.type===(m.id.replace(/-patrol$/,'').endsWith('-0')?'mr3':'cabaji')&&m.level===13&&m.reachable),'all stable encounters must keep alternating Mr. 3 and Cabaji, level 13 and reachable spawns');assert.equal(layout.outside,false);assert.equal(await page.evaluate(()=>MareHunt.get('orange').boss),null,'Orange Town must not gain a boss');
   assert.equal(await page.evaluate(()=>__mareDiagnostics().hunt.bossReady),false);results.layout=layout;
   results.waterProbes=await page.evaluate(probes=>probes.map(([id,x,y])=>{const point=__orangeQA.sourcePoint(x,y);return {id,source:{x,y},point,walkable:__orangeQA.nav().walkable(point.x,point.y)};}),waterProbes);
   assert(results.waterProbes.length>0,'water probes must be reviewed against the approved modular scene');

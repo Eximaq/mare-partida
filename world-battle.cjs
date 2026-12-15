@@ -14,7 +14,7 @@ const catalog=require('./character-catalog.js').create({characters});
 require('./combat-vfx-data.js');const vfx=require('./combat-vfx.js');
 const projectileVisuals=require('./projectile-visuals.cjs');
 const Policy=require('./combat-action-policy.js');
-const {potionCooldownMs,potionRecovery,automaticPotion}=require('./item-catalog.js');
+const {potionControls,potionCooldownMs,potionRecovery,automaticPotion}=require('./item-catalog.js');
 // Every PvP adapter uses this outgoing boundary; PvE retains monsterDamage.
 const pvpDamageScale=.25;
 const classBalance=require('./combat-balance.js');
@@ -253,7 +253,11 @@ function applyCurrentEncounterBalance(b){
 }
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
+ if(b?.rulesHash==='65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca'){b.rulesHash=rulesHash;return;}
  if(!b)return;
+ // Preserve existing combat and the health deadline when splitting potion timers.
+ if(b.rulesHash==='a1ffc1ca88be037bfd41e039dd1e4536e032afb8149d3548acf2beb509a8de8b'){b.rulesHash=rulesHash;return;}
+
  // Secondary class targeting keeps the verified main's live resources,
  // pending actions, encounter identities and reward receipts intact.
  if(b.rulesHash==='60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b'){b.rulesHash=rulesHash;return;}
@@ -583,10 +587,11 @@ function autoSkill(b,c,g,m){
 function applyBattlePotion(b,kind,max,now,healing=0,bonus=0){
  const resource=kind==='mana'?'energy':'hp';
  if(b.hp<=0||b.respawn>0||!(max>0)||b[resource]>=max)return {error:'potion_not_needed'};
- if(now<(b.potionReadyAt||0))return {error:'potion_cooldown'};
+ const {readyAt}=potionControls[kind];
+ if(now<(b[readyAt]||0))return {error:'potion_cooldown'};
  const before=b[resource];
  b[resource]=Math.min(max,before+potionRecovery(max)*(1+healing)*(1+bonus));
- b.potionReadyAt=Math.ceil(now)+(b.chroniclesInstanceId?require('./chronicles-rules.cjs').policy.potionCooldownMs:potionCooldownMs(b.dungeon?'boss-dungeon':null));
+ b[readyAt]=Math.ceil(now)+(b.chroniclesInstanceId?require('./chronicles-rules.cjs').policy.potionCooldownMs:potionCooldownMs(b.dungeon?'boss-dungeon':null));
  return {restored:b[resource]-before};
 }
 function step(b,c){
@@ -646,7 +651,8 @@ function step(b,c){
   const damageOwnerId=ownerId===undefined?c.shared?.actorId:ownerId;
   const owner=b.chroniclesInstanceId&&damageOwnerId!==chroniclesActorId?c.shared?.chroniclesActor?.(damageOwnerId):{b,stats};
   const ownerBattle=owner?.b,ownerStats=owner?.stats?(ownerBattle===b?stats:combatStats(ownerBattle,owner)):null;
-  const hpBefore=m.hp,amount=Math.min(hpBefore,characters.monsterDamage(raw));behavior.hurt(m);if(c.shared&&!m.partyTargetId)m.partyTargetId=damageOwnerId??c.shared.actorId;m.hp-=amount;if(amount>0){cp9.recordHit(m,now/1000);sabaody.recordHit(m,amount,now/1000);resolveWear(b,c,wear);}if(slow)m.slow=slow;
+  const hpBefore=m.hp,scored=m.source==='weekly-boss'&&c.shared?.recordBossHit;
+  const amount=scored?characters.monsterDamage(raw):Math.min(hpBefore,characters.monsterDamage(raw));behavior.hurt(m);if(c.shared&&!m.partyTargetId)m.partyTargetId=damageOwnerId??c.shared.actorId;if(scored)scored(damageOwnerId,amount);else m.hp-=amount;if(amount>0){cp9.recordHit(m,now/1000);sabaody.recordHit(m,amount,now/1000);resolveWear(b,c,wear);}if(slow)m.slow=slow;
   if(ownerBattle?.hp>0&&ownerStats&&(ownerStats.fruitLifesteal||ownerBattle.fruit?.effects.wolfUntil>now/1000))ownerBattle.hp=Math.min(ownerStats.maxHP,ownerBattle.hp+amount*((ownerStats.fruitLifesteal||0)+(ownerBattle.fruit?.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)));
   if(ownerBattle){ownerBattle.metrics??={seconds:0,damage:0};ownerBattle.metrics.damage=Math.min(Number.MAX_SAFE_INTEGER,ownerBattle.metrics.damage+amount);event(ownerBattle,'damage',{...impact,amount,hpBefore,hpAfter:m.hp});}
   if(b.chroniclesInstanceId)c.shared?.recordChroniclesDamage?.(damageOwnerId,amount);
@@ -706,7 +712,7 @@ function step(b,c){
   if(b.hp<=0)return;
   const relative=warning?.weeklyRelative===true;
   if(relative)stats=combatStats(b,c,rt);
-  const attack=pvpAmount??(m.source==='chronicles'?(physical?m.attack:m.magicAttack??m.attack)*multiplier:characters.monsterAttackPower(relative?require('./weekly-admirals.js').attackAmount(stats.maxHP):m.attack*multiplier,m.source,m.level));
+  const attack=pvpAmount??(m.source==='chronicles'?(physical?m.attack:m.magicAttack??m.attack)*multiplier:characters.monsterAttackPower(relative?require('./weekly-admirals.js').attackAmount(stats.maxHP):m.attack*multiplier,m.source,m.level,m));
   if(relative&&!(attack>0))return;
   const genie=b.fruit?.effects.genie;if(genie){fruits.genieDamage(genie,now/1000,attack,physical);if(genie.hp<=0)delete b.fruit.effects.genie;return;}H.touch(hakiGame(b),b.hakiRuntime);stats=combatStats(b,c,rt);
   if(!warning&&['world','impel-down'].includes(m.source)&&rng()>=characters.hitChance(m.accuracy,stats.evasion)){event(b,'dodge',{id:m.id});return;}
@@ -789,6 +795,19 @@ function step(b,c){
     else{b.autoRoute=null;b.unreachableUntil??={};for(const id of Object.keys(b.unreachableUntil))if(b.unreachableUntil[id]<=now)delete b.unreachableUntil[id];b.unreachableUntil[m.id]=now+5000;if(!c.pvp?.lockTarget)b.targetId=null;m=null;}
    }
    else if(!positioned&&m&&!actionLocked&&!b.fruit?.transformed&&['gunner','strategist','healer'].includes(classId)&&distance(hero,m)>0&&distance(hero,m)<(c.partyTactics?.kiteDistance?.(stats,m,classBalance.kiteDistance(stats,m,c))??classBalance.kiteDistance(stats,m,c))){const d=distance(hero,m),goal={x:hero.x+(hero.x-m.x)/d*stats.huntSpeed*dt,y:hero.y+(hero.y-m.y)/d*stats.huntSpeed*dt};if(nav.walkable(goal.x,goal.y)&&clear(goal,m))move(hero,goal,stats.huntSpeed,dt,nav);}
+   if(!m&&!actionLocked&&!danger&&!c.pvp&&!c.partyTactics?.managedTargets&&!b.dungeon&&!b.prison&&!b.weeklyBossInstanceId&&!b.chroniclesInstanceId&&stats.range>=70){
+    b.searchSince??=now;
+    if(now-b.searchSince>=1200){
+     const goal=nav.nearest?.({x:nav.map.width/2,y:nav.map.height/2})||nav.map.spawn;
+     if(goal&&distance(hero,goal)>12){
+      if(!b.searchPath?.length)b.searchPath=nav.path(hero,goal);
+      const before={x:hero.x,y:hero.y};
+      nav.follow(hero,b.searchPath,stats.huntSpeed,dt);
+      hero.moving=distance(before,hero)>.01?1:0;
+      if(hero.moving)face(hero,goal);else b.searchPath=null;
+     }
+    }
+   }else{delete b.searchSince;delete b.searchPath;}
    if(m&&!actionLocked&&!c.partyTactics?.holdDamage&&b.attackClock<=0&&now>=(b.nextBasicAt??0)&&distance(hero,m)<=stats.range&&clear(hero,m)){
     const duration=attributes.basicAttackInterval(stats.speed),pvp=classBalance.isPvp(c),readyAt=b.pvpBasicCadence?.readyAt;
     // Preserve at most the last substep's remainder for uninterrupted PvP
@@ -849,13 +868,13 @@ function step(b,c){
    if(enemy.source==='boss-dungeon'){
     enemy.attackClock-=dt*(enemy.rankSIceHeavyAttackUntil>now/1000?.5:enemy.rankSIceAttackUntil>now/1000?.6:1);
     if(enemy.dungeonAttack){dungeonCombat.step(enemy,dt,{valid:t=>t==='hero'&&b.hp>0&&distance(enemy,focus)<=enemy.reach+10&&clear(enemy,focus),hit:()=>damage(enemy)});if(enemy.dungeonAttack)continue;}
-    if(enemy.attackClock<=0&&distance(enemy,focus)<=enemy.reach+10&&clear(enemy,focus)){face(enemy,focus);const clip=dungeonTiming[enemy.type]?.[enemy.emberFacing];if(dungeonCombat.begin(enemy,'hero',clip)){enemy.attackCount++;enemy.attackClock=enemy.attackSec+Math.max(-dt,enemy.attackClock);continue;}}
+    if(enemy.attackClock<=0&&distance(enemy,focus)<=enemy.reach+10&&clear(enemy,focus)){face(enemy,focus);const clip=dungeonTiming[enemy.type]?.[enemy.emberFacing];if(dungeonCombat.begin(enemy,'hero',clip)){enemy.shotTarget={x:focus.x,y:focus.y};enemy.attackCount++;enemy.attackClock=enemy.attackSec+Math.max(-dt,enemy.attackClock);continue;}}
     if(distance(enemy,focus)>enemy.reach*.75)move(enemy,focus,speed*.65,dt,nav);
     continue;
    }
    if(enemy.telegraph){const result=hunt.stepWarning(enemy,dt,focus,{clear:clear(enemy,focus)});if(result?.hit)damage(enemy,result.multiplier,result.warning);continue;}
    enemy.attackClock-=dt*(enemy.rankSIceHeavyAttackUntil>now/1000?.5:enemy.rankSIceAttackUntil>now/1000?.6:1);
-   if(enemy.attackClock<=0){if(distance(enemy,focus)<=enemy.reach+10&&clear(enemy,focus)){face(enemy,focus);enemy.attackAnim=characters.monsterAttackVisualDuration(enemy.type);enemy.telegraph=hunt.beginWarning(enemy,focus);enemy.attackCount++;if(!enemy.telegraph)damage(enemy);enemy.attackClock=enemy.attackSec+Math.max(-dt,enemy.attackClock);}else enemy.attackClock=.3;}
+   if(enemy.attackClock<=0){if(distance(enemy,focus)<=enemy.reach+10&&clear(enemy,focus)){face(enemy,focus);enemy.attackAnim=characters.monsterAttackVisualDuration(enemy.type);enemy.telegraph=hunt.beginWarning(enemy,focus);enemy.shotTarget={x:focus.x,y:focus.y};enemy.attackCount++;if(!enemy.telegraph)damage(enemy);enemy.attackClock=enemy.attackSec+Math.max(-dt,enemy.attackClock);}else enemy.attackClock=.3;}
    if(distance(enemy,focus)>enemy.reach*.75||!clear(enemy,focus))move(enemy,focus,speed*.65,dt,nav);
   }
  }

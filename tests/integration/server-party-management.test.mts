@@ -51,6 +51,8 @@ test('captain settings and member consent persist with server ownership checks',
  await assert.rejects(peer!.doit('party.configure',{targetPolicy:'same'}),{code:'party_leader_required'});
  await assert.rejects(peer!.doit('party.member',{memberId:leader!.id,role:'tank'}),{code:'party_leader_required'});
  await assert.rejects(leader!.doit('party.configure',{lootMemberId:outsider.id}),{code:'party_member_missing'});
+ await leader!.doit('party.configure',{lootMemberId:'random'});
+ assert.equal((await peer!.read()).party.group.lootMemberId,'random');
  await leader!.doit('party.configure',{targetPolicy:'lowest_hp',lootMemberId:peer!.id});
  await leader!.doit('party.member',{memberId:peer!.id,role:'mage'});
  await peer!.doit('party.preferences',{autoFollow:true});
@@ -164,9 +166,11 @@ test('selected loot recipient receives hunt loot once while kills and XP keep th
  await killer!.doit('party.configure',{lootMemberId:recipient!.id});
  const before=await Promise.all(members.map(member=>member.read())),{room,mob}=await kill(f,members,killer);
  const after=await Promise.all(members.map(member=>member.read()));
- assert.equal(after[0].state.gold,before[0].state.gold);assert(BigInt(after[1].state.gold)>BigInt(before[1].state.gold));
+ assert(BigInt(after[0].state.gold)>BigInt(before[0].state.gold));assert(BigInt(after[1].state.gold)>BigInt(before[1].state.gold));
  assert(BigInt(after[0].state.experience)>BigInt(before[0].state.experience));assert(BigInt(after[1].state.experience)>BigInt(before[1].state.experience));
  const death=(await f.pool.query('SELECT killer_id FROM mare_game.party_deaths WHERE instance_id=$1 AND spawn_id=$2',[room.id,mob.id])).rows;assert.equal(death.length,1);assert.equal(death[0].killer_id,killer!.id);
+ const owners=await f.pool.query("SELECT character_id FROM mare_game.game_inventory_events WHERE outcome->'spawns' ? $1",[mob.id]);
+ assert.deepEqual(owners.rows,[{character_id:recipient!.id}]);
  assert.equal(after[1].battle.partyGoldReceived,(BigInt(after[1].state.gold)-BigInt(before[1].state.gold)).toString());
  await f.pool.query("UPDATE mare_game.party_instances SET tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[room.id]);await tickPartyBattles(f.pool);
  assert.equal((await recipient!.read()).state.gold,after[1].state.gold);
@@ -201,6 +205,8 @@ test('party management migration promotes only the audited battle signature with
  const migration=await readFile(new URL('../../apps/game-server/migrations/0133_party_management.sql',import.meta.url),'utf8');
  await f.pool.query(migration);await f.pool.query(migration);
  const after=(await f.pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[leader!.id])).rows[0].simulation;
+ assert.deepEqual(after,{...before,rulesHash:'53803e0fdfffe17cc64522ff6765fb8ceac5593dc341bc91e3f4e56d6a6511f4'});
+ E.upgradeBalance(after);
  assert.deepEqual(after,{...before,rulesHash:E.rulesHash});
  assert.equal((await f.pool.query("SELECT simulation->>'rulesHash' hash FROM mare_game.character_battles WHERE character_id=$1",[peer!.id])).rows[0].hash,unknown);
  const settings=(await f.pool.query('SELECT target_policy,loot_member_id FROM mare_game.parties WHERE id=$1',[(await f.pool.query('SELECT party_id FROM mare_game.party_members WHERE character_id=$1',[peer!.id])).rows[0].party_id])).rows[0];

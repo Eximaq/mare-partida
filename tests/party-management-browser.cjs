@@ -67,6 +67,8 @@ const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="
    await tab('management');
    const checkbox=await page.locator('#partyAutoFollow').evaluate(el=>{const r=el.getBoundingClientRect();return{width:r.width,height:r.height};});
    assert.ok(checkbox.width>=18&&checkbox.width<=26&&checkbox.height>=18&&checkbox.height<=26,'Checkbox remains compact '+JSON.stringify(checkbox));
+   await page.locator('#partyLootMember').selectOption('random',{force:true});
+   await page.waitForFunction(()=>!ONLINE_GAME.busy);
    await page.screenshot({path:path.join(out,'party-management-'+width+'x'+height+'.png')});
   }
   await page.setViewportSize({width:1366,height:900});await tab('members');
@@ -83,6 +85,10 @@ const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="
   assert.equal(await page.locator('#partyTargetPolicy').inputValue(),'same');
   await page.evaluate(()=>fixture.failNext=true);await page.locator('#partyTargetPolicy').selectOption('lowest_hp',{force:true});await page.waitForFunction(()=>!ONLINE_GAME.busy);
   assert.equal(await page.locator('#partyTargetPolicy').inputValue(),'same','failed change restores the confirmed server value');
+  await page.locator('#partyLootMember').selectOption('',{force:true});await page.waitForFunction(()=>!ONLINE_GAME.busy);
+  await page.locator('#partyLootMember').selectOption('random',{force:true});await page.waitForFunction(()=>!ONLINE_GAME.busy);
+  assert.deepEqual(await page.evaluate(()=>fixture.commands.at(-1)),{action:'party.configure',payload:{lootMemberId:'random'}});
+  assert.equal(await page.locator('#partyLootMember').inputValue(),'random');
   await page.evaluate(()=>fixture.holdNext=true);await page.locator('#partyLootMember').selectOption('22222222-2222-4222-8222-222222222222',{force:true});
   assert.equal(await page.locator('[data-party-setting]:not(:disabled)').count(),0,'pending setting disables concurrent edits');
   await page.evaluate(()=>fixture.pendingResolve());await page.waitForFunction(()=>!ONLINE_GAME.busy);

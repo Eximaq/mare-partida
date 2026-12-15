@@ -53,9 +53,12 @@ test('two players share the sword arena, both earn individual receipts and retur
  const after=await live();
  assert(after.simulation.contributions[a.id]?.damage>0);
  assert(after.simulation.contributions[b.id]?.damage>0);
+ assert.equal((await a.read()).weeklyBoss.current.damageRanking.length,2);
  after.simulation.mobs[0].hp=1;
  await f.pool.query('UPDATE mare_game.weekly_boss_events SET simulation=$2 WHERE id=$1',[id,after.simulation]);
- for(let i=0;i<12&&(await live()).status==='active';i++)await attack();
+ await attack();assert.equal((await live()).status,'active');
+ await f.pool.query("UPDATE mare_game.weekly_boss_events SET opened_at=clock_timestamp()-interval '20 minutes',closes_at=clock_timestamp() WHERE id=$1",[id]);
+ await attack();
  assert.equal((await live()).status,'won');
  const result=()=>f.pool.query('SELECT character_id,loot FROM mare_game.daily_sword_victories WHERE event_id=$1 ORDER BY character_id',[id]);
  const receipts=(await result()).rows;

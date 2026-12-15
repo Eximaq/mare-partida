@@ -17,11 +17,11 @@ const oldSlots=[[2984,3912],[3048,3912],[2424,3448],[2552,3448],[2984,3032],[311
 const sceneMigration='0076_alubarna_city_hd_map.sql';
 const sceneSpawn={x:1536,y:1536};
 const destinations=[
- ['alubarna-01',50,'puppu',53,9227,479,273],
- ['alubarna-02',55,'valentine',58,11487,609,331],
- ['alubarna-03',60,'merry',63,14044,759,396],
- ['alubarna-04',65,'doublefinger',68,16908,930,466],
- ['alubarna-05',70,'mr1',75,21453,1206,576]
+ ['alubarna-01',50,'puppu',53,9227,391,273],
+ ['alubarna-02',55,'valentine',58,11487,449,331],
+ ['alubarna-03',60,'merry',63,14044,508,396],
+ ['alubarna-04',65,'doublefinger',68,16908,572,466],
+ ['alubarna-05',70,'mr1',75,21453,664,576]
 ] as const;
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),name='Alubarna '+randomUUID().slice(0,8);
@@ -36,6 +36,8 @@ async function snapshot(pool:any,tables=['character_world','character_battles','
  return data;
 }
 function oldMobs(mobs:any[]){
+ // The captured layout predates the extra patrols.
+ for(let i=mobs.length-1;i>=0;i--)if(mobs[i].spawnId.endsWith('-patrol'))mobs.splice(i,1);
  for(const [i,m] of mobs.entries()){
   const [x,y]=oldSlots[i]!;Object.assign(m,{x:x!+8,y:y!+8,anchorX:x,anchorY:y,hp:i===1?0:11,alive:i!==1,engaged:true,telegraph:{fixture:true},attackClock:2.25,corpseUntil:Date.now()+60000});
  }
@@ -92,9 +94,9 @@ test('the five Alubarna destinations keep independent level gates, monster profi
   await f.pool.query('UPDATE mare_game.character_progression SET level=$2 WHERE character_id=$1',[a.c.id,min]);
   await a.doit('world.travel',{islandId:area});const first=await a.read();
   assert.deepEqual(first.world.position,sceneSpawn);assert.equal(first.world.mapId,area);assert.equal(first.world.area,area);
-  assert.equal(first.battle.mobs.length,10);
-  assert.deepEqual(first.battle.mobs.map((m:any)=>[m.type,m.level,m.maxHP,m.attack,m.defense]),Array.from({length:10},()=>[type,level,maxHP,attack,defense]));
-  assert.deepEqual(first.battle.mobs.map((m:any)=>m.spawnId),['entrada-0','entrada-1','mercado-2','mercado-3','praca-4','praca-5','bairro-6','bairro-7','palacio-8','palacio-9'].map(id=>area+'-'+id));
+  assert.equal(first.battle.mobs.length,13);
+  assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>[m.type,m.level,m.maxHP,m.attack,m.defense]),Array.from({length:10},()=>[type,level,maxHP,attack,defense]));
+  assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>m.spawnId),['entrada-0','entrada-1','mercado-2','mercado-3','praca-4','praca-5','bairro-6','bairro-7','palacio-8','palacio-9'].map(id=>area+'-'+id));
   assert(W.navigation(area).path(first.world.position,W.maps[area].returnPoint).length);
   first.battle.hunts.areas[area].kills=17+index;first.battle.hunts.areas[area].respawns[first.battle.mobs[1].spawnId]=Date.now()+600000;progress.set(area,structuredClone(first.battle.hunts.areas[area]));
   await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(first.battle)]);

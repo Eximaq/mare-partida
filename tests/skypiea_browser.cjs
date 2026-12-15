@@ -59,7 +59,7 @@ source=source.replace(hook,`  window.__skyQA={paused:true,stepping:false,
    phase='travel '+id;await travel(id);
    await page.waitForFunction(type=>MareSpriteCombatV2.status(type,'walk','south')==='ready',type,{timeout:60000});
    const state=await page.evaluate(()=>{const q=__skyQA;q.stop();return {id:__mareDiagnostics().map.id,arrival:{x:q.world.hero.x,y:q.world.hero.y},mobs:q.world.mobs.map(m=>[m.spawnId,m.type,m.level]),routes:q.world.mobs.every(m=>q.nav().path(q.world.hero,m).length>0),outside:q.nav().walkable(64,64)};});
-   assert.equal(state.id,id);assert.deepEqual(state.arrival,{x:534,y:2604},'real travel must arrive at the owner-marked entrance');assert.equal(state.mobs.length,6);assert(state.mobs.every(m=>m[0].startsWith(id+'-')&&m[1]===type&&m[2]===level));assert(state.routes);assert.equal(state.outside,false);
+   assert.equal(state.id,id);assert.deepEqual(state.arrival,{x:534,y:2604},'real travel must arrive at the owner-marked entrance');assert.equal(state.mobs.length,8);assert(state.mobs.every(m=>m[0].startsWith(id+'-')&&m[1]===type&&m[2]===level));assert(state.routes);assert.equal(state.outside,false);
    if(id==='skypiea-01'){
     phase='modular scene rendering';
     const pixels=await page.evaluate(async()=>{

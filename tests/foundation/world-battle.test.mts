@@ -15,13 +15,13 @@ test('server battle uses authored spawn slots, neutral AI and no browser save',(
  let engine:any;try{engine=require('../../world-battle.cjs');}catch{}
  assert.equal(typeof engine?.create,'function','authoritative world battle engine must exist');
  const b=engine.create('beach',{maxHP:200,maxEnergy:90},1000,()=>.5);
- assert.equal(b.mobs.length,14);assert(b.mobs.every((m:any)=>m.type==='cesar'&&!m.engaged&&m.hp===m.maxHP));
+ assert.equal(b.mobs.length,19);assert(b.mobs.every((m:any)=>m.type==='cesar'&&!m.engaged&&m.hp===m.maxHP));
  assert.equal(b.hp,200);assert.equal(b.energy,90);assert.equal(b.auto,false);
 });
 test('all authored islands retain their spawn profiles; automatic hunt crosses real Dawn collision paths',()=>{
  const engine=require('../../world-battle.cjs'),behavior=require('../../monster-behavior.js'),maps=require('../../world-catalog.cjs').load(),f=fixture();
  for(const area of Object.keys(engine.hunt.regions)){
-  const b=engine.create(area,f.stats,1000,()=>.5),slots=behavior.slots(area).filter((s:any)=>!s.boss);
+  const b=engine.create(area,f.stats,1000,()=>.5),slots=behavior.ready(area,[],{},1000);
   assert.equal(b.mobs.length,slots.length,area);
   for(const m of b.mobs){const slot=slots.find((s:any)=>s.id===m.spawnId),profile=engine.hunt.profile(area,slot.sector,slot.type,.5);assert.equal(m.maxHP,profile.maxHP);assert.equal(m.level,profile.level);assert.equal(m.attack,profile.attack);}
  }

@@ -23,7 +23,7 @@ test('server resolves four separate Skypiea IDs, tier gates and ordinary authore
   assert.equal(E.hunt.get(id).boss,null);
   const b=E.create(id,stats,100000,()=>.5),slots=B.slots(id);
   assert.equal(slots.length,6);
-  assert.equal(b.mobs.length,slots.length);
+  assert.equal(b.mobs.length,slots.length+2);
   for(const s of slots){
    assert(!all.has(s.id)&&s.id.startsWith(id+'-'),s.id);
    all.add(s.id);assert.equal(s.boss,undefined);assert.equal(s.type,type);

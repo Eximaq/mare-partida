@@ -1,4 +1,5 @@
 import {foughtEncounter,recordActivity,recordDailyProgress} from './contracts.js';
+import {weights} from './encounter-weight.js';
 import {grantWeeklyBossLoot} from './weekly-boss-loot.js';
 import {rewardDailySwords} from './daily-sword-event.js';
 import type {Pool} from 'pg';
@@ -35,8 +36,30 @@ export async function tickWeeklyBosses(pool:Pool,assignment?:SimulationPartition
    for(const m of roster)await leaveWeeklyBoss(c,m.character_id);await c.query('COMMIT');budget.commit();continue;
   }
   if(row.closes_at<=row.now){
-   A.pause(boss,now);await storeWeeklyRoom(c,room);await c.query("UPDATE mare_game.weekly_boss_events SET status='expired',ended_at=$2,version=version+1 WHERE id=$1",[row.id,row.now]);
-   await weeklyAudit(c,'expired',null,row.id);for(const m of roster)await leaveWeeklyBoss(c,m.character_id);await c.query('COMMIT');budget.commit();continue;
+   // Settle the persisted contributions, including players who left before
+   // the deadline. The locked event and reward receipts commit together.
+   const scores:Record<string,{damage:number;healing:number;combatMs:number}>=room.contributions??{};
+   const points=weights(scores);
+   const participants=Object.keys(scores).sort().filter(id=>scores[id]!.damage>0||scores[id]!.healing>0);
+   const won=row.mode==='official'&&participants.length>0;
+   if(won){
+    for(const id of participants){
+     const record=scores[id]!;
+     if(row.map_id==='arena-espadachins'){
+      await rewardDailySwords(c,row.id,id,record,points(id));
+      continue;
+     }
+     await c.query('INSERT INTO mare_game.weekly_boss_victories(event_id,character_id,damage,healing,combat_ms) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',[row.id,id,record.damage,record.healing,record.combatMs]);
+     await recordDailyProgress(c,id,[{id:boss.id,monster:boss}]);
+     await c.query('INSERT INTO mare_game.weekly_boss_entitlements(character_id,cycle_key,event_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,row.cycle_key,row.id]);
+    }
+    if(row.map_id==='marineford')await grantWeeklyBossLoot(c,row.id,participants,rng,points);
+   }
+   const status=won?'won':'expired';
+   await c.query('UPDATE mare_game.weekly_boss_events SET status=$3,ended_at=$2,version=version+1 WHERE id=$1',[row.id,row.now,status]);
+   if(row.map_id==='marineford')await weeklyAudit(c,status,null,row.id,{mode:row.mode});
+   if(!won||row.map_id==='arena-espadachins')for(const m of roster)await leaveWeeklyBoss(c,m.character_id);
+   await c.query('COMMIT');budget.commit();continue;
   }
   const ids=roster.map(m=>m.character_id),battles=await readBattleRows(c,ids),connected=roster.filter(m=>m.connected&&battles.get(m.character_id)?.simulation.weeklyBossInstanceId===room.id).map(m=>m.character_id);
   const inputs=await weeklyInputs(c,connected),worlds=await readWorlds(c,connected,new Date(now-Math.min(1,elapsed)*1000)),actors:any[]=[];
@@ -75,28 +98,10 @@ export async function tickWeeklyBosses(pool:Pool,assignment?:SimulationPartition
    await storeWorld(c,a.id,{...a.w,position:{x:a.hero.x,y:a.hero.y},direction:a.hero.direction,path:a.b.hp>0&&!a.b.auto&&!(a.b.weeklyFrozenUntil>now)?a.manualPath:[],speed:E.combatStats(a.b,a)[a.b.auto?'huntSpeed':'moveSpeed'],serverNow:row.now.toISOString(),motionUntil:new Date(Math.max(now,Date.parse(a.w.motionUntil))).toISOString()});
    await storeBattle(c,a.id,a.b,false);await c.query('UPDATE mare_game.character_battles SET tick_at=$2,control_epoch=$3 WHERE character_id=$1',[a.id,row.now,a.epoch]);await c.query('UPDATE mare_game.weekly_boss_members SET control_epoch=$2 WHERE character_id=$1',[a.id,a.epoch]);
   }
-  if(!boss.alive&&boss.dailySwordBossId){
-   for(const member of roster){
-    const record=room.contributions[member.character_id];
-    if(!record||!(record.damage>0||record.healing>0)||now-new Date(member.activity_seen).getTime()>R.policy.reconnectMs)continue;
-    await rewardDailySwords(c,row.id,member.character_id,record);
-   }
+  if(!boss.alive&&row.mode==='test'){
    boss.defeatedAt=now;
    await c.query("UPDATE mare_game.weekly_boss_events SET status='won',ended_at=$2,version=version+1 WHERE id=$1",[row.id,row.now]);
-   for(const member of roster)await leaveWeeklyBoss(c,member.character_id);
-  }else if(!boss.alive){
-   const eligible:string[]=[];
-   if(row.mode==='official')for(const a of actors){const contribution=room.contributions[a.id];if(!contribution||!R.eligible({...contribution,connected:a.connected,hp:a.b.hp,lastSeen:a.lastSeen},boss.maxHP,a.f.maxHp,now))continue;
-    await c.query('INSERT INTO mare_game.weekly_boss_victories(event_id,character_id,damage,healing,combat_ms) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',[row.id,a.id,contribution.damage,contribution.healing,contribution.combatMs]);
-    eligible.push(a.id);
-    await recordDailyProgress(c,a.id,[{id:boss.id,monster:boss}]);
-    await c.query('INSERT INTO mare_game.weekly_boss_entitlements(character_id,cycle_key,event_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[a.id,row.cycle_key,row.id]);
-   }
-   if(eligible.length){
-    const ranked=R.damageRanking(room.contributions) as {id:string}[];
-    await grantWeeklyBossLoot(c,row.id,eligible,rng,new Set(ranked.map(entry=>entry.id)));
-   }
-   boss.defeatedAt=now;await c.query("UPDATE mare_game.weekly_boss_events SET status='won',ended_at=$2,version=version+1 WHERE id=$1",[row.id,row.now]);await weeklyAudit(c,'won',null,row.id,{mode:row.mode});
+   await weeklyAudit(c,'won',null,row.id,{mode:row.mode});
   }
   await storeWeeklyRoom(c,room);await c.query('UPDATE mare_game.weekly_boss_events SET tick_at=$2 WHERE id=$1',[row.id,row.now]);await c.query('COMMIT');budget.commit();
  }catch(error){await c.query('ROLLBACK');if((error as any).code!=='party_member_busy')failed++;}finally{c.release();}}

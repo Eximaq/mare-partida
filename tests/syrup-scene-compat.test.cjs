@@ -6,7 +6,9 @@ const prior='77987989a99918858134db83b9767b30bc1fb83ab432ffbe04861b9b502b1c7d';
 // Literal positions from the pre-Syrup release, never derived from the new map.
 const oldSlots=[[2236,2538],[2364,2602],[1932,2100],[2064,2152],[1696,1708],[1820,1792],[2656,1618],[2784,1682]];
 function saved(hash=prior){
- const b=E.create('syrup',stats,now,()=>.5);b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
+ const b=E.create('syrup',stats,now,()=>.5);
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
+ b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:2236,y:2538}];
  b.hunts.areas.syrup.kills=17;b.hunts.areas.syrup.respawns[b.mobs[1].spawnId]=now+60000;
  for(const [i,m] of b.mobs.entries()){

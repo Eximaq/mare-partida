@@ -154,9 +154,9 @@ function assertWalk(w,label){
   const layout=await page.evaluate(()=>{const q=__rareQA,m=q.map(),d=MareMapExports.get('rare');return {width:m.width,height:m.height,returnPoint:m.returnPoint,districts:d.districts.map(d=>d.id),mobs:q.world.mobs.map(m=>({id:m.spawnId,type:m.type,level:m.level,reachable:q.nav().path(q.world.hero,m).length>0})),outside:q.nav().walkable(8,8)};});
   assert.deepEqual([layout.width,layout.height],[3072,2304],'the active world retains the approved modular dimensions');
   assert.deepEqual({x:layout.returnPoint.x,y:layout.returnPoint.y,radius:layout.returnPoint.radius},returnPoint);
-  assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,8);
-  assert.deepEqual(layout.mobs.map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'rare-'+id+'-'+n)).sort());
-  assert(layout.mobs.every(m=>['cocox'].includes(m.type)&&m.level===18&&m.reachable),'all eight Cocox encounters must remain reachable and level 18');assert.equal(layout.outside,false);results.layout=layout;
+  assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,11);
+  assert.deepEqual(layout.mobs.filter(m=>!m.id.endsWith('-patrol')).map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'rare-'+id+'-'+n)).sort());
+  assert(layout.mobs.every(m=>['cocox'].includes(m.type)&&m.level===18&&m.reachable),'all Cocox encounters must remain reachable and level 18');assert.equal(layout.outside,false);results.layout=layout;
   const blockedPoints=[['treasure-mesa',1500,1020],['vine-arch-foot',2043,633],['west-sea',100,2200],['east-sea',3000,2200]].map(([id,x,y])=>({id,x,y}));
   results.blockedTerrain=await page.evaluate(points=>points.map(p=>({...p,walkable:__rareQA.nav().walkable(p.x,p.y)})),blockedPoints);
   for(const point of results.blockedTerrain)assert.equal(point.walkable,false,'the sea and inaccessible treasure rock must stay blocked: '+point.id);

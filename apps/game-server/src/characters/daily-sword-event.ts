@@ -3,7 +3,8 @@ import {randomInt,randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {AuthFault} from '../auth/errors.js';
 import {sendOfficialMail} from './mail.js';
-import {swordAttachments,swordRules} from './sword-collection-store.js';
+import {settleWeight,fragments} from './encounter-weight.js';
+import {swordAttachments} from './sword-collection-store.js';
 
 const require=createRequire(import.meta.url);
 const arena=require('../../../../daily-sword-arena-data.js');
@@ -14,7 +15,7 @@ const engine=require('../../../../world-battle.cjs');
 async function clock(client:PoolClient,knownTime?:Date){
  const at:Date=knownTime??(await client.query('SELECT clock_timestamp() AS now')).rows[0].now;
  const day=rules.day(at);
- const times=(await client.query("SELECT ($1::date + make_time($2,0,0)) AT TIME ZONE $4 AS opens, ($1::date + make_time($3,0,0)) AT TIME ZONE $4 AS closes",[day.key,rules.openingHour,rules.closingHour,rules.timeZone])).rows[0];
+ const times=(await client.query("SELECT ($1::date + make_time($2,0,0)) AT TIME ZONE $3 AS opens, ($1::date + make_time($2,20,0)) AT TIME ZONE $3 AS closes",[day.key,rules.openingHour,rules.timeZone])).rows[0];
  return {at,day,opens:times.opens as Date,closes:times.closes as Date};
 }
 export async function readDailySwords(client:PoolClient,now:Date){
@@ -45,14 +46,25 @@ export async function openDailySwords(client:PoolClient,characterId:string,known
   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *
  `,[id,day.boss,mode,mapId,day.key,JSON.stringify(config),JSON.stringify(simulation),character.account_id,opens,closes,at])).rows[0];
 }
-export async function rewardDailySwords(client:PoolClient,eventId:string,characterId:string,contribution:{damage:number;healing:number}){
+export async function rewardDailySwords(client:PoolClient,eventId:string,characterId:string,contribution:{damage:number;healing:number},points:number){
  const previous=(await client.query('SELECT 1 FROM mare_game.daily_sword_victories WHERE event_id=$1 AND character_id=$2',[eventId,characterId])).rowCount;
  if(previous)return;
- const loot=swordRules.roll(()=>randomInt(1_000_000)/1_000_000);
+ const award=await settleWeight(client,'swords',eventId,characterId,points,()=>randomInt(1_000_000)/1_000_000);
+ const loot:Record<string,number>={};
+ function add(rank:string,count:number){
+  const pool=rules.byRank[rank],id=pool[randomInt(pool.length)].id;
+  loot[id]=(loot[id]??0)+count;
+ }
+ if(award.rare)add(award.rare,1);
+ // Up to eight fragments, improving the first two bundles for high scores.
+ let units=fragments(award.left);
+ if(units>=7){add('C',1);units-=2;}
+ if(units>=4){add('D',1);units-=2;}
+ if(units)add('E',units);
  await client.query('INSERT INTO mare_game.daily_sword_victories(event_id,character_id,damage,healing,loot) VALUES($1,$2,$3,$4,$5)',[eventId,characterId,contribution.damage,contribution.healing,JSON.stringify(loot)]);
  for(const [id,count] of Object.entries(loot))await sendOfficialMail(client,characterId,{
   source:'event',sourceId:eventId,rewardId:'daily-sword:'+id,title:'Recompensa do Desafio das Sete Lâminas',
-  message:'Resgate seus fragmentos. O estado da espada no momento do resgate determina o destino.',
+  message:`Peso ${points} · Sobra ${award.left} · Bônus na próxima luta: ${award.pity*5}%. Resgate os fragmentos para o Compêndio.`,
   makeAttachments:()=>swordAttachments({[id]:count},'Desafio das Sete Lâminas'),
  });
 }

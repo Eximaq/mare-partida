@@ -7,7 +7,9 @@ const areas=['alubarna-01','alubarna-02','alubarna-03','alubarna-04','alubarna-0
 // Literal anchors from PR #394 before the Alubarna city scene replacement.
 const oldSlots=[[2984,3912],[3048,3912],[2424,3448],[2552,3448],[2984,3032],[3112,3016],[3640,3304],[3688,3272],[3032,2504],[3096,2520]];
 function saved(area,hash=prior){
- const b=E.create(area,stats,now,()=>.5);b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
+ const b=E.create(area,stats,now,()=>.5);
+ b.mobs=b.mobs.filter(m=>!m.spawnId.endsWith('-patrol')); // pre-expansion save
+ b.rulesHash=hash;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
  b.pending={targetId:b.mobs[0].id,remaining:.4};b.targetId=b.mobs[0].id;b.projectiles=[{x:2984,y:3912}];
  b.hunts.areas[area].kills=17;b.hunts.areas[area].respawns[b.mobs[1].spawnId]=now+60000;
  for(const [i,m] of b.mobs.entries()){

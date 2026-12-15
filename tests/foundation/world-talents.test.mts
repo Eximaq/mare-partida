@@ -10,7 +10,8 @@ const classRaw=(classId:string,raw:number)=>raw*Balance.rules.pveDamage[classId]
 const classHit=(classId:string,raw:number)=>C.monsterDamage(classRaw(classId,raw));
 function fixture(classId='sword',keystone:string|null=null,ultimate:string|null=null,{pvp=false}={}){
  const stats={...C.derive({classId,level:1,attributes:C.empty()},engine.catalog.classes[classId],engine.catalog.factions.pirate,{attack:0,defense:0,hp:0}),physical:100,elemental:100,attack:100,maxHP:1000,maxEnergy:1000,healthRegen:0,vitalityHealthRegen:0,vitalityRegenRate:0,energyRegen:0,accuracy:1,crit:0,evasion:0,defense:0,speed:1,range:180};
- let b=engine.create('beach',stats,1000,()=>.5);const m=b.mobs[0];Object.assign(m,{type:'cesar',level:6,maxHP:10000,hp:10000,defense:0,magicDefense:0,attack:100,attackClock:999,patrolClock:999});b.mobs=[m];b.autoSkills=false;
+ let b=engine.create('beach',stats,1000,()=>.5);const m=b.mobs[0];Object.assign(m,{type:'cesar',level:6,maxHP:10000,hp:10000,defense:0,magicDefense:0,attack:100,attackClock:999,patrolClock:999});for(const other of b.mobs.slice(1))b.hunts.areas.beach.respawns[other.spawnId]=Number.MAX_SAFE_INTEGER;
+ b.mobs=[m];b.autoSkills=false;
  const hero={x:m.x-30,y:m.y,direction:'right'},nav={map:{width:4000,height:4000,spawn:{...hero}},walkable:(_x?:number,_y?:number)=>true,clear(a:{x:number;y:number},b:{x:number;y:number}){return this.walkable(a.x,a.y)&&this.walkable(b.x,b.y);},move(a:{x:number;y:number},dx:number,dy:number){const b={x:a.x+dx,y:a.y+dy};if(this.clear(a,b))Object.assign(a,b);},projectileClear:(_a:any,_z:any)=>true,path:(_:any,p:any)=>[{...p}],follow(a:any,p:any[],speed:number,dt:number){if(!p.length)return;const v=p[0],d=Math.hypot(v.x-a.x,v.y-a.y),n=Math.min(d,speed*dt);if(d){a.x+=(v.x-a.x)/d*n;a.y+=(v.y-a.y)/d*n;}if(n===d)p.shift();}};
  let now=1000;const context={hero,nav,stats,baseStats:stats,classId,factionId:'pirate',level:100,build:{nodes:{},keystone,ultimate},rng:()=>0,
   combatMode:pvp?'pvp':'pve',...(pvp?{pvp:{hit(target:any,amount:number){target.hp-=amount;}}}:{})};
@@ -118,12 +119,12 @@ test('ultimate attacks implement execution, artillery, marks and half-strength c
  const clone=fixture('rogue','poison','shadowClone');clone.hit();clone.step(.3);assert.equal(clone.b.mobs[0].hp,10000-classHit('rogue',90)-C.monsterDamage(classRaw('rogue',90)*.5));assert.equal(clone.b.mobs[0].clonePoison.power,10);assert.equal(clone.b.talents.ultimate.delayed.length,0);
 });
 test('ultimate defensive hooks use persistent server clocks, bounded vision and real resource consumption',()=>{
- // The shipped world attack multiplier makes this 100-attack fixture deal 136.
- // Vigor absorbs it from 250; the reflected 25% deals 17 after monster resistance.
- const skin=fixture('brawler',null,'armamentSkin');Object.assign(skin.b.mobs[0],{engaged:true,attackClock:0,reach:60});skin.step();assert.equal(skin.b.hp,1000);assert.equal(skin.b.talents.ultimate.vigorMax,250);assert.equal(skin.b.talents.ultimate.vigor,114);assert.equal(skin.b.mobs[0].hp,9983);
+ // 100 base attack, world multiplier, 13% reduction and the fixture's minimum roll.
+ const incoming=Math.floor(100*1.6*.87*.85);
+ const skin=fixture('brawler',null,'armamentSkin');Object.assign(skin.b.mobs[0],{engaged:true,attackClock:0,reach:60});skin.step();assert.equal(skin.b.hp,1000);assert.equal(skin.b.talents.ultimate.vigorMax,250);assert.equal(skin.b.talents.ultimate.vigor,250-incoming);assert.equal(skin.b.mobs[0].hp,10000-C.monsterDamage(incoming*.25));
  const guardian=fixture('healer',null,'guardianAngel');guardian.b.hp=2;guardian.b.energy=0;Object.assign(guardian.b.mobs[0],{engaged:true,attackClock:0,reach:60,attack:100000});guardian.step();assert.equal(guardian.b.hp,1000);assert.equal(guardian.b.energy,1000);assert.equal(guardian.b.talentCooldowns.guardianUntil,601050);
  const emp=fixture('cyborg',null,'emp');emp.b.hp=550;Object.assign(emp.b.mobs[0],{engaged:true,attackClock:0,reach:60});emp.b.mobs.push({...structuredClone(emp.b.mobs[0]),id:'far',x:100000,attackClock:999});emp.step();assert.equal(emp.b.mobs[0].empRemaining,10);assert(!emp.b.mobs[1].empRemaining);assert.equal(emp.b.talentCooldowns.empUntil,46050);
- const mage=fixture('strategist',null,'archmage');mage.b.energy=40;Object.assign(mage.b.mobs[0],{engaged:true,attackClock:0,reach:60});mage.step();assert.equal(mage.b.energy,0);assert.equal(mage.b.hp,904);
+ const mage=fixture('strategist',null,'archmage');mage.b.energy=40;Object.assign(mage.b.mobs[0],{engaged:true,attackClock:0,reach:60});mage.step();assert.equal(mage.b.energy,0);assert.equal(mage.b.hp,1000-(incoming-40));
  const over=fixture('cyborg',null,'overclock');over.hit();const hpBefore=over.b.hp;over.step(1);assert(Math.abs(hpBefore-over.b.hp-10)<1e-7);assert.equal(engine.talentStats(over.b,over.context).speed,2);
 });
 test('camouflage, orbital fire, cataclysm and singularity survive snapshots and respect server geometry',()=>{

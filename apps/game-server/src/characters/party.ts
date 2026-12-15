@@ -212,8 +212,12 @@ export async function mutateParty(c:PoolClient,id:string,input:CharacterCommand,
   const leader=party.leader_id===id,roster=await presence(c,party.id),active=(await c.query('SELECT id FROM mare_game.party_instances WHERE party_id=$1 AND ended_at IS NULL',[party.id])).rows[0];
   if(!['party.leave','party.ready','party.preferences','party.rejoin'].includes(input.action)&&!leader)throw new AuthFault(403,'party_leader_required');
   if(input.action==='party.configure'){
-   if(p.lootMemberId!==undefined&&p.lootMemberId!==null&&!roster.some(m=>m.character_id===p.lootMemberId))throw new AuthFault(409,'party_member_missing');
-   await c.query('UPDATE mare_game.parties SET target_policy=COALESCE($2,target_policy),loot_member_id=CASE WHEN $3 THEN $4::uuid ELSE loot_member_id END WHERE id=$1',[party.id,p.targetPolicy??null,p.lootMemberId!==undefined,p.lootMemberId??null]);
+   const randomLoot=p.lootMemberId==='random';
+   if(p.lootMemberId!=null&&!randomLoot&&!roster.some(m=>m.character_id===p.lootMemberId))throw new AuthFault(409,'party_member_missing');
+   await c.query(`UPDATE mare_game.parties SET target_policy=COALESCE($2,target_policy),
+     loot_member_id=CASE WHEN $3 THEN $4::uuid ELSE loot_member_id END,
+     random_loot=CASE WHEN $3 THEN $5 ELSE random_loot END WHERE id=$1`,
+     [party.id,p.targetPolicy??null,p.lootMemberId!==undefined,randomLoot?null:p.lootMemberId??null,randomLoot]);
   }else if(input.action==='party.member'){
    if(!roster.some(m=>m.character_id===p.memberId))throw new AuthFault(409,'party_member_missing');
    await c.query('UPDATE mare_game.party_members SET role=$3 WHERE party_id=$1 AND character_id=$2',[party.id,p.memberId,p.role]);
@@ -268,7 +272,7 @@ export async function readPartyMotion(c:PoolClient,id:string,sessionId?:string,o
  if(!await partyAvailable(c))return null;
  const group=await membership(c,id);if(!options.readOnly)await touchPartyPresence(c,id,sessionId);if(!group)return {group:null};
  const roster=await presence(c,group,true);if(!options.readOnly)await refreshPartyLeader(c,group,roster);
- const g=(await c.query('SELECT id,leader_id,preparation,target_policy,loot_member_id FROM mare_game.parties WHERE id=$1',[group])).rows[0],members=[];
+ const g=(await c.query('SELECT id,leader_id,preparation,target_policy,loot_member_id,random_loot FROM mare_game.parties WHERE id=$1',[group])).rows[0],members=[];
  const instance=await readPartyActivity(c,group);
  const ids=roster.map(m=>m.character_id),battles=await readBattleRows(c,ids),worlds=await readWorlds(c,ids),titles=await displayTitles(c,ids);
  for(const m of roster){
@@ -277,7 +281,7 @@ export async function readPartyMotion(c:PoolClient,id:string,sessionId?:string,o
   const attackPose=publicAttackPose(b,w,m.class_id);
   members.push({id:m.character_id,role:m.role??'dps',autoFollow:m.auto_follow===true,inActivity:!!instance&&b?.partyInstanceId===instance.id,displayTitle:titles.get(m.character_id),name:m.name,classId:m.class_id,factionId:m.faction_id,hp:Math.max(0,b?.hp??0),connected:m.connected===true,ready:g.preparation?.ready[m.character_id]===true,world:w,...publicOutfit(m.appearance,m.preferences,m.equipment,m.cosmetics??{}),attackPose,attackPoses:publicPartyAttackPoses(b,w,m.class_id),impacts:publicPartyImpacts(b,w),fruitVisual:publicFruitVisual(b,w),bariBarriers:publicBariBarriers(b,w),action:attackPose?'attack':'idle',instanceId:b?.chroniclesInstanceId??b?.partyInstanceId??null,fruitId:m.equipment?.akuma_no_mi?.fruitId??b?.fruit?.id??null,zoanTransformed:b?.fruit?.transformed===true,haki:b?.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
  }
- return {group:{id:g.id,leaderId:g.leader_id,targetPolicy:g.target_policy??'varied',lootMemberId:g.loot_member_id??null,preparation:g.preparation?.expires>Date.now()?g.preparation:null,members,activity:instance}};
+ return {group:{id:g.id,leaderId:g.leader_id,targetPolicy:g.target_policy??'varied',lootMemberId:g.random_loot?'random':g.loot_member_id??null,preparation:g.preparation?.expires>Date.now()?g.preparation:null,members,activity:instance}};
 }
 export async function readParty(c:PoolClient,id:string,sessionId?:string){
  if(!await partyAvailable(c))return null;
@@ -286,7 +290,7 @@ export async function readParty(c:PoolClient,id:string,sessionId?:string){
  const invites=(await c.query(`SELECT i.id,i.party_id,i.target_id,i.sender_id,i.expires_at,i.status,ch.name sender,t.name target,lead.name leader_name,(SELECT count(*)::int FROM mare_game.party_members WHERE party_id=i.party_id) members FROM mare_game.party_invites i JOIN mare_game.characters ch ON ch.id=i.sender_id JOIN mare_game.characters t ON t.id=i.target_id JOIN mare_game.parties party ON party.id=i.party_id JOIN mare_game.characters lead ON lead.id=party.leader_id WHERE (i.target_id=$1 OR i.sender_id=$1) AND i.expires_at>clock_timestamp()-interval '60 seconds' ORDER BY i.created_at DESC LIMIT 16`,[id])).rows.map(x=>({...x,status:x.status==='pending'&&new Date(x.expires_at).getTime()<Date.now()?'expired':x.status}));
  if(!group)return {group:null,invites};
  const roster=await presence(c,group);await refreshPartyLeader(c,group,roster);
- const g=(await c.query('SELECT id,leader_id,preparation,target_policy,loot_member_id FROM mare_game.parties WHERE id=$1',[group])).rows[0],members=[];
+ const g=(await c.query('SELECT id,leader_id,preparation,target_policy,loot_member_id,random_loot FROM mare_game.parties WHERE id=$1',[group])).rows[0],members=[];
  const instance=await readPartyActivity(c,group);
  const ids=roster.map(m=>m.character_id),inputs=await readCombatInputs(c,ids,true),battles=await readBattleRows(c,ids),worlds=await readWorlds(c,ids),titles=await displayTitles(c,ids);
  const identities=await readCrewIdentities(c,ids);
@@ -298,5 +302,5 @@ export async function readParty(c:PoolClient,id:string,sessionId?:string){
   const attackPose=publicAttackPose(b,w,m.class_id);
   members.push({id:m.character_id,role:m.role??'dps',autoFollow:m.auto_follow===true,inActivity:!!instance&&b?.partyInstanceId===instance.id,displayTitle:titles.get(m.character_id),name:m.name,crewIdentity:identities.get(m.character_id)??null,classId:m.class_id,factionId:m.faction_id,hierarchyTier:tiers.get(m.character_id)??null,level:state.level,power:f.rulesetId==='original-character-v1'?f.stats.power:0,hp:Math.max(0,Math.min(b?.hp??f.maxHp,f.maxHp)),maxHp:f.maxHp,connected:m.connected===true,ready:g.preparation?.ready[m.character_id]===true,world:w,...publicOutfit(input.appearance,input.preferences,input.inventory?.equipment??null,input.cosmetics),attackPose,attackPoses:publicPartyAttackPoses(b,w,m.class_id),impacts:publicPartyImpacts(b,w),fruitVisual:publicFruitVisual(b,w),bariBarriers:publicBariBarriers(b,w),action:attackPose?'attack':'idle',instanceId:b?.chroniclesInstanceId??b?.partyInstanceId??null,fruitId:f.rulesetId==='original-character-v1'?f.fruitId:null,zoanTransformed:b?.fruit?.transformed===true,haki:b?.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
  }
- return {group:{id:g.id,leaderId:g.leader_id,targetPolicy:g.target_policy??'varied',lootMemberId:g.loot_member_id??null,preparation:g.preparation?.expires>Date.now()?g.preparation:null,members,activity:instance},invites};
+ return {group:{id:g.id,leaderId:g.leader_id,targetPolicy:g.target_policy??'varied',lootMemberId:g.random_loot?'random':g.loot_member_id??null,preparation:g.preparation?.expires>Date.now()?g.preparation:null,members,activity:instance},invites};
 }

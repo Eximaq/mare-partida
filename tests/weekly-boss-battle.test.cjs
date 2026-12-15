@@ -33,3 +33,9 @@ test('weekly impacts use each defender max HP and the current 0.80 attack factor
  }
  assert.equal(boss.attack,999999,'must not mutate the shared boss attack per defender');
 });
+
+test('official event damage continues beyond remaining health without a kill',()=>{
+ const f=fixture(),m=f.room.mobs[0];f.room.mode='official';m.hp=1;
+ f.actors[0].b.pending={targetId:'boss',remaining:0};
+ const r=step(f,1050);assert.ok(m.alive);assert.equal(r[0].kills.length,0);assert.ok(f.room.contributions.a.damage>1);
+});

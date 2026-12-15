@@ -139,7 +139,7 @@ export const forgeOperationSchema = z.discriminatedUnion("type", [
   z.strictObject({
     ...revision,
     type: z.literal("fuseEquipment"),
-    itemIds: z.array(instanceIdSchema).length(6).refine(ids=>new Set(ids).size===ids.length),
+    itemIds: z.array(instanceIdSchema).min(5).max(6).refine(ids=>new Set(ids).size===ids.length),
     slot: originalSlotSchema,
   }),
   z.strictObject({ ...item, type: z.literal("reforge") }),

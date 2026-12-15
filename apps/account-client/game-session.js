@@ -41,7 +41,7 @@
         && q.every(r=>r&&Object.keys(r).sort().join()==='cost,id'&&instanceId(r.id)&&Number.isSafeInteger(r.cost)&&r.cost>0&&r.cost<=1_000_000_000)
         && new Set(q.map(r=>r.id)).size===q.length;
     }
-    const batchSize=op.type==='dismantle'?[1,250]:op.type==='fuseEquipment'?[6,6]:[5,5];
+    const batchSize=op.type==='dismantle'?[1,250]:op.type==='fuseEquipment'?[5,6]:[5,5];
     return [...fields,...optional].every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&new Set(op[k]).size===op[k].length&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
   }
   function validProfessionDailyAction(action){
@@ -199,7 +199,7 @@
       if(['party.promote','party.kick'].includes(action))return keys==='memberId'&&uuid(p.memberId);
       if(action==='party.member')return keys==='memberId,role'&&uuid(p.memberId)&&['tank','mage','support','dps'].includes(p.role);
       if(action==='party.preferences')return keys==='autoFollow'&&typeof p.autoFollow==='boolean';
-      if(action==='party.configure')return ['targetPolicy','lootMemberId','lootMemberId,targetPolicy'].includes(keys)&&(!Object.hasOwn(p,'targetPolicy')||['varied','same','lowest_hp'].includes(p.targetPolicy))&&(!Object.hasOwn(p,'lootMemberId')||p.lootMemberId===null||uuid(p.lootMemberId));
+      if(action==='party.configure')return ['targetPolicy','lootMemberId','lootMemberId,targetPolicy'].includes(keys)&&(!Object.hasOwn(p,'targetPolicy')||['varied','same','lowest_hp'].includes(p.targetPolicy))&&(!Object.hasOwn(p,'lootMemberId')||p.lootMemberId===null||p.lootMemberId==='random'||uuid(p.lootMemberId));
       if(action==='party.prepare')return keys==='destination,kind'&&['hunt','dungeon'].includes(p.kind)&&typeof p.destination==='string'&&/^[a-z0-9-]{1,40}$/.test(p.destination);
       if(action==='party.ready')return keys==='nonce,ready'&&uuid(p.nonce)&&typeof p.ready==='boolean';
       if(action==='party.start')return keys==='nonce'&&uuid(p.nonce);return false;
@@ -618,6 +618,22 @@
       });
       commandReadFlight=flight;return flight;
     }
+    // Retry only a definitive rejection. Never resubmit an ambiguous timeout
+    // under a new version, or substitute different items / a different reset.
+    function retryKey({action,payload},o){
+      if(['attributes.allocate','attributes.build','attributes.distribute'].includes(action))return JSON.stringify(o.attributes);
+      if(action==='dailyLogin.claim')return JSON.stringify([o.dailyLogin?.dayKey,o.dailyLogin?.claimedDays]);
+      if(action==='contract.claim')return JSON.stringify([o.contracts?.daily?.endsAt,o.contracts?.weekly?.endsAt]);
+      if(['achievement.claim','referral.claim','prison.claim','dungeon.claim'].includes(action))
+        return JSON.stringify([o.dungeons,o.prison?.currentFloor,o.achievements?.claimed]);
+      if(action==='forge.execute'&&o.originalInventory){
+        const op=payload.operation,inv=o.originalInventory;
+        const ids=new Set([op.itemId,op.targetItemId,op.medalItemId,op.successItemId,op.protectionItemId,op.pearlItemId,...(op.itemIds||[])].filter(Boolean));
+        if(!ids.size||op.type.startsWith('repair'))return;
+        const selected=[...inv.inventory,...Object.values(inv.equipment)].filter(i=>i&&ids.has(i.id));
+        if(selected.length===ids.size)return JSON.stringify([inv.forgeSeq,selected.map(({durability,...i})=>i)]);
+      }
+    }
     async function send(intent,{recovering=false}={}){
       if(busy||intent!==pending||!available||!control||data?.character?.id!==intent.characterId)return;
       busy=true;
@@ -626,11 +642,23 @@
       try{
         const lease=control;
         let receipt;
-        try{
-          receipt=await api(`/v1/characters/${intent.characterId}/commands`,{
+        const guard=!recovering?retryKey(intent,data.online):undefined;
+        const post=()=>api(`/v1/characters/${intent.characterId}/commands`,{
             requestId:intent.requestId,expectedVersion:intent.expectedVersion,
             action:intent.action,payload:intent.payload,control:{epoch:lease.epoch,token:lease.token},
           });
+        try{
+          try{receipt=await post();}
+          catch(conflict){
+            if(conflict.status!==409||conflict.code!=='state_version_conflict'||guard===undefined)throw conflict;
+            await reconcileCommand(intent);
+            if(intent!==pending||!available||control!==lease||data?.character?.id!==intent.characterId||
+               data.online.state.version<=intent.expectedVersion||retryKey(intent,data.online)!==guard)throw conflict;
+            const updated={...intent,expectedVersion:data.online.state.version};
+            storage.setItem(key,JSON.stringify(updated));
+            intent.expectedVersion=updated.expectedVersion;
+            receipt=await post();
+          }
         }catch(error){
           if(intent!==pending)return;
           if(error.code==="control_conflict"&&control===lease)control=null;

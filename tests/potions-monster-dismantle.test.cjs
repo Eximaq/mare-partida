@@ -8,7 +8,7 @@ const stats=C.derive({classId:'sword',level:18,attributes:C.empty()},E.catalog.c
 const nav={map:{spawn:{x:0,y:0}},projectileClear:()=>true};
 const hero={x:0,y:0,direction:'front'};
 
-test('auto potions start off and share nine seconds with manual life and mana use',()=>{
+test('auto potions start off and use separate nine-second clocks with manual life and mana use',()=>{
  const now=10000,b=E.create(null,stats,now);
  b.hp=stats.maxHP*.35;b.energy=stats.maxEnergy*.25;
  const settings={autoHealthPotion:true,healthPotionPercent:40,autoManaPotion:true,manaPotionPercent:30};
@@ -23,13 +23,13 @@ test('auto potions start off and share nine seconds with manual life and mana us
  assert.equal(health.potionsUsed,1);
  assert.equal(health.manaPotionsUsed,0);
  assert.equal(b.potionReadyAt,now+9000);
- assert.equal(E.applyBattlePotion(b,'mana',stats.maxEnergy,now+8999).error,'potion_cooldown');
- assert.equal(step(settings,now+8999).manaPotionsUsed,0);
- const mana=step(settings,now+9000);
+ const mana=step(settings,now+50);
  assert.equal(mana.manaPotionsUsed,1);
  assert.equal(mana.potionsUsed,0);
- assert.equal(E.applyBattlePotion(b,'health',stats.maxHP,now+17999).error,'potion_cooldown');
- assert(E.applyBattlePotion(b,'health',stats.maxHP,now+18000).restored>0);
+ assert.equal(b.manaPotionReadyAt,now+9050);
+ assert.equal(E.applyBattlePotion(b,'mana',stats.maxEnergy,now+9000).error,'potion_cooldown');
+ assert.equal(E.applyBattlePotion(b,'health',stats.maxHP,now+8999).error,'potion_cooldown');
+ assert(E.applyBattlePotion(b,'health',stats.maxHP,now+9000).restored>0);
  b.hp=0;b.respawn=.15;
  for(let tick=1;tick<=3;tick++)step(settings,now+18000+tick*50);
  assert.equal(b.respawn,0);
@@ -75,10 +75,31 @@ test('regular monster attacks execute on the new cadence and use one attack mult
   previous=b.seq;
  }
  assert.equal(p.attackSec,1/1.1);
- assert.equal(blows[0].amount,C.incoming(defender,p.attack*1.6,false,1,{monster:enemy}));
+ assert.equal(blows[0].amount,C.incoming(defender,p.attack*1.6*.87,false,1,{monster:enemy}));
  assert.equal(C.monsterAttackPower(100,'boss-dungeon',50),560);
  assert.equal(C.monsterAttackPower(100,'weekly-boss'),80);
+ assert.equal(C.monsterAttackPower(100,'world',5,{type:'boss'}),160);
  assert(blows.length>=11);
  const interval=(blows.at(-1).t-blows[0].t)/(blows.length-1);
  assert(Math.abs(interval-1000/1.1)<8,interval);
+});
+
+test('late world enemies bypass 15% less defense',()=>{
+ const stats={defense:100,mitigation:0,protection:0};
+ assert.equal(C.incoming(stats,3150,false,1,{monster:{source:'world',level:45}}),1000);
+ assert.equal(C.incoming(stats,4000,false,1,{monster:{source:'world',level:44}}),1000);
+});
+
+test('an Arlong hit stays below 10% and unchanged when only maximum HP changes',()=>{
+ const nav=require('../world-catalog.cjs').load().navigation('arlong');
+ const impacts=[1000,100000].map(maxHP=>{
+  const defender={...stats,maxHP,defense:100,mitigation:0,impactResistancePercent:0,evasion:0};
+  const b=E.create('arlong',defender,1000,()=>.5);
+  const enemy=b.mobs.find(m=>m.type==='kuroobi');
+  Object.assign(enemy,{attack:100,engaged:true,attackClock:0});
+  b.mobs=[enemy];
+  E.step(b,{hero:{x:enemy.x,y:enemy.y,direction:'front'},nav,stats:defender,classId:'sword',factionId:'pirate',level:18,now:1050,dt:.05,rng:()=>.6,shared:{owns:()=>true}});
+  return b.events.find(e=>e.type==='hurt')?.amount;
+ });
+ assert.deepEqual(impacts,[49,49]);
 });

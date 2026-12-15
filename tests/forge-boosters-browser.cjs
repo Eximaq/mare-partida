@@ -39,7 +39,7 @@ function fixture(url){
   await page.goto(url);
   assert.equal(await page.locator('[data-forge-booster]').count(),2,'two usable booster slots exist');
   assert.equal(await page.locator('.forge-booster-help[data-hud-help]').count(),2,'empty slots have corner help');
-  assert.equal(await page.locator('.forge2-chance strong').innerText(),'62%');
+  assert.equal(await page.locator('.forge2-chance strong').innerText(),'40%');
   const help=page.locator('.forge-booster-help').first();
   const corner=await help.boundingBox(),slot=await page.locator('[data-forge-booster=success]').boundingBox();
   assert.ok(corner.x+corner.width<=slot.x+slot.width+3&&corner.y+corner.height<=slot.y+27,'help stays small inside the slot corner');
