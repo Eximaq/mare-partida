@@ -109,8 +109,12 @@ const hook="  window.__hudQA={get game(){return game},get world(){return world},
  await p.evaluate(()=>{__hudQA.game.name='Bento D’Água';__hudQA.game.haki.unlocked=true;__hudQA.game.has_haki_unlocked=true;__hudQA.game.hp=__hudQA.stats().maxHP;__hudQA.refresh()});await p.locator('#miniWillpower').waitFor({state:'visible'});assert(await p.locator('#hakiQuickCast').isVisible());
  await p.locator('#attributePointsHud').click();await p.locator('#panelOverlay').waitFor({state:'visible'});await p.keyboard.press('Escape');
  await p.locator('#characterPosterToggle').click();await p.evaluate(()=>__hudQA.enterHunt());assert(await p.locator('#characterPoster').isHidden(),'scene transition closes poster');assert(await p.locator('#classSkill1').isVisible());await p.setViewportSize({width:390,height:844});await p.waitForTimeout(100);await p.evaluate(()=>{document.body.classList.remove('chat-open');document.getElementById('floatingChat').classList.remove('hud-open')});if(await p.locator('#journeyToggle').getAttribute('aria-expanded')==='false')await p.locator('#journeyToggle').click();await p.locator('#huntRoute').click({timeout:3000});assert(await p.locator('#panelOverlay').isVisible(),'hunt routes remain reachable above mobile navigation');await p.keyboard.press('Escape');
- // Freeze the encounter inputs while exercising the real HUD update path.
+ // Normal archipelago hunts use the compact route HUD. Exercise the target card in Impel Down.
  const targetPanel=p.locator('#targetHud');
+ await p.evaluate(()=>{__hudQA.world.target={alive:true,type:'common',name:'Guarda',level:24,hp:375,maxHP:500};__hudQA.updateUI()});
+ assert(await targetPanel.isHidden(),'archipelago hunts do not display a second target HUD');
+ await p.evaluate(()=>{__hudQA.returnLobby();__hudQA.openPanel('prison')});
+ await p.locator('[data-prison-enter]').click();
  for(const [width,height,type] of [[1366,768,'common'],[768,1024,'common'],[390,844,'boss'],[844,390,'boss']]){
   await p.setViewportSize({width,height});
   await p.evaluate(type=>{

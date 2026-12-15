@@ -7,6 +7,7 @@ const out=process.env.MARE_QA_DIR||'tmp/prison-glass';
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
  try {
   const page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[];
+  await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(page.context());
   page.on('pageerror',e=>errors.push(e.message));
   const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8').replace('  window.__mareDiagnostics=',
    '  window.__prisonGlassQA={get game(){return game},open:openPanel};window.__mareDiagnostics=');
@@ -39,7 +40,13 @@ const out=process.env.MARE_QA_DIR||'tmp/prison-glass';
    assert(reward&&reward.y>=dialog.y&&reward.y+reward.height<=encounter.y,'Pending reward stays above the encounter at '+width);
    assert.equal(await page.locator('[data-prison-claim="5"]').count(),1);
    assert.equal(await page.locator('[data-expedition-monster]').count(),1);
-   await page.waitForFunction(()=>[...document.querySelectorAll('.prison-milestones img')].every(img=>img.complete&&img.naturalWidth===144));
+   // The approved catalogue replaces the original 144px legacy WebPs with 128px icons.
+   await page.waitForFunction(()=>[...document.querySelectorAll('.prison-milestones img')].every(img=>img.complete));
+   assert(await page.locator('.prison-milestones img').evaluateAll(images=>images.length===MarePrison.FLOOR_COUNT&&images.every(img=>{
+    const floor=Number(img.closest('article').dataset.prisonMilestone);
+    const box=MarePrison.boxes[MarePrison.rewardFor(floor).level-1];
+    return img.getAttribute('src')===MareItemArt.pathForLegacy(box.icon_path)&&img.naturalWidth===128&&img.naturalHeight===128;
+   })), 'Every floor uses the approved pearl box for its reward tier');
    const close=await page.locator('#closePanel').boundingBox();
    assert(close.x+close.width<=width&&close.y+close.height<=height);
    await page.locator('[data-prison-floor="1"]').click();

@@ -21,9 +21,19 @@ test('the displayed amount follows the exponential curve with capped inputs',()=
 });
 test('solo progression at the minimum power for each objective pet',()=>{
   const solo={impelMax:100,hierarchyMax:8,crew:0};
-  assert.equal(B.calculate({...solo,level:35,power:10000,impel:10,hierarchy:2,haki:0,achievements:.20,berry:100000}).berry,535504);
-  assert.equal(B.calculate({...solo,level:70,power:30000,impel:20,hierarchy:3,haki:0,achievements:.25,berry:500000}).berry,1436419);
-  assert.equal(B.calculate({...solo,level:100,power:15000,impel:25,hierarchy:4,haki:1,achievements:.33,berry:1000000}).berry,2847257);
+  const pets=require('../pet-rules.js');
+  for(const [id,level,power,attribute,impel,hierarchy,haki,achievements,berry,estimate,threshold] of [
+    ['den_den_mushi',35,10000,150,10,2,0,.20,100000,535504,500000],
+    ['hattori',70,30000,275,20,3,0,.25,500000,1436419,1250000],
+    ['suu',100,15000,400,25,4,1,.33,1000000,2847257,2500000]
+  ]){
+    const bounty=B.calculate({...solo,level,power,impel,hierarchy,haki,achievements,berry}).berry;
+    assert.equal(bounty,estimate,id);
+    const eligible=value=>pets.evaluateObjectives(id,{level,power,attribute,crewLevel:0,bounty:value}).eligible;
+    assert.equal(eligible(bounty),true,id);
+    assert.equal(eligible(threshold),true,id);
+    assert.equal(eligible(threshold-1),false,id);
+  }
 });
 test('crew membership is live, and competitive weights are active globally',()=>{
   const row=(view,id)=>view.entries.find(r=>r.id===id);
