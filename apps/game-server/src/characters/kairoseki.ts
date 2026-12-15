@@ -3,11 +3,13 @@ import {AuthFault} from '../auth/errors.js';
 
 export const crewCreationCost = 10;
 export const characterRenameCost = 5;
+const identityChangePrice=5;
 export const kairosekiProducts = {
   'xp-1h': {price:5, item:'kairoseki-xp-boost'},
   'drop-1h': {price:5, item:'kairoseki-drop-boost'},
   'change-class': {price:8, item:'change-class'},
-  'change-faction': {price:5, item:'change-faction'},
+  'change-faction': {price:identityChangePrice, item:'change-faction'},
+  'change-profession': {price:identityChangePrice, item:'change-profession'},
   'reset-talents': {price:7, item:'reset-talents'},
   'reset-attributes': {price:7, item:'reset-attributes'},
   'vip-7d': {price:10, days:7},

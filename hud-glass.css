@@ -4837,3 +4837,7 @@ dialog::backdrop {
 dialog[data-window-shade]::backdrop {
   background: rgba(0, 0, 0, 0.7) !important;
 }
+
+.hud-boost[data-boost="food"] { color:#b5f6b6; border-color:#65c97c66; }
+.hud-boost[data-boost="weapon"] { color:#a8dfff; border-color:#7ccaf96e; }
+.hud-boost[data-boost="change"] { color:#ecd0ff; border-color:#c28ced75; }

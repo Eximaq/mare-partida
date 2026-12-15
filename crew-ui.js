@@ -235,7 +235,7 @@
   function renderProfessionSelection(data,canWrite,selection){
     const current=data.choices?.find(choice=>choice.id===selection)||data.choices?.[0];
     const choices=(data.choices||[]).map(choice=>'<button type="button" class="crew-profession-card" data-crew-action="profession-preview" data-value="'+escape(choice.id)+'" aria-pressed="'+(choice===current)+'">'+(portraitProfessions.has(choice.id)?'<img src="assets/ui/crew/portraits/'+choice.id+'.webp" width="480" height="600" alt="" loading="lazy" decoding="async" draggable="false">':'')+'<span class="crew-profession-card-copy"><strong>'+professionIcon(choice.id)+escape(choice.name)+'</strong><span>'+escape(choice.benefit)+'</span></span></button>').join('');
-    const detail=current?'<footer class="crew-profession-confirm"><div>'+professionIcon(current.id)+'<strong>'+escape(current.name)+'</strong><small>Instalação: '+escape(facilities[professionFacility(current.id,current)]?.[0]||'')+'</small></div><p>Escolha permanente deste personagem.<small>O benefício vale para toda a tripulação, conforme o maior nível profissional e o limite da instalação.</small></p>'+button('profession-confirm','Confirmar profissão',current.id,!canWrite,'crew-primary')+'</footer>':'';
+    const detail=current?'<footer class="crew-profession-confirm"><div>'+professionIcon(current.id)+'<strong>'+escape(current.name)+'</strong><small>Instalação: '+escape(facilities[professionFacility(current.id,current)]?.[0]||'')+'</small></div><p>A primeira escolha é grátis. Uma troca exige o item Mudança de Profissão.<small>O benefício vale para toda a tripulação, conforme o maior nível profissional e o limite da instalação.</small></p>'+button('profession-confirm','Confirmar profissão',current.id,!canWrite,'crew-primary')+'</footer>':'';
     const at=(data.choices||[]).indexOf(current);
     const pager='<nav class="crew-profession-pager" aria-label="Escolher profissão">'+button('profession-prev','Anterior',null,at<=0)+'<span>'+number(at+1)+' / '+number(data.choices?.length||0)+'</span>'+button('profession-next','Próxima',null,at>=(data.choices?.length||0)-1)+'</nav>';
     return section('Escolha sua profissão','<p class="crew-choice-caption">Benefícios máximos para toda a tripulação</p><div class="crew-choices">'+choices+'</div>'+pager+detail,'crew-profession-selection');
@@ -606,7 +606,7 @@
         return true;
       }catch(cause){
         if(action==='service')await refresh({showLoading:true});
-        error=cause.code==='service_quote_changed'?'A cotação mudou. Confira o novo total antes de confirmar.':onError?.(cause)||'Não foi possível concluir a ação. Tente novamente.';
+        error=cause.code==='service_provider_busy'?'O produtor está ocupado. Tente novamente.':cause.code==='service_quote_changed'?'A cotação mudou. Confira o novo total antes de confirmar.':onError?.(cause)||'Não foi possível concluir a ação. Tente novamente.';
         if(active)paint(true);
         return false;
       }finally{
@@ -732,7 +732,7 @@
       if(action==='ship-preview'){shipPreview=value==='next'?'next':'current';paint(true);return;}
       if(action==='ship-appearance-preview'){if(['classic','corsair','naval'].includes(value)){shipAppearance=value;paint(true);}return;}
       if(action==='ship-appearance-apply'){if(canWrite()&&data?.crew.group?.role==='captain'&&shipAppearance&&shipAppearance!==(data.crew.group.shipAppearance||'classic'))void send('appearance',{appearance:shipAppearance});return;}
-      if(action==='profession-confirm'){const id=professionSelection||data?.profession?.choices?.[0]?.id;if(canWrite()&&!data?.profession?.profession&&data?.profession?.choices?.some(row=>row.id===id))review('Escolher profissão permanente?',professions[id]+' será a profissão deste personagem.','profession',{profession:id},'Confirmar profissão');return;}
+      if(action==='profession-confirm'){const id=professionSelection||data?.profession?.choices?.[0]?.id;if(canWrite()&&!data?.profession?.profession&&data?.profession?.choices?.some(row=>row.id===id))review('Confirmar primeira profissão?',professions[id]+' será a profissão deste personagem.','profession',{profession:id},'Confirmar profissão');return;}
       if(action==='member-menu'){
         const member=data?.crew.group?.members.find(person=>person.id===value);
         if(!member)return;

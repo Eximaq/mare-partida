@@ -76,6 +76,7 @@
       return p.op==='leave'&&keys==='op';
     }
     if(action==='profession.service'){
+      if(p.op==='change')return keys==='itemId,op,profession'&&instanceId(p.itemId)&&['doctor','cook','carpenter','navigator','command'].includes(p.profession);
       const fields={brew:'kind,op,quantity,tier',priority:'kind,op,order',buyPotion:'kind,op,quantity,tier,total',prepare:'attribute,op,quantity',buyMeal:'attribute,op,power,quantity,total',eat:'attribute,op,power,replace',request:'op,owner',authorize:'op,order,weapon',offer:'kind,op,order',accept:'op,order',cancel:'op,order',insert:'op,pearl,weapon',close:'adjustment,op,weapon'};
       return fields[p.op]===keys&&(!('quantity'in p)||Number.isInteger(p.quantity)&&p.quantity>0&&p.quantity<=9999)
        &&(!('total'in p)||Number.isSafeInteger(p.total)&&p.total>0)
@@ -275,7 +276,7 @@
     if(action==='potions.buy')return ['', 'kind', 'quantity', 'kind,quantity'].includes(keys)&&potionKind()&&(!Object.hasOwn(p,'quantity')||Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=9999);
     if(action==='potions.use')return ['', 'kind'].includes(keys)&&potionKind();
     if(action==='referral.claim')return keys==='milestone'&&[5,10,20].includes(p.milestone);
-    if(action==='kairoseki.buy')return keys==='product'&&['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction','reset-talents','reset-attributes'].includes(p.product);
+    if(action==='kairoseki.buy')return keys==='product'&&['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction','change-profession','reset-talents','reset-attributes'].includes(p.product);
     if(['items.open-box','items.use-xp-boost','items.use-drop-boost'].includes(action))return (keys==='itemId'||keys==='itemId,quantity'&&Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=250)&&instanceId(p.itemId);
     if(action==='items.store'&&keys==='itemIds')return Array.isArray(p.itemIds)&&p.itemIds.length>0&&p.itemIds.length<=250&&new Set(p.itemIds).size===p.itemIds.length&&p.itemIds.every(instanceId);
  if(['items.equip','items.sell','items.store','items.withdraw'].includes(action))return keys==='itemId'&&instanceId(p.itemId);

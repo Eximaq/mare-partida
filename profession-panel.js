@@ -84,7 +84,7 @@
     function choose(id){
       const choice=data?.choices?.find(row=>row.id===id);
       if(!choice||data.profession||!writable())return;
-      options.confirm?.('Escolher profissão permanente?',choice.name+' será a profissão deste personagem.',async()=>{
+      options.confirm?.('Confirmar primeira profissão?',choice.name+' será a profissão deste personagem.',async()=>{
         if(!writable()||data?.profession)return;
         working=true;message='';paint();
         try{await command('crew.profession',{profession:id});request++;if(reading)await reading;await refresh(true);}
@@ -247,10 +247,10 @@
       try{
         if(payload)await command('profession.service',payload);
         await Promise.resolve(reading);await refresh(true);
-        if(payload&&status!=='error')message='Serviço confirmado.';
+        if(payload&&status!=='error')message=payload.op==='change'?'Mudança agendada para a virada da semana.':'Serviço confirmado.';
       }catch(e){
         await refresh(true);
-        message=e.code==='service_herb_required'?'Faltam Ervas Marinhas para o lote.':e.code==='service_timber_required'?'Falta Madeira Naval na mochila do Carpinteiro.':e.code==='service_provider_busy'?'O Carpinteiro está ocupado. Tente de novo.':e.code==='service_seasoning_required'?'Faltam Temperos dos Mares para o lote.':e.code==='service_quote_changed'?'A oferta mudou. Confira os valores atualizados.':'Não foi possível concluir. Confira o estoque, a arma e os pedidos.';
+        message=e.code==='profile_port_only'?'Vá ao Porto para agendar a mudança.':e.code==='profession_change_pending'?'Já há uma mudança agendada.':e.code==='service_herb_required'?'Faltam Ervas Marinhas para o lote.':e.code==='service_timber_required'?'Falta Madeira Naval na mochila do Carpinteiro.':e.code==='service_provider_busy'?'O Carpinteiro está ocupado. Tente de novo.':e.code==='service_seasoning_required'?'Faltam Temperos dos Mares para o lote.':e.code==='service_quote_changed'?'A oferta mudou. Confira os valores atualizados.':'Não foi possível concluir. Confira o estoque, a arma e os pedidos.';
       }finally{working=false;paint();}
     }
     function input(event){root.MareServiceUI?.input(event,data?.services);}
@@ -296,7 +296,12 @@
     const interval=client?setInterval(observe,1000):null;
     const wake=()=>{if(!document.hidden){nextReadAt=0;observe();}};
     document.addEventListener('visibilitychange',wake);root.addEventListener('online',wake);
-    const api={open,close,update,refresh,get daily(){return expired()?null:data?.daily||null;},
+    async function openServices(){
+      services=true;paint();await refresh(true);
+      const chooser=host?.querySelector('.ps-change');
+      if(chooser){chooser.open=true;chooser.scrollIntoView({block:'nearest'});}
+    }
+    const api={open,openServices,close,update,refresh,get daily(){return expired()?null:data?.daily||null;},
       dispose(){if(disposed)return;disposed=true;request++;close();if(interval)clearInterval(interval);unsubscribe?.();document.removeEventListener('visibilitychange',wake);root.removeEventListener('online',wake);}
     };
     if(client)observe();

@@ -26,11 +26,23 @@ Vida e Energia conservam as recargas separadas do #545. Cada recurso compartilha
 
 O material tem identidade virtual na mochila e contador persistente, sem ocupar espaços de equipamentos. A caçada automática conta. Em PT o sorteio acompanha a elegibilidade individual e independe de quem recebe o item comum. Chefes usam a vitória elegível, sem duplicar o sorteio no resgate de baús ou de Correio. A configuração implica médias de 200 / 400 / 600 abates por prato, 667 / 1.000 por lote II / III e 333 / 667 / 1.000 por ajuste. São médias de sorteios independentes, sem garantia por contador.
 
-O comprador paga à tesouraria 50 / 75 / 100 vezes o preço de Vida I por prato. O lote conserva a potência se o Cozinheiro sair. Força, Destreza, Vitalidade, Inteligência e Espírito são opções mutuamente exclusivas. O novo efeito substitui o anterior sem somar tempo ou alterar os pontos permanentes.
+O comprador paga 50 / 75 / 100 vezes o preço de Vida I por prato. O lote conserva a potência se o Cozinheiro sair. Força, Destreza, Vitalidade, Inteligência e Espírito são opções mutuamente exclusivas. O novo efeito substitui o anterior sem somar tempo ou alterar os pontos permanentes.
+
+## Comissões
+
+A loja vende cada produto dos lotes mais antigos para os mais novos. O produtor recebe 50% da parcela efetivamente paga por suas unidades, mesmo offline, após mudar de profissão ou sair da tripulação. O sistema calcula a comissão acumulada sobre as unidades elegíveis, arredonda para baixo e repassa a diferença de cada lote. Uma venda de 383 Berry com um item do primeiro produtor e dois do segundo paga 63 e 128 Berry. Compras do próprio lote, estoque antigo sem autoria e poções I não pagam comissão. O restante da venda de refeições segue para a tesouraria. O saldo da venda de poções sai de circulação como antes.
+
+O servidor bloqueia a tripulação e os personagens beneficiados e confirma estoque, débito, recibos e repasses na mesma transação. Um conflito com outra operação do produtor devolve erro recuperável sem cobrar a compra. O painel Serviços mostra os cinco últimos repasses. O botão de ajuda explica o rateio e as exceções.
+
+## Mudança de Profissão e prazos
+
+A loja de Kairoseki cobra o mesmo preço da Mudança de Facção (5 na base). O pergaminho vinculado ocupa o novo índice 276. A confirmação no Porto consome uma unidade e agenda a mudança na próxima segunda-feira às 00h UTC, domingo às 21h em Brasília. A profissão atual e os contratos permanecem até a virada. Uma tarefa antiga ainda em andamento é encerrada pelo recibo do agendamento. Pedidos de oficina do antigo Carpinteiro são cancelados. Ajustes já aplicados seguem até vencer.
+
+O cálculo mantém 75% da XP profissional da virada, arredondada para baixo. Quando a nova profissão usa material, mantém o saldo desse material e converte 75% de cada outro saldo, arredondando para baixo por tipo. Navegador e Oficial guardam os materiais sem conversão. A HUD mostra os prazos da comida, do ajuste equipado e da mudança ao lado dos boosts. As poções são instantâneas e mantêm a indicação de recarga por recurso.
 
 ## Operação
 
-Aplique a migração aditiva 0139 após a base. Ela inicializa `game_inventory.services` com objeto vazio, cria estoques da tripulação, pedidos, recibos, índice de vencimentos e proteção de posse. Não há alteração de índices de itemDefs. O comando `profession.service` usa o controle, a versão e a idempotência do serviço de personagens.
+Aplique a migração aditiva 0139 após a base. Ela inicializa `game_inventory.services` com objeto vazio, cria estoques da tripulação, pedidos, recibos, índice de vencimentos e proteção de posse. Em seguida, 0140 permite a troca semanal e 0141 acrescenta os lotes e os recibos de comissão. A migração preserva os estoques existentes como lotes sem produtor. Os índices anteriores de itemDefs continuam iguais. O comando `profession.service` usa o controle, a versão e a idempotência do serviço de personagens.
 
 A oficina é restrita à própria tripulação e não cobra Berry. Cada pedido expira em 15 minutos. O proprietário autoriza uma arma, recebe a proposta e confirma. Uma arma ajustada deve ser encerrada em Serviços antes de venda, troca, destruição ou transferência de aprimoramento. Guardar e retirar conserva o prazo. Um encaixe temporário reserva uma unidade separada dos encaixes permanentes. O término devolve pela mochila ou Correio. A fórmula PvE ignora efeitos vencidos imediatamente. A limpeza agendada tenta liquidar até 40 personagens por rodada de cinco segundos, podendo haver atraso na entrega com fila ou servidor desligado.
 
@@ -48,4 +60,4 @@ Em b5b1e14 com a expansão, Akainu chegou a 240 s em todas as tentativas de todo
 
 O teste de encaixe usa uma arma Suprema nível 100 com cinco pérolas de Força nível 5. O agregado passa de 50% para 60% com a sexta unidade temporária. O teste alternativo soma 6% da contribuição da arma sem tocar nos cinco encaixes.
 
-Para reproduzir os testes, use `node --test tests/profession-services.test.cjs tests/profession-battle.test.cjs` e, com PostgreSQL de testes isolado em `TEST_DATABASE_URL`, `node --import tsx --test --test-concurrency=1 tests/integration/server-profession-services.test.mts tests/integration/server-party.test.mts tests/integration/server-crew-professions.test.mts`. Com Chrome e Playwright disponíveis, `node tests/profession-services-browser.cjs` usa dados simulados e aceita `MARE_QA_DIR` para as capturas em 1280 e 360 pixels.
+Para reproduzir os testes, use `node --test tests/profession-services.test.cjs tests/profession-battle.test.cjs` e, com PostgreSQL de testes isolado em `TEST_DATABASE_URL`, `node --import tsx --test --test-concurrency=1 tests/integration/server-profession-services.test.mts tests/integration/server-party.test.mts tests/integration/server-crew-professions.test.mts`. Com Chrome e Playwright disponíveis, `node tests/profession-timers-browser.cjs` verifica a HUD e `node tests/profession-services-browser.cjs` usa dados simulados e aceita `MARE_QA_DIR` para as capturas em 1280 e 360 pixels.

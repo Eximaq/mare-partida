@@ -56,7 +56,7 @@
     return {
       'xp-1h':{name:xp.name,hint:'+50% de XP por 1h. Ative pela mochila. Não negociável.',icon:MareItemArt.path(null,xp)},
       'drop-1h':{name:drop.name,hint:'Chance de saque em dobro nas caçadas por 1h. Ative pela mochila. Não negociável.',icon:MareItemArt.path(null,drop)},
-      ...Object.fromEntries(['change-class','change-faction','reset-talents','reset-attributes'].map(id=>{const item=boost(id);return [id,{name:item.name,hint:item.description,icon:MareItemArt.path(null,item)}];})),
+      ...Object.fromEntries(['change-class','change-faction','change-profession','reset-talents','reset-attributes'].filter(id=>boost(id)).map(id=>{const item=boost(id);return [id,{name:item.name,hint:item.description,icon:MareItemArt.path(null,item)}];})),
       'change-name':{name:'Mudança de nick',hint:'Escolha um novo nome para seu personagem. Custo de 5 Kairoseki, cobrado apenas quando a alteração for concluída.',icon:'assets/ui/nav-menu/character.png'},
       'vip-7d':{name:'VIP · 7 dias',hint:'+20% de XP por 7 dias. Ativação imediata e pessoal.',icon:vipIcon},
       'vip-30d':{name:'VIP · 30 dias',hint:'+20% de XP por 30 dias. Ativação imediata e pessoal.',icon:vipIcon},
@@ -75,11 +75,11 @@
     const currency=value=>`<span class="kairoseki-currency"><img src="${kairosekiIcon}" alt="Kairoseki"><strong>${value.toLocaleString('pt-BR')}</strong></span>`;
     const date=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'});
     const offers=kairosekiOffers();
-    const summary={'xp-1h':'+50% de XP por 1h','drop-1h':'2× chance de saque · 1h','change-class':'Troca de classe no Porto','change-faction':'Troca de facção no Porto','reset-talents':'Pontos da classe atual','reset-attributes':'Todos os pontos investidos','vip-7d':'+20% de XP','vip-30d':'+20% de XP'};
-    const cards=[['Boosts',['xp-1h','drop-1h']],['Consumíveis',['change-class','change-faction','reset-talents','reset-attributes']],['VIP',['vip-7d','vip-30d']]].map(([category,ids])=>{
+    const summary={'xp-1h':'+50% de XP por 1h','drop-1h':'2× chance de saque · 1h','change-class':'Troca de classe no Porto','change-faction':'Troca de facção no Porto','change-profession':'Virada semanal · mantém 75% da XP','reset-talents':'Pontos da classe atual','reset-attributes':'Todos os pontos investidos','vip-7d':'+20% de XP','vip-30d':'+20% de XP'};
+    const cards=[['Boosts',['xp-1h','drop-1h']],['Consumíveis',['change-class','change-faction','change-profession','reset-talents','reset-attributes']],['VIP',['vip-7d','vip-30d']]].map(([category,ids])=>{
       const entries=ids.map(id=>{
       const offer=offers[id];
-      const price=status.prices[id];if(!price)return '';
+      const price=status.prices[id];if(!price||!offer)return '';
       return `<article class="kairoseki-offer">${compactHudHelp('kairoseki-help-'+id,offer.name,offer.hint)}<span class="kairoseki-offer-art"><img src="${offer.icon}" alt="" width="42" height="42"></span><h3>${offer.name}</h3><small class="kairoseki-offer-summary">${summary[id]}</small>
         ${currency(price)}<button type="button" class="dialog-button" data-kairoseki-buy="${id}" aria-label="Comprar ${offer.name}" ${!canBuy||status.balance<BigInt(price)?'disabled':''}>Comprar</button></article>`;
       }).join('');
@@ -1741,7 +1741,7 @@
         onChoose:profession=>{
           const choice=crewProfession?.choices?.find(row=>row.id===profession);
           if(!choice||crewProfession.profession||!ONLINE_GAME?.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)return;
-          showConfirmation('Escolher profissão permanente?',choice.name+' será a profissão deste personagem.',async()=>{
+          showConfirmation('Confirmar primeira profissão?',choice.name+' será a profissão deste personagem.',async()=>{
             if(await onlineItemCommand('crew.profession',{profession}))await loadProfessionalContracts();
           },'Confirmar profissão',false,null,'crew-confirm-profession');
         },
@@ -3825,7 +3825,7 @@
   }
 
   // INVENTÁRIO V0.6 — layout RPG em três colunas, filtros e ações reais.
-  function itemCategory(item){const def=itemBase(item),slot=def.slot;if(def.kind==='poneglyph')return 'consumables';if(def.kind==='guardian-material')return 'materials';if(def.kind==='visual-completo')return 'visuals';if(slot==='material'||['sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(def.kind))return 'materials';if(MareAkuma.isFruit(item,itemDefs))return 'fruits';if(['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','change-class','change-faction','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box'].includes(def.kind))return 'consumables';return slot==='pearl'?'pearls':slot==='weapon'?'weapons':'armor';}
+  function itemCategory(item){const def=itemBase(item),slot=def.slot;if(def.kind==='poneglyph')return 'consumables';if(def.kind==='guardian-material')return 'materials';if(def.kind==='visual-completo')return 'visuals';if(slot==='material'||['sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(def.kind))return 'materials';if(MareAkuma.isFruit(item,itemDefs))return 'fruits';if(['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','change-class','change-faction','change-profession','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box'].includes(def.kind))return 'consumables';return slot==='pearl'?'pearls':slot==='weapon'?'weapons':'armor';}
   function itemPower(item){if(!MareForge.isGear(item,itemDefs)&&!MareAkuma.isFruit(item,itemDefs))return 0;const slot=MareAkuma.isFruit(item,itemDefs)?'akuma_no_mi':itemBase(item).slot,before={...game,equipment:{...game.equipment,[slot]:null}},after={...game,equipment:{...game.equipment,[slot]:item}};return getDerived(after).power-getDerived(before).power;}
   function tooltipItem(item,inspection=null){
     if(!item)return null;
@@ -4498,6 +4498,10 @@
     }
     if(itemBase(sel.item).kind==='haki-fragment'){const def=itemBase(sel.item);return '<div class="op-detail-wrap"><h3>'+escapeHTML(def.name)+'</h3>'+MareHakiUI.icon('fragment-'+def.branch)+'<p>Material · Quantidade: '+MareHakiProgression.qty(sel.item)+'</p><p>'+escapeHTML(def.description)+'</p><button type="button" data-panel="haki">ABRIR HAKI</button><button type="button" data-inv-lock="'+escapeHTML(sel.item.id)+'">'+(sel.item.locked?'Desbloquear':'Bloquear')+'</button></div>';}
     if(MarePointReset.isReset(itemBase(sel.item)))return pointResetDetail(sel.item);
+    if(itemBase(sel.item).kind==='change-profession'){
+      const item=sel.item,def=itemBase(item);
+      return '<div class="op-detail-wrap"><div class="op-detail-icon rarity-epic">'+itemIcon(item.def)+'</div><h3>'+def.name+'</h3><small>Vinculado · '+MareInventoryBatch.quantity(item)+' un.</small><p>'+def.description+'</p><button type="button" class="op-action primary" data-change-profession '+(item.locked?'disabled':'')+'>Escolher profissão</button><button type="button" data-inv-lock="'+escapeHTML(item.id)+'">'+(item.locked?'Desbloquear':'Bloquear')+'</button></div>';
+    }
     if(['change-class','change-faction'].includes(itemBase(sel.item).kind)){
       const {item}=sel,def=itemBase(item),byClass=def.kind==='change-class';
       const options=byClass?classes:factions,key=byClass?'classId':'factionId',current=game[key];
@@ -6722,11 +6726,18 @@ function applySceneHudLayout(){
   function updateBoostHud(premium){
     const online=ONLINE_GAME?.data?.online,contract=online?.contracts;
     const now=premium?.now??Date.now();
+    const services=online?.originalInventory?.services??game.services;
+    const food=services?.food,weapon=game.equipment?.weapon;
+    const adjustment=weapon&&services?.adjustments?.[weapon.id];
+    const foodLabel=food&&({strength:'For',dexterity:'Des',vitality:'Vit',intelligence:'Int',spirit:'Esp'})[food.attribute];
     const xpUntil=ONLINE_GAME?contract?.xpBoostUntil:game.xpBoostUntil;
     const xpPercent=(ONLINE_GAME?contract?.xpBoostPercent:game.xpBoostPercent)??100;
     const effects=[
       ['hudBoostXp',xpUntil,xpPercent===100?'2×':'+'+xpPercent+'%'],
       ['hudBoostDrop',premium?.dropBoostUntil,'Drop 2×'],
+      ['hudBoostFood',food?.end,foodLabel+' +'+food?.power+'%'],
+      ['hudBoostWeapon',adjustment?.end,adjustment?.kind==='slot'?'Encaixe':'Arma +'+adjustment?.power+'%'],
+      ['hudBoostChange',services?.change?.end,'Troca'],
     ];
     let active=false;
     for(const [id,until,label] of effects){
@@ -6735,7 +6746,7 @@ function applySceneHudLayout(){
       if(badge.hidden===visible)badge.hidden=!visible;
       if(!visible)continue;
       active=true;
-      const hours=Math.floor(seconds/3600),time=(hours?hours+':':'')+elapsedString(seconds%3600);
+      const hours=Math.floor(seconds/3600),time=hours>=24?Math.floor(hours/24)+'d '+hours%24+'h '+Math.floor(seconds%3600/60)+'m':(hours?hours+':':'')+elapsedString(seconds%3600);
       const effect=badge.querySelector('b'),clock=badge.querySelector('time');
       if(effect.textContent!==label)effect.textContent=label;
       if(clock.textContent!==time){clock.textContent=time;clock.dateTime='PT'+seconds+'S';}
@@ -6985,6 +6996,11 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-inv-slot]');if(b){const it=game.equipment[b.dataset.invSlot];selectInventoryItem(it?.id||null);if(mobileHud.matches&&it)showInventorySection('detail',true);return;}
     b=e.target.closest('[data-auto-equip]');if(b){equipBest();return;}
     b=e.target.closest('[data-inv-lock]');if(b){const it=getInventoryItem(b.dataset.invLock);if(it){if(ONLINE_GAME){void onlineItemCommand('items.lock',{itemId:it.id,locked:!it.locked});return;}it.locked=!it.locked;saveGame();renderPanel();}return;}
+    if(e.target.closest('[data-change-profession]')){
+      openPanel('character','profession');
+      void getProfessionPanel().openServices();
+      return;
+    }
     b=e.target.closest('[data-inv-use-potion]');if(b){if(usePotion(true,b.dataset.invUsePotion))renderPanel();return;}
     b=e.target.closest('[data-hierarchy-faction]');if(b){consultHierarchy(b.dataset.hierarchyFaction);return;}
     b=e.target.closest('[data-hierarchy-tier]');if(b&&!b.disabled){const tier=Number(b.dataset.hierarchyTier);if(tier>=1&&tier<=8){hierarchyView.tier=tier;renderPanel();}return;}

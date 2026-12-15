@@ -170,3 +170,24 @@
 .ps-brews .ps-bottle{width:clamp(54px,10vw,108px)}
 .ps-book>.ps-cost{padding:10px}
 .ps-book .ps-cost small,.ps-book [data-yield]{display:block;color:#d4ded6}
+
+.ps-change{padding:10px 12px;border:1px solid #ba9054;border-radius:9px;background:linear-gradient(110deg,#372038,#162527);margin:0 0 12px}
+.ps-change>img,.ps-book .ps-change summary img{width:49px;height:49px;vertical-align:middle}
+.ps-book .ps-change summary{padding:0;font-size:17px;color:#ffe3a2}
+.ps-change .ps-row{display:block;padding:10px 0 0}
+.ps-choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.ps-choices button.crew-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:8px 3px;white-space:normal}
+.ps-book .ps-choices button.crew-button img{width:48px;height:48px}
+@media(max-width:680px){.ps-choices{grid-template-columns:repeat(2,1fr)}}
+
+.ps-scene>.hud-help-trigger{position:absolute!important;right:10px;top:10px;z-index:2}
+.ps-scene .ps-title{max-width:calc(100% - 42px)}
+
+.ps-book .hud-help-trigger[data-hud-help]{
+ display:inline-grid;place-items:center;width:36px;height:36px;min-width:36px;min-height:36px;
+ border:0;padding:0;background:none;vertical-align:middle;cursor:pointer
+}
+.ps-book .hud-help-trigger[data-hud-help]>span{
+ display:grid;place-items:center;border:1px solid #ff8181;border-radius:50%;width:22px!important;height:22px!important;
+ background:#2b0e11;color:#ff8a82;font:800 16px/1 system-ui,sans-serif;box-shadow:0 1px 4px #000b
+}

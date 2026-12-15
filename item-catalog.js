@@ -1305,6 +1305,9 @@
       description:material?`Material exclusivo de ${entry.guardian}, reservado para futuras receitas de fabricação.`
         :`Consumido ao iniciar um desafio contra ${entry.guardian} nas Crônicas do Século Perdido. Cada participante utiliza o seu próprio Poneglyph.`});
   } // Append only: Poneglyphs 262–268 and guardian materials 269–275.
+  itemDefs.push({id:'change-profession',catalogId:276,name:'Mudança de Profissão',kind:'change-profession',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,
+    icon_path:'assets/ui/profession-daily/change-profession.webp',tradable:false,marketable:false,dismantlable:false,
+    description:'Agende no Porto a troca para a próxima semana. Mantém 75% da XP profissional. Converte 75% dos materiais se a nova profissão os utilizar.'});
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
  const seasoning=Object.freeze({id:'virtual-sea-seasoning',name:'Tempero dos Mares',category:'materials',rarity:'uncommon',description:'Ingrediente vinculado do Cozinheiro. Obtido ao derrotar monstros em qualquer mapa. Use em Minha Profissão → Serviços.'});

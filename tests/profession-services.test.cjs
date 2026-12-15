@@ -61,3 +61,9 @@ test('six stable virtual potion identities preserve the two common IDs',()=>{
  assert.deepEqual(catalog.potionVariants?.map(v=>v.id),['potion','mana-potion','potion-2','mana-potion-2','potion-3','mana-potion-3']);
  assert.equal(catalog.potionVariants[4].stock,'life3');
 });
+
+test('commission follows actual batch receipts without rounding each unit or paying the buyer',()=>{
+ assert.deepEqual([...R.commissions(383,3,'a',[{producer:'b',sold:1},{producer:'c',sold:2}])],[['b',63],['c',128]]);
+ assert.deepEqual([...R.commissions(30000,3,'a',[{producer:'b',sold:2},{producer:'a',sold:1}])],[['b',10000]]);
+ assert.deepEqual([...R.commissions(1,1,'a',[{producer:'b',sold:1}])],[]);
+});

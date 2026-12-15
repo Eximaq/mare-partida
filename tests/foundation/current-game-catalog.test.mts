@@ -40,7 +40,8 @@ test("server and original browser rules expose preserved original definitions an
   );
   assert.equal(server.items[187]?.id,"visual_completo_zoro");
   assert.equal(server.items[187]?.requiredClass,"sword");
-  assert.equal(server.items.length, 276);
+  assert.equal(server.items.length, 277);
+  assert.equal(server.items[276]?.id,'change-profession');
   assert.equal(server.items[246]?.id,"visual_completo_luffy");
   assert.equal(server.items[247]?.id,"kairoseki-xp-boost");
   assert.equal(server.items[248]?.id,"kairoseki-drop-boost");

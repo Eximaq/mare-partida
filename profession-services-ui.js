@@ -15,23 +15,47 @@
  const dishLabel=m=>dish(m.attribute)+'<b>'+dishes[m.attribute]+'</b><small>'+meal(m)+' · '+num(m.quantity)+' un.</small>';
  const adjust=a=>a.kind==='slot'?'Encaixe extra'+(a.pearl?' · '+esc(a.pearl):''):'+'+a.power+'% de ataque da arma';
  const bottle=(kind,t)=>'<span class="ps-bottle">'+img('items-approved/virtual-'+I.potions[kind].id+'.png')+'<b>'+roman[t]+'</b></span>';
+ function help(id,title,body){
+  const key='service-'+id;
+  return '<button type="button" class="hud-help-trigger profession-help" data-hud-help="'+key+'" data-hud-help-skin="crew" aria-label="Ajuda · '+esc(title)+'" aria-controls="hudContextHelp" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="'+key+'" data-hud-help-title="'+esc(title)+'"><p>'+esc(body)+'</p></template>';
+ }
+ const split=' O produtor recebe '+R.config.commission+'% do valor pago pelas suas unidades, mesmo offline ou após sair da tripulação. Os lotes mais antigos saem primeiro. Compras do próprio lote não geram comissão.';
+ function payouts(list){
+  if(!list?.length)return '';
+  const entries=list.map(p=>{
+   const [type,key,tier]=p.product.split(':');
+   const label=type==='meal'?dishes[key]+' +'+tier+'%':resource(key)+' '+roman[tier];
+   const when=new Date(p.paid_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+   return row('<b>'+esc(label)+'</b><small>'+esc(when)+'</small>','<strong>+'+num(p.amount)+' Berry</strong>');
+  });
+  return '<details class="ps-priority ps-payouts"><summary>Últimas comissões</summary>'+entries.join('')+'</details>';
+ }
  function stage(job,title,subtitle,inside=''){
-  return '<div class="ps-scene" data-job="'+job+'">'+img('profession-daily/scenes/'+job+'.webp','ps-art')+'<div class="ps-title"><strong>'+title+'</strong><span>'+subtitle+'</span></div>'+inside+'</div>';
+  const rate=R.config.dropPercent[job];
+  const party='Vale o maior especialista vivo, conectado e próximo do abate, inclusive de outra tripulação. O bônus entra depois da divisão e se soma ao benefício da tripulação.';
+  const detail={
+   cook:'Tempero dos Mares · '+rate+'% de chance por monstro. A caçada automática também conta. A potência fica definida no preparo. Cada personagem pode ter uma refeição ativa.'+split,
+   doctor:'Erva Marinha · '+rate+'% de chance por monstro. Poções I dispensam preparo. A loja aplica o maior desconto da tripulação, mesmo com o Médico offline. Vida e Energia têm recargas próprias, compartilhadas entre os níveis de cada recurso.'+split,
+   carpenter:'Madeira Naval · '+rate+'% de chance por monstro. O dono autoriza a arma e aceita o ajuste. O ataque extra incide só sobre a arma. A pérola temporária volta à mochila ou ao Correio quando o prazo termina.',
+   navigator:party+' Apenas o adicional de nível 10 pode ultrapassar um teto ordinário de Berry.',
+   command:party+' Vale para XP de combate em caçadas. Contratos e XP profissional ficam de fora.'
+  }[job];
+  return '<div class="ps-scene" data-job="'+job+'">'+img('profession-daily/scenes/'+job+'.webp','ps-art')+'<div class="ps-title"><strong>'+title+'</strong><span>'+subtitle+'</span></div>'+help(job,title,detail)+inside+'</div>';
  }
  function total(p,n,s){
   return p.op==='buyPotion'?R.quote(I.potions[p.kind].price,n,p.tier,s.doctor)?.total:R.mealPrice(I.potions.health.price,p.power,n);
  }
  function shop(s){
   if(!s)return '';
-  let html='<h3>Poções por Berry</h3>';
+  let html='<h3>Poções por Berry '+help('shop','Potência das poções','Recuperação sobre a poção comum. II e III no mundo · '+R.config.world.slice(1).join('% e ')+'%. Em instâncias e PvP permitido · '+R.config.instance.slice(1).join('% e ')+'%. Não há compra automática. Apenas II e III pagam comissão.'+split)+'</h3>';
   const buy=(p,available)=>amount()+'<output>'+num(total(p,1,s))+' Berry</output>'+btn('Comprar',p,available===0);
   if(!s.doctor)html+='<p>É preciso um Médico na tripulação.</p>';
   for(const tier of [1,2,3])for(const [kind,item] of Object.entries(I.potions)){
    const q=R.quote(item.price,1,tier,s.doctor);if(!q)continue;
    const available=tier>1?(s.pharmacy?.find(row=>row.kind===kind&&row.tier===tier)?.quantity??0):undefined;
-   html+=row(bottle(kind,tier)+'<b>'+esc(item.name)+' '+roman[tier]+'</b><small>Normal '+num(q.normal)+' Berry · −'+q.discount+'%</small>'+(tier>1?'<small>Estoque '+num(available)+' · '+R.config.world[tier-1]+'% no mundo · '+R.config.instance[tier-1]+'% em instâncias e PvP</small>':''),buy({op:'buyPotion',kind,tier},available));
+   html+=row(bottle(kind,tier)+'<b>'+esc(item.name)+' '+roman[tier]+'</b><small>Normal '+num(q.normal)+' Berry · −'+q.discount+'%</small>'+(tier>1?'<small>Estoque '+num(available)+'</small>':''),buy({op:'buyPotion',kind,tier},available));
   }
-  html+='<h3>Refeições da tripulação</h3><p>Uma por vez · 1 h de PvE. O pagamento vai para a tesouraria.</p>';
+  html+='<h3>Refeições da tripulação '+help('meals','Venda de refeições','A tesouraria recebe o saldo após a comissão.'+split)+'</h3><p>Uma por vez · 1 h de PvE.</p>';
   for(const m of s.pantry)html+=row(dishLabel(m),buy({op:'buyMeal',attribute:m.attribute,power:m.power}));
   return '<section class="ps-book">'+html+(!s.pantry.length?'<p>A cozinha ainda não abasteceu a loja.</p>':'')+'</section>';
  }
@@ -46,7 +70,7 @@
    const stock=s.stock.seasoning??0,needed=R.cost(power,1);
    const plates=Object.keys(dishes).map(attr=>'<button type="button" aria-pressed="'+(attr==='strength')+'" data-recipe="'+attr+'" title="'+dishes[attr]+'">'+dish(attr)+'<span>'+attrs[attr]+'</span></button>').join('');
    return stage(job,'Cozinha de bordo','Escolha o prato para a loja','<div class="ps-plates" data-power="'+power+'">'+plates+'</div>')+
-    row('<b data-dish-name>'+dishes.strength+'</b><span data-dish-power>Força +'+power+'% · 1 h no PvE</span><small>'+num(R.mealPrice(I.potions.health.price,power,1))+' Berry por prato para a tesouraria</small><div class="ps-cost" aria-live="polite" data-cost="'+needed+'">'+ingredient(needed,stock)+'</div>',amount()+btn('Abastecer loja',{op:'prepare',attribute:'strength'},stock<needed),'ps-batch');
+    row('<b data-dish-name>'+dishes.strength+'</b><span data-dish-power>Força +'+power+'% · 1 h no PvE</span><small>'+num(R.mealPrice(I.potions.health.price,power,1))+' Berry por prato · comissão de '+R.config.commission+'%</small><div class="ps-cost" aria-live="polite" data-cost="'+needed+'">'+ingredient(needed,stock)+'</div>',amount()+btn('Abastecer loja',{op:'prepare',attribute:'strength'},stock<needed),'ps-batch');
   }
   if(job==='doctor'){
    const subtitle='Seu desconto · '+power+'%'+(s.doctor>level?' · Loja '+R.percent('doctor',s.doctor)+'%':'');
@@ -57,7 +81,7 @@
    const stageHTML=stage(job,'Farmácia de bordo',subtitle,'<div class="ps-brews">'+choices+'</div>');
    if(!group||level<5)return stageHTML+'<p>O preparo exige uma tripulação e nível 5. A loja oferece poções I com desconto sem gastar ervas.</p>';
    const cost=R.brewCost(2,1),stock=s.stock.herb??0;
-   return stageHTML+row('<b data-brew-name>Vida II</b><span data-yield>'+R.config.lotSize+' poções para a loja</span><div class="ps-cost" aria-live="polite" data-material="herb" data-cost="'+cost+'">'+ingredient(cost,stock,'herb')+'</div>',amount()+btn('Preparar lote',{op:'brew',kind:'health',tier:2},cost>stock),'ps-batch')+'<small>Poções I não gastam ervas. O maior desconto da tripulação vale mesmo com o Médico offline.</small>';
+   return stageHTML+row('<b data-brew-name>Vida II</b><span data-yield>'+R.config.lotSize+' poções para a loja</span><small>Comissão de '+R.config.commission+'% na venda</small><div class="ps-cost" aria-live="polite" data-material="herb" data-cost="'+cost+'">'+ingredient(cost,stock,'herb')+'</div>',amount()+btn('Preparar lote',{op:'brew',kind:'health',tier:2},cost>stock),'ps-batch');
   }
   if(job==='carpenter'){
    const tools='<div class="ps-shelf"><span>'+img('boss-dungeons/crossed-swords.png')+'<b>Ataque '+(power?'+'+power+'%':'Nv. 5')+'</b></span><span>'+img('items-hd/pearl_for_5.png')+'<b>'+(level===10?'Encaixe extra':'Encaixe · Nv. 10')+'</b></span></div>';
@@ -67,14 +91,28 @@
   }
   if(job==='navigator'||job==='command'){
    const berry=job==='navigator';
-   return stage(job,berry?'Rota do tesouro':'Liderança de combate','Bônus por presença na PT','<div class="ps-medal">'+img('boss-dungeons/'+(berry?'berry':'xp')+'-reward.png')+'<strong>'+(power?'+'+power+'% '+(berry?'Berry':'XP'):'Nv. 5')+'</strong></div>')+'<p>Vale o maior especialista vivo, conectado e próximo do abate, de qualquer tripulação. O bônus entra após a divisão.</p>';
+   return stage(job,berry?'Rota do tesouro':'Liderança de combate','Caçada em PT · perto do abate','<div class="ps-medal">'+img('boss-dungeons/'+(berry?'berry':'xp')+'-reward.png')+'<strong>'+(power?'+'+power+'% '+(berry?'Berry':'XP'):'Nv. 5')+'</strong></div>');
   }
   return '';
+ }
+ function changeCard(data){
+  const s=data.services;
+  if(!data.profession||(!s.change&&!s.scroll))return '';
+  const next=s.change?.end||s.rollover;
+  const date=new Date(next).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'})+' (Brasília)';
+  const scroll=img('profession-daily/change-profession.webp');
+  if(s.change){
+   const job=data.choices.find(c=>c.id===s.change.profession);
+   return '<div class="ps-change">'+scroll+' Mudança para <b>'+esc(job?.name)+'</b> em '+date+'.</div>';
+  }
+  const info='Mudança em '+date+'. Você mantém 75% da XP profissional da virada. Hoje seriam '+num(R.retained(data.experience))+' XP.';
+  const jobs=data.choices.filter(c=>c.id!==data.profession).map(c=>btn(img('icon-refresh-20261205/profession-'+c.id+'.png')+esc(c.name),{op:'change',profession:c.id,itemId:s.scroll})).join('');
+  return '<details class="ps-change"><summary>'+scroll+' Mudança de Profissão</summary>'+row(esc(info)+'<small>Escolha o destino para conferir os materiais. A troca consome um pergaminho no Porto.</small>','<div class="ps-choices">'+jobs+'</div>')+'</details>';
  }
  function render(data,group){
   const s=data.services;if(!s)return '';
   const names=new Map((group?.members||[]).map(m=>[m.id,m.name]));
-  let html=specialty(data.profession,data.level,s,group);
+  let html=changeCard(data)+specialty(data.profession,data.level,s,group)+payouts(s.payouts);
   html+='<div class="ps-live"><span data-pt-bonus hidden></span>'+(group?'<button class="crew-button" type="button" data-open-store>Loja da Tripulação →</button>':'')+'</div>';
   if(s.orders.length)html+='<h3>Pedidos da oficina</h3>';
   for(const o of s.orders){
@@ -156,6 +194,13 @@
   let msg=box.firstElementChild.innerText;
   if(p.op==='buyPotion'||p.op==='buyMeal'){
    p.total=total(p,p.quantity,s);msg+=' · '+num(p.quantity)+' un. por '+num(p.total)+' Berry no total.';
+  }
+  if(p.op==='change'){
+   const target=R.materialKey(p.profession);
+   const gains=Object.keys(I.professionMaterials).filter(k=>k!==target).reduce((sum,key)=>sum+R.retained(s.stock[key]||0),0);
+   msg+=' Os contratos atuais continuam até a virada. ';
+   msg+=target?'75% dos outros materiais serão convertidos. Com o estoque de hoje você receberia '+num(gains)+' de '+I.professionMaterials[target].name+'.':'Seus materiais ficarão guardados.';
+   confirm('Agendar mudança para '+button.innerText.trim()+'?',msg,()=>send(p));return;
   }
   if(p.op==='brew')msg+=' · '+num(p.quantity)+' lote(s) de '+R.config.lotSize+'.';
   if(p.op==='prepare')msg+=' · '+num(p.quantity)+' un. para a loja.';

@@ -4,7 +4,10 @@ import type {CharacterCommand,OriginalInventory,OriginalItemInstance} from '@mar
 import {AuthFault} from '../auth/errors.js';
 import {readOriginalInventory,reservedInventoryItems,writeInventory} from '../gameplay/inventory.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
-import {professionLevel} from './crew-profession-rules.js';
+import {supplyLot,settleSale} from './profession-lots.js';
+import {readWorld} from './world.js';
+import {finishOutgoingDaily} from './profession-daily.js';
+import {professionWeek,professionLevel,type ProfessionId} from './crew-profession-rules.js';
 import {readCharacterState} from './state.js';
 import {readFighter} from './fighter.js';
 import {sendOfficialMail} from './mail.js';
@@ -38,7 +41,9 @@ export async function readServices(c:PoolClient,id:string){
  const orders=crew?(await c.query(`SELECT id,owner_id,carpenter_id,weapon,label,kind,power,expires_at FROM mare_game.workshop_orders
  WHERE crew_id=$1 AND (owner_id=$2 OR carpenter_id=$2) AND expires_at>clock_timestamp() ORDER BY expires_at`,[crew,id])).rows:[];
  const now=Date.now();
- return {id,doctor,pharmacy,pantry,orders,now,food:s.food&&s.food.end>now?s.food:null,meals:s.meals??[],
+ const payouts=(await c.query('SELECT product,amount::text,paid_at FROM mare_game.profession_commissions WHERE producer=$1 ORDER BY paid_at DESC LIMIT 5',[id])).rows;
+ const scroll=i.inventory.find(item=>!item.locked&&item.boundToCharacter===id&&defs[item.def]?.id==='change-profession');
+ return {payouts,change:s.change??null,scroll:scroll?.id,rollover:professionWeek(now).end,id,doctor,pharmacy,pantry,orders,now,food:s.food&&s.food.end>now?s.food:null,meals:s.meals??[],
   stock:{herb:s.herb??0,timber:s.timber??0,seasoning:s.seasoning??0,potions:i.potions,manaPotions:i.manaPotions??0,life2:s.life2??0,life3:s.life3??0,energy2:s.energy2??0,energy3:s.energy3??0},
   healthTiers:s.healthTiers??[1],manaTiers:s.manaTiers??[1],
   weapons:gear(i).filter(w=>!w.locked).map(w=>({id:w.id,label:label(w)})),
@@ -53,6 +58,7 @@ async function save(c:PoolClient,id:string,i:OriginalInventory,request:string,de
  const s=i.services!;
  const ends=Object.values(s.adjustments??{}).map(a=>a.end);
  if(s.food)ends.push(s.food.end);
+ if(s.change)ends.push(s.change.end);
  if(ends.length)s.due=Math.min(...ends);else delete s.due;
  await c.query('UPDATE mare_game.game_inventory SET services=$2 WHERE character_id=$1',[id,s]);
  await writeInventory(c,id,i,{compact:false});
@@ -77,7 +83,19 @@ export async function executeService(c:PoolClient,id:string,input:Command){
  const now=(await c.query('SELECT clock_timestamp() now')).rows[0].now.getTime();
  const {crew,own,doctor,members}=await roster(c,id,true);
  const price=potions.health.price;
- if(p.op==='priority'){
+ if(p.op==='change'){
+  check(!s.change,'profession_change_pending');
+  const current=(await c.query('SELECT profession FROM mare_game.character_professions WHERE character_id=$1 FOR UPDATE',[id])).rows[0];
+  check(current,'profession_required');
+  check(current.profession!==p.profession,'profession_unchanged');
+  const world=await readWorld(c,id);
+  check(world?.mapId==='lobby'&&world.area===null,'profile_port_only');
+  const scroll=i.inventory.find(item=>item.id===p.itemId);
+  check(scroll&&!scroll.locked&&scroll.boundToCharacter===id&&getGameCatalog().items[scroll.def]?.id==='change-profession'
+    &&!(await reservedInventoryItems(c,id)).has(scroll.id),'item_protected');
+  i.inventory=require('../../../../inventory-batch.js').consume(i.inventory,scroll.id);
+  s.change={id:request,profession:p.profession,end:professionWeek(now).end};
+ }else if(p.op==='priority'){
   s[p.kind==='health'?'healthTiers':'manaTiers']=p.order;
  }else if(p.op==='brew'){
   check(crew&&own?.profession==='doctor'&&R.quote(potions[p.kind].price,1,p.tier,own.level));
@@ -86,6 +104,7 @@ export async function executeService(c:PoolClient,id:string,input:Command){
   s.herb=s.herb!-herbs;
   check((await c.query(`INSERT INTO mare_game.crew_pharmacy AS m VALUES($1,$2,$3,$4) ON CONFLICT(crew_id,kind,tier)
     DO UPDATE SET quantity=m.quantity+$4 WHERE m.quantity<=1000000000-$4`,[crew,p.kind,p.tier,p.quantity*R.config.lotSize])).rowCount,'inventory_stock_full');
+  await supplyLot(c,crew,'potion:'+p.kind+':'+p.tier,id,request,p.quantity*R.config.lotSize);
  }else if(p.op==='buyPotion'){
   const q=R.quote(potions[p.kind].price,p.quantity,p.tier,doctor);
   check(crew&&q&&p.quantity<=potionRules.maxPurchase,'service_quote_changed');
@@ -95,6 +114,7 @@ export async function executeService(c:PoolClient,id:string,input:Command){
   const stock=p.tier===1?(p.kind==='health'?i.potions:i.manaPotions):s[key]??0;
   check(stock!=null&&stock+p.quantity<=potionRules.maxStock,'inventory_stock_full');
   await pay(c,id,q.total,p.total);
+  if(p.tier>1)await settleSale(c,crew,'potion:'+p.kind+':'+p.tier,id,request,p.quantity,q.total);
   if(p.tier!==1)s[key]=stock+p.quantity;
   else if(p.kind==='health')i.potions+=p.quantity;
   else {i.manaPotions=stock+p.quantity;await c.query('UPDATE mare_game.game_inventory SET mana_potions=$2 WHERE character_id=$1',[id,i.manaPotions]);}
@@ -106,12 +126,14 @@ export async function executeService(c:PoolClient,id:string,input:Command){
   s.seasoning=s.seasoning!-required;
   check((await c.query(`INSERT INTO mare_game.crew_meals AS m VALUES($1,$2,$3,$4) ON CONFLICT(crew_id,attribute,power)
     DO UPDATE SET quantity=m.quantity+$4 WHERE m.quantity<=1000000000-$4`,[crew,p.attribute,power,p.quantity])).rowCount,'inventory_stock_full');
+  await supplyLot(c,crew,'meal:'+p.attribute+':'+power,id,request,p.quantity);
  }else if(p.op==='buyMeal'){
   check(crew);
   check((await c.query(`UPDATE mare_game.crew_meals SET quantity=quantity-$4 WHERE crew_id=$1 AND attribute=$2 AND power=$3 AND quantity>=$4`,[crew,p.attribute,p.power,p.quantity])).rowCount,'service_stock_changed');
   const total=R.mealPrice(price,p.power,p.quantity);
   await pay(c,id,total,p.total);
-  await c.query('UPDATE mare_game.crews SET treasury=treasury+$2 WHERE id=$1',[crew,total]);
+  const treasury=await settleSale(c,crew,'meal:'+p.attribute+':'+p.power,id,request,p.quantity,total);
+  await c.query('UPDATE mare_game.crews SET treasury=treasury+$2 WHERE id=$1',[crew,treasury]);
   const meals=s.meals??=[],m=meals.find(row=>row.attribute===p.attribute&&row.power===p.power);
   if(m){check(m.quantity+p.quantity<=potionRules.maxStock,'inventory_stock_full');m.quantity+=p.quantity;}
   else meals.push({attribute:p.attribute,power:p.power,quantity:p.quantity});
@@ -191,6 +213,34 @@ async function release(c:PoolClient,id:string,i:OriginalInventory,adj:Adjustment
  }
  delete i.services!.adjustments![adj.weapon];
 }
+type Ingredient='seasoning'|'timber'|'herb';
+export async function settlePendingChange(c:PoolClient,id:string,now:number){
+ // The same character lock serializes offline cleanup, profile refresh and commands.
+ await c.query('SELECT id FROM mare_game.characters WHERE id=$1 FOR UPDATE',[id]);
+ const i=await readOriginalInventory(c,id),s=i?.services,change=s?.change;
+ if(!i||!s||!change||change.end>now)return;
+ const selected=(await c.query<{profession:ProfessionId;experience:number}>(
+  'SELECT profession,experience FROM mare_game.character_professions WHERE character_id=$1 FOR UPDATE',[id])).rows[0];
+ check(selected);
+ const receipt=require('node:crypto').randomUUID();
+ await finishOutgoingDaily(c,id,selected,change.id,now);
+ const xp=R.retained(selected.experience);
+ const target=R.materialKey(change.profession) as Ingredient|undefined;
+ const converted:Partial<Record<Ingredient,number>>={};
+ if(target){
+  for(const key of ['seasoning','timber','herb'] as const){
+   if(key===target||!s[key])continue;
+   converted[key]=R.retained(s[key]);
+   s[target]=(s[target]??0)+converted[key]!;
+   s[key]=0;
+  }
+ }
+ await c.query('UPDATE mare_game.character_professions SET profession=$2,experience=$3,chosen_at=$4 WHERE character_id=$1',
+   [id,change.profession,xp,new Date(change.end)]);
+ if(selected.profession==='carpenter')await c.query('DELETE FROM mare_game.workshop_orders WHERE carpenter_id=$1',[id]);
+ delete s.change;
+ await save(c,id,i,receipt,{op:'professionChanged',change,previous:selected,xp,converted});
+}
 export async function sweepServices(pool:Pool){
  const c=await pool.connect();
  try{
@@ -198,7 +248,12 @@ export async function sweepServices(pool:Pool){
   const rows=(await c.query(`SELECT ch.id,clock_timestamp() now FROM mare_game.game_inventory i JOIN mare_game.characters ch ON ch.id=i.character_id
    WHERE services ? 'due' AND (services->>'due')::bigint<=extract(epoch FROM now())*1000 ORDER BY ch.id LIMIT 40 FOR UPDATE OF ch SKIP LOCKED`)).rows;
   for(const {id,now} of rows){
-   const i=await readOriginalInventory(c,id);if(!i?.services)continue;
+   let i=await readOriginalInventory(c,id);
+   if(i?.services?.change&&i.services.change.end<=now.getTime()){
+    await settlePendingChange(c,id,now.getTime());
+    i=await readOriginalInventory(c,id);
+   }
+   if(!i?.services)continue;
    const s=i.services,expired=Object.values(s.adjustments??{}).filter(a=>a.end<=now.getTime());
    const food=s.food&&s.food.end<=now.getTime()?s.food:null;
    if(food)delete s.food;

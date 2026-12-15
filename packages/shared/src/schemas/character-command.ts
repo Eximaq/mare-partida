@@ -63,7 +63,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('dailyLogin.claim'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('coliseu.execute'),payload:coliseuPayloadSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('referral.claim'),payload:z.strictObject({milestone:z.literal([5,10,20])})}),
- z.strictObject({...commandEnvelope,action:z.literal('kairoseki.buy'),payload:z.strictObject({product:z.enum(['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction','reset-talents','reset-attributes'])})}),
+ z.strictObject({...commandEnvelope,action:z.literal('kairoseki.buy'),payload:z.strictObject({product:z.enum(['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction','change-profession','reset-talents','reset-attributes'])})}),
  z.strictObject({...commandEnvelope,action:z.literal('attributes.reset'),payload:z.strictObject({itemId:instanceIdSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('swords.activate'),payload:z.strictObject({swordId:z.string().regex(/^[a-z0-9-]{1,50}$/)})}),
  z.strictObject({...commandEnvelope,action:z.literal('war.execute'),payload:warPayload}),

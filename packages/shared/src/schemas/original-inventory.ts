@@ -26,7 +26,7 @@ const stat = z.number().finite().min(0).max(1000000);
 export const akumaRankSchema=z.enum(['E','D','C','B','A','S']);
 export const originalItemSchema = z.strictObject({
   id: instanceIdSchema,
-  def: z.number().int().min(0).max(275),
+  def: z.number().int().min(0).max(276),
   level: z.number().int().min(1).max(1000),
   plus: z.number().int().min(0).max(20),
   locked: z.boolean(),
@@ -90,9 +90,10 @@ const equipment = z.strictObject(
     ReturnType<typeof originalItemSchema.nullable>
   >,
 );
-import {mealAttribute,tierOrder} from './profession-services.js';
+import {mealAttribute,tierOrder,serviceProfession} from './profession-services.js';
 const timed={id:z.uuid(),start:z.number().int(),end:z.number().int(),power:count};
 const servicesSchema=z.strictObject({
+ change:z.strictObject({id:z.uuid(),profession:serviceProfession,end:z.number().int().positive()}).optional(),
  timber:count.optional(),herb:count.optional(),seasoning:count.optional(),life2:count.optional(),life3:count.optional(),energy2:count.optional(),energy3:count.optional(),
  healthTiers:tierOrder.optional(),manaTiers:tierOrder.optional(),
  meals:z.array(z.strictObject({attribute:mealAttribute,power:count,quantity:count})).max(15).optional(),
