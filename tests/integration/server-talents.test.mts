@@ -95,7 +95,7 @@ test('new characters start with zero PT; a single claimed achievement funds a si
 
 test('server validates class, layers and exclusive choices against its frozen allowance',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service);await pool.query('UPDATE mare_game.character_progression SET level=100,gold=10000000 WHERE character_id=$1',[a.c.id]);await pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,100)',[a.c.id]);
- for(const b of [build({'rogue-0-0':1}),build({'sword-0-1':1}),build({'sword-0-0':5,'sword-0-1':4,'sword-0-2':1}),build({'sword-0-0':1,'sword-1-0':1,'sword-2-1':1}),build({},'wear'),build({'sword-0-0':10},'poison'),build({'sword-0-0':10},'wear','asura')])await assert.rejects(a.doit('talents.commit',{build:b}),{code:'talent_build_invalid'});
+ for(const b of [build({'sword-0-0':5,'sword-1-1':1}),build({'sword-0-0':10},'parry'),build({'rogue-0-0':1}),build({'sword-0-1':1}),build({'sword-0-0':5,'sword-0-1':4,'sword-0-2':1}),build({'sword-0-0':1,'sword-1-0':1,'sword-2-1':1}),build({},'wear'),build({'sword-0-0':10},'poison'),build({'sword-0-0':10},'wear','asura')])await assert.rejects(a.doit('talents.commit',{build:b}),{code:'talent_build_invalid'});
  const b=build(Object.fromEntries([0,1,2,3,4].map(n=>['sword-0-'+n,10])),'wear','asura');await a.doit('talents.commit',{build:b});
  assert.equal((await a.read()).talents.spent,54);
  await assert.rejects(a.doit('talents.commit',{build:{...b,keystone:'parry'}}),{code:'talent_build_invalid'});

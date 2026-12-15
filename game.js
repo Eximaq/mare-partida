@@ -4743,7 +4743,7 @@
   function activateTalent(nodeId,inspectOnly=false){
     if(talentEditingBlocked()){talentSelection=null;return false;}
     ensureTalentDraft();
-    const plan=MareTalents.invest(game,talentDraft,nodeId);
+    const plan=MareTalents.invest(game,talentDraft,nodeId,talentMode);
     const armed=selectedTalent===nodeId&&talentSelection?.nodeId===nodeId&&talentSelection.classId===game.classId&&talentSelection.seq===game.talentSeq;
     selectedTalent=nodeId;
     if(!plan.ok){talentSelection=null;talentMessage=plan.message;renderPanel();return false;}
