@@ -23,9 +23,14 @@ test('shared lobby exposes only public appearance and authoritative motion; trav
  await b.doit('world.return');assert.equal((await a.read()).lobby.players.length,1);
  await f.service.logout(b.login.token,'local');assert.deepEqual((await a.read()).lobby.players,[]);
 }));
-test('expired control, revoked epoch and unverified provider sessions are absent; privacy hides gear',async()=>authDatabase(async f=>{
+test('expired sessions stay absent and profile privacy preserves visible world gear',async()=>authDatabase(async f=>{
  const a=await actor(f,'Navegante Alfa'),b=await actor(f,'Navegante Beta');
- await b.doit('profile.preferences',{hideItems:true,hideHeadgear:true});const peer=(await a.read()).lobby.players[0];assert.deepEqual(peer.equipment,{});assert.equal(peer.hideHeadgear,true);
+ const visible=(await a.read()).lobby.players[0].equipment;
+ assert.deepEqual(visible.weapon,{def:0});
+ await b.doit('profile.preferences',{hideItems:true,hideHeadgear:true});
+ const peer=(await a.read()).lobby.players[0];
+ assert.deepEqual(peer.equipment,visible);
+ assert.equal(peer.hideHeadgear,true);
  await f.pool.query("UPDATE mare_game.character_control SET expires_at=clock_timestamp()-interval '1 second' WHERE character_id=$1",[b.c.id]);assert.deepEqual((await a.read()).lobby.players,[]);
  await f.service.acquireControl(b.login.token,b.c.id,b.lease.epoch);assert.equal((await a.read()).lobby.players.length,1);
  await f.pool.query("UPDATE mare_game.app_sessions SET provider_valid_until=clock_timestamp()-interval '1 second' WHERE id=(SELECT session_id FROM mare_game.character_control WHERE character_id=$1)",[b.c.id]);assert.deepEqual((await a.read()).lobby.players,[]);

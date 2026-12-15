@@ -5910,7 +5910,9 @@
     menu.className='player-social-popover';menu.setAttribute('aria-label','Ações de '+target.name);menu.setAttribute('role','dialog');menu.setAttribute('popover','manual');menu.tabIndex=-1;
     const heading=document.createElement('strong');heading.className='player-social-heading';heading.textContent=target.name;
     const status=document.createElement('small');status.setAttribute('role','status');status.textContent='Consultando ações…';
-    menu.append(heading,status);(host||$('app')).append(menu);menu.showPopover?.();positionPlayerMenu(menu,point);menu.focus({preventScroll:true});
+    // Keep the popover inside the active HUD. syncModals makes its siblings inert.
+    const scope=host||anchor?.closest('#panelOverlay,[data-ui-modal]')||$('app');
+    menu.append(heading,status);scope.append(menu);menu.showPopover?.();positionPlayerMenu(menu,point);menu.focus({preventScroll:true});
     host?.addEventListener('close',()=>{if(playerMenu===menu)closePlayerMenu();},{once:true});
     const valid=()=>playerMenu===menu&&read===playerMenuRead&&ONLINE_GAME.data?.character?.id===self;
     const controls=[['Ver Perfil','profile'],['Convidar para trocar','trade.invite'],['Convidar para tripulação','crew.invite'],['Convidar para party','party.invite'],['Convidar para duelo','duel'],['Adicionar amigo','friend.request'],['Mandar mensagem','message'],['Bloquear','contact.block']];

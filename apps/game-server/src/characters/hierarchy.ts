@@ -81,5 +81,5 @@ export async function hierarchyRanking(client:PoolClient,faction:string|null){
  LEFT JOIN mare_game.character_profile pr ON pr.character_id=c.id LEFT JOIN mare_game.game_inventory i ON i.character_id=c.id
  ${crews?'LEFT JOIN mare_game.crew_members m ON m.character_id=c.id LEFT JOIN mare_game.crews g ON g.id=m.crew_id AND g.dissolved_at IS NULL':''}
  WHERE ($1::text IS NULL OR c.faction_id=$1) ORDER BY ${rankingOrder} LIMIT 10`,[faction])).rows;
- return {faction,leaderboard:rows.map(({crew_tag,crew_flag,appearance,preferences,equipment,cosmetics,...r})=>({...r,id:r.player_id,classId:r.class_id,factionId:r.faction,...publicOutfit(appearance,preferences,equipment,cosmetics),...(crew_tag?{crew:{tag:crew_tag,flag:crew_flag}}:{}),rank_title:H.title(r.faction,r.tier),portrait:''}))};
+ return {faction,leaderboard:rows.map(({crew_tag,crew_flag,appearance,preferences,equipment,cosmetics,...r})=>({...r,id:r.player_id,classId:r.class_id,factionId:r.faction,...publicOutfit(appearance,preferences,equipment,cosmetics,'profile'),...(crew_tag?{crew:{tag:crew_tag,flag:crew_flag}}:{}),rank_title:H.title(r.faction,r.tier),portrait:''}))};
 }

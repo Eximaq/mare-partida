@@ -31,3 +31,17 @@ test('compact party navigation keeps every command but exposes only the selected
  const fallback=UI.render(data,{...context,selection:{view:'invalid'}});
  assert.match(fallback,/data-party-view="members"[^>]*aria-pressed="true"/);
 });
+
+test('invites by name are available solo and reserved for the leader in an existing party',()=>{
+ const canInvite=(group,busy=false)=>{
+  const html=UI.render({group,invites:[]},{...context,busy,selection:{view:'invites'}});
+  const button=html.match(/<button[^>]*data-party-action="invite"[^>]*>/)?.[0];
+  assert.ok(button);
+  return !button.includes('disabled');
+ };
+ assert.equal(canInvite(null),true);
+ assert.equal(canInvite(null,true),false);
+ assert.equal(canInvite(data.group),true);
+ assert.equal(canInvite({...data.group,leaderId:'peer'}),false);
+ assert.equal(canInvite({...data.group,activity:{}}),false);
+});

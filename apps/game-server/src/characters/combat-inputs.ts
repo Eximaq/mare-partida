@@ -88,7 +88,7 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
    const fighter=deriveOriginalFighter(row.class_id,row.faction_id,state,attributes.allocated,stock,talents.build,undefined,haki,fruits,undefined,false,crewBenefits.cook,territory,row.hierarchy_tier);
    return fighter.rulesetId==='original-character-v1'?Math.min(1000000000,Math.max(0,Math.floor(fighter.stats.power))):0;
   };
-  const cosmetics=row.cosmetics==null?undefined:equippedCosmetics(row.cosmetics,preferences.hideItems);
+  const cosmetics=row.cosmetics==null?undefined:equippedCosmetics(row.cosmetics,false);
   result.set(row.id,{hakiState:row.haki_state??{unlocked:false},state,attributes,inventory,talents,fruits,preferences,appearance,cosmetics,crewAvailable:row.crew_benefits_available===true,socialAvailable:row.social_available===true,marketAvailable:row.market_available===true,crewBenefits,territory,permanentPower,fighter:(battle:any,legacyCadence=false,arena=false)=>{if(!inventory)throw new AuthFault(503,'original_inventory_required');return deriveOriginalFighter(row.class_id,row.faction_id,state,attributes.allocated,inventory,talents.build,battle?runtime.load(battle):undefined,battle?hakiView(battle):undefined,fruits,battle,legacyCadence,crewBenefits.cook,arena?{}:territory,row.hierarchy_tier);}});
  }
  if(initializeProfile&&result.size!==unique.length)throw new AuthFault(503,'character_state_unavailable');return result;

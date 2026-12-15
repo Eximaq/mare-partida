@@ -241,8 +241,7 @@ async function readActorInvites(client:PoolClient,id:string) {
 }
 
 function partyInviteReason(actor:ActorInvites,person:PersonRow) {
-  if(!actor.party_id)return 'party_not_joined';
-  if(!actor.party_leader)return 'party_leader_required';
+  if(actor.party_id&&!actor.party_leader)return 'party_leader_required';
   if(actor.party_active)return 'party_activity_active';
   if(actor.party_members>=4)return 'party_full';
   if(person.party_id)return 'party_already_joined';
@@ -279,7 +278,7 @@ function projectPerson(person:PersonRow,actor:ActorInvites,friendOrConversation:
   const blocked=person.blocked_by_you||person.blocked_by_them;
   return {
     id:person.id,name:person.name,classId:person.class_id,factionId:person.faction_id,level:person.level,
-    ...publicOutfit(person.appearance,person.preferences,person.equipment,blocked?null:person.cosmetics),
+    ...publicOutfit(person.appearance,person.preferences,person.equipment,blocked?null:person.cosmetics,'profile'),
     ...(!blocked?{publicProfile:{
       title:hierarchy.title(person.faction_id,person.hierarchy_tier??1) as string,
       power:person.hierarchy_power,

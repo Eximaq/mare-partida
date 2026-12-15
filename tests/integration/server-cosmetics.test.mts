@@ -70,7 +70,7 @@ test('cosmetic ownership persists separately from functional equipment and is pr
   assert.deepEqual((await profile()).cosmetics,equipped);
   await owner.act('profile.preferences',{hideItems:true});
   assert.deepEqual((await profile()).cosmetics,{});
-  assert.deepEqual((await visitor.read()).lobby.players.find(p=>p.id===owner.id)?.cosmetics,{});
+  assert.deepEqual((await visitor.read()).lobby.players.find(p=>p.id===owner.id)?.cosmetics,equipped);
   assert.deepEqual((await owner.read()).cosmetics?.equipped,equipped);
   await owner.act('profile.preferences',{hideItems:false});
   await owner.act('cosmetics.unequip',{slot:'head'});

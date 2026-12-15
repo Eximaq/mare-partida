@@ -88,6 +88,23 @@ async function main(){
   await open('#hierarchy [data-player-menu-id="'+PEER+'"].hierarchy-portrait-empty');
   const narrow=await pop().boundingBox();assert(narrow.x>=0&&narrow.x+narrow.width<=390&&narrow.y>=0&&narrow.y+narrow.height<=844);
   await page.screenshot({path:path.join(output,'portrait-menu-narrow.png')});
+  // The active game HUD owns the modal focus scope; visible siblings are inert.
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>document.getElementById('app').prepend(document.getElementById('panelOverlay')));
+  await page.addScriptTag({path:path.join(repo,'ui-system.js')});
+  for(const width of [390,1120]){
+   await page.setViewportSize({width,height:844});
+   await page.locator('#hierarchy .hierarchy-row-name[data-player-menu-id="'+PEER+'"]').click({button:'right'});
+   const profile=pop().locator('button').first();
+   await profile.waitFor();
+   await page.evaluate(()=>MareUI.syncModals());
+   assert.equal(await profile.evaluate(el=>!!el.closest('[inert]')),false,'The ranking menu accepts input inside the active HUD');
+   await profile.click();
+   assert.deepEqual(await page.evaluate(()=>[__menuCalls.at(-1).action,__menuCalls.at(-1).person.id]),['profile',PEER]);
+   await open('#hierarchy [data-player-menu-id="'+PEER+'"].hierarchy-portrait-empty');
+   await pop().getByRole('button',{name:'Convidar para party',exact:true}).click();
+   assert.deepEqual(await page.evaluate(()=>__menuCalls.at(-1)),{action:'party.invite',payload:{targetId:PEER}});
+  }
   assert.deepEqual(errors,[]);
   fs.writeFileSync(path.join(output,'portrait-menu-report.json'),JSON.stringify({status:'passed',scope:'Actual portrait renderers, menu and duel dialog; fixture account boundary',calls:await page.evaluate(()=>__menuCalls)},null,2));
   console.log('PASS: hierarchy/party/social/Coliseum portraits, self/offline/blocked, preserved actions, duel terms, modal top layer, keyboard and 90%/390px anchoring.');

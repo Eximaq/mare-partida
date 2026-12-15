@@ -14,7 +14,7 @@ const contacts=[
  {id:'first',name:'COMKU DITODS',level:60,classId:'fighter',factionId:'revolutionary',crew:{tag:'JS',flag:'f'.repeat(1024)}},
  {id:'second',name:'ExiMaq',level:57,classId:'assassin',factionId:'marine',crew:{tag:'PT',flag:'f'.repeat(1024)}},
  {id:'long',name:'Navegante das Correntes do Novo Mundo',level:120,classId:'sword',factionId:'government',crew:{tag:'MAR',flag:'f'.repeat(1024)}},
-].map((contact,index)=>({...contact,online:index===2,lastActivity:'2026-12-10T15:20:00Z',appearance96:{},equipment:{},actions:{message:null,party:index===2?null:'party_player_unavailable',crew:'crew_already_joined'}}));
+].map((contact,index)=>({...contact,online:index===2,publicProfile:index===2?{power:26840,title:'Pirata Promissor'}:undefined,lastActivity:'2026-12-10T15:20:00Z',appearance96:{},equipment:{},actions:{message:null,party:index===2?null:'party_player_unavailable',crew:'crew_already_joined'}}));
 const classes={fighter:'Lutador',assassin:'Assassino',sword:'Espadachim'};
 const social=MareSocialUI.create({
  body:document.getElementById('dialogBody'),chat:document.getElementById('fixtureChat'),available:()=>true,canWrite:()=>true,selfId:()=> 'self',selfName:()=> 'Navegante',
@@ -69,6 +69,11 @@ function geometry(){
    await page.goto('http://127.0.0.1:'+server.address().port+'/');
    await page.locator('[data-friends-section="contacts"] .social-line').nth(2).waitFor();await page.evaluate(()=>document.fonts.ready);
    assert.equal(await page.locator('[data-friends-section="contacts"] .faction-label').count(),3,'The real catalog must render each contact faction');
+   const first=page.locator('[data-friends-section="contacts"] .social-person-meta').first();
+   assert.match(await first.innerText(),/Online/,'Connected friends are listed first');
+   assert.match(await first.innerText(),/26\.840/,'Power is visible without opening a profile');
+   assert.match(await first.innerText(),/Pirata Promissor/);
+   assert.doesNotMatch(await page.locator('[data-friends-section="contacts"]').innerText(),/NaN|undefined/);
    const result=await page.evaluate(geometry);evidence.push({viewport,...result});
    for(const actions of result.buttons)assert.deepEqual(actions,['private','profile','party','crew','trade-person','remove','block'],'All seven original contact actions remain available');
    if(result.collisions.length||result.overflow.length||result.documentOverflow)failures.push({viewport,...result});

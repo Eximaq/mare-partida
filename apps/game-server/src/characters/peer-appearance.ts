@@ -10,12 +10,14 @@ type ProjectilePresentation={events:any[];poses:any[]};
 const freeAreaPose=(event:any,skill:any)=>event.index===1&&skill?.type==='area'&&event.id==null&&Number.isFinite(event.x)&&Number.isFinite(event.y);
 const freeAreaEffect=(event:any)=>event.type==='skillEffect'&&event.source==='class'&&event.skillIndex===1&&Number.isFinite(event.x)&&Number.isFinite(event.y);
 
-export function publicOutfit(appearance:unknown,preferences:{hideHeadgear?:boolean;hideItems?:boolean}|null,items:Record<string,{def?:number}|null>|null,cosmetics:unknown){
+export function publicOutfit(appearance:unknown,preferences:{hideHeadgear?:boolean;hideItems?:boolean}|null,items:Record<string,{def?:number}|null>|null,cosmetics:unknown,scope:'world'|'profile'='world'){
+ // Profiles may conceal slots. World peers always need the equipped sprite IDs, never item instances.
+ const hidden=scope==='profile'&&!!preferences?.hideItems;
  const equipment:Record<string,{def:number}>={};
- if(!preferences?.hideItems)for(const slot of visibleSlots){
+ if(!hidden)for(const slot of visibleSlots){
   const item=items?.[slot];if(typeof item?.def==='number'&&Number.isInteger(item.def))equipment[slot]={def:item.def};
  }
- return {appearance96:appearance,hideHeadgear:!!preferences?.hideHeadgear,equipment,...(cosmetics!=null?{cosmetics:equippedCosmetics(cosmetics,!!preferences?.hideItems)}:{})};
+ return {appearance96:appearance,hideHeadgear:!!preferences?.hideHeadgear,equipment,...(cosmetics!=null?{cosmetics:equippedCosmetics(cosmetics,hidden)}:{})};
 }
 
 /** Presentation only. The end of a swing is independent of its impact job. */

@@ -484,11 +484,7 @@ async function advanceRoom(c:PoolClient,row:EventRow,now:Date,command=false){
    const titleChanges:string[]=[];
    for(const actor of Object.values(room.actors??{}) as any[]){
     const member=byId.get(actor.id);actor.connected=connected.get(actor.id)===true;actor.preferences=member?.preferences??actor.preferences;
-    if(actor.outfitSource){
-     const source=actor.outfitSource,hidden=!!actor.preferences?.hideItems;
-     actor.outfit={...source,hideHeadgear:!!actor.preferences?.hideHeadgear,equipment:hidden?{}:source.equipment,
-      ...(source.cosmetics!=null?{cosmetics:hidden?{}:source.cosmetics}:{})};
-    }
+    if(actor.outfitSource)actor.outfit={...actor.outfitSource,hideHeadgear:!!actor.preferences?.hideHeadgear};
     if(member&&actor.selectedTitleId!==member.title_id){titleChanges.push(actor.id);actor.selectedTitleId=member.title_id;}
    }
    if(titleChanges.length){const titles=await displayTitles(c,titleChanges);for(const id of titleChanges)room.actors[id].displayTitle=titles.get(id);}
