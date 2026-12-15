@@ -3,11 +3,11 @@
 (function(root){
  const version=1,fragmentCount=20;
  const definitions=[
-  ['den_den_mushi','Den Den Mushi','D','Um pequeno companheiro atento às riquezas da caçada.','berry','+5% de Berry de monstros na caçada.','objectives',{level:35,power:10000,attribute:150,bounty:900000,crewLevel:2}],
+  ['den_den_mushi','Den Den Mushi','D','Um pequeno companheiro atento às riquezas da caçada.','berry','+5% de Berry de monstros na caçada.','objectives',{level:35,power:10000,attribute:150,bounty:500000,crewLevel:2}],
   ['chouchou','Chouchou','D','Um companheiro leal conquistado ao comprar VIP.','xp','+5% de experiência de monstros na caçada.','vip_purchase'],
   ['gonbe','Gonbe','C','Saltos ágeis para acompanhar cada jornada.','movement','+5% de velocidade de movimento.','fragments'],
-  ['hattori','Hattori','C','Precisão e atenção em cada encontro.','critical','+3 pontos percentuais de chance de crítico.','objectives',{level:70,power:30000,attribute:275,bounty:1750000,crewLevel:4}],
-  ['suu','Suu','B','A astúcia de uma raposa que fortalece seu companheiro.','attributes','+8% de Força e Inteligência.','objectives',{level:100,power:15000,attribute:400,bounty:3500000,crewLevel:6}],
+  ['hattori','Hattori','C','Precisão e atenção em cada encontro.','critical','+3 pontos percentuais de chance de crítico.','objectives',{level:70,power:30000,attribute:275,bounty:1250000,crewLevel:4}],
+  ['suu','Suu','B','A astúcia de uma raposa que fortalece seu companheiro.','attributes','+8% de Força e Inteligência.','objectives',{level:100,power:15000,attribute:400,bounty:2500000,crewLevel:6}],
   ['karoo','Karoo','B','Um corredor fiel, sempre pronto para desviar.','evasion','+3 pontos percentuais de esquiva.','fragments'],
   ['kung_fu_dugong','Dugongo Kung-Fu','A','Disciplina e firmeza na defesa.','defense','+10% de defesa.','fragments'],
   ['salome','Salome','A','Um olhar atento à oportunidade de um golpe decisivo.','critical_damage','+0,10 ao multiplicador de dano crítico.','fragments'],
