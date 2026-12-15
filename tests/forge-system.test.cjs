@@ -111,6 +111,21 @@ test('Pearl slots validate exact owned instances, duplicates, mixed attributes/l
  assert(!F.execute(t.state,{type:'fuse',itemIds:ids,expectedSeq:g.forgeSeq},defs).ok);
  const throwing=run(g,{type:'fuse',itemIds:ids},()=>{throw Error('rng');});assert(!throwing.ok);assert.equal(JSON.stringify(g),before);
 });
+test('Dismantle credits a quarter of cumulative base costs at the current plus only',()=>{
+ const g=seed(),item=F.normalizeItem({id:'kit',def:0,level:1,rarity:'common',plus:5},defs);
+ g.inventory=[item];
+ const yields=Array.from({length:21},(_,plus)=>F.dismantleReturn({...item,plus},g,defs));
+ assert.deepEqual(yields,[2,4,7,11,15,21,28,36,46,58,72,89,108,131,157,186,219,256,297,343,393]);
+ const command={type:'dismantle',itemIds:['kit'],expectedSeq:g.forgeSeq};
+ const summary=require('../operation-summary.js').forge(g,command,defs);
+ assert.match(summary.costs[0].detail,/19 de aprimoramento/);
+ assert.match(summary.result,/21 ×/);
+ g.materials=1000000000-20;
+ assert(!run(g,command).ok);
+ assert.equal(g.inventory.length,1);
+ g.materials--;
+ assert.equal(run(g,command).state.materials,1000000000);
+});
 test('New material conversion, restricted dismantling, rates, costs and replay',()=>((F)=>{
  const check=(v,m)=>{if(!v)throw Error(m);};
  const defs=[{name:'Espada de Ferro Salgado',slot:'weapon',type:'sword',attack:6,rarity:'common'}];
@@ -123,7 +138,7 @@ test('New material conversion, restricted dismantling, rates, costs and replay',
  const lose4=run(a,{type:'upgrade',itemId:'one'});
  check(lose4.ok&&!lose4.result.success&&lose4.result.after===4,'+4 miss must preserve');
  const batch=run(a,{type:'dismantle',itemIds:['one','two']});
- check(batch.ok&&batch.result.fragments===34&&batch.state.materials===a.materials+34&&batch.state.inventory.length===0,'batch must atomically grant equipment-level rewards');
+ check(batch.ok&&batch.result.fragments===438&&batch.state.materials===a.materials+438&&batch.state.inventory.length===0,'batch must atomically grant equipment-level rewards');
  check(JSON.stringify(F.migrate(batch.state,defs))===JSON.stringify(batch.state),'reload must preserve one balance');
  for(const bad of [['one','worn'],['one','one'],['missing']])check(!run(a,{type:'dismantle',itemIds:bad}).ok,'invalid destruction accepted');
  check(!F.execute(batch.state,{type:'dismantle',expectedSeq:a.forgeSeq,itemIds:['one','two']},defs).ok,'replay must fail locally');
@@ -140,7 +155,7 @@ test('Dismantling works at the inventory limit and every rarity uses its own lev
   id:'salvage-'+index,def:0,level:index<6?41:1,rarity:Object.keys(F.rarity)[index%6],plus:20,
  },defs));
  const selected=g.inventory.slice(0,6).map(item=>item.id),plan=F.dismantlePlan(g,selected,defs);
- assert.deepEqual(plan.items.map(x=>x.fragments),yields.map(n=>Math.floor(n*1.6)));
+ assert.deepEqual(plan.items.map(x=>x.fragments),yields.map(n=>Math.floor(n*1.6)+391));
  const done=run(g,{type:'dismantle',itemIds:selected});
  assert(done.ok);
  assert.equal(done.state.inventory.length,244);
