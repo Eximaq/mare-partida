@@ -4930,6 +4930,8 @@
     MareVoyageUI.hydrate(body,drawExpeditionMonster);
     const list=body.querySelector('.prison-floor-scroll'),button=list?.querySelector('[aria-pressed=true]');
     if(button)list.scrollTop=Math.max(0,button.offsetTop-list.offsetTop-list.clientHeight*.35);
+    const rewards=body.querySelector('.prison-milestones'),selected=rewards?.querySelector('[aria-current=true]');
+    if(selected)rewards.scrollTop=Math.max(0,selected.offsetTop-rewards.offsetTop-rewards.clientHeight*.35);
   }
   function profileClassIcon(id){return MareItemArt.classPath(id);}
   const warehouseUI=MareUtilitiesUI.createState();

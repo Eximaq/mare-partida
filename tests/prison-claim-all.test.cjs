@@ -104,5 +104,6 @@ test('Impel UI counts boxes across days and shows a historic pending reward ahea
  const game={impelDown:{cleared:40,day:'2026-12-10',dailyStart:30,dailyCleared:40,claimed:[40],pendingClaimsAuthoritative:true,pendingClaims:[{floor:40,day:'2026-12-08',quantity:2}]}};
  const html=UI.prison({system:P,game,floor:40,enemy:null});
  assert.match(html,/Resgatar tudo \(2\)/);assert.match(html,/2× Caixa de Pérolas/);
- assert.match(html,/<article data-prison-milestone="40" data-status="pending">/);
+ assert.match(html,/<article data-prison-milestone="40" data-status="pending" aria-current="true">/);
+ assert.equal(html.match(/data-prison-milestone="\d+"[^>]*aria-current="true"/g)?.length,1);
 });

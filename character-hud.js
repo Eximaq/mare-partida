@@ -1,7 +1,8 @@
 'use strict';
 /* Presentation only. The existing character renderer and resource rules remain authoritative. */
 ((root)=>{
-  let toggle,panel,source=null,rankKey=null;
+  let toggle,panel,source=null,rankKey=null,nameContext;
+  const currency=new Intl.NumberFormat('pt-BR');
   const $=id=>document.getElementById(id);
   const expanded=()=>!!panel&&!panel.hidden;
   function portrait(canvas){
@@ -11,14 +12,13 @@
     source(ctx,target);
   }
   function fitName(){
-    const ctx=document.createElement('canvas').getContext('2d');
-    for(const [id,max,min]of [['wantedName',22,10]]){
-      if(id==='wantedName'&&!expanded())continue;
-      const name=$(id);if(!name||!name.clientWidth)continue;
-      ctx.font='700 '+max+'px '+(id==='wantedName'?'"Alabasta Pirate", serif':'"Alegreya Sans", sans-serif');
-      const width=Math.max(1,name.clientWidth-8),measured=ctx.measureText(name.textContent).width;
-      name.style.fontSize=Math.max(min,Math.min(max,max*width/Math.max(1,measured)))+'px';
-    }
+    if(!expanded())return;
+    const name=$('wantedName'),width=name?.clientWidth;
+    if(!width)return;
+    nameContext??=document.createElement('canvas').getContext('2d');
+    nameContext.font='700 22px "Alabasta Pirate", serif';
+    const measured=nameContext.measureText(name.textContent).width;
+    name.style.fontSize=Math.max(10,Math.min(22,22*(width-8)/Math.max(1,measured)))+'px';
   }
   function close(restore=false){
     if(!panel)return;
@@ -39,7 +39,7 @@
     const compactName=$('hudPlayerName');
     if(compactName&&compactName.textContent!==data.name){compactName.textContent=data.name;compactName.title=data.name;}
     const className=$('hudClassName');if(className&&data.className!==undefined&&className.textContent!==data.className)className.textContent=data.className;
-    const bountyText=data.bounty?.toLocaleString('pt-BR')??'—';
+    const bountyText=data.bounty==null?'—':currency.format(data.bounty);
     const bounty=$('wantedBounty');
     if(bounty.textContent!==bountyText)bounty.textContent=bountyText;
     const faction=data.factionId,tier=data.hierarchyTier,key=faction+':'+tier;

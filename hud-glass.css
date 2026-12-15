@@ -371,8 +371,9 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 }
 #app.hud-nautical .topbar .wanted-sheet { container-type: inline-size; }
 #app.hud-nautical .topbar #wantedPortrait {
-  left: 20.5%; top: 14%; width: 59%;
-  clip-path: inset(33% 19% 5%);
+  /* Fit the head and shoulders inside the printed square, preserving the South pose. */
+  left: 10.5%; top: 27.1%; width: 79%;
+  clip-path: inset(3% 27% 51%);
 }
 #app.hud-nautical .topbar .wanted-heading strong { font-size: 16cqw; }
 #app.hud-nautical .topbar .wanted-heading span { font-size: 5.6cqw; }
