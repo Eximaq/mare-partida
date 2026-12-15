@@ -57,13 +57,13 @@ async function assertDestination(c:PoolClient,m:any,p:any){
 }
 export async function leavePartyActivity(c:PoolClient,id:string){
  const b=await readBattle(c,id);if(!b?.partyInstanceId)return;
- delete b.partyInstanceId;E.cancel(b);E.resetHaki(b);b.mobs=[];await storeBattle(c,id,b);
+ delete b.partyInstanceId;delete b.professionPlus;E.cancel(b);E.resetHaki(b);b.mobs=[];await storeBattle(c,id,b);
  await mutateWorld(c,id,{action:'world.return',payload:{}} as CharacterCommand,await readCharacterState(c,id));
 }
 /** Membership and a particular hunting room have independent lifetimes. */
 async function detachPartyMap(c:PoolClient,id:string){
  const b=await readBattle(c,id);if(!b?.partyInstanceId)return false;
- const w=await readWorld(c,id),automatic=b.auto===true;delete b.partyInstanceId;
+ const w=await readWorld(c,id),automatic=b.auto===true;delete b.partyInstanceId;delete b.professionPlus;
  // Shared monster IDs must never become independent, claimable solo copies.
  const soloArea=w?.area&&E.hunt.get(w.area)?w.area:null;
  E.changeArea(b,soloArea,Date.now(),Math.random);

@@ -18,9 +18,9 @@ const $=id=>document.getElementById(id),escapeHTML=MareUI.escape;
 let currentPanel='kairoseki',kairosekiPanelStamp=null,nicknameDraft=null,nicknameBusy=false;
 const kairosekiIcon='assets/ui/character-hud/hd/kairoseki.webp',vipIcon='assets/ui/character-hud/hd/vip-crown.webp';
 const game={name:'Nome Atual'},nameSegmenter=new Intl.Segmenter('pt-BR',{granularity:'grapheme'});
-const itemDefs=['kairoseki-xp-boost','kairoseki-drop-boost','change-class','change-faction','reset-talents','reset-attributes'].map(id=>({id,name:id,description:id}));
-const MareItemArt={path:()=>kairosekiIcon};
-const shop={balance:10n,active:false,vipUntil:0,prices:{'xp-1h':5,'drop-1h':5,'change-class':8,'change-faction':5,'reset-talents':7,'reset-attributes':7,'vip-7d':10,'vip-30d':20,'change-name':5}};
+const itemDefs=['kairoseki-xp-boost','kairoseki-drop-boost','change-class','change-faction','change-profession','reset-talents','reset-attributes'].map(id=>({id,name:id==='change-profession'?'Mudança de Profissão':id,description:id}));
+const MareItemArt={path:(_,item)=>item.id==='change-profession'?'assets/ui/profession-daily/change-profession.webp':kairosekiIcon};
+const shop={balance:10n,active:false,vipUntil:0,prices:{'xp-1h':5,'drop-1h':5,'change-class':8,'change-faction':5,'change-profession':5,'reset-talents':7,'reset-attributes':7,'vip-7d':10,'vip-30d':20,'change-name':5}};
 const kairosekiStatus=()=>shop,calls=[],messages=[];let nextError=null;
 const ONLINE_GAME={available:true,controlled:true,busy:false,pending:null,command:async(action,payload)=>{calls.push({action,payload});if(nextError){const code=nextError;nextError=null;throw {code};}assertRename(action,payload);shop.balance-=5n;game.name=payload.name;return {};}};
 function assertRename(action,payload){if(action!=='profile.rename'||Object.keys(payload).join()!=='name')throw Error('invalid fixture command');}
@@ -39,6 +39,7 @@ const server=http.createServer((req,res)=>{
  if(stylesheet.includes(pathname.slice(1))||pathname==='/ui-system.js'){
   res.setHeader('content-type',pathname.endsWith('.css')?'text/css':'text/javascript');return res.end(fs.readFileSync(path.join(root,pathname)));
  }
+ if(pathname==='/assets/ui/profession-daily/change-profession.webp'){res.setHeader('content-type','image/webp');return res.end(fs.readFileSync(path.join(root,pathname)));}
  if(pathname.startsWith('/assets/')){res.setHeader('content-type','image/svg+xml');return res.end('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="14" fill="#d5bb73"/></svg>');}
  res.writeHead(404);res.end();
 });
@@ -49,6 +50,11 @@ const server=http.createServer((req,res)=>{
   for(const [width,height] of [[1366,768],[390,844],[320,740]]){
    const page=await browser.newPage({viewport:{width,height}}),errors=[];page.on('pageerror',error=>errors.push(error.message));
    await page.goto('http://127.0.0.1:'+server.address().port+'/');
+   const scroll=page.locator('article:has([data-kairoseki-buy="change-profession"])');
+   assert.equal(await scroll.locator('.kairoseki-currency strong').innerText(),'5');
+   assert.match(await scroll.innerText(),/75%/);
+   await scroll.locator('img').first().evaluate(image=>image.decode());
+   assert(await scroll.locator('button[data-kairoseki-buy]').isEnabled());
    const service=page.locator('.kairoseki-rename-offer');assert.match(await service.innerText(),/Mudança de nick/);assert.equal(await service.locator('.kairoseki-currency strong').innerText(),'5');
    await service.locator('button').click();
    const input=page.getByLabel('Novo nick');await input.fill('Novo Nave');await page.evaluate(()=>nicknameFixture.tick());assert.equal(await input.inputValue(),'Novo Nave');assert(await input.evaluate(el=>document.activeElement===el));

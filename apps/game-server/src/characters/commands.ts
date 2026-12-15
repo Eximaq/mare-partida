@@ -14,6 +14,7 @@ import {mutateTrade,cancelBlockedTrade} from './trade.js';
 import {isPartyAction,mutateParty,mutatePartyWorld} from './party.js';
 import {executeCrew} from './crew.js';
 import {chooseProfession} from './crew-professions.js';
+import {executeService} from './profession-services.js';
 import {executeProfessionDaily} from './profession-daily.js';
 import {lockParty} from './party-store.js';
 import {ensureLobbyChannel} from './lobby-channels.js';
@@ -127,6 +128,7 @@ export async function executeCharacterCommand(
   }
   if(isPartyAction(input.action))await mutateParty(client,characterId,input,state);
   switch(input.action){
+    case 'profession.service': await executeService(client,characterId,input);break;
     case 'profession.daily.start': case 'profession.daily.step': case 'profession.daily.finish':
       professionDaily=await executeProfessionDaily(client,characterId,input,state);break;
     case 'referral.claim':

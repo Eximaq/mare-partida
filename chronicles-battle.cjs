@@ -182,7 +182,7 @@ function step(room,actors,{nav,now,dt,rng}){
   let statusOwner=null;
   const context=(a,clock,slice,incoming=[])=>({...a,nav,now:clock,dt:slice,rng,
     ...(partyMode?{partyTactics:Party.tactics(a,active,{nav,now:clock})}:{}),
-    potions:Math.max(0,(a.potions||0)-results.get(a.id).potionsUsed),manaPotions:Math.max(0,(a.manaPotions||0)-results.get(a.id).manaPotionsUsed),
+    potions:Math.max(0,(a.potions||0)-results.get(a.id).potionsUsed+(a.supply?.health||0)),manaPotions:Math.max(0,(a.manaPotions||0)-results.get(a.id).manaPotionsUsed+(a.supply?.mana||0)),
     allies:active.filter(o=>o.id!==a.id&&o.b.hp>0).map(o=>({...o,stats:E.combatStats(o.b,o)})),
     shared:{actorId:a.id,owns:()=>a.id===statusOwner,
       chroniclesActor:id=>active.find(v=>v.id===id),

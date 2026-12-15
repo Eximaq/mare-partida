@@ -26,6 +26,7 @@
 !loot-automation.js
 !character-system.js
 !item-catalog.js
+!profession-services.js
 !reward-items.js
 !daily-login-system.js
 !profession-daily-rules.js

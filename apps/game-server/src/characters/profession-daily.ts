@@ -53,7 +53,7 @@ function earnedXp(attempt:Attempt,score:number,outcome:Outcome|null){
 async function viewAt(client:PoolClient,id:string,profession:ProfessionId|null,now:number,enabled:boolean):Promise<ProfessionDailySnapshot>{
  const period=calendar(now);
  const row=enabled&&profession?(await client.query<Attempt>(attemptSelect+
-  ' WHERE a.character_id=$1 AND a.day_key=$2 AND a.profession=$3',[id,period.dayKey,profession])).rows[0]:undefined;
+  ' WHERE a.character_id=$1 AND a.day_key=$2 AND (a.profession=$3 OR c.attempt_id IS NOT NULL)',[id,period.dayKey,profession])).rows[0]:undefined;
  const actions=row?await decisions(client,id,row):[];
  const proof=row?replay(row,actions):null;
  const completed=row?.awarded_xp!==null&&row?.awarded_xp!==undefined;
@@ -75,7 +75,7 @@ async function advanceVersion(client:PoolClient,id:string,state:CharacterState){
  const changed=await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1 AND state_version=$2 RETURNING id',[id,state.version]);
  if(!changed.rowCount)throw new AuthFault(409,'state_version_conflict');
 }
-async function settle(client:PoolClient,id:string,input:Command,selected:Selection,attempt:Attempt,actions:ProfessionDailyAction[],outcome:Exclude<Outcome,'playing'>,score:number,now:number){
+async function settle(client:PoolClient,id:string,input:Pick<Command,'requestId'>,selected:Selection,attempt:Attempt,actions:ProfessionDailyAction[],outcome:Exclude<Outcome,'playing'>,score:number,now:number){
  const nominal=earnedXp(attempt,score,outcome),awardedXp=Math.max(0,Math.min(nominal,maxExperience-selected.experience));
  const claimed=await client.query(`INSERT INTO mare_game.profession_daily_claims(character_id,day_key,attempt_id,profession,request_id,awarded_xp,score,actions,claimed_at,outcome)
   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(character_id,day_key) DO NOTHING RETURNING character_id`,
@@ -87,7 +87,7 @@ async function settle(client:PoolClient,id:string,input:Command,selected:Selecti
  }
  return true;
 }
-async function expirePrevious(client:PoolClient,id:string,input:Command,selected:Selection,dayKey:string,now:number){
+async function expirePrevious(client:PoolClient,id:string,input:Pick<Command,'requestId'>,selected:Selection,dayKey:string,now:number){
  const attempts=(await client.query<Attempt>(attemptSelect+
   ' WHERE a.character_id=$1 AND a.profession=$2 AND a.day_key<$3 AND c.attempt_id IS NULL ORDER BY a.day_key',[id,selected.profession,dayKey])).rows;
  let changed=false;
@@ -98,6 +98,13 @@ async function expirePrevious(client:PoolClient,id:string,input:Command,selected
   if(await settle(client,id,input,selected,attempt,actions,state.phase,rules.scoreOf(state),now))changed=true;
  }
  return changed;
+}
+
+// Weekly turnover can precede the daily reset by three hours. Settle the
+// outgoing challenge once under its original rules and preserve its daily slot.
+export async function finishOutgoingDaily(client:PoolClient,id:string,selected:Selection,requestId:string,now:number){
+ const nextDay=calendar(calendar(now).nextResetAt).dayKey;
+ await expirePrevious(client,id,{requestId},selected,nextDay,now);
 }
 
 // The authenticated command transaction already owns the character lock. The

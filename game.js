@@ -56,7 +56,7 @@
     return {
       'xp-1h':{name:xp.name,hint:'+50% de XP por 1h. Ative pela mochila. Não negociável.',icon:MareItemArt.path(null,xp)},
       'drop-1h':{name:drop.name,hint:'Chance de saque em dobro nas caçadas por 1h. Ative pela mochila. Não negociável.',icon:MareItemArt.path(null,drop)},
-      ...Object.fromEntries(['change-class','change-faction','reset-talents','reset-attributes'].map(id=>{const item=boost(id);return [id,{name:item.name,hint:item.description,icon:MareItemArt.path(null,item)}];})),
+      ...Object.fromEntries(['change-class','change-faction','change-profession','reset-talents','reset-attributes'].filter(id=>boost(id)).map(id=>{const item=boost(id);return [id,{name:item.name,hint:item.description,icon:MareItemArt.path(null,item)}];})),
       'change-name':{name:'Mudança de nick',hint:'Escolha um novo nome para seu personagem. Custo de 5 Kairoseki, cobrado apenas quando a alteração for concluída.',icon:'assets/ui/nav-menu/character.png'},
       'vip-7d':{name:'VIP · 7 dias',hint:'+20% de XP por 7 dias. Ativação imediata e pessoal.',icon:vipIcon},
       'vip-30d':{name:'VIP · 30 dias',hint:'+20% de XP por 30 dias. Ativação imediata e pessoal.',icon:vipIcon},
@@ -75,11 +75,11 @@
     const currency=value=>`<span class="kairoseki-currency"><img src="${kairosekiIcon}" alt="Kairoseki"><strong>${value.toLocaleString('pt-BR')}</strong></span>`;
     const date=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'});
     const offers=kairosekiOffers();
-    const summary={'xp-1h':'+50% de XP por 1h','drop-1h':'2× chance de saque · 1h','change-class':'Troca de classe no Porto','change-faction':'Troca de facção no Porto','reset-talents':'Pontos da classe atual','reset-attributes':'Todos os pontos investidos','vip-7d':'+20% de XP','vip-30d':'+20% de XP'};
-    const cards=[['Boosts',['xp-1h','drop-1h']],['Consumíveis',['change-class','change-faction','reset-talents','reset-attributes']],['VIP',['vip-7d','vip-30d']]].map(([category,ids])=>{
+    const summary={'xp-1h':'+50% de XP por 1h','drop-1h':'2× chance de saque · 1h','change-class':'Troca de classe no Porto','change-faction':'Troca de facção no Porto','change-profession':'Virada semanal · mantém 75% da XP','reset-talents':'Pontos da classe atual','reset-attributes':'Todos os pontos investidos','vip-7d':'+20% de XP','vip-30d':'+20% de XP'};
+    const cards=[['Boosts',['xp-1h','drop-1h']],['Consumíveis',['change-class','change-faction','change-profession','reset-talents','reset-attributes']],['VIP',['vip-7d','vip-30d']]].map(([category,ids])=>{
       const entries=ids.map(id=>{
       const offer=offers[id];
-      const price=status.prices[id];if(!price)return '';
+      const price=status.prices[id];if(!price||!offer)return '';
       return `<article class="kairoseki-offer">${compactHudHelp('kairoseki-help-'+id,offer.name,offer.hint)}<span class="kairoseki-offer-art"><img src="${offer.icon}" alt="" width="42" height="42"></span><h3>${offer.name}</h3><small class="kairoseki-offer-summary">${summary[id]}</small>
         ${currency(price)}<button type="button" class="dialog-button" data-kairoseki-buy="${id}" aria-label="Comprar ${offer.name}" ${!canBuy||status.balance<BigInt(price)?'disabled':''}>Comprar</button></article>`;
       }).join('');
@@ -201,9 +201,13 @@
   let partyCollapsed=innerHeight<700,partyCompactStamp=null,partyPanelStamp=null,partyObservedPlan=null;
   let crewController=null,crewIdentity=null,crewIdentityPending=false,crewIdentityDue=0,crewIdentityRevision=0;
   let crewProfession=null,crewProfessionGroup=null,crewProfessionStatus='idle',crewProfessionRequest=0;
-  let professionPanel=null;
+  let professionPanel=null,nextCrewView=null;
+  function openSupplyStore(){
+    nextCrewView='store';
+    try{openPanel('crew');}finally{nextCrewView=null;}
+  }
   function getProfessionPanel(){
-    professionPanel||=MareProfessionPanel.create({client:ONLINE_GAME,
+    professionPanel||=MareProfessionPanel.create({client:ONLINE_GAME,openStore:openSupplyStore,
       read:()=>ONLINE_GAME.api(crewRoute()),
       command:async(action,payload)=>{const receipt=await ONLINE_GAME.command(action,payload);syncOnlineGame();return receipt;},
       confirm:showConfirmation,
@@ -289,7 +293,7 @@
         crew_full:'Essa tripulação atingiu sua capacidade.'
       })[error.code]
     });
-    crewController.open();
+    crewController.open(nextCrewView);
   }
   const partyDestination={view:'members',kind:'hunt',huntId:'dawn',dungeonId:'alvida',region:'east-blue'};
   function partyContext(){return {selfId:ONLINE_GAME?.data?.character?.id,available:!!ONLINE_GAME?.available&&!!ONLINE_GAME?.data?.online.party,busy:!ONLINE_GAME?.controlled||ONLINE_GAME?.busy||!!ONLINE_GAME?.pending,islands:MareArchipelago.islands||[],dungeons:MareBossDungeons.catalog,selection:partyDestination};}
@@ -1737,7 +1741,7 @@
         onChoose:profession=>{
           const choice=crewProfession?.choices?.find(row=>row.id===profession);
           if(!choice||crewProfession.profession||!ONLINE_GAME?.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)return;
-          showConfirmation('Escolher profissão permanente?',choice.name+' será a profissão deste personagem.',async()=>{
+          showConfirmation('Confirmar primeira profissão?',choice.name+' será a profissão deste personagem.',async()=>{
             if(await onlineItemCommand('crew.profession',{profession}))await loadProfessionalContracts();
           },'Confirmar profissão',false,null,'crew-confirm-profession');
         },
@@ -2387,10 +2391,19 @@
     const kind=automaticPotion(game,stats,game,game.preferences,Date.now());
     if(kind)usePotion(false,kind);
   }
+  function selectedPotion(kind){
+    const tier=game.services?MareProfessionServices.select(kind,{...game.services,potions:game.potions,manaPotions:game.manaPotions},game.services):1;
+    return MareItemCatalog.potionVariants.find(p=>p.kind===kind&&p.tier===tier);
+  }
+  function potionQuantity(p){return p?(p.tier>1?game.services?.[p.stock]:game[p.stock])||0:0;}
   function usePotion(manual=false,kind='health'){
     if(duelBlocks('potion'))return false;
     if(window.MareColiseuUI?.combatLocked?.()){if(manual)toast('Poções não podem ser usadas no Coliseu.','danger');return false;}
     if(ONLINE_GAME){
+      if(typeof game!=='undefined'&&game.services&&!selectedPotion(kind)){
+        if(manual)showConfirmation('Estoque autorizado esgotado','Confira a prioridade em Minha Profissão ou compre poções na Loja da Tripulação.',openSupplyStore);
+        return false;
+      }
       if(!ONLINE_GAME.busy&&!ONLINE_GAME.pending)void onlineItemCommand('potions.use',kind==='health'?{}:{kind});
       return false;
     }
@@ -2474,6 +2487,10 @@
     showConfirmation('Comprar Medalha de Transferência','Confira o custo e a entrega na mochila.',purchaseTransferMedal,'COMPRAR',false,describe);
   }
   function potionDescription(potion){
+    if(potion.tier>1){
+      const i=potion.tier-1,c=MareProfessionServices.config;
+      return 'Recupera '+c.world[i]+'% da poção comum no mundo e '+c.instance[i]+'% em instâncias e PvP. Recarga por recurso. Defina a ordem em Minha Profissão → Serviços.';
+    }
     return 'Restaura '+potionRules.restorePercent+'% de '+potion.resource.toLowerCase()+' máxima. Recarga individual de '+potionRules.cooldownMs/1000+'s; '+potionRules.dungeonCooldownMs/1000+'s na Masmorra de Chefes.';
   }
   function compactHudHelp(id,title,copy){
@@ -3442,10 +3459,13 @@
     setHudText($('bossCount'),fmt(game.stats.boss));
     setHudText($('goldEarned'),fmt(telemetry.gold));
     setHudText($('damageTotal'),fmt(game.stats.damage));
-    setHudText($('expeditionState'),scene==='lobby'?'NO PORTO':scene==='battlefield'?(isDuelCombat()?'DUELO MANUAL':isGodValleyCombat()?'PVP DE FACÇÕES':'EXPLORANDO'):session.respawn>0?'RENASCENDO':autoPlay?'CAÇANDO':'EM PAUSA');
-    setHudText($('potionCount'),game.potions);
-    const manaStock=game.manaPotions||0;
-    setHudText($('manaPotionCount'),manaStock);
+    const presence=partyHunt&&partyBattle.professionPlus;
+    const partyText=presence?[presence.navigator&&'Berry +'+MareProfessionServices.percent('navigator',presence.navigator)+'%',presence.command&&'XP +'+MareProfessionServices.percent('command',presence.command)+'%'].filter(Boolean).join(' · '):'';
+    setHudText($('expeditionState'),partyText?'PT · '+partyText:scene==='lobby'?'NO PORTO':scene==='battlefield'?(isDuelCombat()?'DUELO MANUAL':isGodValleyCombat()?'PVP DE FACÇÕES':'EXPLORANDO'):session.respawn>0?'RENASCENDO':autoPlay?'CAÇANDO':'EM PAUSA');
+    for(const kind of ['health','mana']){
+      const p=selectedPotion(kind);
+      setHudText($(kind==='health'?'potionCount':'manaPotionCount'),(p?.tier>1?(p.tier===2?'II ':'III '):'')+potionQuantity(p));
+    }
     syncPotionHUD();
     setHudText($('autoLabel'),autoPlay?'ATIVADA':'PAUSADA');$('autoToggle').classList.toggle('active',autoPlay);$('autoToggle').disabled=scene!=='hunt';$('autoToggle').classList.toggle('hidden',scene!=='hunt');
     const combatStateMarkup='<i class="pulse-dot '+(autoPlay?'':'paused')+'"></i>'+(scene==='lobby'?'PORTO SEGURO':scene==='battlefield'?(isDuelCombat()?'DUELO MANUAL':'GOD VALLEY'):session.respawn>0?'RENASCENDO':autoPlay?'CAÇADA AUTOMÁTICA':'CAÇADA PAUSADA');
@@ -3805,7 +3825,7 @@
   }
 
   // INVENTÁRIO V0.6 — layout RPG em três colunas, filtros e ações reais.
-  function itemCategory(item){const def=itemBase(item),slot=def.slot;if(def.kind==='poneglyph')return 'consumables';if(def.kind==='guardian-material')return 'materials';if(def.kind==='visual-completo')return 'visuals';if(slot==='material'||['sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(def.kind))return 'materials';if(MareAkuma.isFruit(item,itemDefs))return 'fruits';if(['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','change-class','change-faction','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box'].includes(def.kind))return 'consumables';return slot==='pearl'?'pearls':slot==='weapon'?'weapons':'armor';}
+  function itemCategory(item){const def=itemBase(item),slot=def.slot;if(def.kind==='poneglyph')return 'consumables';if(def.kind==='guardian-material')return 'materials';if(def.kind==='visual-completo')return 'visuals';if(slot==='material'||['sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(def.kind))return 'materials';if(MareAkuma.isFruit(item,itemDefs))return 'fruits';if(['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','change-class','change-faction','change-profession','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box'].includes(def.kind))return 'consumables';return slot==='pearl'?'pearls':slot==='weapon'?'weapons':'armor';}
   function itemPower(item){if(!MareForge.isGear(item,itemDefs)&&!MareAkuma.isFruit(item,itemDefs))return 0;const slot=MareAkuma.isFruit(item,itemDefs)?'akuma_no_mi':itemBase(item).slot,before={...game,equipment:{...game.equipment,[slot]:null}},after={...game,equipment:{...game.equipment,[slot]:item}};return getDerived(after).power-getDerived(before).power;}
   function tooltipItem(item,inspection=null){
     if(!item)return null;
@@ -3863,8 +3883,10 @@
     }
     if(currentPanel!=='inventory')return null;
     if(inventorySelection.active&&element.hasAttribute('data-item'))return null;
-    const potion=element.dataset.item==='virtual-potion'?potions.health:element.dataset.item==='virtual-mana-potion'?potions.mana:null;
+    const potion=MareItemCatalog.potionVariants.find(p=>'virtual-'+p.id===element.dataset.item);
     if(potion)return {kind:'item',item:{name:potion.name,rarity:'uncommon',rarityName:'Incomum',level:1,stats:{},description:potionDescription(potion)}};
+    const material=Object.values(MareItemCatalog.professionMaterials).find(m=>m.id===element.dataset.item);
+    if(material)return {kind:'item',item:{...material,rarityName:'Incomum',level:1,stats:{}}};
     if(element.dataset.item===MareForge.itemFragment.id)return {kind:'item',item:{name:MareForge.itemFragment.name,rarity:'common',rarityName:'Comum',level:1,stats:{},description:MareForge.itemFragment.description}};
     const item=element.dataset.item?game.inventory.find(entry=>entry.id===element.dataset.item):element.dataset.invSlot?game.equipment[element.dataset.invSlot]:null;
     const data=tooltipItem(item);if(!data)return null;
@@ -3880,10 +3902,11 @@
   function sellPrice(item){return MareInventoryBatch.price(item)*MareInventoryBatch.quantity(item);}
   function inventoryEntries(){
     const items=game.inventory.map((item,index)=>({kind:'gear',item,index,id:item.id,category:itemCategory(item),name:itemBase(item).name,rarity:itemRarity(item),qty:MareInventoryBatch.quantity(item)}));
-    for(const [index,potion] of Object.values(potions).entries()){
-      const qty=game[potion.stock]||0;
+    for(const [index,potion] of MareItemCatalog.potionVariants.entries()){
+      const qty=potionQuantity(potion);
       if(qty>0)items.push({kind:'potion',id:'virtual-'+potion.id,potion,category:'consumables',name:potion.name,rarity:'uncommon',qty,index:-1-index});
     }
+    for(const [key,def] of Object.entries(MareItemCatalog.professionMaterials))if(game.services?.[key])items.push({...def,kind:'ingredient',key,qty:game.services[key],index:-8});
     if(game.materials>0)items.push({kind:'material',id:MareForge.itemFragment.id,category:MareForge.itemFragment.category,name:MareForge.itemFragment.name,rarity:MareForge.itemFragment.rarity,qty:game.materials,index:-3});
     let found=items.filter(entry=>{
       if(entry.category==='visuals')return false;
@@ -3934,14 +3957,16 @@
     if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
     drawEquippedPortrait(canvas,'inventory');
   }
-  function invSymbol(entry){return itemIcon(entry.kind==='gear'?entry.item.def:entry.potion?.id||entry.kind,entry.name,true);}
+  function materialIcon(key){return '<img class="item-icon item-icon-hd" alt="" src="assets/ui/profession-daily/'+key+'.webp">';}
+  function invSymbol(entry){if(entry.kind==='ingredient')return materialIcon(entry.key);return itemIcon(entry.kind==='gear'?entry.item.def:entry.potion?.iconId||entry.kind,entry.name,true);}
   function invSlotHtml(slot){
     const item=game.equipment[slot],selected=item&&selectedItem===item.id, rarity=item?itemRarity(item):'';
     return `<button type="button" class="op-equip-slot ${activeEquipmentFeedback()?.slots.includes(slot)?'recent-equip':''} ${item?'filled rarity-'+rarity:''} ${selected?'selected':''}" data-inv-slot="${slot}" aria-label="${slotNames[slot]}${item?' · '+escapeHTML(itemBase(item).name):' · Vazio'}"><span class="op-slot-label">${slot==='weapon'?'ARMA':slotNames[slot]}</span><span class="op-slot-frame"><span class="op-slot-icon">${item?itemIcon(item.def,itemBase(item).name,true):'<span class="empty-slot-mark">·</span>'}</span>${item?.locked?'<span class="op-item-lock" role="img" aria-label="Item bloqueado"></span>':''}${item?`${Number.isFinite(item.plus)&&item.plus!==0?`<span class="op-slot-refine">${item.plus>0?'+':''}${item.plus}</span>`:''}${slot==='akuma_no_mi'?`<span class="op-slot-power">Rank ${escapeHTML(MareAkuma.itemData(item,itemDefs)?.rank||'?')}</span>`:`<span class="op-slot-power">${fmt(itemPower(item))}</span>`}`:''}</span></button>`;
   }
   function invSelected(){
-    for(const [kind,potion] of Object.entries(potions))
-      if(selectedItem==='virtual-'+potion.id&&game[potion.stock]>0)return {kind:'potion',id:selectedItem,potion,potionKind:kind};
+    for(const potion of MareItemCatalog.potionVariants)
+      if(selectedItem==='virtual-'+potion.id&&potionQuantity(potion)>0)return {kind:'potion',id:selectedItem,potion,potionKind:potion.kind};
+    for(const [key,def] of Object.entries(MareItemCatalog.professionMaterials))if(selectedItem===def.id&&game.services?.[key])return {kind:'ingredient',key,id:selectedItem};
     if(selectedItem===MareForge.itemFragment.id&&game.materials>0)return {kind:'material',id:MareForge.itemFragment.id};
     const item=getInventoryItem(selectedItem);
     return item?{kind:'gear',item,id:item.id}:null;
@@ -4438,14 +4463,18 @@
   }
   function inventoryDetail(sel){
     if(!sel)return `<div class="op-detail-wrap op-detail-empty"><div class="op-detail-icon empty">${inventoryIcon('search')}</div><div><h3>Nenhum item selecionado</h3><small>Escolha um item da mochila ou um slot equipado.</small></div><p>Use os filtros centrais para localizar armas, armaduras, consumíveis e materiais.</p></div>`;
+    if(sel.kind==='ingredient'){
+      const s=MareItemCatalog.professionMaterials[sel.key];
+      return '<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-uncommon">'+materialIcon(sel.key)+'</div><div><h3>'+s.name+'</h3><small>Quantidade '+fmt(game.services[sel.key])+'</small></div></div><div class="op-detail-box"><p>'+s.description+'</p></div></div>';
+    }
     if(sel.kind==='potion'||sel.kind==='material'){
-      const potion=sel.potion,qty=potion?game[potion.stock]:game.materials;
-      const icon=itemIcon(potion?.id||'material',potion?.name||MareForge.itemFragment.name);
+      const potion=sel.potion,qty=potion?potionQuantity(potion):game.materials;
+      const icon=itemIcon(potion?.iconId||'material',potion?.name||MareForge.itemFragment.name);
       const stats=getDerived(),full=potion&&(sel.potionKind==='mana'?game.energy>=stats.maxEnergy:game.hp>=stats.maxHP);
       return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${potion?'uncommon':'common'}">${icon}</div><div><h3>${potion?.name||MareForge.itemFragment.name}</h3><small>${potion?'Incomum · Consumível':'Comum · Material vinculado'} · Quantidade: ${qty}</small></div></div>
         <div class="op-detail-box"><p>${potion?potionDescription(potion):MareForge.itemFragment.description}</p></div>
-        <div class="op-effect-list"><div><span>Origem</span><b>${sel.potionKind==='mana'?'Mercador Donquixote':potion?'Caçada ou mercador':'Ruínas e contratos'}</b></div></div>
-        ${potion?`<button type="button" class="op-action primary" data-inv-use-potion="${sel.potionKind}" ${full?'disabled':''}>USAR (${potion.key})</button>`:`<button type="button" class="op-action primary" data-panel="forge">ABRIR FORJA</button>`}</div>`;
+        <div class="op-effect-list"><div><span>Origem</span><b>${potion?.tier>1?'Loja da Tripulação':sel.potionKind==='mana'?'Mercador Donquixote':potion?'Caçada ou mercador':'Ruínas e contratos'}</b></div></div>
+        ${potion&&potion.id!==selectedPotion(sel.potionKind)?.id?`<p>Fora da prioridade atual. Altere em Minha Profissão → Serviços.</p>`:potion?`<button type="button" class="op-action primary" data-inv-use-potion="${sel.potionKind}" ${full?'disabled':''}>USAR (${potion.key})</button>`:`<button type="button" class="op-action primary" data-panel="forge">ABRIR FORJA</button>`}</div>`;
     }
     if(['poneglyph','guardian-material'].includes(itemBase(sel.item).kind))return MareChroniclesUI.itemDetail({item:sel.item,def:itemBase(sel.item),icon:itemIcon(sel.item.def,itemBase(sel.item).name),available:!!(ONLINE_GAME?.available&&ONLINE_GAME?.controlled)});
     if(MareVisualCompleto.isVisual(sel.item,itemDefs))return visualItemDetail(sel.item);
@@ -4469,6 +4498,10 @@
     }
     if(itemBase(sel.item).kind==='haki-fragment'){const def=itemBase(sel.item);return '<div class="op-detail-wrap"><h3>'+escapeHTML(def.name)+'</h3>'+MareHakiUI.icon('fragment-'+def.branch)+'<p>Material · Quantidade: '+MareHakiProgression.qty(sel.item)+'</p><p>'+escapeHTML(def.description)+'</p><button type="button" data-panel="haki">ABRIR HAKI</button><button type="button" data-inv-lock="'+escapeHTML(sel.item.id)+'">'+(sel.item.locked?'Desbloquear':'Bloquear')+'</button></div>';}
     if(MarePointReset.isReset(itemBase(sel.item)))return pointResetDetail(sel.item);
+    if(itemBase(sel.item).kind==='change-profession'){
+      const item=sel.item,def=itemBase(item);
+      return '<div class="op-detail-wrap"><div class="op-detail-icon rarity-epic">'+itemIcon(item.def)+'</div><h3>'+def.name+'</h3><small>Vinculado · '+MareInventoryBatch.quantity(item)+' un.</small><p>'+def.description+'</p><button type="button" class="op-action primary" data-change-profession '+(item.locked?'disabled':'')+'>Escolher profissão</button><button type="button" data-inv-lock="'+escapeHTML(item.id)+'">'+(item.locked?'Desbloquear':'Bloquear')+'</button></div>';
+    }
     if(['change-class','change-faction'].includes(itemBase(sel.item).kind)){
       const {item}=sel,def=itemBase(item),byClass=def.kind==='change-class';
       const options=byClass?classes:factions,key=byClass?'classId':'factionId',current=game[key];
@@ -6693,11 +6726,18 @@ function applySceneHudLayout(){
   function updateBoostHud(premium){
     const online=ONLINE_GAME?.data?.online,contract=online?.contracts;
     const now=premium?.now??Date.now();
+    const services=online?.originalInventory?.services??game.services;
+    const food=services?.food,weapon=game.equipment?.weapon;
+    const adjustment=weapon&&services?.adjustments?.[weapon.id];
+    const foodLabel=food&&({strength:'For',dexterity:'Des',vitality:'Vit',intelligence:'Int',spirit:'Esp'})[food.attribute];
     const xpUntil=ONLINE_GAME?contract?.xpBoostUntil:game.xpBoostUntil;
     const xpPercent=(ONLINE_GAME?contract?.xpBoostPercent:game.xpBoostPercent)??100;
     const effects=[
       ['hudBoostXp',xpUntil,xpPercent===100?'2×':'+'+xpPercent+'%'],
       ['hudBoostDrop',premium?.dropBoostUntil,'Drop 2×'],
+      ['hudBoostFood',food?.end,foodLabel+' +'+food?.power+'%'],
+      ['hudBoostWeapon',adjustment?.end,adjustment?.kind==='slot'?'Encaixe':'Arma +'+adjustment?.power+'%'],
+      ['hudBoostChange',services?.change?.end,'Troca'],
     ];
     let active=false;
     for(const [id,until,label] of effects){
@@ -6706,7 +6746,7 @@ function applySceneHudLayout(){
       if(badge.hidden===visible)badge.hidden=!visible;
       if(!visible)continue;
       active=true;
-      const hours=Math.floor(seconds/3600),time=(hours?hours+':':'')+elapsedString(seconds%3600);
+      const hours=Math.floor(seconds/3600),time=hours>=24?Math.floor(hours/24)+'d '+hours%24+'h '+Math.floor(seconds%3600/60)+'m':(hours?hours+':':'')+elapsedString(seconds%3600);
       const effect=badge.querySelector('b'),clock=badge.querySelector('time');
       if(effect.textContent!==label)effect.textContent=label;
       if(clock.textContent!==time){clock.textContent=time;clock.dateTime='PT'+seconds+'S';}
@@ -6956,6 +6996,11 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-inv-slot]');if(b){const it=game.equipment[b.dataset.invSlot];selectInventoryItem(it?.id||null);if(mobileHud.matches&&it)showInventorySection('detail',true);return;}
     b=e.target.closest('[data-auto-equip]');if(b){equipBest();return;}
     b=e.target.closest('[data-inv-lock]');if(b){const it=getInventoryItem(b.dataset.invLock);if(it){if(ONLINE_GAME){void onlineItemCommand('items.lock',{itemId:it.id,locked:!it.locked});return;}it.locked=!it.locked;saveGame();renderPanel();}return;}
+    if(e.target.closest('[data-change-profession]')){
+      openPanel('character','profession');
+      void getProfessionPanel().openServices();
+      return;
+    }
     b=e.target.closest('[data-inv-use-potion]');if(b){if(usePotion(true,b.dataset.invUsePotion))renderPanel();return;}
     b=e.target.closest('[data-hierarchy-faction]');if(b){consultHierarchy(b.dataset.hierarchyFaction);return;}
     b=e.target.closest('[data-hierarchy-tier]');if(b&&!b.disabled){const tier=Number(b.dataset.hierarchyTier);if(tier>=1&&tier<=8){hierarchyView.tier=tier;renderPanel();}return;}

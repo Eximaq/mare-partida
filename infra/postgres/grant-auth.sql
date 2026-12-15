@@ -145,7 +145,20 @@ GRANT UPDATE(state,updated_at) ON mare_game.kingdom_war_editions TO mare_runtime
 GRANT UPDATE(seen_at,control_epoch) ON mare_game.kingdom_war_attendance TO mare_runtime;
 GRANT UPDATE(revoked_at,credited_hours) ON mare_game.kingdom_war_grants TO mare_runtime;
 
--- The runtime may award profession XP, but it cannot change a profession or rewrite history.
+-- Existing and new runtime roles need the same access after migrations 0139-0141.
+DO $$ BEGIN
+ IF to_regclass('mare_game.crew_meals') IS NOT NULL THEN
+  GRANT UPDATE(services) ON mare_game.game_inventory TO mare_runtime;
+  GRANT SELECT,INSERT,UPDATE,DELETE ON mare_game.crew_pharmacy,mare_game.crew_meals,mare_game.workshop_orders TO mare_runtime;
+  GRANT SELECT,INSERT ON mare_game.profession_receipts TO mare_runtime;
+  GRANT UPDATE(profession,chosen_at) ON mare_game.character_professions TO mare_runtime;
+ END IF;
+ IF to_regclass('mare_game.profession_commissions') IS NOT NULL THEN
+  GRANT SELECT,INSERT ON mare_game.profession_lots,mare_game.profession_commissions TO mare_runtime;
+  GRANT UPDATE(remaining) ON mare_game.profession_lots TO mare_runtime;
+ END IF;
+END $$;
+-- Weekly XP records stay immutable.
 GRANT SELECT ON mare_game.character_professions,mare_game.profession_weeks,mare_game.profession_events,mare_game.profession_xp TO mare_runtime;
 GRANT INSERT (character_id,profession) ON mare_game.character_professions TO mare_runtime;
 GRANT UPDATE (experience) ON mare_game.character_professions TO mare_runtime;

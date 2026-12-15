@@ -7,6 +7,8 @@
  const normalize=value=>typeof value==='string'?value.split(/[?#]/)[0].replace(/^\.\//,''):'';
  const file=key=>key?(data.paths?.[key]||base+key+'.png'):null;
  const approvedPaths=new Set(data.keys.map(file));
+ const scroll='assets/ui/profession-daily/change-profession.webp';
+ approvedPaths.add(scroll);
  const isApprovedPath=value=>approvedPaths.has(normalize(value));
  function canonical(value){
    if(value===undefined||value===null)return null;
@@ -23,6 +25,7 @@
      key=def.def??def.catalogId??def.id;
    }
    // Full-character cosmetics were explicitly excluded from this item-art approval.
+   if(def?.id==='change-profession'||key==='change-profession'||key===276)return scroll;
    if(def?.kind==='visual-completo')return def.icon_path||null;
    const exact=canonical(key);
    if(exact)return file(exact);

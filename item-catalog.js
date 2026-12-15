@@ -6,6 +6,11 @@
    health:Object.freeze({id:"potion",name:"Poção de Vida",resource:"Vida",stock:"potions",price:100,icon:"assets/ui/items-hd/potion.png",key:"Q"}),
    mana:Object.freeze({id:"mana-potion",name:"Porção de Energia",resource:"Energia",stock:"manaPotions",price:100,icon:"assets/ui/items-hd/mana-potion.svg",key:"E"}),
  });
+ const potionVariants=Object.freeze([1,2,3].flatMap(tier=>Object.entries(potions).map(([kind,item])=>Object.freeze({
+   ...item,kind,tier,iconId:item.id,id:item.id+(tier>1?'-'+tier:''),
+   name:item.name+(tier>1?' '+['','','II','III'][tier]:''),
+   stock:tier===1?item.stock:(kind==='health'?'life':'energy')+tier
+ }))));
  const potionRules=Object.freeze({restorePercent:25,cooldownMs:9000,dungeonCooldownMs:15000,maxPurchase:9999,maxStock:1000000000,merchantReach:80});
  const potionCooldownMs=mode=>mode==='boss-dungeon'?potionRules.dungeonCooldownMs:potionRules.cooldownMs;
  const potionRecovery=max=>Math.round(max*potionRules.restorePercent/100);
@@ -1300,7 +1305,15 @@
       description:material?`Material exclusivo de ${entry.guardian}, reservado para futuras receitas de fabricação.`
         :`Consumido ao iniciar um desafio contra ${entry.guardian} nas Crônicas do Século Perdido. Cada participante utiliza o seu próprio Poneglyph.`});
   } // Append only: Poneglyphs 262–268 and guardian materials 269–275.
+  itemDefs.push({id:'change-profession',catalogId:276,name:'Mudança de Profissão',kind:'change-profession',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,
+    icon_path:'assets/ui/profession-daily/change-profession.webp',tradable:false,marketable:false,dismantlable:false,
+    description:'Agende no Porto a troca para a próxima semana. Mantém 75% da XP profissional. Converte 75% dos materiais se a nova profissão os utilizar.'});
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
- const api={create,potions,potionRules,potionCooldownMs,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;
+ const seasoning=Object.freeze({id:'virtual-sea-seasoning',name:'Tempero dos Mares',category:'materials',rarity:'uncommon',description:'Ingrediente vinculado do Cozinheiro. Obtido ao derrotar monstros em qualquer mapa. Use em Minha Profissão → Serviços.'});
+ const professionMaterials=Object.freeze({seasoning,
+  herb:{id:'virtual-sea-herb',name:'Erva Marinha',category:'materials',rarity:'uncommon',description:'Ingrediente vinculado do Médico. Prepare poções II e III em Minha Profissão → Serviços.'},
+  timber:{id:'virtual-naval-timber',name:'Madeira Naval',category:'materials',rarity:'uncommon',description:'Material vinculado do Carpinteiro. Consumido quando o dono aceita o ajuste na oficina.'}
+ });
+ const api={create,professionMaterials,potions,potionVariants,potionRules,potionCooldownMs,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

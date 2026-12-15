@@ -19,7 +19,8 @@ const {potionControls,potionCooldownMs,potionRecovery,automaticPotion}=require('
 const pvpDamageScale=.25;
 const classBalance=require('./combat-balance.js');
 const classSkill=(classId,index,c)=>classBalance.classSkill(catalog.classes[classId]?.skills[index],c);
-const sources=['combat-balance.js','sword-compendium.js','daily-sword-battle.cjs','daily-sword-boss-combat.js','daily-sword-boss-specials.json','attribute-rules.js','equipment-sets.js','forge-system.js','item-catalog.js','inventory-batch.js','combat-action-policy.js','zoan-art.js','akuma-system.js','akuma-passives.js','neko-system.js','ushi-system.js','ushi-rules.js','ushi-art-data.js','wolf-system.js','wolf-data.js','doru-system.js','doru-data.js','rank-c-system.js','rank-c-data.js','rank-c-expansion.js','rank-c-expansion-data.js','rank-b-system.js','rank-b-data.js','hoya-system.js','hoya-data.js','jiki-system.js','jiki-data.js','ryu-system.js','ryu-data.js','fruit-summon-runtime.cjs','fruit-lower-runtime.cjs','fruit-runtime.cjs','fruit-visuals.cjs','fruit-lower-visuals.cjs','rank-a-system.js','rank-a-data.js','rank-a-expansion.js','rank-s-system.js','rank-s-data.js','haki-system.js','haki-progression.js','dungeon-timing.cjs','dungeon-boss-art-data.js','cp9-monsters.js','thriller-monsters.js','cp9-sprites.js','thriller-sprites.js','enies-dungeon-art.js','sabaody-monsters.js','sabaody-sprites.js','sabaody-dungeon-art.js','marineford-monsters.js','prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','late-archipelago-map-data.js','late-archipelago-world.js','boss-dungeon-combat.js','prison-system.js','monster-game-catalog.js','boss-dungeon-system.js','hunt-system.js','archipelago.js','monster-behavior.js','monster-catalog.js','character-system.js','character-catalog.js','combat-vfx.js','combat-vfx-data.js','projectile-visuals.cjs','world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','rare-animals-map-data.js','dawn-village-map-data.js','conchas-marine-map-data.js','orange-town-map-data.js','prototypes/maps/dawn/map-data.js','prototypes/maps/conchas/map-data.js','prototypes/maps/orange/map-data.js','prototypes/maps/rare/map-data.js','east-blue-modular-map-data.js','alabasta-desert-map-data.js','alubarna-city-map-data.js','boss-arena-map-data.js','marineford-map-data.js','skypiea-map-data.js','skypiea-world.js','world-battle.cjs','akainu-combat.js','weekly-admirals.js','weekly-boss-rules.cjs','weekly-boss-battle.cjs','chronicles-rules.cjs','chronicles-rules.js','chronicles-battle.cjs','party-battle.cjs','party-rules.cjs','talent-system.js','talent-combat.js','ultimate-system.js','talent-runtime.cjs'];
+const services=require('./profession-services.js');
+const sources=['profession-services.js','combat-balance.js','sword-compendium.js','daily-sword-battle.cjs','daily-sword-boss-combat.js','daily-sword-boss-specials.json','attribute-rules.js','equipment-sets.js','forge-system.js','item-catalog.js','inventory-batch.js','combat-action-policy.js','zoan-art.js','akuma-system.js','akuma-passives.js','neko-system.js','ushi-system.js','ushi-rules.js','ushi-art-data.js','wolf-system.js','wolf-data.js','doru-system.js','doru-data.js','rank-c-system.js','rank-c-data.js','rank-c-expansion.js','rank-c-expansion-data.js','rank-b-system.js','rank-b-data.js','hoya-system.js','hoya-data.js','jiki-system.js','jiki-data.js','ryu-system.js','ryu-data.js','fruit-summon-runtime.cjs','fruit-lower-runtime.cjs','fruit-runtime.cjs','fruit-visuals.cjs','fruit-lower-visuals.cjs','rank-a-system.js','rank-a-data.js','rank-a-expansion.js','rank-s-system.js','rank-s-data.js','haki-system.js','haki-progression.js','dungeon-timing.cjs','dungeon-boss-art-data.js','cp9-monsters.js','thriller-monsters.js','cp9-sprites.js','thriller-sprites.js','enies-dungeon-art.js','sabaody-monsters.js','sabaody-sprites.js','sabaody-dungeon-art.js','marineford-monsters.js','prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','late-archipelago-map-data.js','late-archipelago-world.js','boss-dungeon-combat.js','prison-system.js','monster-game-catalog.js','boss-dungeon-system.js','hunt-system.js','archipelago.js','monster-behavior.js','monster-catalog.js','character-system.js','character-catalog.js','combat-vfx.js','combat-vfx-data.js','projectile-visuals.cjs','world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','rare-animals-map-data.js','dawn-village-map-data.js','conchas-marine-map-data.js','orange-town-map-data.js','prototypes/maps/dawn/map-data.js','prototypes/maps/conchas/map-data.js','prototypes/maps/orange/map-data.js','prototypes/maps/rare/map-data.js','east-blue-modular-map-data.js','alabasta-desert-map-data.js','alubarna-city-map-data.js','boss-arena-map-data.js','marineford-map-data.js','skypiea-map-data.js','skypiea-world.js','world-battle.cjs','akainu-combat.js','weekly-admirals.js','weekly-boss-rules.cjs','weekly-boss-battle.cjs','chronicles-rules.cjs','chronicles-rules.js','chronicles-battle.cjs','party-battle.cjs','party-rules.cjs','talent-system.js','talent-combat.js','ultimate-system.js','talent-runtime.cjs'];
 const rulesHash=createHash('sha256').update(sources.map(f=>f+fs.readFileSync(path.join(__dirname,f),'utf8').replaceAll('\r\n','\n')).join('\0')).digest('hex');
 const balanceVersion=characters.monsterBalance.version;
 const previousCombatBalanceHash='79757120bb8b9c5c757f42e41634892bc295a9f141924d6617135aded0a13f53';
@@ -256,6 +257,7 @@ function upgradeBalance(b){
  if(b?.rulesHash==='65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca'){b.rulesHash=rulesHash;return;}
  if(!b)return;
  // Preserve existing combat and the health deadline when splitting potion timers.
+ if(['ff512a202be75ceaed25fa0a2b7c4def20a70b8a4cb3454d91f40341a2eb6d5a','ba5b8d3085de87f1d7fcb961f583a82cf1a6db9c692e95aae019151a2148eeda','76614b13b89533c06078eaec998d80e92adcdea569a41fd74818e890444025eb'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
  if(b.rulesHash==='a1ffc1ca88be037bfd41e039dd1e4536e032afb8149d3548acf2beb509a8de8b'){b.rulesHash=rulesHash;return;}
 
  // Secondary class targeting keeps the verified main's live resources,
@@ -584,13 +586,14 @@ function autoSkill(b,c,g,m){
  }
  return false;
 }
-function applyBattlePotion(b,kind,max,now,healing=0,bonus=0){
+function instancePotion(b){return !!(b.dungeon||b.prison||b.chroniclesInstanceId||b.weeklyBossInstanceId||b.duelInstanceId||b.godValleyInstanceId||b.kingdomWarInstanceId);}
+function applyBattlePotion(b,kind,max,now,healing=0,bonus=0,tier=1,instance=instancePotion(b)){
  const resource=kind==='mana'?'energy':'hp';
  if(b.hp<=0||b.respawn>0||!(max>0)||b[resource]>=max)return {error:'potion_not_needed'};
  const {readyAt}=potionControls[kind];
  if(now<(b[readyAt]||0))return {error:'potion_cooldown'};
  const before=b[resource];
- b[resource]=Math.min(max,before+potionRecovery(max)*(1+healing)*(1+bonus));
+ b[resource]=Math.min(max,before+services.recovery(potionRecovery(max),tier,instance)*(1+healing)*(1+bonus));
  b[readyAt]=Math.ceil(now)+(b.chroniclesInstanceId?require('./chronicles-rules.cjs').policy.potionCooldownMs:potionCooldownMs(b.dungeon?'boss-dungeon':null));
  return {restored:b[resource]-before};
 }
@@ -765,17 +768,25 @@ function step(b,c){
   if(b.auto&&b.hp>0&&b.area&&!b.fruit?.effects.action&&!b.fruit?.effects.dash&&!b.fruit?.effects.jikiCharge&&b.autoSkills&&!b.pending&&!b.skillJob&&(b.actionLockUntil||0)<=now&&now>=(b.nextSkillDecision||0)){
     b.nextSkillDecision=now+250;autoSkill(b,{...c,now,hero,nav,stats,runtime:rt},g,m);
    }
-  const potion=automaticPotion(b,stats,{potions:(c.potions||0)-potionsUsed,manaPotions:(c.manaPotions||0)-manaPotionsUsed},c.preferences,now);
+  const available={potions:(c.potions||0)-potionsUsed,manaPotions:(c.manaPotions||0)-manaPotionsUsed};
+  let tiers;
+  if(c.supply){
+   const all={...c.supply,...available};
+   tiers={health:services.select('health',all,c.supply),mana:services.select('mana',all,c.supply)};
+   available.potions=Number(!!tiers.health);available.manaPotions=Number(!!tiers.mana);
+  }
+  const potion=automaticPotion(b,stats,available,c.preferences,now);
   if(potion){
-   const health=potion==='health';
-   const potionResult=applyBattlePotion(b,potion,health?stats.maxHP:stats.maxEnergy,now,health?stats.healingReceivedPercent||0:0,health?c.potionHealingBonus||0:0);
+   const health=potion==='health',tier=tiers?.[potion]??1,instance=!!(c.pvp||c.instancePotion||instancePotion(b));
+   const potionResult=applyBattlePotion(b,potion,health?stats.maxHP:stats.maxEnergy,now,health?stats.healingReceivedPercent||0:0,health?c.potionHealingBonus||0:0,tier,instance);
    if(!potionResult.error){
+    services.debit(c.supply,potion,tier);
     if(health){
      potionsUsed++;
      c.pvp?.healed?.(potionResult.restored,{reason:'potion'});
-     if(b.area&&(rt.combatRemaining>0||target(b)))actions(U.heal(g,rt.ultimate,{amount:potionRecovery(stats.maxHP)*(1+(c.potionHealingBonus||0)),effective:potionResult.restored,stats,hero,enemies:enemies(),clear}));
+     if(b.area&&(rt.combatRemaining>0||target(b)))actions(U.heal(g,rt.ultimate,{amount:services.recovery(potionRecovery(stats.maxHP),tier,instance)*(1+(c.potionHealingBonus||0)),effective:potionResult.restored,stats,hero,enemies:enemies(),clear}));
     }else manaPotionsUsed++;
-    event(b,'potion',{kind:potion,amount:potionResult.restored});
+    event(b,'potion',{kind:potion,amount:potionResult.restored,...(tier>1?{tier}:{})});
    }
   }
   if(b.auto&&b.hp>0&&b.area&&!fruitBusy){

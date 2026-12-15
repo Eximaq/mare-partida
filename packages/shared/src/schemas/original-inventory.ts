@@ -26,7 +26,7 @@ const stat = z.number().finite().min(0).max(1000000);
 export const akumaRankSchema=z.enum(['E','D','C','B','A','S']);
 export const originalItemSchema = z.strictObject({
   id: instanceIdSchema,
-  def: z.number().int().min(0).max(275),
+  def: z.number().int().min(0).max(276),
   level: z.number().int().min(1).max(1000),
   plus: z.number().int().min(0).max(20),
   locked: z.boolean(),
@@ -90,6 +90,17 @@ const equipment = z.strictObject(
     ReturnType<typeof originalItemSchema.nullable>
   >,
 );
+import {mealAttribute,tierOrder,serviceProfession} from './profession-services.js';
+const timed={id:z.uuid(),start:z.number().int(),end:z.number().int(),power:count};
+const servicesSchema=z.strictObject({
+ change:z.strictObject({id:z.uuid(),profession:serviceProfession,end:z.number().int().positive()}).optional(),
+ timber:count.optional(),herb:count.optional(),seasoning:count.optional(),life2:count.optional(),life3:count.optional(),energy2:count.optional(),energy3:count.optional(),
+ healthTiers:tierOrder.optional(),manaTiers:tierOrder.optional(),
+ meals:z.array(z.strictObject({attribute:mealAttribute,power:count,quantity:count})).max(15).optional(),
+ food:z.strictObject({...timed,attribute:mealAttribute}).optional(),
+ due:z.number().int().optional(),
+ adjustments:z.record(z.string(),z.strictObject({...timed,owner:z.uuid(),source:z.uuid(),weapon:z.string(),kind:z.enum(['slot','attack']),pearl:originalItemSchema.optional()})).optional()
+});
 export const originalInventorySchema = z.strictObject({
   catalogId: z.literal("original-game-v1"),
   inventory: z.array(originalItemSchema).max(ORIGINAL_INVENTORY_CAPACITY),
@@ -98,6 +109,7 @@ export const originalInventorySchema = z.strictObject({
   equipment,
   potions: count,
   manaPotions: count.optional(),
+  services: servicesSchema.optional(),
   materials: count,
   forgeVersion: z.union([z.literal(4),z.literal(5)]),
   forgeSeq: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),

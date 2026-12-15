@@ -18,7 +18,7 @@
 
   function create(options={}){
     const client=options.client||null;
-    let host=null,data=null,group=null,status='idle',message='',working=false,disposed=false;
+    let services=false,host=null,data=null,group=null,status='idle',message='',working=false,disposed=false;
     let game=null,gameAttempt=null,resume=null,chooser=null,view='',stamp='';
     let clockBase=null,clockReadAt=0,nextReadAt=0,request=0,reading=null,lastCharacter=null,lastConnected=false,expiredDay=null;
     const now=()=>clockBase===null?null:clockBase+Math.max(0,performance.now()-clockReadAt);
@@ -84,7 +84,7 @@
     function choose(id){
       const choice=data?.choices?.find(row=>row.id===id);
       if(!choice||data.profession||!writable())return;
-      options.confirm?.('Escolher profissão permanente?',choice.name+' será a profissão deste personagem.',async()=>{
+      options.confirm?.('Confirmar primeira profissão?',choice.name+' será a profissão deste personagem.',async()=>{
         if(!writable()||data?.profession)return;
         working=true;message='';paint();
         try{await command('crew.profession',{profession:id});request++;if(reading)await reading;await refresh(true);}
@@ -165,6 +165,7 @@
       finally{working=false;paint();}
     }
     function countdown(){
+      if(host&&services)root.MareServiceUI?.tick(host,now()??Date.now(),client?.data?.online?.battle);
       const element=host?.querySelector('[data-profession-reset]');
       if(!element||!data?.daily)return;
       const seconds=Math.max(0,Math.ceil((data.daily.nextResetAt-(now()??data.daily.serverNow))/1000));
@@ -206,9 +207,9 @@
     }
     function paint(){
       if(!host||disposed||game)return;
-      const mode=!client?'demo':!data?(status==='error'?'error':'loading'):data.profession?'profile':'chooser';
+      const mode=!client?'demo':!data?(status==='error'?'error':'loading'):data.profession?'profile':services&&data.services?'received':'chooser';
       const connectedNow=connected(),blocked=!writable();
-      const nextStamp=JSON.stringify([mode,data,group,blocked,message,connectedNow,!!expired()]);
+      const nextStamp=JSON.stringify([services,mode,data,group,blocked,message,connectedNow,!!expired()]);
       if(nextStamp===stamp){countdown();return;}
       stamp=nextStamp;
       if(mode==='chooser'&&view==='chooser'&&chooser){
@@ -225,36 +226,65 @@
       }
       const notice=message||(!connectedNow?'Conexão interrompida. Sua tarefa será atualizada ao reconectar.':!client.controlled?'Assuma o controle do personagem nesta aba para jogar.':'');
       const feedback=notice?'<p class="profession-panel-notice" role="status">'+escape(notice)+(status==='error'?'<button type="button" class="crew-button" data-profession-refresh>Tentar novamente</button>':'')+'</p>':'';
+      if(mode==='received'){
+        host.innerHTML='<section class="profession-panel" data-profession-panel>'+feedback+'<button type="button" class="crew-button" data-ps-tab="0">Escolher profissão</button>'+root.MareServiceUI.render(data,group)+'</section>';
+        countdown();return;
+      }
       if(mode==='chooser'){
-        host.innerHTML='<section class="profession-panel" data-profession-panel><p class="profession-panel-notice" data-profession-notice role="status"'+(!notice?' hidden':'')+'>'+escape(notice)+'</p><div data-profession-chooser></div></section>';
+        host.innerHTML='<section class="profession-panel" data-profession-panel><p class="profession-panel-notice" data-profession-notice role="status"'+(!notice?' hidden':'')+'>'+escape(notice)+'</p>'+(data.services&&root.MareServiceUI?'<button type="button" class="crew-button" data-ps-tab="1">Serviços e pedidos recebidos</button>':'')+'<div data-profession-chooser></div></section>';
         chooser=root.MareCrewUI.bindContracts(host.querySelector('[data-profession-chooser]'),{data,group,canWrite:writable,onChoose:choose});return;
       }
+      const tabs=data.services&&root.MareServiceUI?'<nav class="ps-tabs" aria-label="Minha profissão">'+['Tarefa diária','Serviços'].map((label,i)=>'<button type="button" class="crew-button" data-ps-tab="'+i+'" aria-pressed="'+(services===!!i)+'">'+label+'</button>').join('')+'</nav>':'';
       const choice=data.choices?.find(row=>row.id===data.profession)||{};
       const summary=group?root.MareCrewUI.benefitSummary(group,data.profession,choice):'';
       const benefit=group?'<section class="profession-collective"><h3>Benefício coletivo</h3>'+summary+helpButton('profession-benefit-help','Entender o benefício coletivo')+'<template id="profession-benefit-help" data-hud-help-title="Benefício da tripulação">'+summary+'<p>O maior nível profissional da tripulação vale até o limite da instalação.</p><p>'+escape(choice.benefit||'')+'</p></template></section>':'<p class="profession-solo">Entre em uma tripulação para compartilhar o benefício.</p>';
-      host.innerHTML='<section class="profession-panel" data-profession-panel data-profession="'+escape(data.profession)+'">'+feedback+profileSummary()+taskCard()+benefit+'<footer class="profession-reset"><small data-profession-reset></small></footer></section>';
+      host.innerHTML='<section class="profession-panel" data-profession-panel data-profession="'+escape(data.profession)+'">'+feedback+profileSummary()+tabs+(services&&tabs?root.MareServiceUI.render(data,group):taskCard())+benefit+'<footer class="profession-reset"><small data-profession-reset></small></footer></section>';
       countdown();root.MareHudHelp?.refresh(host);
     }
+    async function service(payload){
+      if(!writable())return;
+      working=true;message='';paint();
+      try{
+        if(payload)await command('profession.service',payload);
+        await Promise.resolve(reading);await refresh(true);
+        if(payload&&status!=='error')message=payload.op==='change'?'Mudança agendada para a virada da semana.':'Serviço confirmado.';
+      }catch(e){
+        await refresh(true);
+        message=e.code==='profile_port_only'?'Vá ao Porto para agendar a mudança.':e.code==='profession_change_pending'?'Já há uma mudança agendada.':e.code==='service_herb_required'?'Faltam Ervas Marinhas para o lote.':e.code==='service_timber_required'?'Falta Madeira Naval na mochila do Carpinteiro.':e.code==='service_provider_busy'?'O Carpinteiro está ocupado. Tente de novo.':e.code==='service_seasoning_required'?'Faltam Temperos dos Mares para o lote.':e.code==='service_quote_changed'?'A oferta mudou. Confira os valores atualizados.':'Não foi possível concluir. Confira o estoque, a arma e os pedidos.';
+      }finally{working=false;paint();}
+    }
+    function input(event){root.MareServiceUI?.input(event,data?.services);}
     function click(event){
+      if(services&&event.target.closest('[data-open-store]')){options.openStore?.();return;}
+      root.MareServiceUI?.controls(event);
+      const tab=event.target.closest('[data-ps-tab]');
+      if(tab){
+        services=tab.dataset.psTab==='1';paint();
+        host.querySelector('[aria-pressed="true"][data-ps-tab]')?.focus();
+        return;
+      }
+      if(services&&event.target.closest('[data-service]')){
+        if(writable())root.MareServiceUI.click(event,data.services,options.confirm,service);return;
+      }
       if(event.target.closest('[data-profession-start]'))void start();
       else if(event.target.closest('[data-profession-refresh]'))void refresh(true);
     }
     function keydown(event){if(!['Escape','Tab'].includes(event.key))event.stopPropagation();}
     function close(){
       root.MareHudHelp?.close(host);stopGame();stopChooser();
-      if(host){host.removeEventListener('click',click);host.removeEventListener('keydown',keydown);host.textContent='';}
+      if(host){host.removeEventListener('input',input);host.removeEventListener('click',click);host.removeEventListener('keydown',keydown);host.textContent='';}
       host=null;view='';stamp='';
     }
     function open(target){
       if(disposed||!target)return;
-      if(host!==target){close();host=target;host.addEventListener('click',click);host.addEventListener('keydown',keydown);}
+      if(host!==target){close();host=target;host.addEventListener('input',input);host.addEventListener('click',click);host.addEventListener('keydown',keydown);}
       paint();if(connected()&&(status==='idle'||performance.now()>=nextReadAt))void refresh(true);
     }
     function observe(){
       if(disposed)return;
       const id=client?.data?.character?.id||null,isConnected=connected();
       if(id!==lastCharacter){
-        request++;stopGame(false);resume=null;data=null;group=null;status='idle';clockBase=null;nextReadAt=0;lastCharacter=id;message='';
+        request++;services=false;stopGame(false);resume=null;data=null;group=null;status='idle';clockBase=null;nextReadAt=0;lastCharacter=id;message='';
       }
       const reconnected=isConnected&&!lastConnected;lastConnected=isConnected;
       if(reconnected)nextReadAt=0;
@@ -266,7 +296,12 @@
     const interval=client?setInterval(observe,1000):null;
     const wake=()=>{if(!document.hidden){nextReadAt=0;observe();}};
     document.addEventListener('visibilitychange',wake);root.addEventListener('online',wake);
-    const api={open,close,update,refresh,get daily(){return expired()?null:data?.daily||null;},
+    async function openServices(){
+      services=true;paint();await refresh(true);
+      const chooser=host?.querySelector('.ps-change');
+      if(chooser){chooser.open=true;chooser.scrollIntoView({block:'nearest'});}
+    }
+    const api={open,openServices,close,update,refresh,get daily(){return expired()?null:data?.daily||null;},
       dispose(){if(disposed)return;disposed=true;request++;close();if(interval)clearInterval(interval);unsubscribe?.();document.removeEventListener('visibilitychange',wake);root.removeEventListener('online',wake);}
     };
     if(client)observe();

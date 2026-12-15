@@ -11,6 +11,8 @@ import {lockPeer} from './party.js';
 import {readBattleRows,storeBattle} from './battle.js';
 import {readWorlds,storeWorld} from './world.js';
 import {readCharacterState} from './state.js';
+import {bossMaterial} from './boss-material.js';
+import {tiers} from './potion-tiers.js';
 import {awardWorldLoot,equipmentWear,persistEquipmentWear} from '../gameplay/inventory.js';
 import {digest} from '../auth/vault.js';
 import {weeklyRoster,storeWeeklyRoom,weeklyAudit} from './weekly-boss-store.js';
@@ -45,6 +47,7 @@ export async function tickWeeklyBosses(pool:Pool,assignment?:SimulationPartition
    if(won){
     for(const id of participants){
      const record=scores[id]!;
+     await bossMaterial(c,id,row.id);
      if(row.map_id==='arena-espadachins'){
       await rewardDailySwords(c,row.id,id,record,points(id));
       continue;
@@ -72,7 +75,7 @@ export async function tickWeeklyBosses(pool:Pool,assignment?:SimulationPartition
    if(!w||w.mapId!==row.map_id||f.rulesetId!=='original-character-v1'||b.rulesHash!==E.rulesHash)throw Error('weekly_world_mismatch');
    b.mobs=room.mobs;b.hp=Math.min(b.hp,f.maxHp);b.energy=Math.min(b.energy,f.stats.maxEnergy);
    if(elapsed>2||Number(m.control_epoch)!==Number(m.epoch)){E.cancel(b);E.resetHaki(b);A.pause(boss,now);}
-   actors.push({id:m.character_id,connected:true,lastSeen:Math.min(now,new Date(m.activity_seen).getTime()),instanceId:row.id,b,state,f,w,inventory:input.inventory,wear:row.mode==='official'?equipmentWear(input.inventory,m.character_id):undefined,hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.talents.build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:row.mode==='test'?0:input.inventory?.potions??0,manaPotions:row.mode==='test'?0:input.inventory?.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:battles.get(m.character_id)!.started_at.getTime(),epoch:Number(m.epoch)});
+   actors.push({id:m.character_id,connected:true,lastSeen:Math.min(now,new Date(m.activity_seen).getTime()),instanceId:row.id,b,state,f,w,inventory:input.inventory,wear:row.mode==='official'?equipmentWear(input.inventory,m.character_id):undefined,hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.talents.build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,supply:row.mode==='test'?undefined:tiers.supply(input.inventory?.services),potions:row.mode==='test'?0:input.inventory?.potions??0,manaPotions:row.mode==='test'?0:input.inventory?.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:battles.get(m.character_id)!.started_at.getTime(),epoch:Number(m.epoch)});
   }
   if(!actors.length||elapsed>2)A.pause(boss,now);
   const beforeActions=new Map(actors.map(a=>[a.id,a.b.seq]));
@@ -91,7 +94,7 @@ export async function tickWeeklyBosses(pool:Pool,assignment?:SimulationPartition
    if(a.inventory&&a.wear?.changed)await persistEquipmentWear(c,a.id,a.inventory,a.b,a.state.version,()=>inputs.get(a.id)?.fighter(a.b));
    // Reconcile only consumables actually used during an official tick.
    if(row.mode==='official'&&(result.potionsUsed||result.manaPotionsUsed)){
-    const requestId=randomUUID();await awardWorldLoot(c,a.id,requestId,a.state,[],undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed});
+    const requestId=randomUUID();await awardWorldLoot(c,a.id,requestId,a.state,[],undefined,result.potionsUsed,{tiers:a.supply?.used,manaPotionsUsed:result.manaPotionsUsed});
     await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
     const after=await readCharacterState(c,a.id);await c.query('INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4)',[a.id,requestId,digest('server-weekly:'+requestId),JSON.stringify({requestId,action:'battle.reward',state:after})]);
    }

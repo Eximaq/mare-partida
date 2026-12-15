@@ -424,11 +424,11 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
  const fighters:Record<string,any>={};
  room.participants={};
  for(const m of ready){
-  const input=inputs.get(m.character_id),prior=battles.get(m.character_id)?.simulation,f=input?.fighter(prior);
+  const input=inputs.get(m.character_id),prior=battles.get(m.character_id)?.simulation,f=input?.fighter(prior,false,false,false);
   if(!input?.inventory||!prior||f?.rulesetId!=='original-character-v1'){room.phase='cancelled';room.cancelReason='god_valley_fighter_unavailable';return;}
   room.participants[m.character_id]={id:m.character_id,accountId:m.account_id,name:m.name,classId:m.class_id,factionId:m.faction_id,level:input.state.level,registeredAt:m.registered_at.getTime()};
   fighters[m.character_id]={name:m.name,classId:f.classId,factionId:f.factionId,level:input.state.level,stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.talents.build,
-   haki:prior.haki,preferences:input.preferences,potions:input.inventory.potions,manaPotions:input.inventory.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,outfit:publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics),
+   haki:prior.haki,preferences:input.preferences,supply:potionTiers.supply(input.inventory.services),potions:input.inventory.potions,manaPotions:input.inventory.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,outfit:publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics),
    outfitSource:publicOutfit(input.appearance,null,input.inventory.equipment,input.cosmetics),selectedTitleId:m.title_id,
    displayTitle:titles.get(m.character_id),hierarchyTier:tiers.get(m.character_id)??null,returnBattle:structuredClone(prior)};
  }
@@ -439,6 +439,7 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
  await projectActors(c,room,now);
  await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=ANY($1::uuid[]) AND state_version<9007199254740991',[ids]);
 }
+import {tiers as potionTiers,chargeTiers,subtractTiers} from './potion-tiers.js';
 async function consumePotions(c:PoolClient,room:any,members:any[],now:Date,lockAuth=true){
  const changes=(Object.values(room.actors??{}) as any[]).flatMap(a=>{
   const total=a.consumedPotions??{health:0,energy:0},paid=a.paidPotions??{health:0,energy:0};
@@ -452,6 +453,13 @@ async function consumePotions(c:PoolClient,room:any,members:any[],now:Date,lockA
   SELECT $1,v.id,$2,v.health,v.energy FROM jsonb_to_recordset($3::jsonb) v(id uuid,health integer,energy integer)
   ON CONFLICT DO NOTHING RETURNING character_id AS id,health,energy`,[room.id,Math.floor(room.tick),JSON.stringify(changes)])).rows;
  if(receipts.length){
+  for(const row of receipts){
+   const supply=room.actors[row.id].supply;
+   if(!supply)continue;
+   const {life,mana}=subtractTiers(row.health,row.energy,supply.used);
+   await chargeTiers(c,row.id,supply.used);
+   supply.used={};row.health=life;row.energy=mana;
+  }
   const changed=await c.query(`UPDATE mare_game.game_inventory i SET potions=i.potions-v.health,mana_potions=COALESCE(i.mana_potions,0)-v.energy
    FROM jsonb_to_recordset($1::jsonb) v(id uuid,health integer,energy integer)
    WHERE i.character_id=v.id AND i.potions>=v.health AND COALESCE(i.mana_potions,0)>=v.energy RETURNING i.character_id`,[JSON.stringify(receipts)]);
