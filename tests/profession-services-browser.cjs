@@ -53,11 +53,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   assert.equal(await page.getByRole('button',{name:/Abastecer/}).first().isDisabled(),true);
   await page.getByRole('button',{name:'Diminuir quantidade'}).first().click();
   await page.locator('[data-recipe="strength"]').click();
-  for(const width of [1280,360]){
+  for(const width of [1280,390,320,360]){
    await page.setViewportSize({width,height:820});
    await page.evaluate(async()=>{document.querySelector('.dialog').scrollTop=0;await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
    assert.equal(await page.locator('.ps-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+   assert(await page.locator('.ps-tabs button').evaluateAll(buttons=>buttons.every(b=>b.scrollWidth<=b.clientWidth+1&&b.offsetHeight>=44)));
+   const step=await page.locator('.ps-step').first().evaluate(el=>{
+     const left=el.firstElementChild.getBoundingClientRect(),right=el.lastElementChild.getBoundingClientRect();
+     const box=el.getBoundingClientRect();
+     return Math.max(left.left-box.left,box.right-right.right);
+   });
+   assert(step<=2,'Os botões devem delimitar o seletor de quantidade em '+width+' px');
    if(process.env.MARE_QA_DIR)await page.screenshot({path:path.join(process.env.MARE_QA_DIR,'services-'+width+'.png'),fullPage:true});
   }
   await history.locator('summary').click();
