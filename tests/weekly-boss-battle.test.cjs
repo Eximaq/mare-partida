@@ -60,3 +60,22 @@ test('in a public raid group support reaches only active members of the healer p
  assert.ok(friend.b.guard>7);
  assert.equal(stranger.b.blessing,0);
 });
+
+test('automatic restoration in a raid saves its cooldown when only another party needs healing',()=>{
+ function attempt(casterParty,friendParty,hp){
+  const f=fixture(),[caster,friend]=f.actors;
+  Object.assign(caster,{classId:'healer',partyId:casterParty,preferences:{healThreshold:.7}});
+  friend.partyId=friendParty;
+  for(const a of f.actors)Object.assign(a.stats,{maxHP:3000,maxEnergy:300,healthRegen:0,vitalityHealthRegen:0,vitalityRegenRate:0});
+  Object.assign(caster.b,{hp,energy:300,auto:true,autoSkills:true,targetId:'boss',attackClock:30,cooldowns:[0,30]});
+  friend.b.hp=2000;
+  step(f,1100,.1);
+  return caster.b;
+ }
+ const other=attempt('party-a','party-b',2900);
+ assert.equal(other.cooldowns[0],0);
+ assert.equal(other.energy,300);
+ assert.equal(attempt('party-a','party-a',3000).skillJob?.index,0,'a wounded member can trigger a full-health caster');
+ assert.equal(attempt('party-a','party-b',1800).skillJob?.index,0,'the caster can still self-heal');
+ assert.equal(attempt(null,'party-b',2900).skillJob?.index,0,'solo raid triage remains unchanged');
+});

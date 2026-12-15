@@ -587,6 +587,10 @@ function autoSkill(b,c,g,m){
  active.holyShield=(b.talents?.ultimate?.holyHP||0)>0;
  const state={hp:b.hp,maxHP:c.stats.maxHP,hero:c.hero,target:m,enemies:b.mobs,allies,active,controlled:c.hero.talentControl?.remaining>0,healThreshold:c.preferences?.healThreshold,foodAvailable:b.mobs.some(v=>!v.alive&&!v.fruitConsumed&&v.corpseUntil>c.now),clear:(a,z)=>c.nav.projectileClear(a,z)};
  const candidates=catalog.classes[c.classId].skills.map((_,index)=>classSkill(c.classId,index,c)).map((s,index)=>({source:'class',index,meta:Policy.classMeta(s,index,c.stats.range,{pvp:classBalance.isPvp(c),hybrid:s.type==='heal'&&U.selected(g)==='eternalBlessing'}),ready:b.cooldowns[index]<=0&&b.energy>=(U.selected(g)==='archmage'?0:(s.cost||0)*(1-(c.stats.energyEfficiency||0)))}));
+ // A public raid exposes every participant to fruit tactics. Only the
+ // healer's class skill should ignore injuries outside the current party.
+ if(b.weeklyBossInstanceId&&c.partyId&&c.classId==='healer')
+  candidates[0].meta.selfOnly=!supportTargets(b,c).some(a=>a.b.hp<a.stats.maxHP);
  state.active.classProtection=b.guard>0||b.blessing>0;
  for(const s of fruits.A.activeSkills(f.id)){const cd=fruits.R.has(f.id)?fruits.R.cooldownKey(f.id,s.key,rt,time):fruits.A.cooldownKey(f.id,s.key),meta=Policy.fruitMeta(f.id,s.key);if(f.id==='akuma_ope_ope'&&s.key==='1'&&active.room)Object.assign(meta,{kind:'damage',active:null});const current=fruits.R.has(f.id)?fruits.R.skill(f.id,s.key,rt,time):s,free=f.id===globalThis.MareRankC.rules.mato.id&&s.key==='1'&&globalThis.MareRankC.marked(m,c.now)&&m?.matoCharges>0;candidates.push({source:'fruit',key:s.key,meta,ready:(free||(f.cooldowns[cd]||0)<=c.now)&&b.energy>=(free?0:current?.cost||0)});}
  const choices=Policy.choose(candidates,state);
