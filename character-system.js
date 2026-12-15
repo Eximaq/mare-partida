@@ -101,15 +101,20 @@
   const hitChance=(accuracy=1,evasion=0)=>cap(accuracy-evasion,.05,1);
   const pveDefenseEfficiency=1;
   const dungeonDamageLimit=level=>{const n=Math.max(1,Number(level)||1);return Math.round(75+8*n+.045*n*n);};
+  const advancedHunt=monster=>monster?.source==='world'&&monster.area&&
+    !['beach','swamp','orange','rare','syrup','baratie'].includes(monster.area);
+  function huntDamageFloor(stats,monster,dealt){
+    // Preserve full blocks and immunities even when another effect reduces the hit.
+    return dealt>0&&advancedHunt(monster)?Math.max(dealt,Math.ceil((stats.maxHP||0)*.1)):dealt;
+  }
   function incoming(stats,amount,guard=false,variance=1,{monster=false}={}){
-    const advanced=monster?.source==='world'&&monster.area&&
-      !['beach','swamp','orange','rare','syrup','baratie'].includes(monster.area);
+    const advanced=advancedHunt(monster);
     if(advanced)amount*=1.15;
     const defenseScale=monster?.source==='world'&&monster.level>=45?2:3;
     const dealt=Math.max(1,Math.floor(amount*100/(100+stats.defense*(advanced?.7:1)*pveDefenseEfficiency*defenseScale)*(1-stats.mitigation)*(guard?1-stats.protection:1)*variance));
     // A fixed boss-level ceiling protects entry gear from a one-shot without
     // scaling with player HP or removing the benefit of stronger defenses.
-    if(advanced)return Math.max(dealt,Math.ceil((stats.maxHP||0)*.1));
+    if(advanced)return huntDamageFloor(stats,monster,dealt);
     if(monster?.source==='boss-dungeon')return Math.min(dealt,dungeonDamageLimit(monster.level));
     return monster?.source==='world'&&monster.type==='cesar'&&monster.level===5?Math.ceil(dealt/2):dealt;
   }
@@ -142,7 +147,7 @@
   const monsterAttackVisualDuration=type=>Math.min(monsterAttackInterval,type==='bananawani'?.9:.58);
   const monsterXP=xp=>Math.max(0,Math.round(xp*monsterBalance.xp));
   const monsterDamage=amount=>Math.max(1,Math.floor(amount*monsterBalance.playerDamage));
-  const api={monsterAttackInterval,monsterAttackPower,monsterBalance,dexterityCadence,hitChance,pveDefenseEfficiency,monsterProfile,monsterAttackVisualDuration,monsterXP,monsterDamage,attributes,birth,keys,empty,earned,spent,migrate,commit,roles,configure,compendiumMultiplier,derive,damage,incoming,healRecipients};
+  const api={monsterAttackInterval,monsterAttackPower,monsterBalance,dexterityCadence,hitChance,pveDefenseEfficiency,monsterProfile,monsterAttackVisualDuration,monsterXP,monsterDamage,attributes,birth,keys,empty,earned,spent,migrate,commit,roles,configure,compendiumMultiplier,derive,damage,incoming,huntDamageFloor,healRecipients};
   globalThis.MareCharacters=api;
   if(typeof module!=='undefined')module.exports=api;
 })();

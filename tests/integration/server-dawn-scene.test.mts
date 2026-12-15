@@ -29,6 +29,8 @@ async function snapshot(pool:any,tables=['character_world','character_battles','
  return data;
 }
 function oldMobs(mobs:any[]){
+ // The captured layout predates the extra patrols.
+ for(let i=mobs.length-1;i>=0;i--)if(mobs[i].spawnId.endsWith('-patrol'))mobs.splice(i,1);
  for(const [i,m] of mobs.entries()){
   const [x,y]=oldSlots[i]!;Object.assign(m,{x:x!+8,y:y!+8,anchorX:x,anchorY:y,hp:i===1?0:11,alive:i!==1,engaged:true,telegraph:{fixture:true},attackClock:2.25,corpseUntil:Date.now()+60000});
  }
@@ -80,9 +82,9 @@ test('Dawn village migration reanchors only recognized island saves and preserve
 test('Dawn travel is available from level one, keeps fourteen encounters and preserves the claimed boss reward on return',async()=>authDatabase(async f=>{
  const a=await actor(f);await a.doit('world.travel',{islandId:'dawn'});const first=await a.read();
  assert.deepEqual(first.world.position,sceneSpawn);assert.equal(first.world.mapId,'dawn');assert.equal(first.world.area,'beach');
- assert.equal(first.battle.mobs.length,14);
- assert.deepEqual(first.battle.mobs.map((m:any)=>[m.type,m.level]),Array.from({length:14},()=>['cesar',5]));
- assert.deepEqual(first.battle.mobs.map((m:any)=>m.spawnId),['beach-cais-0','beach-cais-1','beach-corsarios-0','beach-corsarios-1','beach-estaleiro-0','beach-estaleiro-1','beach-mercado-0','beach-mercado-1','beach-ancoras-0','beach-ancoras-1','beach-farol-0','beach-farol-1','beach-caldeira-0','beach-caldeira-1']);
+ assert.equal(first.battle.mobs.length,19);
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>[m.type,m.level]),Array.from({length:14},()=>['cesar',5]));
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>m.spawnId),['beach-cais-0','beach-cais-1','beach-corsarios-0','beach-corsarios-1','beach-estaleiro-0','beach-estaleiro-1','beach-mercado-0','beach-mercado-1','beach-ancoras-0','beach-ancoras-1','beach-farol-0','beach-farol-1','beach-caldeira-0','beach-caldeira-1']);
  assert(W.navigation('dawn').path(first.world.position,W.maps.dawn.returnPoint).length);
  Object.assign(first.battle.hunts.areas.beach,{kills:17,bosses:3,firstRewardClaimed:true});
  first.battle.hunts.areas.beach.respawns[first.battle.mobs[1].spawnId]=Date.now()+600000;

@@ -243,9 +243,9 @@ function assertWalk(w,label){
    const actual=await page.evaluate(()=>{const q=__marinefordQA,m=q.map(),d=MareMapExports.get(q.game.area);return {id:m.id,width:m.width,height:m.height,returnPoint:m.returnPoint,districts:d.districts.map(d=>d.id),mobs:q.world.mobs.map(m=>({id:m.spawnId,type:m.type,level:m.level,reachable:q.nav().path(q.world.hero,m).length>0}))};});
    assert.equal(actual.id,id);assert.deepEqual([actual.width,actual.height],[worldSize.width,worldSize.height]);
    assert.deepEqual({x:actual.returnPoint.x,y:actual.returnPoint.y,radius:actual.returnPoint.radius},returnPoint);
-   assert.deepEqual(actual.districts.slice().sort(),districtIds.slice().sort());assert.equal(actual.mobs.length,6);
-   assert.deepEqual(actual.mobs.map(m=>m.id).sort(),Array.from({length:6},(_,i)=>id+'-'+i).sort());
-   assert(actual.mobs.every(m=>m.type===type&&m.level===level&&m.reachable),'all six encounters must retain their type, level and reachable independent IDs: '+id);
+   assert.deepEqual(actual.districts.slice().sort(),districtIds.slice().sort());assert.equal(actual.mobs.length,8);
+   assert.deepEqual(actual.mobs.filter(m=>!m.id.endsWith('-patrol')).map(m=>m.id).sort(),Array.from({length:6},(_,i)=>id+'-'+i).sort());
+   assert(actual.mobs.every(m=>m.type===type&&m.level===level&&m.reachable),'all encounters must retain their type, level and reachable independent IDs: '+id);
    results.destinations.push({min,type,level,...actual});
   }
   await page.evaluate(()=>__marinefordQA.fixture(180));await travel();

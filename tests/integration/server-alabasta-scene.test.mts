@@ -29,6 +29,8 @@ async function snapshot(pool:any,tables=['character_world','character_battles','
  return data;
 }
 function oldMobs(mobs:any[]){
+ // The captured layout predates the extra patrols.
+ for(let i=mobs.length-1;i>=0;i--)if(mobs[i].spawnId.endsWith('-patrol'))mobs.splice(i,1);
  for(const [i,m] of mobs.entries()){
   const [x,y]=oldSlots[i]!;Object.assign(m,{x:x!+8,y:y!+8,anchorX:x,anchorY:y,hp:i===1?0:11,alive:i!==1,engaged:true,telegraph:{fixture:true},attackClock:2.25,corpseUntil:Date.now()+60000});
  }
@@ -72,17 +74,17 @@ test('Alabasta desert migration reanchors only recognized island saves and prese
   },directory);
  }finally{await rm(directory,{recursive:true,force:true});}
 });
-test('Alabasta desert travel keeps its level-forty gate, ten Bananawani encounters and saved hunt progress',async()=>authDatabase(async f=>{
+test('Alabasta desert travel keeps its level-forty gate, thirteen Bananawani encounters and saved hunt progress',async()=>authDatabase(async f=>{
  const a=await actor(f);await f.pool.query('UPDATE mare_game.character_progression SET level=39 WHERE character_id=$1',[a.c.id]);
  const locked=await a.read();await assert.rejects(a.doit('world.travel',{islandId:'alabasta-desert'}),{code:'world_level_required'});
  const rejected=await a.read();assert.deepEqual(rejected.world.position,locked.world.position);assert.equal(rejected.state.version,locked.state.version);
  await f.pool.query('UPDATE mare_game.character_progression SET level=40 WHERE character_id=$1',[a.c.id]);
  await a.doit('world.travel',{islandId:'alabasta-desert'});const first=await a.read();
  assert.deepEqual(first.world.position,sceneSpawn);assert.equal(first.world.mapId,'alabasta');assert.equal(first.world.area,'alabasta');
- assert.equal(first.battle.mobs.length,10);
- assert.deepEqual(first.battle.mobs.map((m:any)=>[m.type,m.level]),Array.from({length:10},()=>['bananawani',45]));
- assert.deepEqual(first.battle.mobs.map((m:any)=>[m.maxHP,m.attack,m.defense]),Array.from({length:10},()=>[6200,310,192]));
- assert.deepEqual(first.battle.mobs.map((m:any)=>m.spawnId),['alabasta-entrada-0','alabasta-entrada-1','alabasta-oeste-0','alabasta-oeste-1','alabasta-norte-0','alabasta-norte-1','alabasta-leste-0','alabasta-leste-1','alabasta-sul-0','alabasta-sul-1']);
+ assert.equal(first.battle.mobs.length,13);
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>[m.type,m.level]),Array.from({length:10},()=>['bananawani',45]));
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>[m.maxHP,m.attack,m.defense]),Array.from({length:10},()=>[6200,305,192]));
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>m.spawnId),['alabasta-entrada-0','alabasta-entrada-1','alabasta-oeste-0','alabasta-oeste-1','alabasta-norte-0','alabasta-norte-1','alabasta-leste-0','alabasta-leste-1','alabasta-sul-0','alabasta-sul-1']);
  assert(W.navigation('alabasta').path(first.world.position,W.maps.alabasta.returnPoint).length);
  first.battle.hunts.areas.alabasta.kills=17;first.battle.hunts.areas.alabasta.respawns[first.battle.mobs[1].spawnId]=Date.now()+600000;
  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(first.battle)]);

@@ -51,6 +51,7 @@ test('new Skypiea scene migrates four saved positions once while preserving comb
     b.rulesHash=i===5?'e'.repeat(64):priorBattle;b.hp=43;b.energy=37;b.cooldowns=[7,3];b.auto=true;
     b.pending={targetId:b.mobs[0].id,remaining:.3};b.targetId=b.mobs[0].id;b.projectiles=[{x:start[0],y:start[1]}];
     b.hunts.areas[area].kills=17;b.hunts.areas[area].respawns[b.mobs[5].spawnId]=1795799000000;
+    if(isSky)b.mobs=b.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol'));
     for(const [n,m] of b.mobs.entries()){
      if(isSky){const [x,y]=oldSlots[i]![n]!;Object.assign(m,{x,y,anchorX:x,anchorY:y});}
      m.hp=n===1?0:11;m.alive=n!==1;m.attackClock=2.25;

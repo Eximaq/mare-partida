@@ -720,7 +720,7 @@ function step(b,c){
   if(r.untargetable||r.invulnerable)return;
   b.energy=Math.max(0,b.energy-(r.energyUsed||0));
   if(r.parry){if(live(m)&&distance(hero,m)<=stats.range&&clear(hero,m))land(m,characters.damage(stats,m.defense*(1-stats.penetration)),now);return;}
-  const before=b.hp;b.hp=r.shieldTriggered||r.trigger==='immortal'?1:Math.max(0,b.hp-globalThis.MareUshi.receive(r.damage,fruitReaction.ushi));event(b,'hurt',{amount:before-b.hp});
+  const before=b.hp;b.hp=r.shieldTriggered||r.trigger==='immortal'?1:Math.max(0,b.hp-characters.huntDamageFloor(stats,pvpAmount===undefined?m:null,globalThis.MareUshi.receive(r.damage,fruitReaction.ushi)));event(b,'hurt',{amount:before-b.hp});
    if(pvpAmount!==undefined&&before>b.hp){
     if(c.pvp?.received)c.pvp.received(m,before-b.hp,{now,physical});
     else c.pvp?.onDamage?.(m.id,before-b.hp);

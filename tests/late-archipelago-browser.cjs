@@ -59,7 +59,7 @@ source=source.replace(hook,`  window.__lateQA={paused:true,stepping:false,
    await page.locator('[data-travel-area="'+id+'"]').click();
    await page.waitForFunction(({id,type})=>__mareDiagnostics().map.id===id&&__lateQA.state()==='ready'&&MareSpriteCombatV2.status(type,'idle','south')==='ready',{id,type},{timeout:60000});
    const state=await page.evaluate(()=>{__lateQA.stop();const q=__lateQA;return {map:__mareDiagnostics().map.id,walkable:q.nav().walkable(q.world.hero.x,q.world.hero.y),mobs:q.world.mobs.map(m=>[m.type,m.level])};});
-   assert.equal(state.map,id);assert(state.walkable);assert.equal(state.mobs.length,6);assert(state.mobs.every(m=>m[0]===type&&m[1]===level));
+   assert.equal(state.map,id);assert(state.walkable);assert.equal(state.mobs.length,8);assert(state.mobs.every(m=>m[0]===type&&m[1]===level));
    await page.evaluate(()=>__lateQA.open('hunt')); // the route must describe this island, not an older opponent
    const route=await page.locator('#dialogBody').innerText();
    assert(route.includes(type==='hawkins'?'Basil Hawkins':type==='x-drake'?'X Drake':type==='little-oars-jr'?'Little Oars Jr.':type[0].toUpperCase()+type.slice(1)));

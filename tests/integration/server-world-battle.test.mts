@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {authDatabase} from './auth-support.mjs';
 import * as battle from '../../apps/game-server/src/characters/battle.js';
-async function actor(service:any,classId="sword"){const login=await service.login(randomUUID()+'@example.invalid','fixture'),c=await service.createCharacter(login.token,{name:'Hunter',classId,factionId:'pirate'});let lease=await service.acquireControl(login.token,c.id);const read=()=>service.onlineState(login.token,c.id),input=async(action:string,payload={})=>({requestId:randomUUID(),action,payload,expectedVersion:(await read()).state.version,control:{epoch:lease.epoch,token:lease.token}}),send=(v:any)=>service.command(login.token,c.id,v);await send(await input('items.initialize'));await send(await input('world.initialize'));return {login,c,read,input,send,setLease:(l:any)=>lease=l};}
+async function actor(service:any,classId="sword"){const login=await service.login(randomUUID()+'@example.invalid','fixture'),c=await service.createCharacter(login.token,{name:'Hunter '+randomUUID().slice(0,8),classId,factionId:'pirate'});let lease=await service.acquireControl(login.token,c.id);const read=()=>service.onlineState(login.token,c.id),input=async(action:string,payload={})=>({requestId:randomUUID(),action,payload,expectedVersion:(await read()).state.version,control:{epoch:lease.epoch,token:lease.token}}),send=(v:any)=>service.command(login.token,c.id,v);await send(await input('items.initialize'));await send(await input('world.initialize'));return {login,c,read,input,send,setLease:(l:any)=>lease=l};}
 test('battle is opt-in, preserves prior progress, starts once and isolates other accounts',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service),b=await actor(service),before=await a.read();
  const start=await a.input('battle.start'),receipt=await a.send(start);assert.deepEqual(await a.send(start),receipt);
  await a.send(await a.input('world.travel',{islandId:'dawn'}));const o=await a.read();
- assert.equal(o.battle.area,'beach');assert.equal(o.battle.mobs.length,14);assert.equal(o.state.gold,before.state.gold);assert.deepEqual(o.originalInventory,before.originalInventory);
+ assert.equal(o.battle.area,'beach');assert.equal(o.battle.mobs.length,19);assert.equal(o.state.gold,before.state.gold);assert.deepEqual(o.originalInventory,before.originalInventory);
  const idle=JSON.stringify(o.battle.mobs.map((m:any)=>[m.id,m.x,m.y,m.hp]));
  const prev='e950b44c1ff96ed4ccb16311842b4fb113a8bd63edf1c064159d8c90741bc7b0';
  await pool.query(`UPDATE mare_game.character_battles SET

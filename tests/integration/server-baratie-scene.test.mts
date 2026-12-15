@@ -28,6 +28,8 @@ async function snapshot(pool:any,tables=['character_world','character_battles','
  return data;
 }
 function oldMobs(mobs:any[]){
+ // The captured layout predates the extra patrols.
+ for(let i=mobs.length-1;i>=0;i--)if(mobs[i].spawnId.endsWith('-patrol'))mobs.splice(i,1);
  for(const [i,m] of mobs.entries()){
   const [x,y]=oldSlots[i]!;Object.assign(m,{x:x!+8,y:y!+8,anchorX:x,anchorY:y,hp:i===1?0:11,alive:i!==1,engaged:true,telegraph:{fixture:true},attackClock:2.25,corpseUntil:Date.now()+60000});
  }
@@ -73,15 +75,15 @@ test('Baratie migration reanchors only recognized restaurant saves and preserves
   },directory);
  }finally{await rm(directory,{recursive:true,force:true});}
 });
-test('new Baratie travel uses the HD port and keeps the same eight encounters and hunt progress',async()=>authDatabase(async f=>{
+test('new Baratie travel uses the HD port and keeps the original encounters and patrols and hunt progress',async()=>authDatabase(async f=>{
  const a=await actor(f);await f.pool.query('UPDATE mare_game.character_progression SET level=25 WHERE character_id=$1',[a.c.id]);
  const locked=await a.read();await assert.rejects(a.doit('world.travel',{islandId:'baratie'}),{code:'world_level_required'});
  const rejected=await a.read();assert.deepEqual(rejected.world.position,locked.world.position);assert.equal(rejected.state.version,locked.state.version);
  await f.pool.query('UPDATE mare_game.character_progression SET level=26 WHERE character_id=$1',[a.c.id]);
  await a.doit('world.travel',{islandId:'baratie'});const first=await a.read();
- assert.deepEqual(first.world.position,{x:1536,y:1952});assert.equal(first.battle.mobs.length,8);
- assert.deepEqual(first.battle.mobs.map((m:any)=>[m.type,m.level]),[['pearl',28],['gin',28],['gin',28],['pearl',28],['pearl',28],['gin',28],['gin',28],['pearl',28]]);
- assert.deepEqual(first.battle.mobs.map((m:any)=>m.spawnId),['baratie-entrada-0','baratie-entrada-1','baratie-salão-0','baratie-salão-1','baratie-convés-0','baratie-convés-1','baratie-cozinha-0','baratie-cozinha-1']);
+ assert.deepEqual(first.world.position,{x:1536,y:1952});assert.equal(first.battle.mobs.length,11);
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>[m.type,m.level]),[['pearl',28],['gin',28],['gin',28],['pearl',28],['pearl',28],['gin',28],['gin',28],['pearl',28]]);
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>m.spawnId),['baratie-entrada-0','baratie-entrada-1','baratie-salão-0','baratie-salão-1','baratie-convés-0','baratie-convés-1','baratie-cozinha-0','baratie-cozinha-1']);
  assert(W.navigation('baratie').path(first.world.position,W.maps.baratie.returnPoint).length);
  first.battle.hunts.areas.baratie.kills=17;first.battle.hunts.areas.baratie.respawns[first.battle.mobs[1].spawnId]=Date.now()+600000;
  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(first.battle)]);

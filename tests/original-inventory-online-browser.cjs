@@ -8,7 +8,7 @@ const chars=require('../character-system.js'),birth=require('../character-catalo
 const make=(def,id)=>forge.normalizeItem({def,id,level:1,plus:0,rarity:'common',locked:false,obtainedAt:1},catalog.items,()=>0);
 const character={id:'11111111-1111-4111-8111-111111111111',name:'Navegante',classId:'sword',factionId:'pirate'};
 const allocated={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
-const original={catalogId:'original-game-v1',inventory:[make(8,'server-boots')],equipment:Object.fromEntries([...catalog.inventorySlotsLeft,...catalog.inventorySlotsRight].map(k=>[k,null])),potions:4,manaPotions:2,materials:11,forgeVersion:4,forgeSeq:0,forgeHistory:[]};
+const original={catalogId:'original-game-v1',inventory:[make(8,'server-boots')],equipment:Object.fromEntries([...catalog.inventorySlotsLeft,...catalog.inventorySlotsRight].map(k=>[k,null])),potions:4,manaPotions:2,materials:13,forgeVersion:4,forgeSeq:0,forgeHistory:[]};
 if(process.env.MARE_BAG_INTERACTIONS==='1')original.inventory.push({id:'books',def:catalog.items.findIndex(i=>i.kind==='haki-book'),qty:9,locked:false,plus:0,level:1,obtainedAt:1});
 original.equipment.weapon=make(0,'server-weapon');original.equipment.coat=make(6,'server-coat');
 const wire={state:{characterId:character.id,version:1,level:2,experience:'80',gold:'535'},originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:5},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},combatPreview:{maxHp:65,attackMin:19,armor:4,cooldownMs:1860,total:{strength:15,dexterity:14,vitality:9,intelligence:6,spirit:6}}};
@@ -181,7 +181,7 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   await p.screenshot({path:path.join(out,'original-online-forge.png')});
   // A newer state refresh keeps the selected item and uses current resources/sequence
   // with a single confirmation. A rejected command still keeps the dialog open.
-  wire.state.gold='100000';wire.originalInventory.materials=100;wire.state.version++;await p.evaluate(()=>MareGameSession.read());
+  wire.state.gold='100000';wire.originalInventory.materials=200;wire.state.version++;await p.evaluate(()=>MareGameSession.read());
   await p.locator('[data-forge-action="upgrade"]').click();const beforeStale=commands.length;
   const selectedId=commands.at(-1).payload.operation.itemId;
   const selected=Object.values(wire.originalInventory.equipment).find(item=>item?.id===selectedId);
@@ -196,7 +196,7 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   assert.equal(commands.at(-1).expectedVersion,currentVersion);
   assert.deepEqual(commands.at(-1).payload.operation,{type:'upgrade',itemId:selectedId,expectedSeq:currentSeq});
   assert.equal(wire.state.gold,String(100017-currentCost.gold),'The current wallet pays the actual cost once');
-  assert.equal(wire.originalInventory.materials,100-currentCost.materials);
+  assert.equal(wire.originalInventory.materials,200-currentCost.materials);
   assert.equal(Object.values(wire.originalInventory.equipment).find(item=>item?.id===selectedId).plus,plusBeforeRefresh+1);
   await p.locator('[data-forge-action="upgrade"]').click();rejectForge=true;const beforeReject=JSON.stringify(wire);
   await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>!MareGameSession.busy&&document.querySelector('[data-confirm-accept]')?.textContent!=='PROCESSANDO…');

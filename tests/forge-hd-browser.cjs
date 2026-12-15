@@ -143,11 +143,13 @@ assert.equal(await p.locator('.forge-hd-art,.forge-reference-sidebar').count(),0
 
 await p.setViewportSize({width:1672,height:940});
 await p.locator('[data-forge-tab=fusion]').click();await p.locator('[data-forge-fusion-mode=equipment]').click();
-assert.equal(await p.locator('[data-fusion-base-stat=attack]').innerText(),'—');
+const fuseButton=p.locator('[data-forge-action=fuseEquipment]');
+assert.ok(await fuseButton.isDisabled());
 await p.locator('[data-forge-auto]').click();
-const expected=await p.evaluate(()=>{const q=__forgeQA,F=MareForge,plan=F.equipmentFusion(q.game,q.ui.fusionIds,q.ui.outputSlot,q.defs);return F.itemStats({def:plan.def,level:plan.level,rarity:plan.target,plus:0,extras:[]},q.defs)});
-for(const k of ['attack','defense','hp'])assert.equal(await p.locator('[data-fusion-base-stat='+k+']').innerText(),Math.floor(expected[k]).toLocaleString('pt-BR'));
-assert.ok((await p.locator('.forge-fusion-stat-preview').innerText()).includes('sem os extras sorteados'));
+const plan=await p.evaluate(()=>{const q=__forgeQA;return MareForge.equipmentFusion(q.game,q.ui.fusionIds,q.ui.outputSlot,q.defs)});
+assert.ok(plan.pool.length>1&&plan.target!=='legendary');
+assert.ok(await fuseButton.isEnabled());
+assert.match(await p.locator('.forge2-fusion-details').innerText(),/Equipamento aleatório/i);
 await p.evaluate(()=>{const old=Math.random;Math.random=()=>{throw Error('Visual preview must not draw RNG')};try{__forgeQA.render()}finally{Math.random=old}});
 let buttonBox=await p.locator('[data-forge-action=fuseEquipment]').boundingBox();assert.ok(buttonBox.y+buttonBox.height<=940);
 let materialBox=await p.locator('.forge2-fusion-materials').boundingBox(),resultBox=await p.locator('.forge2-fusion-details').boundingBox();assert.ok(resultBox.x>=materialBox.x+materialBox.width);

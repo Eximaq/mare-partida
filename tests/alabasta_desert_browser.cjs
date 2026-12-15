@@ -235,9 +235,9 @@ function assertWalk(w,label){
   const layout=await page.evaluate(()=>{const q=__alabastaQA,m=q.map(),d=MareMapExports.get('alabasta');return {width:m.width,height:m.height,returnPoint:m.returnPoint,districts:d.districts.map(d=>d.id),mobs:q.world.mobs.map(m=>({id:m.spawnId,type:m.type,level:m.level,maxHP:m.maxHP,attack:m.attack,defense:m.defense,reachable:q.nav().path(q.world.hero,m).length>0}))};});
   assert.deepEqual([layout.width,layout.height],[worldSize.width,worldSize.height],'the active world dimensions remain independent from the native source image');
   assert.deepEqual({x:layout.returnPoint.x,y:layout.returnPoint.y,radius:layout.returnPoint.radius},returnPoint);
-  assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,10);
-  assert.deepEqual(layout.mobs.map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'alabasta-'+id+'-'+n)).sort());
-  assert(layout.mobs.every(m=>m.type==='bananawani'&&m.level===45&&m.reachable),'all ten stable Bananawani encounters must remain level 45 and reachable');
+  assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,13);
+  assert.deepEqual(layout.mobs.filter(m=>!m.id.endsWith('-patrol')).map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'alabasta-'+id+'-'+n)).sort());
+  assert(layout.mobs.every(m=>m.type==='bananawani'&&m.level===45&&m.reachable),'all stable Bananawani encounters must remain level 45 and reachable');
   assert(layout.mobs.every(m=>m.maxHP===6200&&m.attack===5110&&m.defense===192),'map integration must preserve the current balanced Bananawani profile');
   assert.equal(await page.evaluate(()=>MareHunt.get('alabasta').boss),null,'Deserto de Alabasta must not gain a boss');
   assert.equal(await page.evaluate(()=>__mareDiagnostics().hunt.bossReady),false);results.layout=layout;

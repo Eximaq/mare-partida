@@ -29,6 +29,8 @@ async function snapshot(pool:any,tables=['character_world','character_battles','
  return data;
 }
 function oldMobs(mobs:any[]){
+ // The captured layout predates the extra patrols.
+ for(let i=mobs.length-1;i>=0;i--)if(mobs[i].spawnId.endsWith('-patrol'))mobs.splice(i,1);
  for(const [i,m] of mobs.entries()){
   const [x,y]=oldSlots[i]!;Object.assign(m,{x:x!+8,y:y!+8,anchorX:x,anchorY:y,hp:i===1?0:11,alive:i!==1,engaged:true,telegraph:{fixture:true},attackClock:2.25,corpseUntil:Date.now()+60000});
  }
@@ -84,9 +86,9 @@ test('Conchas travel keeps its level-five gate, eight Helmeppo encounters and sa
  await f.pool.query('UPDATE mare_game.character_progression SET level=5 WHERE character_id=$1',[a.c.id]);
  await a.doit('world.travel',{islandId:'conchas'});const first=await a.read();
  assert.deepEqual(first.world.position,sceneSpawn);assert.equal(first.world.mapId,'conchas');assert.equal(first.world.area,'swamp');
- assert.equal(first.battle.mobs.length,8);
- assert.deepEqual(first.battle.mobs.map((m:any)=>[m.type,m.level]),Array.from({length:8},()=>['helmeppo',8]));
- assert.deepEqual(first.battle.mobs.map((m:any)=>m.spawnId),['swamp-areia-sul-0','swamp-areia-sul-1','swamp-caminho-central-0','swamp-caminho-central-1','swamp-ruas-do-porto-0','swamp-ruas-do-porto-1','swamp-praca-das-conchas-0','swamp-praca-das-conchas-1']);
+ assert.equal(first.battle.mobs.length,11);
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>[m.type,m.level]),Array.from({length:8},()=>['helmeppo',8]));
+ assert.deepEqual(first.battle.mobs.filter((m:any)=>!m.spawnId.endsWith('-patrol')).map((m:any)=>m.spawnId),['swamp-areia-sul-0','swamp-areia-sul-1','swamp-caminho-central-0','swamp-caminho-central-1','swamp-ruas-do-porto-0','swamp-ruas-do-porto-1','swamp-praca-das-conchas-0','swamp-praca-das-conchas-1']);
  assert(W.navigation('conchas').path(first.world.position,W.maps.conchas.returnPoint).length);
  first.battle.hunts.areas.swamp.kills=17;first.battle.hunts.areas.swamp.respawns[first.battle.mobs[1].spawnId]=Date.now()+600000;
  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(first.battle)]);

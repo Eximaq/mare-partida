@@ -136,7 +136,7 @@ jobs:
           assert.equal(contracts.quests.length,10);
           const talents=createRequire(import.meta.url)('./talent-runtime.cjs');
           assert.equal(talents.T.nodes('sword').length,15);
-          assert.equal(battle.create('beach',{maxHP:200,maxEnergy:90},0,()=>.5).mobs.length,14);
+          assert.equal(battle.create('beach',{maxHP:200,maxEnergy:90},0,()=>.5).mobs.length,19);
           assert(world.navigation('dawn').walkable(1536,1808));
           assert.equal(battle.create('swamp',{maxHP:200,maxEnergy:90},0,()=>.5).mobs.length,8);
           assert(world.navigation('conchas').walkable(world.maps.conchas.spawn.x,world.maps.conchas.spawn.y));

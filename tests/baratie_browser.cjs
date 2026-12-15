@@ -215,9 +215,9 @@ function assertWalk(w,label){
   const layout=await page.evaluate(()=>{const q=__baratieQA,m=q.map(),d=MareMapExports.get('baratie');return {width:m.width,height:m.height,returnPoint:m.returnPoint,districts:d.districts.map(d=>d.id),mobs:q.world.mobs.map(m=>({id:m.spawnId,type:m.type,level:m.level,reachable:q.nav().path(q.world.hero,m).length>0})),outside:q.nav().walkable(8,8)};});
   assert.deepEqual([layout.width,layout.height],[3072,2304],'the active world dimensions remain independent from the native source image');
   assert.deepEqual({x:layout.returnPoint.x,y:layout.returnPoint.y,radius:layout.returnPoint.radius},returnPoint);
-  assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,8);
-  assert.deepEqual(layout.mobs.map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'baratie-'+id+'-'+n)).sort());
-  assert(layout.mobs.every(m=>['pearl','gin'].includes(m.type)&&m.level===28&&m.reachable),'all eight Pearl/Gin encounters must remain reachable and level 28');assert.equal(layout.outside,false);results.layout=layout;
+  assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,11);
+  assert.deepEqual(layout.mobs.filter(m=>!m.id.endsWith('-patrol')).map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'baratie-'+id+'-'+n)).sort());
+  assert(layout.mobs.every(m=>['pearl','gin'].includes(m.type)&&m.level===28&&m.reachable),'all Pearl/Gin encounters must remain reachable and level 28');assert.equal(layout.outside,false);results.layout=layout;
   await shot('baratie-entrada-desktop');
   const overview=await page.evaluate(()=>__baratieQA.overview());assert(overview.startsWith('data:image/png;base64,'));
   const overviewBytes=Buffer.from(overview.split(',')[1],'base64');assert.deepEqual([overviewBytes.readUInt32BE(16),overviewBytes.readUInt32BE(20)],[3072,2304]);
