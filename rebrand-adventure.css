@@ -72,6 +72,30 @@
  & .forge-hd-art img{object-fit:cover;object-position:56% center}
  & .forge2-operation h4{color:#f0d39d;font-family:var(--adv-title);font-size:15px}
 }
+#app #panelOverlay.hud-density.forge-hd-mode #dialogBody {
+ & .forge-fusion-equipment .forge-result-scroll > .forge-fusion-stat-details{grid-column:1/-1;min-width:0}
+ & .forge-fusion-stat-preview > :is(small,.forge-fusion-extra-note){grid-column:1/-1}
+ & .forge-fusion-stat-preview>div{gap:5px;min-width:0;align-items:center}
+ & .forge-fusion-stat-preview>div b{font-variant-numeric:tabular-nums;color:#ffde9e}
+ & .forge-fusion-stat-preview small{color:#c2beb2}
+ & .forge-fusion-stat-preview .forge-fusion-extra-note{color:#ecd5a6}
+ & .forge-fusion-stat-preview>div:has([data-fusion-base-power]){grid-column:1/-1}
+ & .forge2-preview b,& .forge2-preview em,& .forge2-chance strong{font-variant-numeric:tabular-nums}
+ @media(min-width:1120px) and (min-height:720px){
+  & .forge-fusion-equipment .forge-result-scroll{row-gap:8px}
+  & .forge-fusion-stat-details{margin:4px 0}
+  & .forge-fusion-stat-preview{grid-template-columns:minmax(0,1fr);padding:4px 9px}
+  & .forge-fusion-stat-preview>div{font-size:13px;min-height:27px}
+  & .forge-fusion-stat-preview>div:has([data-fusion-base-power]){border-top:1px solid #b399624d;background:#e9c9800a}
+  & .forge-fusion-stat-preview>small,& .forge-fusion-stat-preview .forge-fusion-extra-note{font-size:12px;line-height:1.3;margin:2px 0}
+  & [data-forge-view=upgrade] .forge2-preview .forge-stat-label,& [data-forge-view=upgrade] .forge2-preview :is(b,em){font-size:13px}
+  & .forge2-preview .forge-preview-labels span{font-size:12px;color:#c3bba9}
+  & .forge2-preview .forge-stat-arrow{color:#ac9871}
+  & .forge2-preview .forge-stat-message{font-size:11px}
+  & .forge2-preview>div:last-child{background:#e9c9800a}
+  & .forge2-risk{color:#ffdaa0;border-left:2px solid #d5a354}
+ }
+}
 #app #panelOverlay.hud-density.contracts-mode[data-ui-panel=contracts] {
  & .adv-contract-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex:none;padding:4px 6px;border-bottom:1px solid var(--adv-line)}
  & .adv-contract-heading h3{margin:0;font:700 17px/1.3 var(--adv-title);color:var(--adv-paper)}

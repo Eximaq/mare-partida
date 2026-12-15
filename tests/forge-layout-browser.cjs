@@ -68,6 +68,9 @@ async function geometry(page,width,tab,mode){
     if(e.clientHeight&&e.scrollHeight>e.clientHeight+2)problems.push({issue:'Primary operation should fit without vertical scrolling',element:e.className,clientHeight:e.clientHeight,scrollHeight:e.scrollHeight});
    }
   }
+  if([...document.querySelectorAll('.forge2-tile .forge2-plus')].some(el=>el.textContent==='+0')){
+   problems.push({issue:'Unenhanced items should not clutter the grid with +0'});
+  }
   if(tab==='imbue'&&width>=1101){
    const grid=document.querySelector('.forge2-pearl-grid'),gr=rect(grid);
    const shown=[...grid.querySelectorAll('[data-forge-pearl]')].filter(e=>{const r=rect(e);return r.top>=gr.top-1&&r.bottom<=gr.bottom+1&&r.left>=gr.left-1&&r.right<=gr.right+1;});
@@ -98,7 +101,7 @@ async function geometry(page,width,tab,mode){
  try{
   if(evidence)await fs.mkdir(evidence,{recursive:true});
   const tabs=process.env.MARE_FORGE_TABS?.split(',')||['upgrade','transfer','imbue','fusion','reforge','dismantle','repair'];
-  const sizes=process.env.MARE_FORGE_VIEWPORT?[process.env.MARE_FORGE_VIEWPORT.split('x').map(Number)]:[[1440,900],[1024,768],[768,1024],[390,844],[360,640],[320,568],[844,390],[667,375]];
+  const sizes=process.env.MARE_FORGE_VIEWPORT?[process.env.MARE_FORGE_VIEWPORT.split('x').map(Number)]:[[1440,900],[1366,768],[1024,768],[768,1024],[390,844],[360,640],[320,568],[844,390],[667,375]];
   for(const [width,height] of sizes){
    await page.setViewportSize({width,height});
    for(const tab of tabs)for(const mode of tab==='fusion'?['equipment','pearls']:['equipment']){
