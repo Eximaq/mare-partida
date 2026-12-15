@@ -62,7 +62,8 @@ const skills=[
  ['rogue',0,82,7,1,100,'attack_rogue_dual_daggers'],['rogue',1,74,13,2,100,'dance_rogue_dual_daggers'],
  ['cyborg',0,80,10,2,100,'taunt_cyborg_cannon'],['cyborg',1,78,13,0,134,'guard_cyborg_cannon'],
  ['strategist',0,82,6,1,100,'attack_strategist_staff'],['strategist',1,72,11,2,100,'attack_strategist_staff'],
- ['healer',0,76,8,1,183,'attack_healer_reliquary'],['healer',1,73,13,0,100,'blessing_healer_reliquary']
+ // 100 HP + 280% of 40 healing + 1.5% of 200 max HP reaches the 200 HP cap.
+ ['healer',0,76,8,1,200,'attack_healer_reliquary'],['healer',1,73,13,0,100,'blessing_healer_reliquary']
 ];
 const classWeapons={sword:0,brawler:2,gunner:114,rogue:12,cyborg:15,strategist:123,healer:32};
 for(const controller of [true,false])test('all fourteen accepted skills reach the Luffy draw with their real class/index using '+(controller?'the class clock':'the fallback clock'),()=>{
