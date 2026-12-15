@@ -18,7 +18,7 @@ for (const loseReply of [false, true]) {
     const keys = await generateKeyPair("ES256");
     const jwk = { ...(await exportJWK(keys.publicKey)), kid: "reset-fixture", alg: "ES256" };
     const subject = randomUUID(), otherSubject = randomUUID();
-    const oldPassword = "Old fixture password only", newPassword = "New fixture password only";
+    const oldPassword = "Old fixture password only", newPassword = "Testqa2A";
     let password = oldPassword, origin = "", challenge = "";
     let sends = 0, resets = 0, exchanges = 0, logouts = 0;
     const sessions = new Map<string, { subject: string; sid: string; revoked: boolean }>();
