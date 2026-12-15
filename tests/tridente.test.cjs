@@ -77,3 +77,13 @@ test('Quadro soma somente o confirmado do modo atual e respeita os ramos',()=>{
  assert.match(UI.render({game:g,mode:'pve',draft,escapeHTML:String}),/data-talent-bonuses[\s\S]*?Devoção[\s\S]*?\+10</)
  assert.match(UI.render({game:g,mode:'pvp',draft:T.empty(),escapeHTML:String}),/Nenhum ponto aplicado/)
 })
+
+test('PvP restored on a class switch retains legacy purchases without opening new ranks',()=>{
+ for(const id of Object.keys(T.trees)){
+  const saved={...T.empty(),nodes:{[id+'-0-0']:5,[id+'-1-1']:1}}
+  assert.equal(T.validate(id,saved,6,saved),'')
+  assert(T.validate(id,saved,5,saved))
+  assert(T.validate(id,saved,6))
+  assert(T.validate(id,{...saved,nodes:{...saved.nodes,[id+'-1-1']:2}},7,saved))
+ }
+})

@@ -84,7 +84,7 @@ export async function mutateProfile(client:PoolClient,id:string,input:CharacterC
    const talents=await readTalents(client,id,state);if(!talents||talents.revision>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'talents_unavailable');
    after.class_builds[identity.class_id]=storedTalents(talents);
    const build=after.class_builds[classId]??T.empty();
-   if(T.validate(classId,build,talents.earned,build)||T.validate(classId,build.pvp??T.empty(),talents.earned))throw new AuthFault(503,'talent_build_invalid');
+   if(T.validate(classId,build,talents.earned,build)||T.validate(classId,build.pvp??T.empty(),talents.earned,build.pvp??T.empty()))throw new AuthFault(503,'talent_build_invalid');
    audit.before.activeBuild=storedTalents(talents);audit.after.activeBuild=build;
    await client.query('INSERT INTO mare_game.character_talents(character_id,build,revision) VALUES($1,$2,$3) ON CONFLICT(character_id) DO UPDATE SET build=EXCLUDED.build,revision=EXCLUDED.revision',[id,JSON.stringify(build),talents.revision+1]);
    const found=next.inventory.findIndex(i=>defs[i.def]?.slot==='weapon'&&defs[i.def]?.type===classId);
