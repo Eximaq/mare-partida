@@ -49,10 +49,11 @@ function html(){
  '<script src="ui-system.js"></script><script src="hud-context-help.js"></script><script src="contracts-board.js"></script><script src="crew-flag.js"></script><script src="cp9-monsters.js"></script><script src="thriller-monsters.js"></script><script src="sabaody-monsters.js"></script><script src="prepared-dungeon-bosses.js"></script><script src="boss-dungeon-system.js"></script>'+vessel+'<script src="crew-ui.js"></script><script>'+String.raw`
  let controller,fixtureData;window.sent=[];window.reviewed=[];window.acceptReview=null;
  const body=document.querySelector('#dialogBody'),overlay=document.querySelector('#panelOverlay');
- window.mount=async function({kind='crew',warehouse=2,role='captain',professionChosen=true}={}){
+ window.mount=async function({kind='crew',warehouse=2,role='captain',professionChosen=true,treasury=200000}={}){
    controller?.close();body.innerHTML='';window.sent=[];window.reviewed=[];window.acceptReview=null;
    fixtureData=await (await fetch('/fixture')).json();
    const g=fixtureData.crew.group;g.role=role;g.facilities.warehouse=warehouse;g.shop.rankC={requiredWarehouseLevel:3,warehouseLevel:warehouse,unlocked:warehouse>=3};
+   g.treasury=treasury;
    if(!professionChosen)fixtureData.profession.profession=null;
    overlay.className='overlay hud-density '+(kind==='professional'?'contracts-mode':'crew-mode');overlay.dataset.uiPanel=kind==='professional'?'contracts':'crew';
    document.querySelector('#dialogTitle').textContent=kind==='professional'?'Quadro de Contratos':'Tripulação';
@@ -296,6 +297,102 @@ async function fresh(page,options){await page.evaluate(options=>mount(options),o
    assert.match(await detail.innerText(),/Guerra dos Reinos/);assert.match(await detail.innerText(),/\([^)]*(?:dano|território)[^)]*\)/iu);
    assert.equal(await page.locator('.crew-mission[data-selected="true"] progress').getAttribute('max'),'1');
    assert.deepEqual(await page.evaluate(()=>fixtureState()),before);
+ });
+ await check('Donation shortcuts respect the daily quota and require review even for the full amount',async()=>{
+   await fresh(page,{});await navigate(page,'treasury');
+   const amount=page.locator('input[name=amount]');
+   await page.getByRole('button',{name:'+500',exact:true}).click();
+   assert.equal(await amount.inputValue(),'500');
+   await page.getByRole('button',{name:'+500',exact:true}).click();
+   assert.equal(await amount.inputValue(),'800');
+   await amount.fill('42');
+   await page.getByRole('button',{name:'Cota máxima'}).click();
+   assert.equal(await amount.inputValue(),'800');
+   await page.getByRole('button',{name:'Doar Berry'}).click();
+   assert.deepEqual(await page.evaluate(()=>sent),[]);
+   await page.evaluate(()=>acceptReview());
+   await page.waitForFunction(()=>sent.length===1);
+   assert.deepEqual(await page.evaluate(()=>sent),[{action:'crew.donate',payload:{amount:800}}]);
+ });
+ await check('Recruiting controls send only the chosen entry rule and level on save',async()=>{
+   await page.setViewportSize({width:390,height:844});await fresh(page,{});await navigate(page,'recruitment');
+   await page.getByRole('radio',{name:'Entrada livre'}).click();
+   await page.getByRole('button',{name:'Aumentar nível mínimo'}).click();
+   assert.equal(await page.locator('input[name=minLevel]').inputValue(),'11');
+   assert.deepEqual(await page.evaluate(()=>sent),[]);
+   await page.locator('[data-crew-form=recruitment] button[type=submit]').click();
+   await page.waitForFunction(()=>sent.length===1);
+   assert.deepEqual(await page.evaluate(()=>sent),[{action:'crew.recruitment',payload:{policy:'open',minLevel:11}}]);
+ });
+ await check('Shipyard quotes the remaining balance or shortfall for the selected work before confirmation',async()=>{
+   await fresh(page,{treasury:100000});await navigate(page,'ship');
+   const detail=page.locator('.crew-ship-detail'),upgrade=detail.locator('[data-crew-action="upgrade"]');
+   assert.match(await detail.innerText(),/Faltam\s+50\.000 Berry/i);
+   assert(await upgrade.isDisabled());
+   await page.locator('[data-crew-facility="infirmary"]').click();
+   assert.match(await detail.innerText(),/Saldo após a obra\s+25\.000 Berry/i);
+   await upgrade.click();
+   assert.deepEqual(await page.evaluate(()=>sent),[]);
+   await page.evaluate(()=>acceptReview());
+   await page.waitForFunction(()=>sent.length===1);
+   assert.deepEqual(await page.evaluate(()=>sent),[{action:'crew.upgrade',payload:{facility:'infirmary',expectedLevel:2}}]);
+ });
+ await check('Shipyard keeps all seven destinations in reach without sideways scrolling on phones',async()=>{
+   for(const width of [320,390]){
+     await page.setViewportSize({width,height:844});await fresh(page,{});await navigate(page,'ship');
+     await page.evaluate(()=>document.fonts.ready);
+     const list=page.locator('.crew-facilities');
+     assert.equal(await list.getByRole('button').count(),7);
+     assert(await list.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Installations require horizontal scrolling');
+     await list.getByRole('button',{name:/Armazém/}).click();
+     await page.locator('[data-crew-action="ship-preview"][data-value="next"]').click();
+     assert.match(await page.locator('.crew-ship-caption').innerText(),/Armazém.*3/);
+     await page.locator('[data-crew-action="ship-panel"][data-value="details"]').click();
+     assert.match(await page.locator('.crew-ship-detail').innerText(),/Rank C/);
+     assert.deepEqual(await page.evaluate(()=>sent),[]);
+   }
+ });
+ await check('Ship motion carries the flag and deck together, pauses across previews and respects reduced motion',async()=>{
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   try{
+     await fresh(page,{});await navigate(page,'ship');
+     const ship=page.locator('.crew-ship-vessel');
+     const moving=()=>ship.evaluate(el=>el.getAnimations().some(a=>a.playState==='running'));
+     assert(await moving(),'The vessel should rock as a single unit');
+     const flag=await ship.locator('.crew-ship-sail-design').first().getAttribute('src');
+     assert.match(flag,/^data:image\/png/);
+     await page.getByRole('button',{name:'Pausar movimento do navio'}).click();
+     assert.equal(await moving(),false);
+     await page.locator('[data-crew-facility="galley"]').click();
+     await page.locator('[data-crew-action="ship-preview"][data-value="next"]').click();
+     assert.equal(await moving(),false);
+     assert.equal(await ship.locator('[data-vessel-layer=galley]').getAttribute('data-level'),'2');
+     assert.equal(await ship.locator('.crew-ship-sail-design').first().getAttribute('src'),flag);
+     await page.getByRole('button',{name:'Animar navio'}).click();
+     assert(await moving());
+     await page.emulateMedia({reducedMotion:'reduce'});
+     assert.equal(await moving(),false);
+     assert.deepEqual(await page.evaluate(()=>sent),[]);
+   }finally{await page.emulateMedia({reducedMotion:'no-preference'});}
+ });
+ await check('Shipyard magnifies the selected installation and its next stage without replacing the ship',async()=>{
+   await fresh(page,{});await navigate(page,'ship');
+   await page.locator('[data-crew-facility="infirmary"]').click();
+   const waitForImages=()=>page.locator('.crew-ship-stage img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+   await waitForImages();
+   const enlarged=page.locator('.crew-ship-stage img[src$="infirmary-2.webp"]:visible');
+   assert.equal(await enlarged.count(),2,'Deck and enlarged installation must both be visible');
+   await page.locator('[data-crew-action="ship-preview"][data-value="next"]').click();
+   await waitForImages();
+   assert.equal(await enlarged.count(),0);
+   const sizes=await page.locator('.crew-ship-stage img[src$="infirmary-3.webp"]:visible').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width));
+   assert.equal(sizes.length,2);
+   assert(Math.max(...sizes)>Math.min(...sizes)*1.5);
+ });
+ await check('Selected ship tab stays inside the scaled HUD on phones',async()=>{
+   await page.setViewportSize({width:390,height:844});await fresh(page,{});await navigate(page,'ship');
+   const tab=await page.locator('.crew-nav [aria-pressed=true]').boundingBox(),nav=await page.locator('.crew-nav').boundingBox();
+   assert(tab.x>=nav.x-1&&tab.x+tab.width<=nav.x+nav.width+1,'Selected tab is clipped');
  });
  await check('Ship preview does not mutate facilities or send an upgrade command',async()=>{
    await fresh(page,{});await navigate(page,'ship');await page.locator('[data-crew-facility="infirmary"]').click();

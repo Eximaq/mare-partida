@@ -174,7 +174,7 @@
 
   function vessel(group,art={},options={}){
     const renderer=root.MareCrewVessel||(typeof module==='object'?require('./crew-vessel.js'):null);
-    if(renderer)return '<div class="crew-vessel" data-stage="'+(group.facilities?.hull||1)+'">'+renderer.render(group,{...options,flagUrl:flags?.dataUrl(group.flag)})+'</div>';
+    if(renderer)return '<div class="crew-vessel" data-stage="'+(group.facilities?.hull||1)+'">'+renderer.render(group,{...options,crewTrim:true,flagUrl:flags?.dataUrl(group.flag)})+'</div>';
     const stage=Math.max(1,Math.min(5,Number(group.facilities?.hull)||1)),src=art.hull?.[stage]?.src||'assets/ui/crew/hull-'+stage+'.png';
     return '<figure class="crew-vessel">'+asset(src,'Navio da tripulação · Casco Nv. '+stage)+'</figure>';
   }
@@ -217,19 +217,42 @@
     }
     return '<p class="crew-next-benefit"><span>Após a obra</span><b>'+escape(result)+'</b>'+detail+'</p>';
   }
+  function shipBudget(group,project){
+    if(!project)return '';
+    const remaining=Number(group.treasury)-Number(project.cost);
+    const ready=group.level>=project.requiredCrewLevel;
+    return '<dl class="crew-upgrade-requirements">'+
+      '<div><dt>Tripulação</dt><dd data-ready="'+ready+'">'+(ready?'Nv. ':'Requer Nv. ')+number(project.requiredCrewLevel)+'+</dd></div>'+
+      '<div><dt>Tesouraria</dt><dd>'+berryAmount(group.treasury)+'</dd></div>'+
+      '<div><dt>Custo da obra</dt><dd>'+berryAmount(project.cost)+'</dd></div>'+
+      '<div data-ready="'+(remaining>=0)+'"><dt>'+(remaining>=0?'Saldo após a obra':'Faltam')+'</dt><dd>'+berryAmount(Math.abs(remaining))+'</dd></div></dl>';
+  }
   function renderShip(group,activeFacility,art,tools){
     const level=id=>group.facilities[id]??1;
-    const controls='<nav class="crew-facilities" aria-label="Instalações do navio">'+Object.entries(facilities).map(([id,[name,,symbol]])=>'<button class="crew-facility" type="button" data-crew-facility="'+id+'" aria-label="'+escape(name)+' Nv. '+number(level(id))+'" aria-pressed="'+(id===activeFacility)+'"><span aria-hidden="true">'+symbol+'</span><strong>'+escape(facilityLabels[id])+'</strong><small>Nv. '+number(level(id))+'</small></button>').join('')+'</nav>';
-    const [name,benefit,symbol,bonus]=facilities[activeFacility],project=(group.projects||[]).find(entry=>entry.facility===activeFacility&&entry.nextLevel);
+    const controls='<nav class="crew-facilities" aria-label="Instalações do navio"><h3>Estaleiro</h3>'+
+      Object.entries(facilities).map(([id,[name,,symbol]])=>
+        '<button class="crew-facility" type="button" data-crew-facility="'+id+'" aria-label="'+escape(name)+' Nv. '+number(level(id))+'" aria-pressed="'+(id===activeFacility)+'">'+
+        '<span aria-hidden="true">'+symbol+'</span><strong>'+escape(facilityLabels[id])+'</strong><small>Nv. '+number(level(id))+'</small></button>'
+      ).join('')+'</nav>';
+    const [name,benefit,symbol]=facilities[activeFacility],project=(group.projects||[]).find(entry=>entry.facility===activeFacility&&entry.nextLevel);
     const preview=tools.shipPreview==='next'&&!!project,appearance=tools.shipAppearance||group.shipAppearance||'classic';
     const allowed=tools.canWrite&&group.role==='captain'&&project&&group.level>=project.requiredCrewLevel&&Number(group.treasury)>=Number(project.cost);
-    const requirement=project?'<dl class="crew-upgrade-requirements"><div><dt>Tripulação</dt><dd data-ready="'+(group.level>=project.requiredCrewLevel)+'">Nv. '+number(project.requiredCrewLevel)+' ou superior</dd></div><div><dt>Custo da obra</dt><dd>'+berryAmount(project.cost)+'</dd></div><div><dt>Tesouraria</dt><dd>'+berryAmount(group.treasury)+'</dd></div></dl>':'';
-    const detail='<section class="crew-card crew-ship-detail"><h3>'+symbol+' '+escape(name)+'</h3><strong class="crew-upgrade-level">Nv. '+number(level(activeFacility))+(project?' → Nv. '+number(project.nextLevel):' · Máximo')+'</strong><p>'+escape(benefit)+'</p>'+renderProjectBenefit(project?.nextBenefit)+requirement+
+    const detail='<section class="crew-card crew-ship-detail"><h3>'+symbol+' '+escape(name)+'</h3>'+
+      '<strong class="crew-upgrade-level">Nv. '+number(level(activeFacility))+(project?' → Nv. '+number(project.nextLevel):' · Máximo')+'</strong>'+
+      '<p>'+escape(benefit)+'</p>'+renderProjectBenefit(project?.nextBenefit)+shipBudget(group,project)+
       (group.role==='captain'&&project?button('upgrade','Aprimorar',activeFacility,!allowed,'crew-primary'):group.role!=='captain'?'<small>O capitão pode iniciar melhorias.</small>':'')+'</section>';
     const previewButtons='<div class="crew-segmented" role="group" aria-label="Prévia da melhoria">'+[['current','Atual'],['next','Após a melhoria']].map(([id,label])=>'<button type="button" class="crew-button" data-crew-action="ship-preview" data-value="'+id+'" aria-pressed="'+(preview===(id==='next'))+'"'+disabled(id==='next'&&!project)+'>'+label+'</button>').join('')+'</div>';
-    const appearances='<details class="crew-ship-appearances"><summary>Aparência: '+({classic:'Clássico',corsair:'Corsário',naval:'Naval'})[appearance]+'</summary><div class="crew-appearance-options" role="group" aria-label="Aparência do navio">'+Object.entries({classic:'Clássico',corsair:'Corsário',naval:'Naval'}).map(([id,label])=>'<button class="crew-button" type="button" data-crew-action="ship-appearance-preview" data-value="'+id+'" aria-pressed="'+(appearance===id)+'">'+label+'</button>').join('')+'<small>Visual cosmético. Mantém níveis, capacidade e benefícios.</small>'+(group.role==='captain'?button('ship-appearance-apply','Aplicar aparência',null,!tools.canWrite||appearance===(group.shipAppearance||'classic'),'crew-primary'):'<small>Somente o capitão pode aplicar.</small>')+'</div></details>';
+    const appearances='<details class="crew-ship-appearances"><summary>Pintura · '+({classic:'Clássico',corsair:'Corsário',naval:'Naval'})[appearance]+'</summary><div class="crew-appearance-options" role="group" aria-label="Aparência do navio">'+Object.entries({classic:'Clássico',corsair:'Corsário',naval:'Naval'}).map(([id,label])=>'<button class="crew-button" type="button" data-crew-action="ship-appearance-preview" data-value="'+id+'" aria-pressed="'+(appearance===id)+'">'+label+'</button>').join('')+'<small>A pintura mantém os níveis, as vagas e os bônus.</small>'+(group.role==='captain'?button('ship-appearance-apply','Aplicar aparência',null,!tools.canWrite||appearance===(group.shipAppearance||'classic'),'crew-primary'):'<small>Somente o capitão pode aplicar.</small>')+'</div></details>';
     const mobileNav='<nav class="crew-ship-mobile-nav crew-segmented" aria-label="Navio e melhoria">'+[['ship','Visual do navio'],['details','Melhoria']].map(([id,label])=>'<button type="button" class="crew-button" data-crew-action="ship-panel" data-value="'+id+'" aria-pressed="'+(tools.shipPanel===id)+'">'+label+'</button>').join('')+'</nav>';
-    return '<div class="crew-ship-workspace" data-ship-panel="'+tools.shipPanel+'">'+mobileNav+'<section class="crew-card crew-ship-stage"><header class="crew-ship-toolbar">'+previewButtons+appearances+'</header>'+vessel(group,art,{activeFacility,preview,appearance})+'<small class="crew-ship-caption">'+(preview?'Prévia · '+name+' Nv. '+project.nextLevel:'Casco Nv. '+number(level('hull'))+' · '+number(group.capacity)+' vagas')+'</small></section>'+detail+controls+'</div>';
+    const shownLevel=preview?project.nextLevel:level(activeFacility);
+    const installation=activeFacility!=='hull'&&root.MareCrewVessel?.facilities?.[activeFacility];
+    const closeup=installation?'<img width="96" height="72" alt="" src="'+installation.src(shownLevel)+'">':'';
+    const caption=(preview?'Prévia · ':'')+name+' · Nv. '+number(shownLevel);
+    const motion='<button type="button" class="crew-motion" data-crew-action="ship-motion" aria-label="'+(tools.shipPaused?'Animar navio':'Pausar movimento do navio')+'"></button>';
+    const stage='<section class="crew-card crew-ship-stage" data-paused="'+tools.shipPaused+'"><header class="crew-ship-toolbar">'+previewButtons+appearances+'</header>'+
+      vessel(group,art,{activeFacility,preview,appearance})+
+      '<footer class="crew-ship-keel"><strong class="crew-ship-caption" role="status">'+closeup+escape(caption)+'</strong>'+motion+'</footer></section>';
+    return '<div class="crew-ship-workspace" data-ship-panel="'+tools.shipPanel+'">'+mobileNav+controls+stage+detail+'</div>';
   }
   const portraitProfessions=new Set(['doctor','command','cook','carpenter','navigator']);
   function renderProfessionSelection(data,canWrite,selection){
@@ -297,10 +320,19 @@
   }
   function recruitment(crew,group){
     const canRecruit=group.role==='captain'||group.role==='officer';
-    const form=group.role==='captain'?'<form class="crew-form crew-inline-form" data-crew-form="recruitment"><label>Entrada<select name="policy"><option value="open"'+selected('open',group.policy)+'>Entrada livre</option><option value="approval"'+selected('approval',group.policy)+'>Por aprovação</option></select></label><label>Nível mínimo<input type="number" name="minLevel" min="1" max="1000" value="'+Number(group.minLevel)+'" required></label><button class="crew-button crew-primary" type="submit">Salvar política</button></form>':'';
-    const invite=canRecruit?'<form class="crew-form crew-inline-form" data-crew-form="invite"><label>Convidar personagem<input name="name" required maxlength="40" placeholder="Nome do personagem" autocomplete="off"></label><button class="crew-button" type="submit">Enviar convite</button></form>':'';
+    const form=group.role==='captain'?'<form class="crew-watch" data-crew-form="recruitment">'+
+      '<fieldset><legend>Entrada a bordo</legend>'+['open','approval'].map(policy=>
+        '<label><input type="radio" name="policy" value="'+policy+'"'+(group.policy===policy?' checked':'')+'>'+policyText(policy)+'</label>'
+      ).join('')+'</fieldset>'+
+      '<div class="crew-level-step"><button type="button" class="crew-button" data-crew-action="level-down" aria-label="Diminuir nível mínimo">−</button>'+
+      '<label>Nível mínimo<input type="number" name="minLevel" min="1" max="1000" inputmode="numeric" value="'+Number(group.minLevel)+'" required></label>'+
+      '<button type="button" class="crew-button" data-crew-action="level-up" aria-label="Aumentar nível mínimo">+</button></div>'+
+      '<button class="crew-button crew-primary" type="submit">Salvar regras</button></form>':'';
+    const invite=canRecruit?'<form class="crew-invite" data-crew-form="invite"><label>Convidar a bordo<input name="name" required maxlength="40" placeholder="Nome do personagem…" autocomplete="off" spellcheck="false"></label><button class="crew-button" type="submit">Enviar convite</button></form>':'';
     const manage=group.role==='captain'?button('dissolve','Dissolver tripulação',null,false,'crew-danger'):button('leave','Sair da tripulação',null,false,'crew-danger');
-    return section('Recrutamento','<p>'+policyText(group.policy)+' · Nível '+number(group.minLevel)+'+</p>'+form+invite+(canRecruit?'<h4>Candidaturas recebidas</h4>'+requests(crew.applications?.filter(request=>request.direction==='incoming'),'applications'):'')+manage);
+    const requestsPanel=canRecruit?'<div class="crew-applicants"><h4>Candidaturas recebidas</h4>'+requests(crew.applications?.filter(request=>request.direction==='incoming'),'applications')+'</div>':'';
+    return section('Recrutamento','<div class="crew-muster"><div class="crew-entry-rules"><strong>'+policyText(group.policy)+' · Nível '+number(group.minLevel)+'+</strong>'+form+'</div>'+
+      '<div>'+invite+requestsPanel+'</div></div>'+manage,'crew-recruitment');
   }
   function treasury(crew,group){
     const remaining=Math.max(0,Number(crew.donation?.limit||0)-Number(crew.donation?.used||0));
@@ -308,9 +340,12 @@
       '<div><dt>Cota disponível hoje</dt><dd>'+berryAmount(remaining)+'</dd></div><div><dt>Renovação</dt><dd>'+escape(date(crew.donation?.resetsAt))+'</dd></div></dl>';
     const history=(group.history||[]).map(event=>row(event.kind==='upgrade'?'Obra · '+(facilities[event.facility]?.[0]||'Instalação'):'Doação',
       event.characterName+' · '+date(event.createdAt),'<b>'+berryAmount(String(event.amount??0).replace(/^-/,''),event.kind==='upgrade'?'−':'+')+'</b>')).join('');
-    const donation='<form class="crew-form crew-inline-form" data-crew-form="donate"><label>Quantidade de Berry<input name="amount" type="number" min="1" max="'+remaining+'" required '+disabled(!remaining)+'></label><button type="submit" class="crew-button crew-primary"'+disabled(!remaining)+'>Doar Berry</button></form>';
-    return section('Tesouraria','<div class="crew-treasury-balance"><b>'+berryAmount(group.treasury)+'</b></div>'+
-      facts+donation+'<details class="crew-secondary"><summary>Movimentações</summary>'+(history||empty('Nenhuma movimentação.'))+'</details>');
+    const donation='<form class="crew-offering" data-crew-form="donate">'+
+      '<label>Contribuição em Berry<input name="amount" type="number" inputmode="numeric" min="1" max="'+remaining+'" required placeholder="0"'+disabled(!remaining)+'></label>'+
+      '<div>'+button('donation-add','+100',100,!remaining)+button('donation-add','+500',500,!remaining)+button('donation-max','Cota máxima',null,!remaining)+'</div>'+
+      '<button type="submit" class="crew-button crew-primary"'+disabled(!remaining)+'>'+(remaining?'Doar Berry':'Cota esgotada')+'</button></form>';
+    return section('Tesouraria','<div class="crew-vault"><div><div class="crew-treasury-balance"><b>'+berryAmount(group.treasury)+'</b></div>'+
+      facts+'</div>'+donation+'</div><details class="crew-secondary"><summary>Movimentações</summary>'+(history||empty('Nenhuma movimentação.'))+'</details>');
   }
   function contributionAmount(value,label='Moedas de Contribuição'){
     return '<span class="crew-contribution-amount">'+asset('assets/ui/crew/contribution-coin.svg',label)+'<b>'+number(value)+'</b></span>';
@@ -416,7 +451,8 @@
     const resetDraft=()=>{draft={name:'',tag:'',policy:'open',minLevel:1};editor=flags.create();};
     resetDraft();
     const block=()=>body.querySelector('.crew-window');
-    const memberTools=()=>({filter,sort,classIcon,canWrite:canWrite()&&!busy,group:data?.crew.group,professionSelection,contractId,missionFilter,missionIndex,shipPreview,shipAppearance,overviewPanel,professionPanel,shipPanel,identitySaved:notice?.kind});
+    let shipPaused=false;
+    const memberTools=()=>({filter,sort,classIcon,canWrite:canWrite()&&!busy,group:data?.crew.group,professionSelection,contractId,missionFilter,missionIndex,shipPreview,shipAppearance,overviewPanel,professionPanel,shipPanel,shipPaused,identitySaved:notice?.kind});
     function identityBalance(){
       const value=premiumBalance();
       const balance=typeof value==='bigint'?value:
@@ -545,10 +581,13 @@
       if(focused?.dataset.crewAction)Array.from(body.querySelectorAll('[data-crew-action]')).find(el=>el.dataset.crewAction===focused.dataset.crewAction&&el.dataset.value===focused.dataset.value)?.focus({preventScroll:true});
       if(contractFocus)Array.from(body.querySelectorAll('[data-professional-contract]')).find(node=>node.dataset.professionalContract===contractFocus)?.focus({preventScroll:true});
       if(missionFocus)Array.from(body.querySelectorAll('[data-crew-mission]')).find(node=>node.dataset.crewMission===missionFocus)?.focus({preventScroll:true});
-      for(const nav of body.querySelectorAll('.crew-nav,.crew-facilities')){
-        const item=nav.querySelector('[aria-pressed="true"]');if(!item)continue;
+      const nav=body.querySelector('.crew-nav'),item=nav?.querySelector('[aria-pressed="true"]');
+      if(item&&nav.scrollWidth>nav.clientWidth){
         const box=nav.getBoundingClientRect(),rect=item.getBoundingClientRect();
-        if(rect.left<box.left)nav.scrollLeft-=box.left-rect.left;else if(rect.right>box.right)nav.scrollLeft+=rect.right-box.right;
+        // Bounding rectangles include the HUD zoom, but scrollLeft uses unscaled CSS pixels.
+        if(box.width&&(rect.left<box.left||rect.right>box.right)){
+          nav.scrollLeft+=(rect.left+rect.width/2-box.left-box.width/2)*nav.offsetWidth/box.width;
+        }
       }
       if(view==='create'&&body.querySelector('[data-crew-form="create"]'))editor.mount(body);
       if(view==='identity'&&identityDraft?.kind==='flag')identityEditor.mount(body,()=>updateIdentityEditor({preview:true}));
@@ -689,6 +728,17 @@
       const node=event.target.closest('[data-crew-action],[data-crew-view],[data-crew-facility],[data-professional-contract],[data-crew-mission]');
       if(!active||!node||busy||node.disabled)return;
       const {crewAction:action,value,crewView,crewFacility,professionalContract,crewMission}=node.dataset;
+      if(action==='donation-add'||action==='donation-max'){
+        const amount=node.form.elements.amount;
+        const sum=(amount.valueAsNumber||0)+Number(value);
+        amount.value=action==='donation-max'?amount.max:Math.min(Number(amount.max),Math.max(1,sum));
+        return;
+      }
+      if(action==='level-up'||action==='level-down'){
+        const level=node.form.elements.minLevel;
+        if(action==='level-up')level.stepUp();else level.stepDown();
+        return;
+      }
       if(action==='identity-edit'){
         const group=data?.crew.group;
         if(!canWrite()||group?.role!=='captain'||!['rename','flag'].includes(value))return;
@@ -720,6 +770,12 @@
       }
       if(action==='mission-filter'){missionFilter=['active','completed','all'].includes(value)?value:'active';missionIndex=0;paint(true);return;}
       if(action==='mission-next'||action==='mission-prev'){const page=Math.floor(missionIndex/3);missionIndex=Math.max(0,Math.min(missionList(data.crew.group,missionFilter).length-1,(page+(action==='mission-next'?1:-1))*3));paint(true);return;}
+      if(action==='ship-motion'){
+        shipPaused=!shipPaused;
+        node.closest('.crew-ship-stage').dataset.paused=String(shipPaused);
+        node.setAttribute('aria-label',shipPaused?'Animar navio':'Pausar movimento do navio');
+        return;
+      }
       if(action==='ship-preview'){shipPreview=value==='next'?'next':'current';paint(true);return;}
       if(action==='ship-appearance-preview'){if(['classic','corsair','naval'].includes(value)){shipAppearance=value;paint(true);}return;}
       if(action==='ship-appearance-apply'){if(canWrite()&&data?.crew.group?.role==='captain'&&shipAppearance&&shipAppearance!==(data.crew.group.shipAppearance||'classic'))void send('appearance',{appearance:shipAppearance});return;}

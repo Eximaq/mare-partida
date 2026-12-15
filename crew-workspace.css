@@ -225,33 +225,405 @@
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-confirm>p small {display:block;font-size:11px;line-height:1.3;margin-top:5px}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-confirm>.crew-button {white-space:nowrap}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-pager {display:none}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,.34fr);gap:10px;min-width:0;align-items:stretch}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-stage {min-width:0;position:relative;display:flex!important;flex-direction:column;gap:5px!important}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-toolbar {display:flex;justify-content:space-between;gap:8px;align-items:flex-start;position:relative;z-index:2}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-caption {text-align:center;color:#ead7a3!important;padding-top:4px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-appearances {position:relative;font-size:12px;border:1px solid #70603d;border-radius:5px;background:#171d19;max-width:170px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-appearances summary {cursor:pointer;white-space:nowrap;padding:8px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-appearance-options {position:absolute;top:100%;right:0;width:230px;background:#151c19;border:1px solid #a3844b;border-radius:6px;box-shadow:0 10px 22px #000b;padding:10px;display:flex;flex-wrap:wrap;gap:7px;z-index:5}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-appearance-options button {flex:1;font-size:12px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-appearance-options small {display:block;width:100%;font-size:11px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail {display:flex!important;flex-direction:column;gap:13px!important;justify-content:flex-start}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-upgrade-level {font-size:20px;color:#f3dc9e}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail p {font-size:14px;line-height:1.35}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail .crew-next-benefit {display:grid!important;gap:6px;font-size:13px;border-block:1px solid #655537;padding:10px 0!important}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail .crew-next-benefit b {font-size:23px;color:#f1d78d}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail .crew-next-benefit small {font-size:11px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-upgrade-requirements {display:grid;gap:12px;margin:0;font-size:13px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-upgrade-requirements>div {display:grid;gap:3px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-upgrade-requirements dt {font-size:11px;color:#c7bea6}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-upgrade-requirements dd {margin:0;color:#ecdab2;font-weight:600}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-upgrade-requirements [data-ready=false] {color:#efab91}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail>.crew-button {margin-top:auto;min-height:40px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-facilities {grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #6f5d39;border-radius:7px;background:#151a17;overflow:visible}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-facility {display:grid;grid-template-columns:minmax(0,1fr);gap:4px;justify-items:center;padding:7px!important;border:0;background:transparent;min-width:0;min-height:68px!important;position:relative}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-facility>span {font-size:22px;line-height:1;color:#dfba6d}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-facility strong {font-size:12px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-facility small {font-size:11px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-facility[aria-pressed=true] {outline:1px solid #d3ae61;outline-offset:-1px;background:linear-gradient(#3b3d29,#252b20)!important}
+.crew-window .crew-vessel .crew-ship-vessel svg.crew-hull-trim {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+  pointer-events:none;
+}
+.crew-window .crew-ship-hull {filter:saturate(1.35) brightness(1.18)}
+.crew-window .crew-ship-sail-shading {opacity:.85}
+
+/* Move the whole vessel in one coordinate space so the masks, flag and deck stay registered. */
+@keyframes crew-swell {
+  0%,100% {transform:translate(-50%,-50%) rotate(-.35deg)}
+  50% {transform:translate(-50%,calc(-50% - 2px)) rotate(.35deg)}
+}
+
+/* Diário de bordo. Keep the shared dialog, crew identity, contracts and war fleets independent. */
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window .crew-layout {
+  --ink:#121613;
+  --timber:#392e20;
+  --sail:#fff1ce;
+  --brass:#efd08c;
+  --pennant:#903120;
+  --title:var(--kaizoku-heading,'Bitter',Georgia,serif);
+
+  .crew-nav {
+    background:var(--ink);
+    border:0;
+    border-bottom:2px solid #b88745;
+    border-radius:0;
+    gap:2px;
+    padding:2px 0;
+  }
+  .crew-nav>button {
+    border:0!important;
+    border-radius:0;
+    background:transparent!important;
+    box-shadow:none!important;
+    color:#ede2c6!important;
+  }
+  .crew-nav>button[aria-pressed=true] {
+    color:var(--sail)!important;
+    background:linear-gradient(105deg,transparent 4%,var(--pennant) 4% 96%,transparent 96%)!important;
+  }
+  .crew-nav .crew-tab-art, .crew-benefits-list .crew-emblem {
+    background:none;
+    border:0;
+    box-shadow:none;
+    padding:0;
+  }
+  .crew-nav>button:hover, .crew-facility:hover {color:var(--brass)!important;background-color:#4b3924!important}
+  :is(button,summary):focus-visible {outline:2px solid var(--brass)!important;outline-offset:-3px}
+  .crew-panel-inner .crew-card {
+    background:linear-gradient(105deg,#24221b 12%,#101614f5 53%,#101614e0),
+      url("assets/ui/voyage-hd/east-blue-botao.webp") right 12px bottom 8px / auto min(78%,144px) no-repeat var(--ink);
+    border:0;
+    border-radius:3px;
+    box-shadow:none;
+  }
+  .crew-panel-inner .crew-card h3, .crew-facilities h3 {
+    font-family:var(--title);
+    color:var(--brass);
+    text-wrap:balance;
+    border-color:#d7ad674a;
+  }
+  :is(.crew-benefit-summary,.crew-overview-mission,.crew-row,.crew-member,.crew-mission,.crew-treasury-facts>div) {
+    border:0;
+    border-bottom:1px solid #d7ad6737;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+  }
+  .crew-benefits-list .crew-emblem img {width:30px;height:30px}
+  .crew-benefits-list small {color:#d3c9b2}
+  .crew-panel-inner :is(.crew-contract-detail,.crew-mission-detail,.crew-store-offer) {
+    background:#0e100ee6;
+    border:0;
+    border-left:3px solid #d49d54;
+    border-radius:0;
+  }
+  .crew-panel-inner :is(.crew-mission,.crew-objective)[data-selected=true] {
+    background:#463921;
+    box-shadow:inset 3px 0 var(--brass);
+  }
+  @media(min-width:761px) and (max-height:800px) {
+    .crew-panel-inner .crew-profession-contracts {padding-block:8px;gap:6px}
+    .crew-panel-inner .crew-contract-detail {min-height:46px}
+  }
+  .crew-overview-mission {border-top:1px dashed #d7ad6768;border-bottom:0;padding-inline:0}
+  .crew-panel-inner .crew-primary:not(.crew-danger) {
+    background:var(--pennant)!important;
+    color:var(--sail)!important;
+    border:1px solid #eea65c;
+    box-shadow:0 2px var(--ink);
+  }
+  .crew-panel-inner .crew-primary:enabled:hover {background:#c73d2f!important}
+  .crew-segmented {background:#111411;border-color:#6f5d39}
+  .crew-segmented button[aria-pressed=true] {background:#675031!important;color:white!important;box-shadow:none}
+
+  /* Direct controls for the captain and crew. The original commands still own all writes. */
+  .crew-vault, .crew-muster {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);
+    gap:18px;
+    align-items:center;
+    padding:6px 0;
+  }
+  .crew-muster {grid-template-columns:minmax(260px,.75fr) minmax(0,1fr);align-items:start}
+  .crew-vault>div, .crew-entry-rules, .crew-offering, .crew-watch, .crew-applicants {
+    display:grid;
+    gap:12px;
+    justify-items:center;
+    text-align:center;
+    min-width:0;
+  }
+  .crew-entry-rules::before, .crew-treasury-balance::before {
+    content:"";
+    display:block;
+    width:108px;
+    height:64px;
+    margin:auto;
+    background:url("assets/ui/social-v4/flag.webp") center / contain no-repeat;
+  }
+  .crew-treasury-balance::before {background-image:url("assets/ui/social-v4/market-coins.webp")}
+  .crew-treasury-balance {display:block;font-variant-numeric:tabular-nums}
+  .crew-treasury-facts {justify-content:center;margin:0}
+  .crew-offering, .crew-entry-rules {
+    background:linear-gradient(120deg,#392c1b99,#171711cc);
+    border-block:1px solid #a47a42;
+    padding:14px 8px;
+  }
+  .crew-panel-inner :is(.crew-offering,.crew-watch,.crew-invite) label {
+    display:grid;
+    justify-items:center;
+    gap:4px;
+    font-weight:700;
+    color:var(--sail);
+  }
+  .crew-panel-inner :is(.crew-offering,.crew-watch,.crew-invite) input:not([type=radio]) {
+    width:100%;
+    max-width:210px;
+    text-align:center;
+    background:#100f0b80;
+    color:var(--sail);
+    border:0;
+    border-bottom:2px solid #b78b4e;
+    border-radius:0;
+    min-height:36px;
+    font-size:16px;
+    padding:4px;
+  }
+  .crew-panel-inner :is(.crew-offering,.crew-watch) input[type=number] {
+    font-size:22px;
+    font-weight:800;
+    color:var(--brass);
+    appearance:textfield;
+  }
+  input[type=number]::-webkit-inner-spin-button {appearance:none}
+  .crew-level-step, .crew-offering>div, .crew-watch fieldset {
+    display:flex;
+    gap:6px;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    border:0;
+    margin:0;
+    padding:0;
+    min-width:0;
+  }
+  .crew-level-step button {min-width:38px;font-size:20px}
+  .crew-level-step label {width:110px}
+  .crew-watch legend {padding-bottom:6px;color:#d8bf91}
+  .crew-panel-inner .crew-watch fieldset label {
+    display:flex;
+    cursor:pointer;
+    align-items:center;
+    padding:8px;
+    font-size:12px;
+    border-bottom:2px solid #635636;
+  }
+  .crew-watch fieldset label:has(:checked) {background:#574123;border-color:var(--brass)}
+  .crew-watch input[type=radio] {accent-color:var(--brass);width:14px;height:14px;min-height:0;margin:0}
+  .crew-invite {display:flex;align-items:end;justify-content:center;gap:8px;flex-wrap:wrap;padding:15px 0}
+  .crew-invite::before {content:"";width:70px;height:54px;background:url("assets/ui/social-v4/invite.webp") center / contain no-repeat}
+  .crew-applicants {border-top:1px dashed #ac8b52;padding:14px 0}
+  .crew-applicants .crew-row {width:100%}
+  .crew-recruitment>.crew-danger {justify-self:end}
+  .crew-panel-inner :is(.crew-offering,.crew-watch) .crew-primary {width:min(100%,215px);min-height:38px}
+  @media(max-width:760px) {
+    .crew-vault, .crew-muster {grid-template-columns:minmax(0,1fr);gap:10px}
+    .crew-entry-rules::before, .crew-treasury-balance::before {height:42px}
+    .crew-watch,.crew-entry-rules,.crew-offering {gap:8px}
+    .crew-invite {padding:4px 0 12px}
+    .crew-invite::before {width:42px}
+    .crew-invite label {max-width:75%}
+  }
+
+  /* Crop the existing harbor just above the pier. The ship, sails and installations remain live. */
+  .crew-vessel {
+    background:var(--timber) url("assets/ui/character-studio/harbor.png") center top / 100% 151% no-repeat;
+    border-radius:2px;
+    box-shadow:inset 0 0 0 2px var(--ink);
+  }
+  .crew-ship-scene {
+    background:radial-gradient(#6129081a .7px,transparent .9px) 0 0/4px 4px;
+  }
+  .crew-ship-water {
+    background:radial-gradient(ellipse,#231415cc 25%,#4d261ea8 53%,#ffdc91ad 60%,transparent 69%);
+    box-shadow:none;
+  }
+  .crew-ship-water::before, .crew-ship-water::after {
+    content:"";
+    position:absolute;
+    inset:22% 74% 30% -2%;
+    border-radius:50%;
+    border-block:2px solid #ffefbfbd;
+    transform:skewX(-35deg);
+  }
+  .crew-ship-water::after {inset:34% -2% 18% 79%}
+  .crew-ship-keel {display:flex;align-items:center;gap:5px;padding-right:4px}
+  .crew-ship-caption {flex:1;min-width:0}
+  .crew-motion {display:none}
+  @media(prefers-reduced-motion:no-preference) {
+    .crew-ship-stage .crew-ship-vessel {animation:crew-swell 5.5s ease-in-out infinite}
+    .crew-ship-stage[data-paused=true] .crew-ship-vessel {animation-play-state:paused!important}
+    .crew-ship-stage .crew-motion {
+      display:grid;
+      place-items:center;
+      min-width:34px;
+      min-height:34px;
+      color:var(--brass);
+      border:1px solid #987842;
+      border-radius:50%;
+      background:#272014;
+      padding:0;
+    }
+    .crew-motion::before {content:"";width:4px;height:12px;border-inline:3px solid;box-sizing:content-box}
+    [data-paused=true] .crew-motion::before {width:0;height:0;border:7px solid transparent;border-right:0;border-left:11px solid currentColor;margin-left:3px}
+    .crew-motion:hover {color:white;background:#624324}
+  }
+  .crew-ship-workspace {
+    display:grid;
+    grid-template-columns:minmax(170px,19%) minmax(0,1fr) minmax(234px,28%);
+    gap:8px;
+    min-width:0;
+    font-variant-numeric:tabular-nums;
+  }
+  .crew-facilities {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto repeat(7,1fr);
+    gap:0;
+    min-width:0;
+    background:linear-gradient(150deg,var(--timber),var(--ink));
+    padding:0 6px 6px;
+  }
+  .crew-facilities h3 {
+    margin:0;
+    padding:12px 6px;
+    font-size:19px;
+    border-bottom:2px solid #dbad60;
+  }
+  .crew-facility {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;
+    gap:6px;
+    text-align:left;
+    padding:5px!important;
+    min-width:0;
+    min-height:40px!important;
+    border:0;
+    border-bottom:1px solid #d7ad6738;
+    border-radius:0;
+    box-shadow:none;
+    background:none;
+    color:#efe7d5;
+  }
+  .crew-facility[aria-pressed=true] {
+    background:var(--pennant)!important;
+    box-shadow:inset 3px 0 var(--brass);
+    color:white;
+  }
+  .crew-facility>span {font-size:20px;line-height:1}
+  .crew-facility strong {font-size:13px;color:inherit}
+  .crew-facility small {font-size:11px;color:var(--sail);white-space:nowrap}
+  .crew-panel-inner .crew-ship-stage {
+    min-width:0;
+    position:relative;
+    display:flex!important;
+    flex-direction:column;
+    padding:0;
+    gap:0!important;
+    background:var(--ink);
+  }
+  .crew-ship-stage .crew-vessel {flex:1;min-height:245px;height:auto}
+  .crew-ship-toolbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:4px;
+    padding:5px;
+    position:relative;
+    z-index:2;
+  }
+  .crew-ship-caption {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    text-align:center;
+    font:700 15px/1.3 var(--title);
+    color:var(--sail);
+    padding:9px 6px;
+  }
+  .crew-ship-caption img {width:96px;height:72px;object-fit:contain;margin:-28px 0 -6px;position:relative}
+  .crew-ship-appearances {position:relative;margin-left:auto;color:var(--sail);font-size:12px}
+  .crew-ship-appearances summary {cursor:pointer;padding:8px 4px}
+  .crew-appearance-options {
+    position:absolute;
+    top:100%;
+    right:0;
+    width:min(226px,70vw);
+    background:var(--ink);
+    border:1px solid var(--brass);
+    box-shadow:0 10px 22px #0009;
+    padding:10px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .crew-appearance-options button {flex:1;font-size:12px}
+  .crew-appearance-options small {width:100%;font-size:12px}
+  .crew-panel-inner .crew-ship-detail {
+    display:flex!important;
+    flex-direction:column;
+    gap:10px!important;
+    padding:14px;
+    color:var(--ink);
+    background:linear-gradient(110deg,#f3d89e,var(--sail) 32%,#f9e4b9);
+    border-block:3px solid #c78a41;
+    text-shadow:none;
+  }
+  .crew-ship-detail h3 {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:var(--ink)!important;
+    border-bottom:2px solid #92602c!important;
+    font-size:18px;
+  }
+  .crew-ship-detail h3>.crew-glyph {width:32px;height:32px}
+  .crew-upgrade-level {font:800 21px var(--title);color:#8a3022}
+  .crew-ship-detail p, .crew-ship-detail small {font-size:13px;line-height:1.3;color:var(--ink);margin:0}
+  .crew-ship-detail .crew-next-benefit {
+    display:grid!important;
+    gap:3px;
+    padding:8px 0!important;
+    border-block:1px dashed #9d7444;
+  }
+  .crew-next-benefit b {font:800 19px var(--title);color:#4d4518}
+  .crew-next-benefit small {font-size:12px}
+  .crew-upgrade-requirements {display:grid;gap:8px;margin:0;font-size:12px}
+  .crew-upgrade-requirements>div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+  .crew-upgrade-requirements>div:last-child {padding-top:8px;border-top:1px solid #a4865d;font-weight:700}
+  .crew-upgrade-requirements dd {margin:0;font-weight:700}
+  .crew-upgrade-requirements .crew-berry-amount {color:inherit;font-size:inherit}
+  .crew-upgrade-requirements [data-ready=false] {color:#922314}
+  .crew-ship-detail>.crew-button {margin-top:auto;min-height:40px;width:100%}
+  .crew-ship-detail>.crew-button:disabled {background:#594f44!important;opacity:1}
+  .crew-ship-detail>.crew-button:focus-visible {outline-color:white!important}
+
+  @media(max-width:760px) {
+    .crew-ship-workspace {grid-template-columns:minmax(0,1fr);gap:6px}
+    .crew-ship-workspace[data-ship-panel=ship]>.crew-ship-detail,
+    .crew-ship-workspace[data-ship-panel=details]>.crew-ship-stage {display:none!important}
+    .crew-facilities {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,auto);padding:0}
+    .crew-facilities h3 {font-size:15px;padding:6px}
+    .crew-facility {gap:3px;padding:4px!important;min-height:35px!important}
+    .crew-facility>span {font-size:15px}
+    .crew-facility strong {font-size:11px}
+    .crew-facility small {font-size:10px}
+    .crew-ship-stage .crew-vessel {flex:auto;min-height:145px;height:clamp(145px,23dvh,215px)}
+    .crew-ship-toolbar {padding:3px}
+    .crew-ship-toolbar .crew-segmented button {font-size:11px!important;padding:4px!important;min-height:30px}
+    .crew-ship-appearances summary {font-size:11px;padding-inline:2px}
+    .crew-ship-caption {font-size:13px;padding:6px;gap:6px}
+    .crew-ship-caption img {width:65px;height:50px;margin:-17px 0 -4px}
+    .crew-panel-inner .crew-ship-detail {padding:10px;gap:6px!important}
+    .crew-ship-detail h3 {font-size:16px;padding-bottom:4px}
+    .crew-ship-detail h3>.crew-glyph {width:24px;height:24px}
+    .crew-upgrade-level {font-size:17px}
+    .crew-upgrade-requirements {gap:5px}
+    .crew-ship-detail .crew-next-benefit {padding:5px 0!important}
+    .crew-ship-detail>.crew-button {min-height:34px}
+  }
+}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-store-offer .crew-shop-locked {color:#ecc481;line-height:1.4}
 #app #panelOverlay .contracts-professional .contracts-list {padding:10px;overflow:auto;min-width:0}
 #app #panelOverlay .contracts-professional .crew-professional-layout {min-width:0}
@@ -265,7 +637,6 @@
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-banner>.crew-progress {flex-basis:110px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-benefit-limit {max-width:55px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-professional-layout {grid-template-columns:minmax(170px,.32fr) minmax(0,1fr)}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-toolbar {flex-wrap:wrap}
 }
 @media (max-width:760px) {
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window {padding:7px;max-height:calc(100dvh - 88px)}
@@ -361,27 +732,6 @@
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-mission-pager button {flex:1;min-height:34px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-desktop-page {display:none}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-mobile-page {display:inline}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-workspace {grid-template-columns:minmax(0,1fr);gap:8px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-toolbar {gap:5px;flex-wrap:wrap}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-toolbar .crew-segmented button {font-size:11px!important;padding:5px 7px!important;min-height:30px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-appearances {font-size:11px;margin-left:auto}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-appearances summary {padding:6px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-ship-stage .crew-vessel {height:210px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail {gap:7px!important;display:grid!important;grid-template-columns:1fr 1fr}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail>h3 {grid-column:1/-1;font-size:15px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail>.crew-upgrade-level {font-size:16px;grid-column:1}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail>p:not(.crew-next-benefit) {font-size:12px;grid-column:1}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail>.crew-next-benefit {grid-column:1;grid-row:4;padding:4px 0!important;margin:0;border:0;font-size:11px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail .crew-next-benefit b {font-size:18px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-upgrade-requirements {grid-column:2;grid-row:2/5;gap:6px;font-size:11px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-upgrade-requirements dt {font-size:10px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail>.crew-button,
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-ship-detail>small {grid-column:1/-1;min-height:34px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-facilities {grid-row:2;grid-column:1;display:flex;overflow-x:auto;gap:4px;padding:4px;overscroll-behavior-x:contain}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-facility {flex:0 0 70px;min-width:70px;min-height:58px!important;padding:4px!important;gap:3px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-facility>span {font-size:18px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-facility strong {font-size:10px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-facility small {font-size:10px}
  #app #panelOverlay .contracts-professional .contracts-list {padding:6px}
  #app #panelOverlay .contracts-professional .crew-card {padding:8px;gap:7px}
 }
@@ -417,12 +767,9 @@
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-professional-layout[data-profession-panel=contracts] .crew-profession-solo,
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-professional-layout[data-profession-panel=profile] .crew-profession-contracts {display:none!important}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-professional-layout[data-profession-panel=profile]>.crew-profession-summary {grid-row:2}
- #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-ship-workspace[data-ship-panel=ship]>.crew-ship-detail,
- #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-ship-workspace[data-ship-panel=details]>.crew-ship-stage {display:none!important}
  #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-ship-stage,
  #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-ship-detail {grid-row:2}
  #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-facilities {grid-row:3}
- #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-ship-stage .crew-vessel {height:clamp(180px,27dvh,225px)}
 }
 
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-selection .crew-profession-card {aspect-ratio:auto;height:auto;min-height:0;align-items:stretch;justify-content:flex-start}

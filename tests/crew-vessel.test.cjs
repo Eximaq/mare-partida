@@ -32,6 +32,21 @@ test('hull previews grow to the correct capacity and never exceed the final stag
   assert.equal(scene.isPreview,false);
 });
 
+test('crew trim follows the displayed hull while retaining the flag and independent deck levels',()=>{
+  const saved=group(),flagUrl='data:image/png;base64,iVBORw0KGgo=';
+  for(let stage=1;stage<=5;stage++){
+    saved.facilities.hull=stage;
+    const current=vessel.render(saved,{crewTrim:true,flagUrl});
+    const next=vessel.render(saved,{crewTrim:true,flagUrl,activeFacility:'hull',preview:true});
+    assert.equal((current.match(/class="crew-porthole"/g)||[]).length,stage+2);
+    assert.equal((next.match(/class="crew-porthole"/g)||[]).length,Math.min(7,stage+3));
+    assert.ok(next.includes('data-vessel-layer="workshop" data-level="4"'));
+    assert.ok(next.includes('class="crew-ship-sail-design" src="'+flagUrl+'"'));
+    assert.equal(saved.facilities.hull,stage);
+    assert.ok(!vessel.render(saved).includes('crew-hull-trim'),'Shared war renderer stays unchanged');
+  }
+});
+
 test('appearance previews retain all facility levels, capacity and the saved model',()=>{
   const saved=group();
   const scene=vessel.describe(saved,{appearance:'naval'});
