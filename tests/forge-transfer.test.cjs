@@ -19,6 +19,8 @@ test('transfer moves refinement without adding it and charges the complete sourc
  assert.equal(out.ok,true);
  assert.equal(out.state.equipment.weapon.plus,0);
  assert.equal(out.state.inventory.find(i=>i.id==='target').plus,3);
+ const target=out.state.inventory.find(i=>i.id==='target');
+ assert.equal(F.dismantleReturn(target,out.state,defs)-F.dismantleReturn({...target,plus:0},out.state,defs),9,'Only the transferred +3 counts, without scaling the refund by target level');
  assert.equal(out.state.gold,993000); // Level 1: 500 + 2,000 + 4,500.
  assert.equal(out.state.materials,1000);
  assert.equal(out.state.inventory.find(i=>i.id==='medal').qty,1);

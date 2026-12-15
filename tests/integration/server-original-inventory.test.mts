@@ -1147,11 +1147,13 @@ test("a full potion stock refuses purchase as a conflict and preserves the walle
     assert.equal((await f.read()).state.gold, "120");
   }));
 
-test("original forge dismantles owned gear once with a stable balance across retries", async () =>
+for(const [plus,expected] of [[0,2],[5,21]] as const) test("original forge dismantles +"+plus+" owned gear once with a stable balance across retries", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
     const original = (await f.read()).originalInventory;
     const id = original.inventory[0].id;
+    if(plus)await f.pool.query("UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1",
+      [f.c.id,JSON.stringify([{...original.inventory[0],plus},...original.inventory.slice(1)])]);
     const wrong = f.body("forge.execute", {operation:{type:"dismantle",itemIds:[id,original.equipment.weapon.id],expectedSeq:0}},1);
     assert.equal((await f.send(wrong)).status,409);
     const make = () => f.body("forge.execute", {operation:{type:"dismantle",itemIds:[id],expectedSeq:0}},1);
@@ -1161,7 +1163,7 @@ test("original forge dismantles owned gear once with a stable balance across ret
     assert.deepEqual(await f.send(accepted===0?a:b),results[accepted]);
     const after = (await f.read()).originalInventory;
     assert.equal(after.inventory.length,original.inventory.length-1);
-    assert.equal(after.materials,original.materials+2);
+    assert.equal(after.materials,original.materials+expected);
     assert.equal(after.forgeSeq,1);
   }));
 

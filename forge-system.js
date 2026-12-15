@@ -35,6 +35,15 @@
   const transferMedal=Object.freeze({itemId:'transfer-medal',name:'Medalha de Transferência',price:50000,
     iconPath:'assets/ui/items-hd/medalha-de-transferencia.png'});
   const fragmentYield=Object.freeze({common:2,uncommon:5,rare:10,epic:20,legendary:35,supreme:60});
+  // Only the current refinement transfers. Use its base costs so moving it to
+  // a higher-level item cannot inflate the refund. Round once per dismantled item.
+  const dismantleBonuses=[0];
+  let cumulativeCost=0;
+  for(const cost of refinement.fragmentCosts){
+    cumulativeCost+=cost;
+    dismantleBonuses.push(Math.floor(cumulativeCost/4));
+  }
+  const dismantleBonus=item=>dismantleBonuses[int(item.plus)]??0;
   const fragmentCapacity=1_000_000_000;
   const refinementBonuses=[[0,0,0],[.012,.01,.01],[.025,.025,.025],[.04,.04,.04],[.055,.05,.05]];
   function refinementBonus(plus){
@@ -336,7 +345,7 @@
        ||item.binding==='character'&&!item.boundToCharacter
        ||item.sockets?.some(Boolean)||Object.values(g.equipment||{}).some(i=>i?.id===item.id))return 0;
     const base=fragmentYield[item.rarity];
-    return base?Math.floor(base*fragmentLevelFactor(item)/1000):0;
+    return base?Math.floor(base*fragmentLevelFactor(item)/1000)+dismantleBonus(item):0;
   }
   function dismantlePlan(g,ids,defs){
     if(!Array.isArray(ids)||!ids.length||ids.length>CAPACITY||new Set(ids).size!==ids.length)
@@ -345,7 +354,7 @@
     for(const id of ids){
       const item=bag.get(id),fragments=dismantleReturn(item,g,defs);
       if(!fragments)return {error:'A seleção contém equipamento indisponível. Revise os itens equipados, bloqueados, reservados ou com pérolas.'};
-      items.push({item,fragments});
+      items.push({item,fragments,bonus:dismantleBonus(item)});
     }
     const total=items.reduce((sum,row)=>sum+row.fragments,0);
     if(!Number.isSafeInteger(g.materials+total)||g.materials+total>fragmentCapacity)

@@ -50,8 +50,8 @@
    const plan=api.dismantlePlan(s,c.itemIds,defs);
    if(plan.error)m.error=plan.error;
    else{
-    m.costs=plan.items.map(({item:gear,fragments})=>({...item(gear,defs),needed:1,available:1,remaining:0,
-     detail:api.rarity[gear.rarity].name+' · Nv. '+gear.level+' · +'+gear.plus+' · rende '+fragments+' fragmento(s)'}));
+    m.costs=plan.items.map(({item:gear,fragments,bonus})=>({...item(gear,defs),needed:1,available:1,remaining:0,
+     detail:api.rarity[gear.rarity].name+' · Nv. '+gear.level+' · +'+gear.plus+' · rende '+fragments+' fragmento(s)'+(bonus?' ('+bonus+' de aprimoramento)':'')}));
     m.result='Você recebe '+plan.total+' × '+api.itemFragment.name+'. Os equipamentos serão destruídos.';
    }
   }else if(api.weaponRecipe(c.type)){
