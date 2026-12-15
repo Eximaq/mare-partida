@@ -4402,7 +4402,7 @@
         {name:'Berries',before:game.gold,after:game.gold+plan.berryRefund}]:[{name:'Pontos investidos',before:plan.refund||0,after:0},{name:'Pontos disponíveis',before:plan.available||0,after:plan.total||0}],
       result:plan.talents?'Redefine PvE e PvP desta classe e devolve '+fmt(plan.berryRefund)+' berries.':'Todos os pontos de atributos investidos voltarão a ficar disponíveis.',
       notice:plan.talents?'Consome uma unidade do item.':'Consome uma unidade do item e desliga a distribuição automática.',
-      error:plan.message,fingerprint:plan.fingerprint};
+      error:plan.message,fingerprint:plan.fingerprint,reviewReset:true};
   }
   async function consumePointReset(itemId,fingerprint){
     const plan=pointResetStatus(itemId);
@@ -4800,7 +4800,15 @@
         if(busy||closed)return;
         // Revalidate the current operation once; ordinary background updates do not
         // require another confirmation. Actual eligibility errors still stop it.
-        if(describe){model=describe();if(model.error){paint();overlay.querySelector('[data-confirm-cancel]').focus();return;}}
+        if(describe){
+          const previous=model;
+          model=describe();
+          if(model.error){paint();overlay.querySelector('[data-confirm-cancel]').focus();return;}
+          if(model.reviewReset&&model.fingerprint!==previous.fingerprint){
+            paint('Os dados foram atualizados. Confira os pontos e a devolução antes de confirmar.');
+            overlay.querySelector('[data-confirm-cancel]').focus();return;
+          }
+        }
         busy=true;const card=overlay.querySelector('.confirmation-card');card.setAttribute('aria-busy','true');for(const b of card.querySelectorAll('button'))b.disabled=true;overlay.querySelector('[data-confirm-accept]').textContent='PROCESSANDO…';
         try{const result=await accept();busy=false;if(result===false){if(describe)model=describe();paint('A operação não foi concluída. Confira o aviso e revise os dados.');overlay.querySelector('[data-confirm-cancel]').focus();}else close();}
         catch(error){busy=false;paint('Não foi possível concluir a operação. Confira o estado antes de tentar novamente.');overlay.querySelector('[data-confirm-cancel]').focus();console.error('Falha na operação confirmada:',error);}

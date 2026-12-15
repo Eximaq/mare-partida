@@ -103,7 +103,14 @@ function buildMap(nodes,names,selected,rank,blocked){
 }
 const background=engraving()
 
-const icons=["star","swords","pierce","sword","burst","edge","curve","drop","burst","skull","shatter","doom","rush","feather","boot","aim","pulse","wind","feather","iris","sail","bolt","fire","tempest","shield","heart","pulse","armor","fist","fort","anchor","helm","leaf","wall","parry","oni"]
+const stats={
+ crit:'star',critDamage:'swords',penetration:'pierce',physical:'sword',elemental:'fire',magicPen:'bolt',
+ accuracy:'aim',speed:'rush',moveSpeed:'boot',range:'iris',evasion:'feather',lifesteal:'drop',
+ maxHP:'pulse',hpPct:'pulse',defense:'shield',defPct:'shield',mitigation:'armor',healthRegen:'heart',
+ maxEnergy:'anchor',energyPct:'anchor',energyRegen:'wind',energyEfficiency:'sail',aoe:'burst',
+ rareChance:'skull',healing:'leaf',healingPct:'leaf',shieldBonus:'fort'
+}
+const specials=[['shatter','doom'],['fire','tempest'],['parry','oni']]
 const fmt=n=>n.toLocaleString('pt-BR')
 function render({game,mode,draft,selected,busy=false,message='',escapeHTML:E,resetItem}){
  const id=game.classId,tree=T.getTree(id),names=tree.branches.map(b=>b.name)
@@ -111,7 +118,7 @@ function render({game,mode,draft,selected,busy=false,message='',escapeHTML:E,res
  const nodes=tree.branches.flatMap((branch,b)=>{
   const regular=branch.nodes.filter(n=>!n.optional)
   const list=[...regular,{...tree.keystones[b],tier:5},{...tree.ultimates[b],tier:6},...branch.nodes.filter(n=>n.optional)]
-  return list.map((n,i)=>({...n,branch:b,kind:n.side||n.optional?'side':'main',icon:n.optional?'drop':icons[b*12+i]}))
+  return list.map(n=>({...n,branch:b,kind:n.side||n.optional?'side':'main',icon:n.tier<5?stats[n.stat]:specials[b][n.tier-5]}))
  })
  const rank=(n,build=draft)=>n.tier<5?build.nodes[n.id]||0:Number(build[n.tier===5?'keystone':'ultimate']===n.id)
  const blocked=n=>!T.eligibility(game,draft,n.id).ok

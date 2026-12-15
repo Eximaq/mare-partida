@@ -24,7 +24,7 @@ const wire={
   attributes:{allocated:{strength:12,dexterity:8,vitality:15,intelligence:3,spirit:2},available:55,build:{profile:'sword',automatic:true,credits:{strength:12,dexterity:-8,vitality:-4,intelligence:0,spirit:0}}},
   progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},
   combat:{status:'locked',playerHp:65,playerMaxHp:65},
-  talents:{rulesetId:'original-talents-v1',revision:0,earned:10,spent:4,available:6,build:{nodes:{'sword-0-0':4},keystone:null,ultimate:null}},
+  talents:{rulesetId:'original-talents-v1',revision:0,earned:10,spent:4,available:6,refundable:3094,pvp:{...T.empty(),nodes:{'sword-1-0':2}},build:{nodes:{'sword-0-0':4},keystone:null,ultimate:null}},
   kairoseki:'100',kairosekiShop:{vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreationCost:10,prices:{'xp-1h':5,'drop-1h':5,'change-class':8,'change-faction':5,'reset-talents':7,'reset-attributes':7,'vip-7d':10,'vip-30d':20}},
 };
 function refreshFighter(){
@@ -87,7 +87,8 @@ const products=['reset-talents','reset-attributes'];
             const item=token(product);assert.ok(item&&!item.locked&&item.qty>0);assert.equal(wire.world.mapId,'lobby');
             if(action==='talents.reset'){
               assert.ok(wire.talents.spent>0);
-              Object.assign(wire.talents,{build:T.empty(),spent:0,available:10,revision:wire.talents.revision+1});
+              wire.state.gold=String(Number(wire.state.gold)+wire.talents.refundable);
+              Object.assign(wire.talents,{refundable:0,pvp:T.empty(),build:T.empty(),spent:0,available:10,revision:wire.talents.revision+1});
             }else{
               assert.ok(Object.values(wire.attributes.allocated).some(value=>value>0));
               wire.attributes={allocated:chars.empty(),available:95,build:{profile:'sword',automatic:false,credits:chars.empty()}};
@@ -139,6 +140,7 @@ const products=['reset-talents','reset-attributes'];
     await p.screenshot({path:path.join(out,'talent-item-desktop.png')});
     await use('reset-talents').click();assert.equal(count('talents.reset'),0);
     assert.equal(await confirm().textContent(),'USAR 1 ITEM');
+    assert.match(await p.locator('.confirmation-overlay').textContent(),/3[.]?094 berries/);
     await p.locator('.confirmation-overlay [data-confirm-cancel]').click();
     assert.equal(count('talents.reset'),0);
     await use('reset-talents').click();await confirm().click();
@@ -147,6 +149,7 @@ const products=['reset-talents','reset-attributes'];
     assert.match(await p.locator('#inventory-detail').textContent(),/Quantidade: 1/);
     assert.ok(await use('reset-talents').isDisabled());
     await use('reset-talents').dispatchEvent('click');assert.equal(count('talents.reset'),1);
+    assert.equal(wire.state.gold,'3214');assert.deepEqual(wire.talents.pvp,T.empty());
     assert.equal(wire.talents.available,10);assert.equal(wire.attributes.allocated.strength,12);
 
     await select('reset-attributes');

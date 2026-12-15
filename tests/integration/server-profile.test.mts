@@ -25,7 +25,7 @@ async function grantIdentityToken(f:any,a:any,kind:'class'|'faction'='class'){
 }
 test('profile creation and cosmetics survive reload without changing economy, ownership or another character',async()=>authDatabase(async f=>{
  const a=await actor(f),b=await actor(f),before=await a.read();assert.equal(before.profile.appearance.hairColor,'blue');
- await f.service.createCharacter(a.login.token,{...a.payload,name:'Rosa '+randomUUID().slice(0,8),appearance:{...A.defaults,hairColor:'pink'}});assert.equal((await a.read()).profile.appearance.hairColor,'blue');
+ await f.service.createCharacter(a.login.token,{...a.payload,appearance:{...A.defaults,hairColor:'pink'}});assert.equal((await a.read()).profile.appearance.hairColor,'blue');
  const female={...A.defaults,gender:'feminino'};
  const fresh=await f.service.login(randomUUID()+'@example.invalid','fixture');
  const created=await f.service.createCharacter(fresh.token,{...a.payload,name:'Nauta '+randomUUID().slice(0,8),appearance:female});

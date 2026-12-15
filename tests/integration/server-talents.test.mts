@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {authDatabase,seedKairoseki} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
+import {readCombatInputs} from '../../apps/game-server/src/characters/combat-inputs.js';
 import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';
 import {awardWorldLoot} from '../../apps/game-server/src/gameplay/inventory.js';
 
@@ -55,6 +56,16 @@ test('PvP uses one same-tier credit at zero balance, both modes reset once',asyn
  assert.deepEqual(both.talents.build,paid.talents.build);
  assert.equal(both.talents.refundable,500);
  assert.deepEqual(both.combatPreview.stats,paid.combatPreview.stats);
+ const client=await pool.connect();
+ try{
+  await client.query('BEGIN');
+  await client.query('SELECT id FROM mare_game.characters WHERE id=$1 FOR UPDATE',[a.c.id]);
+  const inputs=(await readCombatInputs(client,[a.c.id])).get(a.c.id)!;
+  const world=inputs.fighter(null),arena=inputs.fighter(null,false,true);
+  assert.deepEqual(inputs.pvpBuild,both.talents.pvp);
+  assert(world.stats.crit>arena.stats.crit);
+  assert(arena.stats.maxEnergy>world.stats.maxEnergy);
+ }finally{await client.query('ROLLBACK');client.release();}
  await assert.rejects(a.doit('talents.commit',{mode:'pvp',build:build({'sword-1-s0':2})}),{code:'talent_insufficient_gold'});
  const request=await a.input('talents.reset',{itemId});
  await a.send(request);await a.send(request);

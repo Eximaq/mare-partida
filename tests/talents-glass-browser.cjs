@@ -43,7 +43,11 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       await page.evaluate(()=>__characterGlassQA.openPanel('character','talents'));
       await page.waitForSelector('.tridente .node svg');
       const dialog=await page.locator('#panelOverlay > .dialog').boundingBox();
-      assert(Math.abs(dialog.width-inventory.width)<2&&Math.abs(dialog.height-inventory.height)<2,'inventory frame parity '+width+' '+JSON.stringify({inventory,dialog}));
+      // Inventory has its own 880px cap on tall monitors. Talents use the black HUD window limit.
+      assert(dialog.x>=0 && dialog.y>=0 && dialog.x+dialog.width<=width+1 && dialog.y+dialog.height<=height+1, JSON.stringify(dialog));
+      assert(dialog.width>=Math.min(260,inventory.width) && dialog.height>=Math.min(280,inventory.height));
+      const palette=await page.locator('#panelOverlay > .dialog').evaluate(el=>getComputedStyle(el).backgroundColor);
+      assert(Math.max(...palette.match(/[0-9]+/g).slice(0,3).map(Number))<60,palette);
       await noOverflow();
       assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1||getComputedStyle(e).overflowY==='auto'));
       assert.equal(await page.locator('[data-talent-select]').count(),36);
@@ -55,6 +59,6 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       await page.screenshot({path:path.join(out,'talents-'+width+'.png')});
       assert(await page.locator('#tridentMap').isVisible());
     }
-    assert.deepEqual(errors,[]);console.log('PASS talents glass: inventory dimensions in 8 viewports, icons, selection, mobile navigation, no overflow.');
+    assert.deepEqual(errors,[]);console.log('PASS talents glass: black HUD in 8 viewports, icons, selection, mobile navigation, no overflow.');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exit(1);});
