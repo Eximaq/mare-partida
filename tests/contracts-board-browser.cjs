@@ -17,6 +17,10 @@ await p.locator('[data-contract-period="weekly"]').click();assert.equal(await p.
 await p.locator('[data-contract-period="journey"]').click();assert.equal(await p.locator('[data-contract-id]').count(),10);assert.equal(await p.locator('[data-contract-total]').innerText(),'3 / 10');
 assert.equal(await p.locator('[data-contract-id="crab"] [data-contract-count]').innerText(),'3 / 6');assert.equal(await p.locator('[data-contract-id="crab"] [role=progressbar] i').evaluate(e=>e.style.width),'50%');
 assert.equal(await p.locator('[data-contract-id="boss"]').getAttribute('data-state'),'claimed');assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'ready');
+for(const [selector,ratio] of [['[data-contract-id="crab"] .contract-progress',.5],['[data-contract-total-bar]',.3]]){
+ const {track,fill}=await p.locator(selector).evaluate(el=>({track:el.getBoundingClientRect().width,fill:el.firstElementChild.getBoundingClientRect().width}));
+ assert(track>0&&Math.abs(fill-track*ratio)<1,'A barra deve refletir a contagem visível '+selector+' '+JSON.stringify({track,fill}));
+}
 const before=await p.evaluate(()=>JSON.stringify(__contractsQA.game));await p.evaluate(()=>{window.__list=document.querySelector('.contracts-list');window.__card=document.querySelector('[data-contract-id="crab"]');window.__nami=document.querySelector('.contracts-art img');});
 for(const period of ['monthly']){await p.locator('[data-contract-period="'+period+'"]').click();assert.equal(await p.locator('[data-contract-id]').count(),0);assert.equal(await p.locator('[data-contract-total]').innerText(),'0 / 0');assert.equal(await p.locator('[data-claim]').count(),0);assert.equal(await p.locator('[data-contract-total-bar] i').evaluate(e=>e.style.width),'0%');assert(await p.locator('.contracts-empty').isVisible());}
 await p.locator('[data-contract-period="journey"]').click();assert.equal(await p.locator('[data-contract-total]').innerText(),'3 / 10');assert.equal(await p.evaluate(()=>JSON.stringify(__contractsQA.game)),before);

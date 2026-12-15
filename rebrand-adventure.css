@@ -168,3 +168,37 @@
  #weeklyBossDialog.event-dialog .event-hero{min-height:235px}
  #weeklyBossDialog.event-dialog .event-details-content{padding-block:12px 14px;gap:12px}
 }
+
+#app #panelOverlay.hud-density.contracts-mode[data-ui-panel="contracts"] #dialogBody .contracts-board {
+ & .contract-tab{background:linear-gradient(#242827,#161a19);color:#dfd8c8;border:1px solid #806338;box-shadow:inset 0 1px #ffffff12,inset 0 -2px #0005}
+ & .contract-tab[aria-pressed=true]{background:linear-gradient(#514128,#302718);border-color:#d6ae68;color:#ffe0a2;box-shadow:inset 0 -2px #eabc68}
+ & .contract-claim:enabled{background:linear-gradient(#47673d,#263f2d);color:#ecffdb;border:1px solid #98b37b;box-shadow:inset 0 1px #d6ffaf4a,inset 0 -2px #132111a6;padding-inline:10px;font-weight:700}
+ & [data-contract-claim-all]:enabled{color:#fff2cb;border-color:#e7bc76;background:linear-gradient(#906531,#553916);box-shadow:inset 0 1px #ffde9a61,inset 0 -3px #301f13a6}
+ & :is(.contract-tab,.contract-claim):enabled:hover{filter:brightness(1.13)}
+ & :is(.contract-tab,.contract-claim):enabled:active{box-shadow:inset 0 2px 4px #110c0780}
+ & .contract-card{padding:11px 10px;border-color:#665230;background:linear-gradient(105deg,#1b201f,#101313)}
+ & .contract-card[data-state=ready]{border-color:#709564;background:linear-gradient(105deg,#1f3024,#121b16);box-shadow:inset 3px 0 #8caf76}
+ & .contract-card[data-state=claimed]{background:#101212;border-color:#34362c}
+ & .contract-progress-row .contract-progress{display:block;min-width:0;width:100%;height:7px;flex:auto;overflow:hidden;background:#050706;border-radius:6px}
+ & .contract-progress i{display:block;height:100%;background:linear-gradient(90deg,#ba823a,#ffdb8d);transition:none}
+ & [data-state=ready] .contract-progress i,& [data-state=claimed] .contract-progress i{background:#8bb882}
+ & [data-contract-count]{color:#f0dfbd;font-size:12px;font-variant-numeric:tabular-nums}
+ & .contract-card .contract-state{font-size:12px;color:#c4c9bf}
+ & .contract-action button{min-height:38px}
+ & .adv-contract-heading small{font:500 12px/1.4 Inter,sans-serif;color:#c9bca5}
+ @media(max-width:640px){
+ & .contract-claim{min-height:44px}
+ & .adv-contract-heading h3{font-size:15px;line-height:1.25}
+ & .adv-contract-heading{gap:6px}
+ & .contract-card .contract-action button{min-height:42px}
+ & .contract-card .contract-card-foot{gap:6px}
+ & .contract-card .contract-rewards{gap:4px}
+ @media(max-width:360px){
+ & .adv-contract-heading{display:grid;grid-template-columns:1fr}
+ & .adv-contract-heading>div{display:flex;align-items:center;justify-content:space-between}
+ & .adv-contract-heading h3{font-size:14px}
+ & .adv-contract-heading [data-contract-claim-all]{width:100%}
+ }
+ & .contract-progress-row .contract-progress{flex:1}
+ }
+}
