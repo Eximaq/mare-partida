@@ -83,6 +83,9 @@ const server = http.createServer((req,res) => {
 
     await page.setViewportSize({width:1440,height:900});
     await page.evaluate(()=>paint('C'));
+    const marked=()=>page.locator('[data-sword-rank][data-available]').evaluateAll(bs=>bs.map(b=>b.dataset.swordRank).sort());
+    assert.deepEqual(await marked(),['A','C'],'Flag full swords and sufficient fragments even on unselected ranks');
+    assert.match(await page.locator('[data-sword-rank=C]').getAttribute('aria-label'),/1 para ativar/);
     assert.match(await named('Konpira').innerText(),/Faltam 8 fragmentos/);
     assert.equal(await named('Konpira').getByRole('button').count(),0,'Incomplete swords explain what is missing, without an unusable action');
     assert.equal(await card('kashu').getByRole('button').isEnabled(),true,'Enough fragments allow activation online');
@@ -90,6 +93,7 @@ const server = http.createServer((req,res) => {
     assert.equal(await card('kashu').getByRole('button').isDisabled(),true,'Busy/control state still blocks activation');
     assert.match(await card('kashu').innerText(),/Aguarde/);
     await page.evaluate(()=>paint('C',{online:false}));
+    assert.deepEqual(await marked(),['A'],'Only full swords activate offline');
     assert.equal(await named('Kashu').getByRole('button').count(),0,'Offline fragment collection cannot activate');
     assert.match(await named('Kashu').innerText(),/espada completa/i);
 
