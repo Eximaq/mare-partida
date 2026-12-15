@@ -15,7 +15,7 @@ const equipment=Object.fromEntries([...catalog.inventorySlotsLeft,...catalog.inv
 equipment.weapon=make(0,'transfer-source',3);
 const wire={marketAvailable:true,socialAvailable:true,
  state:{characterId:actor.id,version:1,level:2,experience:'80',gold:'200000'},
- originalInventory:{catalogId:'original-game-v1',equipment,inventory:[make(1,'transfer-target'),make(4,'other-family'),{...make(medalDef,'transfer-medals'),qty:2},...Array.from({length:38},(_,i)=>make(8,'boots-'+i))],potions:4,manaPotions:2,materials:100,forgeVersion:forge.VERSION,forgeSeq:0,forgeHistory:[]},
+ originalInventory:{catalogId:'original-game-v1',equipment,inventory:[make(0,'transfer-target'),make(1,'other-origin'),make(4,'other-family'),{...make(medalDef,'transfer-medals'),qty:2},...Array.from({length:37},(_,i)=>make(8,'boots-'+i))],potions:4,manaPotions:2,materials:100,forgeVersion:forge.VERSION,forgeSeq:0,forgeHistory:[]},
  inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated:{strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0},available:5},
  progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},kairoseki:'120',
  kairosekiShop:{vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreationCost:10,prices:{'xp-1h':5,'drop-1h':5,'vip-7d':10,'vip-30d':20}}};
@@ -101,6 +101,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('[data-forge-item="transfer-source"]').click();
   assert.equal(await page.locator('[data-forge-item="other-family"]').count(),0,'Gunner weapons cannot receive sword strengthening');
   assert.equal(await page.locator('[data-forge-item="transfer-source"]').count(),0,'Source cannot be its own destination');
+  assert.equal(await page.locator('[data-forge-item="other-origin"]').count(),0,'Native uncommon gear cannot receive common strengthening');
   await page.locator('[data-forge-item="transfer-target"]').click();
   console.log('Tabs, 32-item pagination and same-family selection passed.');
   assert.match(await page.locator('.forge-transfer-costs').innerText(),/7\.000/);

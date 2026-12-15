@@ -4801,7 +4801,13 @@
     if(currentPanel==='kairoseki')overlay.classList.add('kairoseki-confirmation');
     for(const el of document.querySelectorAll('.toast.acquisition')){if(el.receipt)acquisitionBuffer.push({gains:[el.receipt]});el.remove();}
     let model=describe?.()||{result:message},busy=false,closed=false;
-    const close=()=>{if(busy||closed)return;closed=true;MareUI.destroy(overlay);MareUI.syncModals();if(acquisitionBuffer.size&&!rewardTimer)rewardTimer=setTimeout(flushAcquisitionNotices,0);if(prior?.isConnected&&!prior.closest('[inert],.hidden'))prior.focus({preventScroll:true});};
+    const close=()=>{if(busy||closed)return;closed=true;MareUI.destroy(overlay);MareUI.syncModals();if(acquisitionBuffer.size&&!rewardTimer)rewardTimer=setTimeout(flushAcquisitionNotices,0);
+      // Resizing or a confirmed inventory delta may replace the initiating button.
+      const action=prior?.dataset?.forgeAction;
+      const focus=prior?.isConnected?prior:currentPanel==='forge'&&action?
+        [...$('dialogBody').querySelectorAll('[data-forge-action]')].find(b=>b.dataset.forgeAction===action):null;
+      if(focus&&!focus.disabled&&!focus.closest('[inert],.hidden'))focus.focus({preventScroll:true});
+    };
     function paint(note=''){
       overlay.innerHTML=MareUI.confirmation({title,message:describe?message:'Confira as informações antes de continuar.',acceptLabel,cancelLabel:acceptLabel==='RECOMEÇAR'?'VOLTAR':'CANCELAR',danger,model:model?{...model,notice:[note,model.notice].filter(Boolean).join(' ')}:null});MareUI.upgrade(overlay);
       overlay.querySelector('[data-confirm-cancel]').onclick=close;
