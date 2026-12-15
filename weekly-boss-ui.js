@@ -199,7 +199,7 @@
   if(!m.config?.balanceApproved)html+='<p>Salve a configuração de '+escape(m.boss.name)+' para habilitar os testes e a agenda automática.</p>';
   const balance=data.balance;
   if(balance)html+='<p>Vida '+number.format(balance.hp)+' · Defesa física '+number.format(balance.defense)
-   +' · Defesa mágica '+number.format(balance.magicDefense)+' · Ataque-base '+number.format(100*balance.attackFraction)+'% da vida máxima do alvo.</p>';
+   +' · Defesa mágica '+number.format(balance.magicDefense)+' · Ataque-base '+number.format(balance.attack)+'.</p>';
 
   for(const e of m.events) {
    html+='<div class="event-admin-actions"><strong>'+(e.mode==='test'?'Ensaio privado · ':'')+escape(admiralName(e))+'</strong>';

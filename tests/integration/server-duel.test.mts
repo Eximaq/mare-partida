@@ -143,7 +143,7 @@ test('two concurrent acceptances reserve a character once and a party leader can
  await assert.rejects(a.command('party.prepare',{kind:'hunt',destination:'dawn'}),{code:'party_member_unavailable'});
 }));
 
-test('manual potion debits once, shares health/energy cooldown and preserves warehouse and returned cooldown',async()=>authDatabase(async f=>{
+test('manual potion debits once, separates health/energy cooldown and preserves warehouse and returned cooldown',async()=>authDatabase(async f=>{
  const a=await actor(f),b=await actor(f);
  await f.pool.query('UPDATE mare_game.game_inventory SET mana_potions=4 WHERE character_id=$1',[a.c.id]);
  const before=await a.read(),id=await start(f,a,b);
@@ -151,9 +151,12 @@ test('manual potion debits once, shares health/energy cooldown and preserves war
  const command=await a.input('potions.use',{});await a.send(command);await a.send(command);
  const after=await a.read();assert.equal(after.originalInventory.potions,before.originalInventory.potions-1);
  assert.deepEqual(after.originalInventory.warehouse,before.originalInventory.warehouse);
- assert.ok(after.battle.hp>1);await assert.rejects(a.command('potions.use',{kind:'mana'}),{code:'potion_cooldown'});
+ assert.ok(after.battle.hp>1);await a.command('potions.use',{kind:'mana'});
+ const manaDeadline=(await a.read()).battle.manaPotionReadyAt;
+ await assert.rejects(a.command('potions.use',{kind:'mana'}),{code:'potion_cooldown'});
  const potionReadyAt=after.battle.potionReadyAt;await a.command('duel.execute',{op:'leave'});
  assert.equal((await a.read()).battle.potionReadyAt,potionReadyAt);
+ assert.equal((await a.read()).battle.manaPotionReadyAt,manaDeadline);
  assert.equal((await f.pool.query('SELECT sum(health)::int total FROM mare_game.duel_consumptions WHERE match_id=$1',[id])).rows[0].total,1);
 }));
 

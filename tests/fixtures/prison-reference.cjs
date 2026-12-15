@@ -30,7 +30,7 @@ function fightPrison(classId,level,floor,stats,seed=1,{potions=0,manaPotions=0,p
   // The authoritative worker debits these results before the next tick. Keeping
   // the remaining stock here prevents the diagnostic from refilling every step.
   stock.potions-=outcome.potionsUsed;stock.manaPotions-=outcome.manaPotionsUsed;
-  for(const event of b.events.filter(event=>event.seq>previousSeq&&event.type==='potion'))potionUses.push({kind:event.kind,amount:event.amount,at:b.potionReadyAt-itemCatalog.potionRules.cooldownMs});
+  for(const event of b.events.filter(event=>event.seq>previousSeq&&event.type==='potion'))potionUses.push({kind:event.kind,amount:event.amount,at:b[itemCatalog.potionControls[event.kind].readyAt]-itemCatalog.potionRules.cooldownMs});
   if(outcome.kills.length){result='win';break;}if(b.hp<=0){result='loss';break;}
  }
  const potionsUsed=potions-stock.potions,manaPotionsUsed=manaPotions-stock.manaPotions;

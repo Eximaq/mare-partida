@@ -9,27 +9,28 @@ function setup(id='alvida'){
  const step=now=>E.step(b,{hero,nav:maps.navigation('quest-dungeons'),stats,classId:'sword',factionId:'pirate',level:10,now,dt:.05,rng:()=>.5,potions:10,manaPotions:10,preferences:{autoHealthPotion:true,healthPotionPercent:5,autoManaPotion:true,manaPotionPercent:40}});
  return {b,hero,stats,step};
 }
-test('dungeon manual and automatic life/energy share fifteen seconds, preserved across leaving and reload',()=>{
+test('dungeon manual and automatic life/energy have independent fifteen-second timers, preserved across leaving and reload',()=>{
  const f=setup();assert.equal(f.step(1000).potionsUsed,1);assert.equal(f.b.potionReadyAt,16000);
- assert.equal(E.applyBattlePotion(f.b,'mana',1000,15999).error,'potion_cooldown');
- assert.equal(f.step(15999).manaPotionsUsed,0);
- assert.equal(f.step(16000).manaPotionsUsed,1);assert.equal(f.b.potionReadyAt,31000);
- E.changeArea(f.b,null,16001,()=>.5);const restored=JSON.parse(JSON.stringify(f.b));
- assert.equal(E.applyBattlePotion(restored,'health',10000,30999).error,'potion_cooldown');
- assert.equal(E.applyBattlePotion(restored,'health',10000,31000).restored,2500);
- assert.equal(restored.potionReadyAt,40000);
+ assert.equal(f.step(1050).manaPotionsUsed,1);
+ assert.equal(f.b.manaPotionReadyAt,16050);
+ assert.equal(f.b.potionReadyAt,16000);
+ E.changeArea(f.b,null,15998,()=>.5);const restored=JSON.parse(JSON.stringify(f.b));
+ assert.equal(E.applyBattlePotion(restored,'health',10000,15999).error,'potion_cooldown');
+ assert.equal(E.applyBattlePotion(restored,'health',10000,16000).restored,2500);
+ assert.equal(E.applyBattlePotion(restored,'mana',1000,16049).error,'potion_cooldown');
+ assert.equal(restored.potionReadyAt,25000);
 });
-test('each boss hit uses the level curve without changing ordinary monsters, weekly bosses or impact cadence',()=>{
+test('all monster attack curves drop by 13% without changing impact cadence',()=>{
  for(const [level,power] of [[10,252.8],[20,291.2],[50,560],[90,1276.8],[120,2083.2],[180,4387.2]]){
-  assert(Math.abs(C.monsterAttackPower(100,'boss-dungeon',level)-power)<1e-9);
-  assert.equal(C.monsterAttackPower(100,'world',level),160);
-  assert.equal(C.monsterAttackPower(100,'impel-down',level),160);
-  assert.equal(C.monsterAttackPower(100,'weekly-boss',level),80);
+  assert(Math.abs(C.monsterAttackPower(100,'boss-dungeon',level)-power*.87)<1e-9);
+  assert.equal(C.monsterAttackPower(100,'world',level),160*.87);
+  assert.equal(C.monsterAttackPower(100,'impel-down',level),160*.87);
+  assert.equal(C.monsterAttackPower(100,'weekly-boss',level),80*.87);
  }
  const f=setup('krieg'),m=f.b.mobs[0],before=f.b.hp=10000;f.b.energy=1000;m.attackClock=0;f.hero.x=m.x;f.hero.y=m.y+40;
  let lastSeq=f.b.seq;const hits=[];
  for(let now=1050;now<=1900;now+=50){f.step(now);hits.push(...f.b.events.filter(e=>e.seq>lastSeq&&e.type==='hurt'));lastSeq=f.b.seq;}
- assert.equal(hits.length,1);assert.equal(hits[0].amount,C.incoming(f.stats,m.attack*5.6,false,.975,{monster:m}));assert(f.b.hp<before);
+ assert.equal(hits.length,1);assert.equal(hits[0].amount,C.incoming(f.stats,m.attack*5.6*.87,false,.975,{monster:m}));assert(f.b.hp<before);
 });
 test('boss level caps avoid one-shotting a complete common set while still threatening a prepared epic set',()=>{
  const {referenceProfile}=require('./fixtures/prison-reference.cjs');
@@ -65,7 +66,7 @@ function hud(clockOffset=0,dungeon=false){
 }
 test('potion HUD counts the authoritative clock with a computer clock ahead or behind',()=>{
  for(const skew of [-60000,60000]){
-  const {context,nodes,frames}=hud(skew);context.render();assert.equal(nodes.health.caption.textContent,'9s');assert.equal(nodes.mana.caption.textContent,'9s');
+  const {context,nodes,frames}=hud(skew);context.render();assert.equal(nodes.health.caption.textContent,'9s');assert.equal(nodes.mana.caption.textContent,'');
   frames.now=4501;context.render();assert.equal(nodes.health.caption.textContent,'5s');
   frames.now=9500;context.render();assert.equal(nodes.health.caption.hidden,true);assert.match(nodes.health.key.title,/9s/);
  }
@@ -75,11 +76,21 @@ test('potion HUD counts the authoritative clock with a computer clock ahead or b
 test('a prepared same-level fighter can win but cannot idle through late bosses on passive healing and potions',()=>{
  const {fightDungeon}=require('./fixtures/dungeon-reference.cjs');
  for(const id of ['krieg','crocodile','kuma','akainu']){
-  const active=fightDungeon(id),idle=fightDungeon(id,{attack:false});
+  const active=fightDungeon(id),idle=fightDungeon(id,{attack:false,maxSeconds:240});
   assert.equal(active.result,'win',id+' prepared combat remains viable');
   assert(active.potionsUsed>0,id+' requires potion support in the reference battle');
   assert(active.minimumHPPercent<80,id+' presents real health pressure');
   assert.equal(idle.result,'loss',id+' cannot be tanked indefinitely without fighting');
-  for(let i=1;i<active.potionUses.length;i++)assert(active.potionUses[i].at-active.potionUses[i-1].at>=15000);
+  for(const kind of ['health','mana']){
+   const uses=active.potionUses.filter(p=>p.kind===kind);
+   for(let i=1;i<uses.length;i++)assert(uses[i].at-uses[i-1].at>=15000);
+  }
  }
+});
+test('new characters and existing battles can load the split potion timers',()=>{
+ assert.doesNotThrow(()=>E.upgradeBalance(null));
+ const b={rulesHash:'65dc4cc0d736f39f0fcb3ff555535fb78883f3ea52ff012ab71b19938e5252ca',hp:100,potionReadyAt:3000};
+ E.upgradeBalance(b);
+ assert.equal(b.rulesHash,E.rulesHash);
+ assert.equal(b.potionReadyAt,3000);
 });

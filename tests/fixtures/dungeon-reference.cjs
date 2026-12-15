@@ -15,7 +15,9 @@ function fightDungeon(id,{classId='sword',rarity='epic',potential=70,plus=7,seed
   elapsed=tick/10;
   const outcome=E.step(b,{hero,nav,stats,baseStats:stats,classId,factionId:'pirate',level,build:{nodes:{},keystone:null,ultimate:null},rng,now:tick*100,dt:.1,...stock,preferences:{autoHealthPotion:true,healthPotionPercent,autoManaPotion:true,manaPotionPercent:20}});
   stock.potions-=outcome.potionsUsed;stock.manaPotions-=outcome.manaPotionsUsed;
-  if(outcome.potionsUsed||outcome.manaPotionsUsed)potionUses.push({at:tick*100,readyAt:b.potionReadyAt,health:outcome.potionsUsed,mana:outcome.manaPotionsUsed});
+  for(const event of b.events.filter(e=>e.seq>lastSeq&&e.type==='potion')){
+   potionUses.push({at:tick*100,kind:event.kind,readyAt:event.kind==='mana'?b.manaPotionReadyAt:b.potionReadyAt});
+  }
   minimumHP=Math.min(minimumHP,b.hp);hits+=b.events.filter(event=>event.seq>lastSeq&&event.type==='hurt').length;lastSeq=b.seq;
   if(outcome.kills.length||b.hp<=0){result=outcome.kills.length?'win':'loss';break;}
  }

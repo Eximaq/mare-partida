@@ -3,21 +3,21 @@
    Numeric definition indexes are persisted identities: append only, never reorder. */
 ((root)=>{
  const potions=Object.freeze({
-   health:Object.freeze({id:"potion",name:"Poção de Vida",resource:"Vida",stock:"potions",price:35,icon:"assets/ui/items-hd/potion.png",key:"Q"}),
-   mana:Object.freeze({id:"mana-potion",name:"Porção de Energia",resource:"Energia",stock:"manaPotions",price:35,icon:"assets/ui/items-hd/mana-potion.svg",key:"E"}),
+   health:Object.freeze({id:"potion",name:"Poção de Vida",resource:"Vida",stock:"potions",price:100,icon:"assets/ui/items-hd/potion.png",key:"Q"}),
+   mana:Object.freeze({id:"mana-potion",name:"Porção de Energia",resource:"Energia",stock:"manaPotions",price:100,icon:"assets/ui/items-hd/mana-potion.svg",key:"E"}),
  });
  const potionRules=Object.freeze({restorePercent:25,cooldownMs:9000,dungeonCooldownMs:15000,maxPurchase:9999,maxStock:1000000000,merchantReach:80});
  const potionCooldownMs=mode=>mode==='boss-dungeon'?potionRules.dungeonCooldownMs:potionRules.cooldownMs;
  const potionRecovery=max=>Math.round(max*potionRules.restorePercent/100);
  const potionControls=Object.freeze({
-   health:Object.freeze({enabled:'autoHealthPotion',percent:'healthPotionPercent',initial:40}),
-   mana:Object.freeze({enabled:'autoManaPotion',percent:'manaPotionPercent',initial:30}),
+   health:Object.freeze({readyAt:'potionReadyAt',enabled:'autoHealthPotion',percent:'healthPotionPercent',initial:40}),
+   mana:Object.freeze({readyAt:'manaPotionReadyAt',enabled:'autoManaPotion',percent:'manaPotionPercent',initial:30}),
  });
  function automaticPotion(state,stats,stock,preferences,now){
-   if((!preferences?.autoHealthPotion&&!preferences?.autoManaPotion)||state.hp<=0||state.respawn>0||now<(state.potionReadyAt||0))return null;
+   if((!preferences?.autoHealthPotion&&!preferences?.autoManaPotion)||state.hp<=0||state.respawn>0)return null;
    for(const [kind,resource,max] of [['health','hp',stats.maxHP],['mana','energy',stats.maxEnergy]]){
      const control=potionControls[kind],limit=preferences?.[control.percent]??control.initial;
-     if(preferences?.[control.enabled]===true&&Number.isInteger(limit)&&limit>=1&&limit<=100
+     if(now>=(state[control.readyAt]||0)&&preferences?.[control.enabled]===true&&Number.isInteger(limit)&&limit>=1&&limit<=100
        &&stock[potions[kind].stock]>0&&max>0&&state[resource]<max
        &&state[resource]<=max*(limit/100))return kind;
    }

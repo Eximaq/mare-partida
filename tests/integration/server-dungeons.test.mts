@@ -56,8 +56,8 @@ test('dungeon potion commands persist fifteen seconds and replay cannot consume 
  assert.deepEqual(await a.send(input),receipt);
  const row=(await f.pool.query('SELECT simulation,clock_timestamp() now FROM mare_game.character_battles WHERE character_id=$1',[a.c.id])).rows[0];
  const remaining=row.simulation.potionReadyAt-row.now.getTime();assert(remaining>14000&&remaining<=15000);
- await assert.rejects(a.doit('potions.use',{kind:'mana'}),{code:'potion_cooldown'});
- const after=await a.read();assert.equal(after.originalInventory.potions,before.originalInventory.potions-1);assert.equal(after.originalInventory.manaPotions,2);
+ await a.doit('potions.use',{kind:'mana'});
+ const after=await a.read();assert.equal(after.originalInventory.potions,before.originalInventory.potions-1);assert.equal(after.originalInventory.manaPotions,1);
  await a.doit('world.return');assert.equal((await a.read()).battle.potionReadyAt,row.simulation.potionReadyAt);
  await assert.rejects(a.doit('potions.use',{kind:'mana'}),{code:'potion_cooldown'});
 }));

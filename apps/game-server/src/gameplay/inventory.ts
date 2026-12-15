@@ -29,7 +29,7 @@ const require = createRequire(import.meta.url),
 const catalog = getGameCatalog(),
   defs = catalog.items;
 export const inventoryBatch=require('../../../../inventory-batch.js');
-const {potions,potionRules,potionCooldownMs,potionRecovery}=require('../../../../item-catalog.js');
+const {potions,potionControls,potionRules,potionCooldownMs,potionRecovery}=require('../../../../item-catalog.js');
 const prison=require('../../../../prison-system.js'),rewardItems=require('../../../../reward-items.js');
 const lootAutomation=require('../../../../loot-automation.js');
 const hash = (v: unknown) =>
@@ -38,7 +38,7 @@ const random = () => randomInt(0, 0x100000000) / 0x100000000;
 const maxGold = 9223372036854775807n;
 export const isOriginalAction = (action: string) =>
   originalActionSchema.options.includes(action as any);
-export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;partyLootOverflow?:boolean;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
+export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;partyBerryGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;partyLootOverflow?:boolean;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
  const roll=passives.rng??(()=>randomInt(0,0x100000000)/0x100000000),random=()=>{const r=roll();if(!Number.isFinite(r)||r<0||r>=1)throw new RangeError('Invalid loot RNG');return r;};
  const before=await readOriginalInventory(client,id);if(!before)throw new AuthFault(409,'original_inventory_required');
  const after=structuredClone(before),identity=(await client.query('SELECT c.class_id,c.faction_id,p.preferences FROM mare_game.characters c LEFT JOIN mare_game.character_profile p ON p.character_id=c.id WHERE c.id=$1',[id])).rows[0];
@@ -65,7 +65,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
   await client.query('INSERT INTO mare_game.battle_talent_steals(character_id,spawn_id,total) VALUES($1,$2,$3) ON CONFLICT(character_id,spawn_id) DO UPDATE SET total=mare_game.battle_talent_steals.total+EXCLUDED.total',[id,steal.spawnId,steal.amount]);gold+=BigInt(steal.amount);
  }
  // Reserve the whole batch's ordinary rewards before accepting optional sale proceeds.
- gold+=kills.reduce((total,k)=>total+BigInt(crewMonsterBerry(k.reward.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus)),0n);
+ gold+=passives.partyBerryGrant??kills.reduce((total,k)=>total+BigInt(crewMonsterBerry(k.reward.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus)),0n);
  if(first){
   if(after.inventory.length>=catalog.capacity)throw new AuthFault(409,'inventory_full');
   const def=({sword:0,brawler:2,gunner:4,rogue:12,cyborg:14,strategist:16,healer:31} as Record<string,number>)[identity.class_id]!;
@@ -650,14 +650,14 @@ export async function mutateOriginalInventory(
       if((mana?i.manaPotions??0:i.potions)===0)throw new AuthFault(409,'potion_insufficient');
       const now:Date=(await client.query('SELECT clock_timestamp() now')).rows[0].now;
       const recentUse=async()=>!!(await client.query(
-        "SELECT 1 FROM mare_game.game_inventory_events WHERE character_id=$1 AND action='potions.use' AND occurred_at>$2::timestamptz LIMIT 1",
-        [id,new Date(now.getTime()-(battle?.chroniclesInstanceId?15000:potionCooldownMs(battle?.dungeon?'boss-dungeon':null)))],
+        "SELECT 1 FROM mare_game.game_inventory_events WHERE character_id=$1 AND action='potions.use' AND (outcome ? 'restoredEnergy')=$3 AND occurred_at>$2::timestamptz LIMIT 1",
+        [id,new Date(now.getTime()-(battle?.chroniclesInstanceId?15000:potionCooldownMs(battle?.dungeon?'boss-dungeon':null))),mana],
       )).rowCount;
       if(battle){
         const fighter=await readFighter(client,id,state);
         if(mana&&fighter.rulesetId!=='original-character-v1')throw new AuthFault(409,'potion_not_needed');
         const max=mana&&fighter.rulesetId==='original-character-v1'?fighter.stats.maxEnergy:fighter.maxHp;
-        if(!battle.potionReadyAt&&await recentUse())throw new AuthFault(409,'potion_cooldown');
+        if(!battle[potionControls[mana?'mana':'health'].readyAt]&&await recentUse())throw new AuthFault(409,'potion_cooldown');
         const bonus=mana?0:(await readCharacterCrewBenefits(client,id)).doctor;
         const healing=mana||fighter.rulesetId!=='original-character-v1'?0:fighter.stats.healingReceivedPercent||0;
         const {error,restored}=require('../../../../world-battle.cjs').applyBattlePotion(battle,mana?'mana':'health',max,now.getTime(),healing,bonus);

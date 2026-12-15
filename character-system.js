@@ -98,7 +98,8 @@
   const pveDefenseEfficiency=1;
   const dungeonDamageLimit=level=>{const n=Math.max(1,Number(level)||1);return Math.round(75+8*n+.045*n*n);};
   function incoming(stats,amount,guard=false,variance=1,{monster=false}={}){
-    const defenseScale=monster?.source==='world'&&monster.level>=45?2:3;
+    // Late world monsters used to bypass one of three defense units.
+    const defenseScale=monster?.source==='world'&&monster.level>=45?3-monsterPenetration(1):3;
     const dealt=Math.max(1,Math.floor(amount*100/(100+stats.defense*pveDefenseEfficiency*defenseScale)*(1-stats.mitigation)*(guard?1-stats.protection:1)*variance));
     // A fixed boss-level ceiling protects entry gear from a one-shot without
     // scaling with player HP or removing the benefit of stronger defenses.
@@ -116,7 +117,8 @@
   // Dungeon damage follows its fixed level, never the player's equipped stats.
   // The quadratic growth keeps late bosses ahead of passive healing while
   // preserving their existing HP, defense and authored attack intervals.
-  const monsterAttackPower=(amount,source,level=1)=>amount*(source==='boss-dungeon'?.8*(3+(Math.max(1,Number(level)||1)/25)**2):source==='world'||source==='impel-down'?1.6:.8);
+  const monsterPenetration=value=>value*.85;
+  const monsterAttackPower=(amount,source,level=1)=>amount*(source==='boss-dungeon'?.8*(3+(Math.max(1,Number(level)||1)/25)**2):source==='world'||source==='impel-down'?1.6:.8)*.87;
   const monsterBalance=Object.freeze({version:4,attackSpeed:1.5*1.5,moveSpeed:2,hp:1.5,attack:1.3,defenseAdjustment:1.2,saltedIronChance:.1,worldXpGrowth:1.15,dungeonAttributes:7.5,accuracy:1,attributeBudget:3,defense:1.3,xp:.1,playerDamage:.5,gearChance:.06,respawnSpeed:1.5});
   function monsterProfile(base,{role='balanced',bossMultiplier=1,bossStats={},legacy=false}={}){
     const points=earned(base.level)*monsterBalance.attributeBudget;
@@ -134,7 +136,7 @@
   const monsterAttackVisualDuration=type=>Math.min(monsterAttackInterval,type==='bananawani'?.9:.58);
   const monsterXP=xp=>Math.max(0,Math.round(xp*monsterBalance.xp));
   const monsterDamage=amount=>Math.max(1,Math.floor(amount*monsterBalance.playerDamage));
-  const api={monsterAttackInterval,monsterAttackPower,monsterBalance,dexterityCadence,hitChance,pveDefenseEfficiency,monsterProfile,monsterAttackVisualDuration,monsterXP,monsterDamage,attributes,birth,keys,empty,earned,spent,migrate,commit,roles,configure,compendiumMultiplier,derive,damage,incoming,healRecipients};
+  const api={monsterPenetration,monsterAttackInterval,monsterAttackPower,monsterBalance,dexterityCadence,hitChance,pveDefenseEfficiency,monsterProfile,monsterAttackVisualDuration,monsterXP,monsterDamage,attributes,birth,keys,empty,earned,spent,migrate,commit,roles,configure,compendiumMultiplier,derive,damage,incoming,healRecipients};
   globalThis.MareCharacters=api;
   if(typeof module!=='undefined')module.exports=api;
 })();

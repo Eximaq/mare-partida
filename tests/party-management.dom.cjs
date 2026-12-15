@@ -23,6 +23,7 @@ test('captain sees confirmed roles, target policy and loot recipient in the mana
  assert.equal(doc.querySelector('[data-party-setting="targetPolicy"]').value,'lowest_hp');
  assert.equal(doc.querySelector('[data-party-setting="lootMemberId"]').value,ids[1]);
  assert.equal(doc.querySelector('[data-party-setting="autoFollow"]').checked,false);
+ assert.ok(doc.querySelector('#partyLootMember option[value="random"]'));
 });
 
 test('members can set their own automatic travel but cannot edit captain tactics or other roles',t=>{
@@ -49,7 +50,7 @@ test('management controls emit only canonical server intents and are disabled du
 });
 
 test('client rejects malformed tactics, spoofed preference ownership and unrelated payload keys',()=>{
- for(const [action,payload]of [['party.configure',{targetPolicy:'varied'}],['party.configure',{targetPolicy:'same',lootMemberId:ids[2]}],['party.configure',{lootMemberId:null}],['party.member',{memberId:ids[1],role:'tank'}],['party.preferences',{autoFollow:true}],['party.rejoin',{}]])assert.equal(validIntent(action,payload),true,action);
+ for(const [action,payload]of [['party.configure',{targetPolicy:'varied'}],['party.configure',{targetPolicy:'same',lootMemberId:ids[2]}],['party.configure',{lootMemberId:'random'}],['party.configure',{lootMemberId:null}],['party.member',{memberId:ids[1],role:'tank'}],['party.preferences',{autoFollow:true}],['party.rejoin',{}]])assert.equal(validIntent(action,payload),true,action);
  for(const [action,payload]of [['party.configure',{}],['party.configure',{targetPolicy:'execute'}],['party.configure',{lootMemberId:'outsider'}],['party.configure',{targetPolicy:'same',gold:999}],['party.member',{memberId:ids[1],role:'admin'}],['party.preferences',{autoFollow:true,memberId:ids[0]}],['party.preferences',{autoFollow:'true'}],['party.rejoin',{roomId:'room'}]])assert.equal(validIntent(action,payload),false,action);
 });
 
