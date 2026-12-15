@@ -33,6 +33,13 @@ class HierarchyTests(unittest.TestCase):
         state = self.store.sync('p', 'Marinheiro', 'marine', 20, 10)
         self.assertEqual((state['player']['tier'], state['player']['rank_title']), (1, 'Recruta'))
 
+    def test_power_before_level_across_rankings(self):
+        for pid, level, power in [('a', 100, 5), ('b', 30, 10), ('c', 40, 10), ('d', 20, 1)]:
+            self.store.sync(pid, pid, 'pirate', level, power)
+        self.store.promote('d')
+        for result in (self.store.state('a'), self.store.ranking(), self.store.ranking('pirate')):
+            self.assertEqual([p['player_id'] for p in result['leaderboard']], ['d', 'c', 'b', 'a'])
+
     def test_top_ten_global_order(self):
         for index in range(12):
             self.store.sync(f'p{index}', f'P{index}', 'pirate', 20, index)

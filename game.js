@@ -4566,7 +4566,7 @@
   }
   function consultHierarchy(faction){
     if(!Object.hasOwn(MareHierarchy.titles,faction))return;
-    hierarchyView={faction,tier:faction===game.factionId?game.hierarchyTier:1,scope:'faction',status:'loading',board:[],busy:hierarchyPromoting};hierarchyMessage='';void loadHierarchyRanking();
+    hierarchyView={faction,showBoard:hierarchyView?.showBoard,tier:faction===game.factionId?game.hierarchyTier:1,scope:'faction',status:'loading',board:[],busy:hierarchyPromoting};hierarchyMessage='';void loadHierarchyRanking();
   }
   async function syncHierarchy(){
     if(ONLINE_GAME)return;
@@ -4593,7 +4593,7 @@
   }
   function renderHierarchy(body){
     if(!hierarchyView)resetHierarchyView();
-    const focused=document.activeElement;let restore=null;if(body.contains(focused)){if(focused.hasAttribute('data-hierarchy-crews'))restore='[data-hierarchy-crews]';else if(focused.hasAttribute('data-hierarchy-faction'))restore='[data-hierarchy-faction="'+focused.dataset.hierarchyFaction+'"]';else if(focused.hasAttribute('data-hierarchy-tier'))restore='[aria-label="'+focused.getAttribute('aria-label')+'"]';else for(const attr of ['data-hierarchy-scope','data-hierarchy-tier-select','data-hierarchy-promote','data-hierarchy-retry','data-hierarchy-current'])if(focused.hasAttribute(attr))restore='['+attr+']';}
+    const focused=document.activeElement;let restore=null;if(body.contains(focused)){if(focused.hasAttribute('data-hierarchy-page'))restore='[data-hierarchy-page="'+focused.dataset.hierarchyPage+'"]';else if(focused.hasAttribute('data-hierarchy-crews'))restore='[data-hierarchy-crews]';else if(focused.hasAttribute('data-hierarchy-faction'))restore='[data-hierarchy-faction="'+focused.dataset.hierarchyFaction+'"]';else if(focused.hasAttribute('data-hierarchy-tier'))restore='[aria-label="'+focused.getAttribute('aria-label')+'"]';else for(const attr of ['data-hierarchy-scope','data-hierarchy-promote','data-hierarchy-retry','data-hierarchy-current'])if(focused.hasAttribute(attr))restore='['+attr+']';}
     body.innerHTML=MareHierarchyUI.render({game,view:{...hierarchyView,promotion:hierarchyPromotion(),...(hierarchyView.scope==='crews'?{scope:'all',board:[],status:'loading'}:{}),busy:hierarchyPromoting||!!(ONLINE_GAME&&(!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)),syncing:hierarchySyncing},message:hierarchyMessage});
     if(crewAvailable()){
       const panel=body.querySelector('.hierarchy-board'),active=hierarchyView.scope==='crews';
@@ -4629,7 +4629,6 @@
     const faction=game.factionId,old=game.hierarchyTier;
     showConfirmation('Confirmar promoção','Confira o título da sua facção.',()=>promoteHierarchy(old),'AVANÇAR DE CARGO',false,()=>{const current=hierarchyPromotion();return {title:'Promoção na Hierarquia',subject:{name:MareHierarchy.title(faction,old)},changes:[{name:'Patamar',before:old,after:state.target},...(state.cost?[{name:MareHierarchy.coin.name,before:state.owned,after:state.owned-state.cost}]:[])],result:MareHierarchy.title(faction,state.target),success:'Bônus permanente de atributos: +'+MareHierarchy.bonus(state.target)+'%.',error:game.factionId!==faction||game.hierarchyTier!==old||current.state!=='ready'?'Os requisitos ou o personagem mudaram. Consulte a hierarquia novamente.':'',fingerprint:JSON.stringify([game.factionId,game.hierarchyTier,current.state,current.target,current.owned,current.cost])};});
   }
-  document.addEventListener('change',event=>{const el=event.target.closest?.('[data-hierarchy-tier-select]');if(el&&hierarchyView){const tier=Number(el.value);if(tier>=1&&tier<=8){hierarchyView.tier=tier;renderPanel();$('dialogBody').querySelector('[data-hierarchy-tier-select]')?.focus({preventScroll:true});}}});
   function clearAchievementHelp(){
     const help=$('achievementContextHelp');if(help){globalThis.MareHudHelp?.close(help);help.remove();}
   }
@@ -6924,6 +6923,13 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-auto-equip]');if(b){equipBest();return;}
     b=e.target.closest('[data-inv-lock]');if(b){const it=getInventoryItem(b.dataset.invLock);if(it){if(ONLINE_GAME){void onlineItemCommand('items.lock',{itemId:it.id,locked:!it.locked});return;}it.locked=!it.locked;saveGame();renderPanel();}return;}
     b=e.target.closest('[data-inv-use-potion]');if(b){if(usePotion(true,b.dataset.invUsePotion))renderPanel();return;}
+    b=e.target.closest('[data-hierarchy-page]');
+    if(b&&hierarchyView){
+      hierarchyView.showBoard=b.dataset.hierarchyPage==='ranking';
+      renderPanel();
+      $('dialogBody').scrollTop=0;
+      return;
+    }
     b=e.target.closest('[data-hierarchy-faction]');if(b){consultHierarchy(b.dataset.hierarchyFaction);return;}
     b=e.target.closest('[data-hierarchy-tier]');if(b&&!b.disabled){const tier=Number(b.dataset.hierarchyTier);if(tier>=1&&tier<=8){hierarchyView.tier=tier;renderPanel();}return;}
     if(e.target.closest('[data-hierarchy-current]')){

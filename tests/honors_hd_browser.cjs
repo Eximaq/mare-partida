@@ -8,6 +8,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.route('**/game.js*',r=>r.fulfill({contentType:'application/javascript',body:source.replace('  window.__mareDiagnostics=',hook)}));
  await page.goto(process.env.MARE_TEST_URL);await page.waitForFunction(()=>window.__honorsQA);
  await page.locator('#characterName').fill('Papacapim');await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();await page.waitForFunction(()=>__honorsQA.game);
+ if(await page.locator('[data-kaizoku-guide=skip]').isVisible())await page.locator('[data-kaizoku-guide=skip]').click();
  await page.evaluate(()=>{const q=__honorsQA,g=q.game;g.level=43;g.stats.kills=2040;g.stats.goldEarned=100000;g.impelDown.cleared=8;q.update();});await page.evaluate(()=>__honorsQA.sync());
  const open=async s=>page.evaluate(s=>__honorsQA.open('character',s),s);
  await open('achievements');await page.evaluate(()=>document.fonts.ready);
@@ -59,7 +60,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const factions=['pirate','marine','revolutionary','government'];
  for(const f of factions){await page.locator('[data-hierarchy-faction="'+f+'"]').click();await page.waitForFunction(()=>!document.querySelector('.hierarchy-board-status')?.textContent.includes('Consultando'));
   assert.equal(await page.locator('.hierarchy-rank-row').count(),f==='pirate'?1:0);
-  for(let tier=1;tier<=8;tier++){await page.locator('[data-hierarchy-tier-select]').selectOption(String(tier));const shownTier=f===currentRank.faction&&tier===currentRank.tier?tier+1:tier;assert.equal(await page.locator('.hierarchy-title-pair [data-rank-art]').first().getAttribute('data-rank-art'),f+':'+shownTier);assert(await page.locator('.hierarchy-title-plate').evaluateAll(es=>es.every(e=>[...e.children].every(c=>{const a=c.getBoundingClientRect(),b=e.getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1&&a.right<=b.right+1}))),f+' title art fits '+tier);}
+  for(let tier=1;tier<=8;tier++){await page.locator('[data-hierarchy-tier="'+tier+'"]').click();const shownTier=f===currentRank.faction&&tier===currentRank.tier?tier+1:tier;assert.equal(await page.locator('.hierarchy-title-pair [data-rank-art]').first().getAttribute('data-rank-art'),f+':'+shownTier);assert(await page.locator('.hierarchy-title-plate').evaluateAll(es=>es.every(e=>[...e.children].every(c=>{const a=c.getBoundingClientRect(),b=e.getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1&&a.right<=b.right+1}))),f+' title art fits '+tier);}
   assert.equal(await page.evaluate(()=>JSON.stringify({faction:__honorsQA.game.factionId,tier:__honorsQA.game.hierarchyTier,attributes:__honorsQA.game.attributes,equipment:__honorsQA.game.equipment,look:__honorsQA.game.characterAppearance})),permanent);
  }
  // A delayed pirate response cannot overwrite the selected marine board.
@@ -79,7 +80,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await open('achievements');await page.waitForTimeout(200);await page.screenshot({path:process.env.MARE_QA_DIR+'/achievements.png'});
  const matrix=[[1920,1080],[1366,768],[1280,720],[1024,768],[393,852],[360,800],[320,568],[844,390]];
  for(const [width,height]of matrix){await page.setViewportSize({width,height});
-  for(const s of ['achievements','hierarchy']){await open(s);if(s==='hierarchy'){await page.locator('[data-hierarchy-faction=government]').click();await page.locator('[data-hierarchy-tier-select]').selectOption('7');}await page.waitForTimeout(150);
+  for(const s of ['achievements','hierarchy']){await open(s);if(s==='hierarchy'){await page.locator('[data-hierarchy-faction=government]').click();await page.locator('[data-hierarchy-tier="7"]').click();}await page.waitForTimeout(150);
    const layout=await page.evaluate(()=>{const b=document.querySelector('#dialogBody'),p=document.querySelector('.dialog'),r=document.querySelector('#closePanel').getBoundingClientRect();const rect=e=>e.getBoundingClientRect();
     const clips=[...b.querySelectorAll('.achievement-entry')].filter(e=>[...e.children].some(c=>rect(c).bottom>rect(e).bottom+1||rect(c).right>rect(e).right+1)).map(e=>e.dataset.achievementId);
     return {overflow:b.scrollWidth>b.clientWidth+2,close:r.right>innerWidth||r.bottom>innerHeight,broken:[...document.querySelectorAll('img')].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src),clips};});
@@ -102,6 +103,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.locator('[data-hierarchy-faction=pirate]').click();await page.waitForFunction(()=>document.querySelectorAll('.hierarchy-rank-row').length===10);
  assert(!(await page.locator('.hierarchy-ranking').textContent()).includes('Papacapim'),'current player is not pinned above higher ranks');
  for(const width of [1280,393]){await page.setViewportSize({width,height:852});await page.locator('[data-hierarchy-faction=marine]').click();await page.waitForFunction(()=>document.querySelectorAll('.hierarchy-rank-row').length===10);
+ if(width<1000)await page.locator('[data-hierarchy-page=ranking]').click();
  const overflow=await page.evaluate(()=>[...document.querySelectorAll('.hierarchy-rank-row')].some(r=>r.scrollWidth>r.clientWidth+2));assert(!overflow,'large ranking names and power fit '+width);await page.screenshot({path:process.env.MARE_QA_DIR+'/ranking-qa-full-'+width+'.png'});}
  await page.setViewportSize({width:1448,height:1086});
  await page.route('**/api/hierarchy/ranking*',r=>r.fulfill({status:503,contentType:'application/json',body:'{"error":"QA unavailable"}'}));

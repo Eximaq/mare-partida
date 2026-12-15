@@ -27,7 +27,7 @@ test('faction consultation shows all 32 canonical titles without mutating the ch
   const html=H.render({game:g,view:{faction:f,tier:i+1,status:'ready',board:[]}});
   assert(html.includes(titles[i].replaceAll('&','&amp;')));
   assert(html.includes('data-rank-art="'+f+':'+(i+1)+'"'));
-  assert(html.includes('value="'+(i+1)+'" selected'));
+  assert.match(html,new RegExp('<button[^>]*data-hierarchy-tier="'+(i+1)+'"[^>]*aria-pressed="true"'));
   if(f!==g.factionId||i+1!==g.hierarchyTier){
    assert.match(html,/<button\b(?=[^>]*\bdata-hierarchy-current\b)(?![^>]*\bdisabled\b)[^>]*>/,'Consultation offers an enabled return to the character rank');
    assert.doesNotMatch(html,/\bdata-hierarchy-promote\b/,'Consultation cannot offer a promotion action');

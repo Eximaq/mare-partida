@@ -40,8 +40,24 @@ async function geometry(page){return page.evaluate(()=>{
   await page.route('https://**/*',r=>r.abort());await page.goto(`http://127.0.0.1:${server.address().port}/`);await page.locator('.hierarchy-rank-row').first().waitFor();await page.evaluate(()=>document.fonts.ready);
   for(const [width,height] of [[1440,900],[1024,768],[390,844],[320,700],[844,390]]){
    await page.setViewportSize({width,height});await page.locator('#dialogBody').evaluate(e=>e.scrollTop=0);
-   const g=await geometry(page);reports.push({width,height,...g});await page.screenshot({path:path.join(out,`hierarchy-${width}x${height}.png`),animations:'disabled'});
-   if(width<760){await page.locator('.hierarchy-board').evaluate(e=>e.scrollIntoView({block:'start'}));await page.screenshot({path:path.join(out,`hierarchy-ranking-${width}x${height}.png`),animations:'disabled'});}
+   const g=await geometry(page);
+   if(!baseRef){
+    assert.match(await page.locator('.hierarchy-board-caption').textContent(),/patente, poder e nível/);
+    assert.equal(await page.locator('[data-hierarchy-tier]:visible').count(),8);
+    assert.equal(await page.locator('.hierarchy-progress').getAttribute('aria-valuenow'),'4');
+    assert.equal(await page.locator('.hierarchy-progress').getAttribute('aria-valuemax'),'15');
+    assert.equal(await page.locator('.hierarchy-board').isVisible(),width>=1000);
+   }
+   await page.screenshot({path:path.join(out,`hierarchy-${width}x${height}.png`),animations:'disabled'});
+   if(width<1000){
+    if(!baseRef){
+     await page.evaluate(()=>renderHierarchyFixture({showBoard:true}));
+     assert(await page.locator('.hierarchy-board').isVisible());
+     const ranking=await geometry(page);g.board=ranking.board;g.rows=ranking.rows;
+    }
+    await page.locator('.hierarchy-board').evaluate(e=>e.scrollIntoView({block:'start'}));await page.screenshot({path:path.join(out,`hierarchy-ranking-${width}x${height}.png`),animations:'disabled'});}
+   reports.push({width,height,...g});
+   await page.evaluate(()=>renderHierarchyFixture());
   }
   fs.writeFileSync(path.join(out,'geometry.json'),JSON.stringify({reports,missing,errors},null,2));
   if(baseRef){console.log(JSON.stringify({baseline:baseRef,reports,missing,errors}));return;}

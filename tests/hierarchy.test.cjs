@@ -20,15 +20,17 @@ test('migração preserva cargo e reinicia ao mudar facção',()=>{
   game.factionId='marine';H.migrate(game);assert.equal(game.hierarchyTier,1);
 });
 
-test('ranking global desempata por patamar, nível e poder',()=>{
+test('ranking global desempata por patente, poder, nível e ID',()=>{
   const players=[
     {player_id:'a',faction:'pirate',tier:2,level:20,power:100},
     {player_id:'b',faction:'pirate',tier:1,level:200,power:999},
     {player_id:'c',faction:'pirate',tier:2,level:20,power:110},
     {player_id:'d',faction:'pirate',tier:2,level:21,power:1},
+    {player_id:'z',faction:'marine',tier:2,level:22,power:100},
+    {player_id:'e',faction:'marine',tier:2,level:20,power:100},
     {player_id:'x',faction:'marine',tier:8,level:200,power:999}
   ];
-  assert.deepEqual(H.ranking(players).map(p=>p.player_id),['x','d','c','a','b']);
+  assert.deepEqual(H.ranking(players).map(p=>p.player_id),['x','c','z','a','e','d','b']);
 });
 
 test('as promoções cobram 15 e 30 moedas e mantêm os requisitos de nível',()=>{
