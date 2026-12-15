@@ -60,11 +60,15 @@
     if(!entry.ready&&repaint)entry.callbacks.add(repaint);
     return entry.ready?entry.image:null;
   }
+  function branchCurve(a,b){
+    const mid=(a.y+b.y)/2;
+    return [a.x,mid,b.x,mid,b.x,b.y];
+  }
   function renderTalentTree(ctx,config,offsetX=0,offsetY=0,repaint){
     ctx.save();ctx.translate(offsetX,offsetY);ctx.lineWidth=3;
     for(const edge of config.edges){
       ctx.strokeStyle=edge.active?'#f3ca40':'#1a365d';ctx.shadowBlur=edge.active?10:0;ctx.shadowColor='#f3ca40';
-      ctx.beginPath();ctx.moveTo(edge.a.x,edge.a.y);const mid=(edge.a.y+edge.b.y)/2;ctx.bezierCurveTo(edge.a.x,mid,edge.b.x,mid,edge.b.x,edge.b.y);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(edge.a.x,edge.a.y);ctx.bezierCurveTo(...branchCurve(edge.a,edge.b));ctx.stroke();
     }
     ctx.shadowBlur=0;
     const drawIcon=(path,x,y,locked)=>{
@@ -223,7 +227,7 @@
   const number=n=>Number(n).toLocaleString('pt-BR');
   function renderAchievements(options){return root.MareAchievementUI.render(options);}
   function refreshAchievements(body,game,message){root.MareAchievementUI.refresh(body,game,message);}
-  const api={WIDTH,HEIGHT,detailsFor,bonusText,removePreviewPoint,ICON_SIZE,MIN_ZOOM,MAX_ZOOM,clampZoom,unmount:()=>detach(),render,mount,layout,TALENT_TREE_CONFIG,configFor,renderTalentTree,hitTest,renderAchievements,refreshAchievements};
+  const api={WIDTH,HEIGHT,branchCurve,detailsFor,bonusText,removePreviewPoint,ICON_SIZE,MIN_ZOOM,MAX_ZOOM,clampZoom,unmount:()=>detach(),render,mount,layout,TALENT_TREE_CONFIG,configFor,renderTalentTree,hitTest,renderAchievements,refreshAchievements};
   root.MareTalentUI=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 
