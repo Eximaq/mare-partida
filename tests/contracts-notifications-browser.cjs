@@ -36,7 +36,10 @@ const out=process.env.MARE_QA_DIR||path.join(require('node:os').tmpdir(),'mare-c
    const dots=page.locator('.reward-pending-dot'),all=page.locator('[data-contract-claim-all]');
    assert.equal(await dots.count(),0,'a partially completed weekly reward must not notify');
    assert(await all.isDisabled());
-   assert.match(await page.locator('[data-contract-id="weekly-combat"]').innerText(),/OBJETIVO CONCLUÍDO/);
+   const combat=page.locator('[data-contract-id="weekly-combat"]');
+   assert.equal(await combat.getAttribute('data-state'),'ready');
+   assert.equal(await combat.locator('.contract-state').innerText(),'Concluído');
+   assert.equal(await combat.locator('[data-claim]').count(),0,'a weekly objective alone has no individual payout');
    const refresh=async change=>page.evaluate(change);
    await refresh(()=>{__contractNoticeData.quests[0].current=7;MareContractsBoard.refresh(document.getElementById('dialogBody'),__contractNoticeData);});
    assert.equal(await page.locator('[data-contract-period="weekly"] .reward-pending-dot').count(),1);
