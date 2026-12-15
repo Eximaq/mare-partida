@@ -655,9 +655,11 @@
   function fruitView(b,time){const f=b?.fruit;return f?{...fruitTimeline(f,f.time,time),cooldowns:{...f.cooldowns}}:null;}
   function project(base, data, previous = null) {
     const o = data.online,
-      sameCharacter = previous?.character.id === data.character.id,
+      sameCharacter = !!data.character.id && previous?.character.id === data.character.id,
       reuseInventory = sameCharacter && o.originalInventory && o.originalInventory === previous.online.originalInventory,
-      reuseBag = sameCharacter && o.originalInventory && o.originalInventory.inventory === previous.online.originalInventory?.inventory,
+      reuseBag = reuseInventory || (sameCharacter && o.originalInventory && previous.online.originalInventory &&
+        Object.keys(o.originalInventory).every(key => key === 'equipment' ||
+          o.originalInventory[key] === previous.online.originalInventory[key])),
       frozen = !o.battle&&['active','won','lost'].includes(o.combat?.status),
       f = frozen ? o.combat.fighter ?? o.combatPreview : o.combatPreview;
     if (!f || !Number.isFinite(f.maxHp) || f.maxHp < 1)
@@ -695,11 +697,13 @@
       attributePoints: o.attributes.available,
       attributeBuild: o.attributes.build?structuredClone(o.attributes.build):null,
       stats: Object.fromEntries(Object.keys(base.stats).map((k) => [k, 0])),
-      ...(reuseInventory?{inventory:base.inventory,warehouse:base.warehouse||[],equipment:base.equipment,potions:base.potions,materials:base.materials}:reuseBag?{
-        // A frame reporting wear only replaces equipped items. Keep the bag,
-        // warehouse and forge history from the last complete projection.
-        equipment:structuredClone(o.originalInventory.equipment)
-      }:o.originalInventory?structuredClone(o.originalInventory):{}),
+      // A wear frame replaces equipment only. Reuse the local bag and stores
+      // while keeping editable UI items separate from the server snapshot.
+      ...(reuseBag ? {
+        inventory: base.inventory, warehouse: base.warehouse || [],
+        potions: base.potions, materials: base.materials,
+        equipment: reuseInventory ? base.equipment : structuredClone(o.originalInventory.equipment),
+      } : o.originalInventory ? structuredClone(o.originalInventory) : {}),
       ...(o.battle?{hunts:structuredClone(o.battle.hunts),stats:{...Object.fromEntries(Object.keys(base.stats).map(k=>[k,0])),damage:o.battle.metrics?.damage??0,goldEarned:o.dungeonGoldEarned||0,kills:o.achievements?.kills??Object.values(o.battle.hunts.areas).reduce((n,a)=>n+a.kills,0),boss:Object.values(o.battle.hunts.areas).reduce((n,a)=>n+a.bosses,0)}}:{}),
     };
   }
