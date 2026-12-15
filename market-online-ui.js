@@ -4,7 +4,8 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const count = new Intl.NumberFormat('pt-BR');
   const date = new Intl.DateTimeFormat('pt-BR', {dateStyle:'short', timeStyle:'short'});
-  const tabs = {market:'Mercado', inventory:'Anunciar', offers:'Propostas', sales:'Vendas', purchases:'Compras', exchange:'Câmbio',savings:'Poupança',bank:'Banco do jogo'};
+  const deals = {sales:'Vendas', purchases:'Compras', offers:'Propostas'};
+  const tabs = {market:'Mercado', inventory:'Anunciar', deals:'Negociações', exchange:'Câmbio',savings:'Poupança',bank:'Banco do jogo'};
   const categories = {weapons:'Armas', armor:'Armaduras e vestimentas', accessories:'Acessórios', fruits:'Akuma no Mi', pearls:'Pérolas', consumables:'Consumíveis', materials:'Materiais', fragments:'Fragmentos', other:'Outros'};
   const slots = {weapon:'Arma', head:'Cabeça', coat:'Peitoral', gloves:'Mãos', legs:'Calça', boots:'Pés', cloak:'Capa', belt:'Cinto', necklace:'Colar', ring:'Anel', charm:'Acessório', akuma_no_mi:'Akuma no Mi', pearl:'Pérola'};
   const rarities = {common:'Comum', uncommon:'Incomum', rare:'Raro', epic:'Épico', legendary:'Lendário', supreme:'Supremo'};
@@ -496,8 +497,12 @@
           blank('Escolha uma peça ou um lote na mochila para anunciar.'))+'</aside></div>';
     }
 
+    function dealTabs() {
+      return '<nav class="market-deals" aria-label="Negociações">'+
+        Object.entries(deals).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+'</nav>';
+    }
     function renderOffers() {
-      return '<section class="market-operations"><header class="market-operation-head"><div><h3>Propostas enviadas</h3></div>'+operationHelp('Enquanto a proposta está pendente, o valor fica reservado na moeda do anúncio. Você pode alterar ou retirar a proposta. As propostas recebidas pelos seus anúncios ficam em Vendas.')+'</header>'+
+      return '<section class="market-operations" aria-label="Propostas enviadas"><header class="market-operation-head">'+dealTabs()+operationHelp('Aqui ficam as propostas enviadas. Veja as recebidas em Vendas. Enquanto a proposta está pendente, o valor fica reservado na moeda do anúncio. Você pode alterar ou retirar a proposta. As propostas recebidas pelos seus anúncios ficam em Vendas.')+'</header>'+
         '<div class="market-operation-list">'+(operationRows().map(offer=>{
           const listing=offer.listing,qty=quantity(listing.item,listing),pendingOffer=offer.status==='pending';
           const status=pendingOffer?'Aguardando vendedor':offer.status==='accepted'?'Aceita':offer.status==='closed'&&listing.status==='cancelled'?'Anúncio cancelado':states[offer.status]||offer.status;
@@ -515,7 +520,7 @@
 
     function renderSales() {
       const receivable=[[model?.wallet?.receivable,'berry'],[model?.kairoseki?.receivable,'kairoseki']].filter(([value])=>Number(value)>0);
-      return '<section class="market-operations"><header class="market-operation-head"><div><h3>Anúncios e vendas</h3></div><form class="market-sales-filter" data-market-form="sale-filter">'+select('status','Situação',saleFilters,filters.sales.status,'Todos','data-market-sale-filter')+'</form>'+operationHelp('As propostas recebidas aparecem no anúncio correspondente. O vendedor confirma qual aceita. A taxa é descontada no fechamento. Você recebe o valor líquido na moeda do anúncio.')+'</header>'+
+      return '<section class="market-operations" aria-label="Anúncios e vendas"><header class="market-operation-head">'+dealTabs()+'<form class="market-sales-filter" data-market-form="sale-filter">'+select('status','Situação',saleFilters,filters.sales.status,'Todos','data-market-sale-filter')+'</form>'+operationHelp('As propostas recebidas aparecem no anúncio correspondente. O vendedor confirma qual aceita. A taxa é descontada no fechamento. Você recebe o valor líquido na moeda do anúncio.')+'</header>'+
         '<div class="market-sales-receivable"><div><small>A receber</small><strong>'+(receivable.length?receivable.map(([value,currency])=>coin(value,currency)).join(''):'Nenhum valor pendente')+'</strong></div>'+
         button('Receber tudo','collect-all','',{primary:true,disabled:!canWrite()||!receivable.length})+'</div>'+
 
@@ -545,7 +550,7 @@
     }
 
     function renderPurchases() {
-      return '<section class="market-operations"><header class="market-operation-head"><div><h3>Suas compras</h3></div>'+operationHelp('Compras são entregues pelo Correio. O item pode ser resgatado quando houver espaço na mochila. Os detalhes preservam a ficha do item na data da compra.')+'</header>'+
+      return '<section class="market-operations" aria-label="Suas compras"><header class="market-operation-head">'+dealTabs()+operationHelp('Compras são entregues pelo Correio. O item pode ser resgatado quando houver espaço na mochila. Os detalhes preservam a ficha do item na data da compra.')+'</header>'+
         (purchaseListing?button('Ver todas as compras','reset-purchase'):'')+'<div class="market-operation-list">'+(operationRows().map(sale=>{
           const listing=sale.listing,qty=quantity(listing.item,listing);
           return '<article class="market-operation-row">'+operationIdentity(listing.item,qty,listing.seller?.name)+operationAmount(sale.gross,sale.currency??listing.currency,'Valor pago')+
@@ -592,10 +597,11 @@
       }
       const inner = model ? {market:renderMarket,inventory:renderInventory,offers:renderOffers,sales:renderSales,purchases:renderPurchases,exchange:renderExchange,savings:renderSavings,bank:renderBank}[view]() : '';
       body.innerHTML = '<section class="market-shell" data-market-view="'+escape(view)+'"><nav class="market-tabs" aria-label="Abas do Mercado dos Mares">'+
-        Object.entries(tabs).filter(([key])=>tabAvailable(key)).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+
+        Object.entries(tabs).filter(([key])=>tabAvailable(key)).map(([key,label])=>button(label,'tab',key,{pressed:key==='deals'?Object.hasOwn(deals,view):key===view})).join('')+
         button('?','help','',{label:'Como funciona o mercado',pressed:help})+'</nav>'+wallet()+
         '<p class="market-notice" role="status"'+(!notice?' hidden':'')+'>'+escape(notice)+'</p>'+
         '<div class="market-scroll" aria-busy="'+(pending||writing)+'">'+(help?renderHelp():'')+renderNotices()+
+        (!model&&Object.hasOwn(deals,view)?dealTabs():'')+
         (!options.available() ? blank('Entre com um personagem online em um servidor com o Mercado dos Mares habilitado.') : !model ?
           blank(failed?'Não foi possível carregar o mercado.':'Consultando o mercado…')+(failed?button('Tentar novamente','retry'):'') : inner)+
         '</div></section>';
@@ -670,7 +676,8 @@
       draft = {mode:'direct',currency:'berry',quantity:'1',hours:String(model?.durations?.[0] || 24)};
     }
     function changeTab(next, listingId=null) {
-      if (!(next in tabs) || !tabAvailable(next) || (next===view && purchaseListing===listingId) || writing) return;
+      if(next==='deals')next=Object.hasOwn(deals,view)?view:'sales';
+      if (!(Object.hasOwn(tabs,next)||Object.hasOwn(deals,next)) || !tabAvailable(next) || (next===view && purchaseListing===listingId) || writing) return;
       if(['offers','sales','purchases','exchange','savings'].includes(next))help=false;
       operationsOffset=0;operationsRestoreLast=false;exchangeSelected=null;exchangePanel='trade';savingsAction='deposit';savingsSection='balance';
       view=next; page=1; selected=null; purchaseListing=listingId; model=null; notice=''; advanced=false; resetDraft();
@@ -802,7 +809,7 @@
       const {marketAction:action,marketId:id}=target.dataset;
       if (action==='tab') {
         changeTab(id);
-        const active=body.querySelector('.market-tabs [data-market-action="tab"][aria-pressed=true]');
+        const active=body.querySelector(Object.hasOwn(deals,id)?'.market-deals [aria-pressed=true]':'.market-tabs [data-market-action="tab"][aria-pressed=true]');
         active?.scrollIntoView({block:'nearest',inline:'nearest'});
         active?.focus({preventScroll:true});
       }

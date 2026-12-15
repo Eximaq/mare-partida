@@ -65,7 +65,11 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     throw new Error('Unexpected view '+view);
   };
   const screenshot=file=>page.screenshot({path:path.join(out,file)});
-  const tab=title=>page.locator('.market-tabs').getByRole('button',{name:title,exact:true});
+  const tab=title=>page.locator('.market-tabs,.market-deals').getByRole('button',{name:title,exact:true});
+  async function selectTab(name){
+    if(['Vendas','Compras','Propostas'].includes(name)&&!await page.locator('.market-deals').count())await tab('Negociações').click();
+    await tab(name).click();
+  }
   const confirm=()=>page.locator('[data-confirm-accept]');
   const cmd=kind=>commands.find(c=>c.payload?.kind===kind)?.payload;
   const submitAndWait=async (kind,message)=>{
@@ -138,7 +142,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await screenshot('01-social.png');
     await menu.locator('[data-market-open]').click();
     await page.locator('.market-listing').first().waitFor();
-    assert.equal(await page.locator('.market-tabs button:not([data-market-action=help])').count(),5);
+    assert.equal(await page.locator('.market-tabs button:not([data-market-action=help])').count(),3);
     await page.waitForFunction(()=>[...document.querySelectorAll('.market-results .market-item-art img')].some(i=>i.complete&&i.naturalWidth>0));
     const glass=await page.locator('.market-mode .dialog').evaluate(el=>{
       const s=getComputedStyle(el),r=el.getBoundingClientRect();
@@ -146,7 +150,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     });
     assert(glass.width<=1440&&glass.height<=900&&glass.width>900,'Market keeps room for offers and inspection within the desktop viewport: '+JSON.stringify(glass));
     assert(parseFloat(glass.border)>0&&parseFloat(glass.border)<=2,'Market keeps a thin border at the configured HUD scale');assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.equal(glass.blur,'none');assert.match(glass.font,/Inter|system-ui/);
-    const buyVisible=await page.getByRole('button',{name:'Comprar',exact:true}).evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.market-scroll').getBoundingClientRect().bottom);
+    const buyVisible=await page.locator('.market-inspect').getByRole('button',{name:'Comprar',exact:true}).evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.market-scroll').getBoundingClientRect().bottom);
     assert(buyVisible,'Desktop purchase action is visible without scrolling');
     await screenshot('02-mercado.png');
     const rarityColors=await page.locator('.market-results .market-item-art').evaluateAll(els=>els.map(el=>{
@@ -157,6 +161,8 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert(new Set(rarityColors.map(x=>x.color)).size>=3,'Rare, epic and supreme retain distinct borders');
     for(const [width,height] of [[1920,1080],[1280,720],[1024,768],[768,1024],[390,844],[430,932],[844,390]]){
       await page.setViewportSize({width,height});
+      // The HUD updates its viewport variables on the resize animation frame.
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
       const layout=await page.locator('.market-mode .dialog').evaluate(el=>{
         const r=el.getBoundingClientRect(),tabs=el.querySelector('.market-tabs').getBoundingClientRect(),scroll=el.querySelector('.market-scroll');
         return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,tabsBottom:tabs.bottom,scrollHeight:scroll.clientHeight,overflow:scroll.scrollWidth-scroll.clientWidth};
@@ -203,7 +209,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await page.getByRole('button',{name:'Revisar proposta'}).click();
     await submitAndWait('market_offer','Proposta enviada');
     assert.equal(cmd('market_offer').amount,2800);
-    await tab('Propostas').click();
+    await selectTab('Propostas');
     await page.locator('.market-operation-row').first().waitFor();
     assert.match(await page.locator('.market-operation-row').textContent(),/2\.800 Berry/);
     await screenshot('03-minha-proposta.png');
@@ -224,9 +230,18 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert.match(await page.locator('.confirmation-result').textContent(),/taxa 10% \(1\.001 Berry\).*9\.018 Berry/);
     await submitAndWait('market_publish','Anúncio publicado');
     assert.equal(cmd('market_publish').itemId,'dev-sabre');
-    await tab('Vendas').click();
+    await selectTab('Vendas');
     await page.getByRole('button',{name:'Ver 1 proposta',exact:true}).click();
     await screenshot('05-minhas-vendas.png');
+    for(const width of [320,390,768]){
+      await page.setViewportSize({width,height:844});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      const deals=page.locator('.market-deals');
+      assert(await deals.evaluate(nav=>nav.scrollWidth<=nav.clientWidth+1&&[...nav.children].every(b=>b.scrollWidth<=b.clientWidth+1)), 'Negociações sem corte em '+width);
+      assert(await page.locator('.market-sales-filter').getByRole('combobox').isVisible(),'Filtro de situação visível em '+width);
+      await screenshot('negociacoes-'+width+'.png');
+    }
+    await page.setViewportSize({width:1440,height:900});
     await page.locator('.market-notices summary').click();
     await page.getByRole('button',{name:'Marcar como lidos'}).click();
     await page.waitForFunction(()=>!document.querySelector('.market-notices')&&!MareGameSession.busy);
@@ -239,7 +254,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await submitAndWait('market_collect','Valor da venda recebido');
     await tab('Mercado').click();
     await page.locator('.market-listing[data-market-id="'+listingId+'"]').click();
-    await page.getByRole('button',{name:'Comprar',exact:true}).click();
+    await page.locator('.market-inspect').getByRole('button',{name:'Comprar',exact:true}).click();
     await confirm().click();
     await page.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy&&!document.querySelector('.confirmation-overlay'));
     const attempts=commands.filter(c=>c.payload?.kind==='market_buy');
@@ -249,7 +264,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert.equal(cmd('market_buy').amount,19000);
     assert.equal(cmd('market_buy').version,3);
     showAccepted=true;
-    await tab('Propostas').click();
+    await selectTab('Propostas');
     await page.getByRole('button',{name:'Ver compra',exact:true}).click();
     await page.getByRole('button',{name:'Abrir Correio'}).waitFor();
     assert(queries.some(q=>q.view==='purchases'&&q.listingId===listingId));
@@ -260,7 +275,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     async function marketViews() {
       const views=[];
       for(const name of ['Mercado','Propostas','Vendas','Compras']){
-        await tab(name).click();
+        await selectTab(name);
         await page.locator('.market-scroll[aria-busy="false"]').waitFor();
         views.push([await page.locator('.market-scroll').textContent(),await page.locator('.market-wallet-bar').textContent()]);
       }
@@ -280,7 +295,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert(await page.locator('.market-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Market has no horizontal overflow on mobile');
     await screenshot('07-mobile.png');
     assert.deepEqual(errors,[]);
-    console.log('Mercado aberto pelo Social. Cinco abas, filtros, inspeção, publicação, propostas, aceite, compra com retomada, mesmo mercado pelo NPC, Correio e mobile validados no Chromium.');
+    console.log('Mercado aberto pelo Social. Negociações, filtros, inspeção, publicação, propostas, aceite, compra com retomada, mesmo mercado pelo NPC, Correio e mobile validados no Chromium.');
     console.log(out);
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
