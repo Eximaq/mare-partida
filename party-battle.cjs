@@ -128,7 +128,7 @@ function step(room,actors,{nav,now,dt,rng,populate=true}){
   }
   const patrolOwner=room.kind==='hunt'?active[0]:null;
   for(const [i,a] of active.entries()){
-   a.b.mobs=room.mobs;const result=E.step(a.b,{...a,nav,hero:a.hero,now:clock,dt:slice,rng,partyTactics:tactics(a,active,{nav,now:clock}),potions:Math.max(0,(a.potions||0)-results[i].potionsUsed),manaPotions:Math.max(0,(a.manaPotions||0)-results[i].manaPotionsUsed),allies:active.filter(other=>other.id!==a.id&&other.b.hp>0).map(other=>({...other,stats:E.combatStats(other.b,other)})),shared:{actorId:a.id,owns:m=>owners.get(m.id)===a.id,patrol:m=>a===patrolOwner&&!m.engaged&&!owners.has(m.id)}});
+   a.b.mobs=room.mobs;const result=E.step(a.b,{...a,nav,hero:a.hero,now:clock,dt:slice,rng,partyTactics:tactics(a,active,{nav,now:clock}),potions:Math.max(0,(a.potions||0)-results[i].potionsUsed+(a.supply?.health||0)),manaPotions:Math.max(0,(a.manaPotions||0)-results[i].manaPotionsUsed+(a.supply?.mana||0)),allies:active.filter(other=>other.id!==a.id&&other.b.hp>0).map(other=>({...other,stats:E.combatStats(other.b,other)})),shared:{actorId:a.id,owns:m=>owners.get(m.id)===a.id,patrol:m=>a===patrolOwner&&!m.engaged&&!owners.has(m.id)}});
    results[i].kills.push(...result.kills);results[i].potionsUsed+=result.potionsUsed;results[i].manaPotionsUsed+=result.manaPotionsUsed;results[i].talentSteals.push(...result.talentSteals);
    for(const k of result.kills){k.killerId=a.id;if(room.kind==='hunt'){room.respawns??={};room.respawns[k.monster.spawnId]=clock+behavior.RESPAWN_MS;room.hunts=E.hunt.recordKill({hunts:room.hunts},room.area,k.monster.type,clock).state.hunts;room.hunts.areas[room.area].respawns[k.monster.spawnId]=clock+behavior.RESPAWN_MS;}}
   }

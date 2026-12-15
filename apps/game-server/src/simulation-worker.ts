@@ -9,6 +9,8 @@ import {createPool} from './db/pool.js';
 import {partition} from './simulation-partition.js';
 import {createTickLane} from './tick-lane.js';
 import {tickWorldBattles} from './characters/battle.js';
+import {sweepServices} from './characters/profession-services.js';
+let nextServiceSweep=0;
 import {tickPartyBattles} from './characters/party-worker.js';
 if(!parentPort)throw Error('Simulation worker requires private parent');
 const {databaseUrl,kind,index,count}=workerData;
@@ -24,6 +26,10 @@ const lane=createTickLane(kind,async()=>{
   const results=await Promise.allSettled([tickDuels(pool,shard,35),tickGodValley(pool,shard,35)]);
   const failed=results.find(result=>result.status==='rejected');if(failed)throw failed.reason;
   return results.reduce((sum,result)=>sum+(result.status==='fulfilled'?result.value:0),0);
+ }
+ if(index===0&&Date.now()>=nextServiceSweep){
+  nextServiceSweep=Date.now()+5000;
+  await sweepServices(pool);
  }
  return (await tickChroniclesBattles(pool,shard,150))+(await tickPartyBattles(pool,shard,150))+(await tickWeeklyBosses(pool,shard,150))
    +(index===0?await tickKingdomWar(pool):0);

@@ -236,10 +236,16 @@
     for(const key of Object.keys(zero))if(key!=='attributes')result[key]*=equipmentStatFactor;
     return result;
   }
-  function aggregate(equipment,defs,level){
+  function aggregate(equipment,defs,level,adjustment){
     if(level!==undefined)equipment=equipmentForLevel(equipment,defs,level);
     const gear={attack:0,defense:0,hp:0,energy:0,crit:0,attackSpeedPercent:0,critDamage:0,attributes:Object.fromEntries(keys.map(k=>[k,0])),pearlPercent:Object.fromEntries(keys.map(k=>[k,0]))};
     for(const item of Object.values(equipment||{})){if(!isGear(item,defs))continue;const s=itemStats(item,defs);for(const k of ['attack','defense','hp','energy','crit','attackSpeedPercent','critDamage'])gear[k]+=s[k];for(const k of keys)gear.attributes[k]+=s.attributes[k];for(const id of item.sockets||[]){const p=pearlById[id];if(p)gear.pearlPercent[p.attribute]+=p.percent;}}
+    const weapon=equipment?.weapon;
+    if(weapon&&adjustment?.weapon===weapon.id&&isGear(weapon,defs)){
+      if(adjustment.kind==='attack')gear.attack+=itemStats(weapon,defs).attack*(adjustment.power/100);
+      const p=adjustment.kind==='slot'&&pearlOf(adjustment.pearl,defs);
+      if(p)gear.pearlPercent[p.attribute]+=p.percent;
+    }
     const sets=root.MareEquipmentSets||(typeof module!=='undefined'?require('./equipment-sets.js'):null);
     const setBonuses=sets?.aggregate(equipment,defs);
     if(setBonuses&&Object.keys(setBonuses).length)gear.setBonuses=setBonuses;

@@ -10,6 +10,7 @@ import {readBattleRows,resetBattleTiming,storeBattle} from './battle.js';
 import {readCharacterState} from './state.js';
 import {readWorlds,storeWorld} from './world.js';
 import {readCombatInputs} from './combat-inputs.js';
+import {tiers} from './potion-tiers.js';
 import {awardWorldLoot,equipmentWear,persistEquipmentWear} from '../gameplay/inventory.js';
 import {completeDungeonVictory} from './dungeons.js';
 import {advanceLevel} from './progression.js';
@@ -19,7 +20,7 @@ import {crewCombatXp,crewMonsterBerry} from './crew-config.js';
 import {creditProfessionKills} from './crew-professions.js';
 import {observeServerAchievements} from './achievements.js';
 import {digest} from '../auth/vault.js';
-const require=createRequire(import.meta.url),P=require('../../../../party-rules.cjs'),S=require('../../../../party-battle.cjs'),E=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load;
+const require=createRequire(import.meta.url),services=require('../../../../profession-services.js'),P=require('../../../../party-rules.cjs'),S=require('../../../../party-battle.cjs'),E=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load;
 const rng=()=>randomInt(0,0x100000000)/0x100000000;
 /** One bounded transaction and one canonical monster timeline per instance. */
 export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition,maxBatchMs=Infinity){
@@ -64,7 +65,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    const epoch=personal!.control_epoch,sameControl=Number(epoch)===Number(m.epoch);
    if(elapsed>2||!sameControl)resetBattleTiming(b,elapsed,sameControl,room.kind==='hunt');
    const inventory=input.inventory,build=input.talents.build;
-   actors.push({id:m.character_id,role:m.role??'dps',connected:true,lastSeen:Math.min(now,new Date(m.activity_seen).getTime()),instanceId:room.id,b,state,f,w,inventory,wear:equipmentWear(inventory,m.character_id),hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:inventory?.potions??0,manaPotions:inventory?.manaPotions??0,crewBenefits:input.crewBenefits,territory:input.territory,skillBonus:input.territory.skillDamage,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:personal!.started_at.getTime(),epoch:Number(m.epoch)});
+   actors.push({id:m.character_id,role:m.role??'dps',connected:true,lastSeen:Math.min(now,new Date(m.activity_seen).getTime()),instanceId:room.id,b,state,f,w,inventory,wear:equipmentWear(inventory,m.character_id),hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,supply:tiers.supply(inventory?.services),potions:inventory?.potions??0,manaPotions:inventory?.manaPotions??0,crewBenefits:input.crewBenefits,territory:input.territory,skillBonus:input.territory.skillDamage,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:personal!.started_at.getTime(),epoch:Number(m.epoch)});
   }
   if(!attached){
    if(roster.length&&(room.kind==='hunt'||room.kind==='dungeon'&&room.mobs.some((m:any)=>m.alive))){room.suspended=true;await storeRoom(c,room);await c.query('UPDATE mare_game.party_instances SET tick_at=$2 WHERE id=$1',[room.id,row.now]);}
@@ -83,6 +84,16 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
   const lootChoice=settings.random_loot?'random':settings.loot_member_id;
   const crewActivities:CrewActivity[]=[];
   const activityTime=new Date(now);
+  const participants=actors.map(a=>({...a,hp:a.b.hp,x:a.hero.x,y:a.hero.y}));
+  const presenceAt=(point:{x:number;y:number})=>P.eligible(participants,{instanceId:room.id,x:point.x,y:point.y},now);
+  const bonusFor=(eligible:any[])=>services.presence(eligible.map(a=>inputs.get(a.id)?.specialist??{}));
+  // HUD proximity is relative to the viewer. Settlement always uses the actual monster.
+  for(const actor of actors){
+   const eligible=room.kind==='hunt'?presenceAt(actor.hero):[];
+   const bonus=eligible.some((p:any)=>p.id===actor.id)?bonusFor(eligible):null;
+   if(bonus&&(bonus.navigator||bonus.command))actor.b.professionPlus=bonus;
+   else delete actor.b.professionPlus;
+  }
   for(const result of results)for(const k of result.kills){
    const inserted=await c.query('INSERT INTO mare_game.party_deaths(instance_id,spawn_id,killer_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING spawn_id',[room.id,k.id,result.id]);
    if(!inserted.rowCount)throw Error('party_duplicate_death');
@@ -90,7 +101,8 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    if(room.kind==='dungeon')victories.push(k);
    else{
     crewActivities.push(...crewHuntEvents(result.id,[k],activityTime));
-    const ids=P.eligible(actors.map(a=>({...a,hp:a.b.hp,x:a.hero.x,y:a.hero.y})),{instanceId:room.id,x:k.monster.x,y:k.monster.y},now).map((a:any)=>a.id);
+    const eligible=presenceAt(k.monster),ids=eligible.map((a:any)=>a.id);
+    const bonus=bonusFor(eligible);
     // The recipient must be alive, connected and near this exact kill in this
     // instance. An unavailable choice falls back to the actual killer.
     const owner=P.lootOwner(ids,result.id,lootChoice,rng);
@@ -100,7 +112,8 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
     const gold=P.shares(k.reward.gold,recipients,room.seq%recipients.length);
     for(const id of recipients){
      const actor=actors.find(a=>a.id===id);
-     const berry=crewMonsterBerry(gold[id],E.catalog.factions[actor.factionId].gold,actor.crewBenefits.navigator);
+     const ordinary=crewMonsterBerry(gold[id],E.catalog.factions[actor.factionId].gold,actor.crewBenefits.navigator);
+     const berry=services.reward(ordinary,bonus.navigator,'navigator');
      const entries=berryRewards.get(id)??[];
      entries.push({id:k.id,area:k.area,reward:k.reward,berry});
      berryRewards.set(id,entries);
@@ -109,7 +122,8 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
       const base=E.hunt.referenceXp(k.area,k.monster),shares=P.shares(base,ids,room.seq%ids.length);
       for(const id of ids){const actor=actors.find(a=>a.id===id),factor=E.hunt.mapXpMultiplier(k.area,actor.state.level),grant=crewCombatXp(Math.round(shares[id]*factor),actor.crewBenefits.command);
        await recordActivity(c,id,'party',k.id);
-       const earned=await boostXp(c,id,BigInt(Math.round(grant*(1+(actor.territory.combatXp??0)))));
+       const boosted=await boostXp(c,id,BigInt(Math.round(grant*(1+(actor.territory.combatXp??0)))));
+       const earned:bigint=services.reward(boosted,bonus.command,'command');
        rewards.set(id,(rewards.get(id)??0n)+earned);
        await c.query('INSERT INTO mare_game.party_experience(instance_id,spawn_id,character_id,base_amount,amount,request_id) VALUES($1,$2,$3,$4,$5,$6)',[room.id,k.id,id,shares[id],earned.toString(),actor.requestId??=randomUUID()]);
       }
@@ -132,7 +146,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    if(activityAdvanced&&!victory&&!result.potionsUsed&&!result.manaPotionsUsed&&!result.talentSteals.length)await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
    if(kills.length||received.length||berryRewards.has(a.id)||rewards.has(a.id)||victory||result.potionsUsed||result.manaPotionsUsed||result.talentSteals.length){
     const berryShares=berryRewards.get(a.id)??[];
-    const awarded=await awardWorldLoot(c,a.id,requestId,a.state,received.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,xpGrant:rewards.get(a.id)??0n,partyBerryGrant:berryShares.reduce((total,share)=>total+BigInt(share.berry),0n),build:a.build,steals:result.talentSteals,partyLootOverflow:!!lootChoice,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
+    const awarded=await awardWorldLoot(c,a.id,requestId,a.state,received.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{profession:inputs.get(a.id)?.specialist?.profession,eligibleKills:victory?1:berryShares.length,tiers:a.supply?.used,manaPotionsUsed:result.manaPotionsUsed,xpGrant:rewards.get(a.id)??0n,partyBerryGrant:berryShares.reduce((total,share)=>total+BigInt(share.berry),0n),build:a.build,steals:result.talentSteals,partyLootOverflow:!!lootChoice,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
     recordExpeditionRewards(a.b,awarded,requestId);
     if(kills.length){
      await recordContractKills(c,a.id,kills);

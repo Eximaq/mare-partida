@@ -8,6 +8,7 @@ import {readBattleRows,storeBattle} from './battle.js';
 import {readWorlds,storeWorld} from './world.js';
 import {readCombatInputs} from './combat-inputs.js';
 import {readCharacterState} from './state.js';
+import {tiers} from './potion-tiers.js';
 import {awardWorldLoot,equipmentWear,persistEquipmentWear} from '../gameplay/inventory.js';
 import {digest} from '../auth/vault.js';
 import {chroniclesRoster,storeChroniclesRoom} from './chronicles-store.js';
@@ -65,7 +66,7 @@ export async function tickChroniclesBattles(pool:Pool,assignment?:SimulationPart
     actors.push({id:member.character_id,role:roles.get(member.character_id)??'dps',connected:true,lastSeen:Math.min(now,new Date(member.activity_seen).getTime()),instanceId:row.id,
      b,state,f,w,inventory:input.inventory,wear:equipmentWear(input.inventory,member.character_id),hero:{...w.position,direction:w.direction},
      stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.talents.build,classId:f.classId,factionId:f.factionId,level:state.level,
-     preferences:input.preferences,potions:input.inventory?.potions??0,manaPotions:input.inventory?.manaPotions??0,
+     preferences:input.preferences,supply:tiers.supply(input.inventory?.services),potions:input.inventory?.potions??0,manaPotions:input.inventory?.manaPotions??0,
      crewBenefits:input.crewBenefits,territory:input.territory,skillBonus:input.territory.skillDamage,potionHealingBonus:input.crewBenefits.doctor,
      manualPath:b.auto?[]:w.path.map(p=>({...p})),manualSpeed:w.speed,manualStart:personal!.started_at.getTime(),epoch:Number(member.epoch)});
    }
@@ -78,7 +79,7 @@ export async function tickChroniclesBattles(pool:Pool,assignment?:SimulationPart
     if(actor.inventory&&actor.wear.changed)await persistEquipmentWear(c,actor.id,actor.inventory,actor.b,actor.state.version,()=>inputs.get(actor.id)?.fighter(actor.b));
     if(result.potionsUsed||result.manaPotionsUsed){
      const requestId=randomUUID();
-     await awardWorldLoot(c,actor.id,requestId,actor.state,[],undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed});
+     await awardWorldLoot(c,actor.id,requestId,actor.state,[],undefined,result.potionsUsed,{tiers:actor.supply?.used,manaPotionsUsed:result.manaPotionsUsed});
      await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[actor.id]);
      const after=await readCharacterState(c,actor.id);
      await c.query('INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4::jsonb)',

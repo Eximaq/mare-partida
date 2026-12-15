@@ -18,6 +18,7 @@ const limit=9223372036854775807n;
 type Drop={defIndex:number;name:string;qty:number;mailbox:boolean};
 function roll(random:()=>number){const value=random();if(!Number.isFinite(value)||value<0||value>=1)throw new RangeError('Invalid Chronicles RNG');return value;}
 
+import {bossMaterial} from './boss-material.js';
 /** Caller holds the encounter and participant locks in the same transaction as combat.
  * Reward receipts (including misses) and item/mail/currency mutations commit together. */
 export async function completeChroniclesEncounter(c:PoolClient,row:any,room:any,status:'won'|'lost'|'abandoned',at:Date,random=secureRandom){
@@ -36,6 +37,7 @@ export async function completeChroniclesEncounter(c:PoolClient,row:any,room:any,
    R.eligibleContribution(contribution);
   const result:{eligible:boolean;xp:string;berry:string;drops:Drop[];reason?:string}={eligible,xp:'0',berry:'0',drops:[]};
   if(eligible){
+   await bossMaterial(c,member.character_id,row.id);
    const id=member.character_id,requestId=randomUUID(),state=await readCharacterState(c,id);
    const before=await readOriginalInventory(c,id);if(!before)throw new AuthFault(503,'original_inventory_required');
    const after=structuredClone(before),attachments:OriginalItemInstance[]=[];

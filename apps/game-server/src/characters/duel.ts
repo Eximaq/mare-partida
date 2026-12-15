@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {duelPayloadSchema,type CharacterState,type WorldSnapshot} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
+import {tiers as potionTiers,chargeTiers,subtractTiers} from './potion-tiers.js';
 import {deriveOriginalFighter} from '../gameplay/character.js';
 import {readBattle,storeBattle} from './battle.js';
 import {readWorld,storeWorld} from './world.js';
@@ -189,8 +190,11 @@ async function consume(c:PoolClient,room:any){
   if(!health&&!energy)continue;
   actor.potionReceipt=(actor.potionReceipt??0)+1;
   await c.query('INSERT INTO mare_game.duel_consumptions(match_id,character_id,seq,health,energy) VALUES($1,$2,$3,$4,$5)',[room.id,actor.id,actor.potionReceipt,health,energy]);
+  const {life,mana}=subtractTiers(health,energy,actor.supply?.used);
+  await chargeTiers(c,actor.id,actor.supply?.used);
+  if(actor.supply)actor.supply.used={};
   // Touch only consumables: warehouse, items, materials and equipment stay intact.
-  if(!(await c.query('UPDATE mare_game.game_inventory SET potions=potions-$2,mana_potions=COALESCE(mana_potions,0)-$3 WHERE character_id=$1 AND potions>=$2 AND COALESCE(mana_potions,0)>=$3',[actor.id,health,energy])).rowCount)throw new AuthFault(503,'potion_stock_conflict');
+  if(!(await c.query('UPDATE mare_game.game_inventory SET potions=potions-$2,mana_potions=COALESCE(mana_potions,0)-$3 WHERE character_id=$1 AND potions>=$2 AND COALESCE(mana_potions,0)>=$3',[actor.id,life,mana])).rowCount)throw new AuthFault(503,'potion_stock_conflict');
   actor.paidPotions={...total};await bump(c,[actor.id]);
  }
 }
@@ -225,7 +229,7 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
    undefined,hakiView(fresh),input.fruits,fresh,false,input.crewBenefits.cook,{},tiers.get(id)??1);
   if(f.rulesetId!=='original-character-v1')throw new AuthFault(503,'duel_fighter_unavailable');
   fighters[id]={name:person.name,classId:f.classId,factionId:f.factionId,level:input.state.level,stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId??null,
-   build:input.talents.build,haki,preferences:input.preferences,potions:inventory.potions,manaPotions:inventory.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,
+   build:input.talents.build,haki,preferences:input.preferences,supply:potionTiers.supply(inventory.services),potions:inventory.potions,manaPotions:inventory.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,
    outfit:publicOutfit(input.appearance,input.preferences,inventory.equipment,input.cosmetics),displayTitle:titles.get(id),hierarchyTier:tiers.get(id)??null};
  }
  Object.assign(room,combat().create(room.challengerId,room.opponentId,now.getTime(),fighters,room.rules));
@@ -269,9 +273,11 @@ export async function mutateDuelCombat(c:PoolClient,id:string,input:Intent,_stat
  if(input.action==='potions.use'){
   if(!room.rules.allowPotions)throw new AuthFault(409,'duel_potions_forbidden');
   const context=combat().context(room,id,now.getTime()),mana=input.payload.kind==='mana';
-  if((mana?context.manaPotions:context.potions)<1)throw new AuthFault(409,'potion_insufficient');
-  const stats=context.stats,result=E.applyBattlePotion(actor.battle,mana?'mana':'health',mana?stats.maxEnergy:stats.maxHP,now.getTime(),mana?0:stats.healingReceivedPercent??0,mana?0:actor.potionHealingBonus??0);
+  const kind=mana?'mana':'health',tier=potionTiers.select(kind,{...actor.supply,potions:context.potions,manaPotions:context.manaPotions},actor.supply);
+  if(!tier)throw new AuthFault(409,'potion_insufficient');
+  const stats=context.stats,result=E.applyBattlePotion(actor.battle,mana?'mana':'health',mana?stats.maxEnergy:stats.maxHP,now.getTime(),mana?0:stats.healingReceivedPercent??0,mana?0:actor.potionHealingBonus??0,tier,true);
   if(result.error)throw new AuthFault(409,result.error);
+  potionTiers.debit(actor.supply,kind,tier);
   actor.consumedPotions[mana?'energy':'health']++;actor.hp=actor.battle.hp;actor.energy=actor.battle.energy;actor.battle.mobs=[];
  }else{const result=combat().act(room,id,input,now.getTime());if(result.error)throw new AuthFault(409,result.error);}
  await consume(c,room);await project(c,room,now);await bump(c,[id]);await save(c,room,now);return true;

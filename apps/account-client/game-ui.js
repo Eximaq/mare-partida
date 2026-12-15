@@ -702,7 +702,7 @@
       // while keeping editable UI items separate from the server snapshot.
       ...(reuseBag ? {
         inventory: base.inventory, warehouse: base.warehouse || [],
-        potions: base.potions, materials: base.materials,
+        potions: base.potions, manaPotions: base.manaPotions, services: base.services, materials: base.materials,
         equipment: reuseInventory ? base.equipment : structuredClone(o.originalInventory.equipment),
       } : o.originalInventory ? structuredClone(o.originalInventory) : {}),
       ...(o.battle?{hunts:structuredClone(o.battle.hunts),stats:{...Object.fromEntries(Object.keys(base.stats).map(k=>[k,0])),damage:o.battle.metrics?.damage??0,goldEarned:o.dungeonGoldEarned||0,kills:o.achievements?.kills??Object.values(o.battle.hunts.areas).reduce((n,a)=>n+a.kills,0),boss:Object.values(o.battle.hunts.areas).reduce((n,a)=>n+a.bosses,0)}}:{}),
@@ -834,6 +834,8 @@
     combat_daily_limit: "O limite de encontros em 24 horas foi atingido.",
     pending_command: "O servidor está confirmando a ação anterior.",
     authentication_required: "Sua sessão terminou.",
+    service_close_first: 'Encerre o ajuste em Minha Profissão → Serviços para devolver a pérola antes de transferir ou remover a arma.',
+    service_stock_changed: 'O estoque mudou. Confira a quantidade disponível na loja.',
     equipment_impact_pending: 'Aguarde a conclusão do ataque antes de mover esta peça.',
     repair_quote_changed: 'O custo do reparo mudou. Confira o novo orçamento e confirme novamente.',
     sword_activation_unavailable:'Esta espada já foi ativada ou ainda precisa de fragmentos.',

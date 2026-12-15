@@ -29,6 +29,7 @@ function create(challengerId,opponentId,now,inputs,rules){
   if(!C.navigation().walkable(hero.x,hero.y))throw new Error('duel_spawn_blocked');
   const actor={...structuredClone(input),id,hero,battle,control:{},manualPath:[],consumedPotions:{health:0,energy:0}};
   if(!rules.allowAkuma)actor.fruitId=null;
+  if(!rules.allowPotions)delete actor.supply;
   // Initialization applies owned passives, but transformation remains an intent.
   E.combatStats(battle,{...actor,now});battle.fruit.transformed=false;
   const stats=E.combatStats(battle,{...actor,now});
@@ -77,8 +78,8 @@ function context(match,id,now){
   manualMovementDuringActions:true,
   manualPath:immobilized(actor,now)?[]:actor.manualPath,
   preferences:match.rules.allowPotions?actor.preferences:{...actor.preferences,autoHealthPotion:false,autoManaPotion:false},
-  potions:match.rules.allowPotions?Math.max(0,positive(actor.potions)-used.health):0,
-  manaPotions:match.rules.allowPotions?Math.max(0,positive(actor.manaPotions)-used.energy):0,
+  potions:match.rules.allowPotions?Math.max(0,positive(actor.potions)-used.health+(actor.supply?.health||0)):0,
+  manaPotions:match.rules.allowPotions?Math.max(0,positive(actor.manaPotions)-used.energy+(actor.supply?.mana||0)):0,
   shared:{actorId:id,owns:()=>false}};
 }
 

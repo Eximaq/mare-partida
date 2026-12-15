@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {authDatabase,setFixtureVip} from './auth-support.mjs';
+import {authDatabase,setFixtureVip,seedKairoseki} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),name='Party '+randomUUID().slice(0,8),c=await f.service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id);
@@ -284,4 +284,46 @@ test('Party auto hunt survives a discarded tab, keeps the instance and resumes i
  await assert.rejects(b.doit('battle.auto',{enabled:false}),{code:'control_conflict'});
  await f.service.logout(b.login.token,'local');
  assert.equal(await connected(),false,'logout immediately ends autonomous presence');
+}));
+
+test('eligible professionals of different crews add to their individual party shares without a facility cap',()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f);
+ for(const [member,tag] of [[a,'NOR'],[b,'SUL']] as const){
+  await seedKairoseki(f.pool,member.c.id,10,true);
+  await member.doit('crew.create',{name:'Tripulação '+tag,tag,flag:'1'+'0'.repeat(1023),policy:'open',minLevel:1});
+ }
+ await a.doit('crew.profession',{profession:'navigator'});
+ await b.doit('crew.profession',{profession:'command'});
+ await f.pool.query('UPDATE mare_game.character_professions SET experience=10800');
+ await a.doit('party.create');await join(a,b);await activity(a,[a,b]);
+ const before=await Promise.all([a.read(),b.read()]);
+ const {instance,m}=await sharedKill(f,[a,b]);
+ const after=await Promise.all([a.read(),b.read()]);
+ const berry=after.map((v:any,n)=>Number(v.state.gold)-Number(before[n].state.gold));
+ // 50/51 base per pirate, only the Navigator's own crew has the native +5%.
+ assert.ok((berry[0]===63&&berry[1]===61)||(berry[0]===64&&berry[1]===59),JSON.stringify(berry));
+ const rows=(await f.pool.query('SELECT character_id,base_amount,amount FROM mare_game.party_experience WHERE instance_id=$1 AND spawn_id=$2',[instance,m.id])).rows;
+ assert.equal(rows.length,2);
+ for(const r of rows){
+  const native=Math.round(Number(r.base_amount)*(r.character_id===b.c.id?1.02:1));
+  const vip=Math.floor(native*120/100);
+  assert.equal(Number(r.amount),Math.round(vip*1.1));
+ }
+ assert.deepEqual(after[0].battle.professionPlus,{navigator:10,command:10});
+}));
+
+test('seasoning follows the eligible cook even without a crew and settles once for competing workers',()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f);
+ await b.doit('crew.profession',{profession:'cook'});
+ await a.doit('party.create');await join(a,b);await activity(a,[a,b]);
+ const {config}=createRequire(import.meta.url)('../../profession-services.js');
+ const saved=config.dropPercent.cook;
+ try{
+  config.dropPercent.cook=100;
+  await sharedKill(f,[a,b],undefined,2);
+  const stock=async(id:string)=>(await f.pool.query('SELECT services FROM mare_game.game_inventory WHERE character_id=$1',[id])).rows[0].services;
+  assert.equal((await stock(a.c.id)).seasoning,undefined);
+  assert.equal((await stock(b.c.id)).seasoning,1);
+  assert.equal((await b.read()).originalInventory.services.seasoning,1);
+ }finally{config.dropPercent.cook=saved;}
 }));

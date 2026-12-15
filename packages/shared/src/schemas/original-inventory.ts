@@ -90,6 +90,16 @@ const equipment = z.strictObject(
     ReturnType<typeof originalItemSchema.nullable>
   >,
 );
+import {mealAttribute,tierOrder} from './profession-services.js';
+const timed={id:z.uuid(),start:z.number().int(),end:z.number().int(),power:count};
+const servicesSchema=z.strictObject({
+ timber:count.optional(),herb:count.optional(),seasoning:count.optional(),life2:count.optional(),life3:count.optional(),energy2:count.optional(),energy3:count.optional(),
+ healthTiers:tierOrder.optional(),manaTiers:tierOrder.optional(),
+ meals:z.array(z.strictObject({attribute:mealAttribute,power:count,quantity:count})).max(15).optional(),
+ food:z.strictObject({...timed,attribute:mealAttribute}).optional(),
+ due:z.number().int().optional(),
+ adjustments:z.record(z.string(),z.strictObject({...timed,owner:z.uuid(),source:z.uuid(),weapon:z.string(),kind:z.enum(['slot','attack']),pearl:originalItemSchema.optional()})).optional()
+});
 export const originalInventorySchema = z.strictObject({
   catalogId: z.literal("original-game-v1"),
   inventory: z.array(originalItemSchema).max(ORIGINAL_INVENTORY_CAPACITY),
@@ -98,6 +108,7 @@ export const originalInventorySchema = z.strictObject({
   equipment,
   potions: count,
   manaPotions: count.optional(),
+  services: servicesSchema.optional(),
   materials: count,
   forgeVersion: z.union([z.literal(4),z.literal(5)]),
   forgeSeq: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),

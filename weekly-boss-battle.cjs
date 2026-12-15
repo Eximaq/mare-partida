@@ -21,7 +21,7 @@ function step(room,actors,{nav,now,dt,rng}){
  }
  const merge=(actor,result)=>{const out=results.get(actor.id);out.kills.push(...result.kills);out.potionsUsed+=result.potionsUsed;out.manaPotionsUsed+=result.manaPotionsUsed;out.talentSteals.push(...(result.talentSteals||[]));};
  const inArena=a=>a.b.hp>0&&distance(a.hero,{x:boss.anchorX,y:boss.anchorY})<=boss.profile.leash;
- const context=(a,clock,slice,incoming=[])=>({...a,nav,now:clock,dt:slice,rng,potions:Math.max(0,(a.potions||0)-results.get(a.id).potionsUsed),manaPotions:Math.max(0,(a.manaPotions||0)-results.get(a.id).manaPotionsUsed),allies:active.filter(o=>o.id!==a.id&&o.b.hp>0).map(o=>({...o,stats:E.combatStats(o.b,o)})),shared:{actorId:a.id,recordBossHit:timed?(id,amount)=>{
+ const context=(a,clock,slice,incoming=[])=>({...a,nav,now:clock,dt:slice,rng,potions:Math.max(0,(a.potions||0)-results.get(a.id).potionsUsed+(a.supply?.health||0)),manaPotions:Math.max(0,(a.manaPotions||0)-results.get(a.id).manaPotionsUsed+(a.supply?.mana||0)),allies:active.filter(o=>o.id!==a.id&&o.b.hp>0).map(o=>({...o,stats:E.combatStats(o.b,o)})),shared:{actorId:a.id,recordBossHit:timed?(id,amount)=>{
    if(inArena(a)&&Object.hasOwn(room.contributions,id))room.contributions[id].damage+=amount;
   }:null,owns:()=>a.id===active[0]?.id},weeklyDamage:incoming});
  let left=dt,clock=now-dt*1000;

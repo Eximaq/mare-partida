@@ -59,13 +59,14 @@
   }
   const swordCollection=()=>globalThis.MareSwordCompendium||(typeof module!=='undefined'?require('./sword-compendium.js'):null);
   const compendiumMultiplier=count=>1+Math.max(0,Number(count)||0)*.001;
-  function derive(g,c,f,gear,{legacyCadence=false,crewVitality=0}={}){
+  function derive(g,c,f,gear,{legacyCadence=false,crewVitality=0,food}={}){
     const r=roles[g.classId],lvl=g.level-1;
     const compendiumBonus=compendiumMultiplier(gear.akumaRegistered);
     const preAttributes=Object.fromEntries(keys.map(k=>[k,((birth[g.classId]||birth.sword)[k]+integer(g.attributes?.[k]))*(k==='strength'?compendiumBonus:1)+Math.max(0,Number(gear.attributes?.[k])||0)]));
     const a=Object.fromEntries(keys.map(k=>[k,preAttributes[k]*(1+Math.max(0,Number(gear.pearlPercent?.[k])||0))*(k==='vitality'?1+crewVitality:1)]));
     const swordMultiplier=g.swords?swordCollection()?.multiplier(g.swords)??1:1;
     if(swordMultiplier!==1)for(const key of keys)a[key]*=swordMultiplier;
+    if(food&&keys.includes(food.attribute))a[food.attribute]*=1+food.power/100;
     const {strength:S,dexterity:D,vitality:V,intelligence:I,spirit:E}=a;
     const b=R.bonuses(a,g.classId);
     const physical=(c.attack+lvl*c.attackStep+gear.attack)*f.attack*(1+b.physical);

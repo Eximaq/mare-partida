@@ -75,6 +75,13 @@
       if(p.op==='attack')return keys==='op,targetId'&&socialId(p.targetId);
       return p.op==='leave'&&keys==='op';
     }
+    if(action==='profession.service'){
+      const fields={brew:'kind,op,quantity,tier',priority:'kind,op,order',buyPotion:'kind,op,quantity,tier,total',prepare:'attribute,op,quantity',buyMeal:'attribute,op,power,quantity,total',eat:'attribute,op,power,replace',request:'op,owner',authorize:'op,order,weapon',offer:'kind,op,order',accept:'op,order',cancel:'op,order',insert:'op,pearl,weapon',close:'adjustment,op,weapon'};
+      return fields[p.op]===keys&&(!('quantity'in p)||Number.isInteger(p.quantity)&&p.quantity>0&&p.quantity<=9999)
+       &&(!('total'in p)||Number.isSafeInteger(p.total)&&p.total>0)
+       &&(!('weapon'in p)||instanceId(p.weapon))&&(!('owner'in p)||socialId(p.owner))
+       &&(!('order'in p)||(p.op==='priority'?Array.isArray(p.order)&&p.order.length>0&&p.order.length<=3&&new Set(p.order).size===p.order.length&&p.order.every(x=>[1,2,3].includes(x)):socialId(p.order)));
+    }
     if(action==='profession.daily.start')return keys==='';
     if(action==='profession.daily.step')return keys==='action,attemptId,sequence'&&socialId(p.attemptId)
       &&Number.isInteger(p.sequence)&&p.sequence>=0&&p.sequence<256&&validProfessionDailyAction(p.action);

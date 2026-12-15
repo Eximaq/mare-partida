@@ -387,6 +387,7 @@ function tick(room, now, connected, nav, roll, elapsed = stepMs) {
       if (!ownedMotion && !(b.weeklyFrozenUntil > now) && context.manualPath?.length && now >= (a.manualStart || 0))
         nav.follow(expectedWalk, context.manualPath.map(p => ({...p})), E.combatStats(b, context).moveSpeed, Math.min(dt, (now - (a.manualStart || 0)) / 1000));
     }
+    const priorHealth=a.supply?.health||0,priorEnergy=a.supply?.mana||0;
     const result = E.step(b, context);
     const dx = a.hero.x - priorHero.x, dy = a.hero.y - priorHero.y;
     if (Math.hypot(dx, dy) > .01) {
@@ -398,8 +399,8 @@ function tick(room, now, connected, nav, roll, elapsed = stepMs) {
     persistTargetEffects(room, [{...a.hero, id: a.id}], [{...priorHero, id: a.id}], now);
     b.auto = ownAuto;
     const hpUsed = result.potionsUsed || 0, enUsed = result.manaPotionsUsed || 0;
-    a.potions = Math.max(0, positive(a.potions) - hpUsed);
-    a.manaPotions = Math.max(0, positive(a.manaPotions) - enUsed);
+    a.potions = Math.max(0, positive(a.potions) - hpUsed + (a.supply?.health||0)-priorHealth);
+    a.manaPotions = Math.max(0, positive(a.manaPotions) - enUsed + (a.supply?.mana||0)-priorEnergy);
     a.potionsUsed += hpUsed; a.manaPotionsUsed += enUsed;
     a.consumedPotions.health += hpUsed; a.consumedPotions.energy += enUsed;
     for (const ally of allies) {

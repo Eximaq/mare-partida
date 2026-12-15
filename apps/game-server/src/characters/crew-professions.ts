@@ -4,6 +4,7 @@ import {AuthFault} from '../auth/errors.js';
 import {crewDonationPolicy} from './crew-config.js';
 import {readFighter} from './fighter.js';
 import {readCharacterState} from './state.js';
+import {readServices} from './profession-services.js';
 import {readProfessionDaily} from './profession-daily.js';
 import {
  collectionGoal,contributionTarget,eligibleProfessionAreas,objectiveIds,professionalFloor,professionIds,professionLevel,professionRules,
@@ -170,7 +171,7 @@ export async function readProfession(client:PoolClient,id:string){
  const selected=await choice(client,id,true),xp=selected?.experience??0,level=professionLevel(xp);
  const choices=professionIds.map(key=>({id:key,...professions[key]}));
  const daily=await readProfessionDaily(client,id,selected?.profession??null);
- const base={profession:selected?.profession??null,level,experience:xp,levelStartXp:professionRules.xp[level-1]!,nextLevelXp:professionRules.xp[level]??null,choices,daily};
+ const base={services:await readServices(client,id),profession:selected?.profession??null,level,experience:xp,levelStartXp:professionRules.xp[level-1]!,nextLevelXp:professionRules.xp[level]??null,choices,daily};
  if(!selected)return {...base,week:null,futureBoss:{title:'Boss Semanal',enabled:false}};
  const current=await ensureWeek(client,id,selected,selected.now),period=professionWeek(selected.now.getTime()),selectedSpec=professions[selected.profession];
  const futureBoss={title:selectedSpec.titles.boss,enabled:Boolean(current?.spec.targets.boss)};

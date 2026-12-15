@@ -24,15 +24,17 @@ export async function readCrewProfessionBenefits(client:PoolClient,crewId:string
   WHERE c.id=$1 AND c.dissolved_at IS NULL`,[crewId]);
  return benefitMap(rows).get(crewId)??noCrewBenefits;
 }
-export async function readCrewBenefitsForCharacters(client:PoolClient,ids:readonly string[],schemaAvailable?:boolean){
+export async function readCrewBenefitsForCharacters(client:PoolClient,ids:readonly string[],schemaAvailable?:boolean,personal?:Map<string,{profession:string;level:number}>){
  if(!ids.length||!(schemaAvailable??await available(client)))return new Map<string,CrewBenefits>();
  const {rows}=await client.query<SpecialistRow>(`
   SELECT own.character_id recipient,c.facilities,p.profession,p.experience FROM mare_game.crew_members own
   JOIN mare_game.crews c ON c.id=own.crew_id AND c.dissolved_at IS NULL
   JOIN mare_game.crew_members specialist ON specialist.crew_id=c.id
   JOIN mare_game.character_professions p ON p.character_id=specialist.character_id
-  WHERE own.character_id=ANY($1::uuid[])`,[[...new Set(ids)]]);
- return benefitMap(rows);
+  WHERE own.character_id=ANY($1::uuid[])
+  ${personal?'UNION ALL SELECT character_id,NULL,profession,experience FROM mare_game.character_professions WHERE character_id=ANY($1::uuid[])':''}`,[[...new Set(ids)]]);
+ for(const row of rows)if(row.facilities==null)personal?.set(row.recipient,{profession:row.profession,level:professionLevel(row.experience)});
+ return benefitMap(rows.filter(row=>row.facilities!=null));
 }
 export async function readCharacterCrewBenefits(client:PoolClient,id:string):Promise<Readonly<CrewBenefits>>{
  return (await readCrewBenefitsForCharacters(client,[id])).get(id)??noCrewBenefits;

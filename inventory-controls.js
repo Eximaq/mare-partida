@@ -4,7 +4,7 @@
     // Only the forge needs the live Berry balance. Combat totals belong to the HUD.
     if(panel==='status')return JSON.stringify([g.attributes,g.attributePoints,g.attributeBuild,g.level,g.equipment,g.talentSeq,g.classId,g.name,g.displayTitles]);
     const bag=panel==='inventory';
-    return JSON.stringify([g.inventory,g.equipment,bag?null:g.gold,g.potions,g.manaPotions,g.materials,g.level,g.classId,
+    return JSON.stringify([g.inventory,g.equipment,bag?null:g.gold,g.potions,g.manaPotions,g.services,g.materials,g.level,g.classId,
       g.attributes,g.talents,g.forgeSeq,g.pearls,g.akuma,g.haki,g.swords,g.visual,g.faction,g.profession,
       ...(bag?[g.cosmetics,g.appearance96,g.factionId,g.name,g.has_haki_unlocked]:[])]);
   }
