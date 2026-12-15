@@ -3656,6 +3656,25 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   }
 }
 
+#app #panelOverlay.hud-density[data-ui-panel="shop"] #dialogBody .merchant-shop {
+ & .merchant-item{background:linear-gradient(120deg,#1a201f,#121515);border-color:#7a603eaa}
+ & .merchant-item-summary{display:flex;align-items:center;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
+ & .merchant-order-controls{grid-template-columns:auto minmax(0,1fr);gap:10px}
+ & .merchant-order-controls>span{align-self:center;font-size:12px}
+ & .merchant-order-controls strong{font-weight:750}
+ & .merchant-quantity{display:flex;background:#111313;align-items:center;border:1px solid #917041;border-radius:7px;overflow:clip}
+ & .merchant-quantity :focus-visible{outline-offset:-3px}
+ & .merchant-quantity input{width:50px;text-align:center;border:none;border-radius:0;padding:2px;font-weight:700;color:#ffe7b9;appearance:textfield;font-size:16px}
+ & .merchant-quantity input::-webkit-inner-spin-button{appearance:none}
+ & .merchant-quantity button{background:linear-gradient(#463720,#2b2115);box-shadow:inset 0 1px #ffffff1c,inset 0 -2px #0006;color:#ffdb8c;font-size:21px;width:42px;min-height:44px;padding:0;border:0;border-radius:0}
+ & [data-buy-potion]{grid-column:1/-1;width:100%;background:linear-gradient(#8c632e,#553816);border:1px solid #d8aa62;color:#fff0c5;font-weight:750;font-size:15px;border-radius:6px;box-shadow:inset 0 1px #ffde9a61,inset 0 -3px #301f13a6}
+ & [data-buy-potion]:enabled:before{content:'✦' / '';color:#ffda83;margin-right:7px}
+ & button:enabled:hover{filter:brightness(1.13)}
+ & button:enabled:active{box-shadow:inset 0 2px 4px #110c0780}
+ & [data-buy-potion]:disabled{background:#232622;color:#d3cec3;border-color:#4b4e45}
+ @media(max-width:360px){& .merchant-quantity input{width:42px}& .merchant-quantity button{width:34px}& .merchant-order-controls{gap:6px}}
+}
+
 /* Port merchant: compact consumables shop, using the existing purchase forms. */
 #app #panelOverlay.hud-density[data-ui-panel="shop"] {
   padding: 8px; background: #080b104d; backdrop-filter: blur(2px);

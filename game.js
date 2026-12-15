@@ -2487,7 +2487,11 @@
         ${itemIcon(potion.id,potion.name)}<div class="merchant-item-heading"><h3>${potion.name}</h3>${compactHudHelp('merchant-help-'+kind,potion.name,potionDescription(potion))}</div>
         <p class="merchant-item-summary">Restaura ${potionRules.restorePercent}% de ${potion.resource.toLowerCase()}<span><strong>${fmt(potion.price)} Berry</strong> / un.</span></p>
         <div class="merchant-order-controls">
-          <label>Quantidade <input type="number" inputmode="numeric" min="1" max="${potionRules.maxPurchase}" step="1" value="${quantity}" data-merchant-quantity required></label>
+          <div class="merchant-quantity">
+            <button type="button" data-merchant-step="-1" aria-label="Diminuir quantidade de ${potion.name}" ${quantity<=1?'disabled':''}>−</button>
+            <input type="number" aria-label="Quantidade de ${potion.name}" inputmode="numeric" min="1" max="${potionRules.maxPurchase}" step="1" value="${quantity}" data-merchant-quantity required>
+            <button type="button" data-merchant-step="1" aria-label="Aumentar quantidade de ${potion.name}" ${quantity>=potionRules.maxPurchase?'disabled':''}>+</button>
+          </div>
           <span>Total <strong data-merchant-total>${fmt(cost)} Berry</strong></span>
           <button type="submit" class="dialog-button" data-buy-potion="${kind}" ${!onlineReady||merchantPurchaseBusy||game.gold<cost?'disabled':''}>Comprar</button>
         </div>
@@ -5067,6 +5071,14 @@
     if(type==='item')Object.assign(command,{index:num('devItem'),count:num('devCount'),level:num('devItemLevel'),plus:num('devPlus'),rarity:value('devRarity')});
     devApply(command);
   });
+  $('dialogBody').addEventListener('click',e=>{
+    if(currentPanel!=='shop')return;
+    const step=e.target.closest('[data-merchant-step]');
+    if(!step||step.disabled)return;
+    const input=step.form.querySelector('[data-merchant-quantity]');
+    if(step.dataset.merchantStep==='1')input.stepUp();else input.stepDown();
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  });
   $('dialogBody').addEventListener('submit',e=>{
     const form=e.target.closest('[data-merchant-order]');if(!form||currentPanel!=='shop')return;
     e.preventDefault();
@@ -5077,6 +5089,8 @@
     const form=e.target.closest('[data-merchant-order]'),kind=form.dataset.merchantOrder,quantity=e.target.valueAsNumber;
     const valid=e.target.validity.valid,cost=potions[kind].price*quantity;
     if(valid)merchantQuantity[kind]=quantity;
+    form.querySelector('[data-merchant-step="-1"]').disabled=quantity<=1;
+    form.querySelector('[data-merchant-step="1"]').disabled=quantity>=potionRules.maxPurchase;
     form.querySelector('[data-merchant-total]').textContent=valid?fmt(cost)+' Berry':'—';
     form.querySelector('[data-buy-potion]').disabled=!valid||merchantPurchaseBusy||game.gold<cost||!!(ONLINE_GAME&&(!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending));
   });
