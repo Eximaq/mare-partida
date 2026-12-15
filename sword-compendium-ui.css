@@ -136,3 +136,50 @@
     & .sword-gallery-header { padding-bottom: 4px; }
   }
 }
+
+/* Rank navigation and collection states. */
+#app #panelOverlay.hud-density.compendium-hd-mode.sword-compendium-mode #dialogBody {
+ --sword-gold:#dfbc75;
+ & .sword-rank-list{gap:7px}
+ & .sword-rank-list button,& .sword-guide summary, & [data-sword-activate]{position:relative;border:1px solid #776143;box-shadow:inset 0 1px #ffedbc1a,inset 0 -3px #080a0c66;border-radius:6px;background:linear-gradient(#292925,#191c1b);color:#eddfc6;}
+ & .sword-rank-list button{gap:10px;min-height:46px}
+ & .sword-rank-list button small{font-size:13px;color:#d6cebd;font-weight:600}
+ & .sword-rank-list button[aria-pressed=true]{background:linear-gradient(#514027,#302719);box-shadow:inset 0 1px #ffdf913d,inset 0 -3px #d5a949;border-color:var(--sword-gold)}
+ & .sword-rank-list button[aria-pressed=true] small{color:#ffe8b9}
+ & .sword-rank-list button[data-available]:after{position:absolute;content:'✦';top:4px;right:8px;font-size:15px;color:#ffda7c;text-shadow:0 0 6px #cf853b8c}
+ & .sword-guide summary{padding:8px 12px;font-size:13px;min-height:40px;cursor:pointer;color:#edd9a7}
+ & .sword-rank-list button:hover,& .sword-guide summary:hover{border-color:#ecc779;background:linear-gradient(#403728,#2c271f)}
+ & .sword-gallery-header span{color:#e6d5b6}
+ & .sword-grid{gap:9px}
+ & .sword-card{border:1px solid #5c5140;border-radius:7px;background:linear-gradient(125deg,#20211e,#141919 80%);box-shadow:inset 0 1px #f5d48c0a}
+ & .sword-card-art{background:radial-gradient(closest-side,#c29b5c21,transparent),#11161688;border-right:1px solid #d8b9721f}
+ & .sword-card-art img{max-height:124px}
+ & .sword-card[data-state=active]{background:linear-gradient(110deg,#18241e,#121b18);border-color:#578265}
+ & .sword-card[data-state=ready]{background:linear-gradient(110deg,#332a1a,#1c1d19);border-color:#d3ac5b}
+ & .sword-card-body{padding:11px 13px;gap:5px;justify-content:center}
+ & .sword-card-body h3{line-height:1.22;font-size:18px;color:#ffe4ac}
+ & .sword-card-bonus{font-size:13px;color:#e0d8c7}
+ & .sword-card-bonus strong{color:#b2dfa3}
+ & .sword-card-progress{margin-top:5px;gap:5px;color:#e0d9cb}
+ & .sword-card-progress strong{color:#f1e7d5;font-size:14px}
+ & .sword-card-progress progress{height:6px}
+ & .sword-card[data-state=ready] progress{display:none}
+ & .sword-card-hint{color:#c1b9a9;font-size:12px}
+ & .sword-card-state{margin-top:8px;padding-top:9px;border-top:1px solid #82ac7544;color:#b3e6b4}
+ & .sword-card-state span{display:grid;place-items:center;width:18px;height:18px;border:1px solid #7fbd86;border-radius:50%;background:#294531}
+ & [data-sword-activate]{border:1px solid #e5c47b;background:linear-gradient(#876231,#593e1c);color:#fff0c3;min-height:40px;font-size:15px;box-shadow:inset 0 1px #ffde9a75,inset 0 -3px #3a270e;text-shadow:0 1px #281500}
+ & [data-sword-activate]:enabled span:before{content:'✦';margin-right:7px;color:#ffda83}
+ & [data-sword-activate]:enabled:hover{background:linear-gradient(#967039,#6a4a22);border-color:#ffea9f}
+ & :is([data-sword-activate],.sword-rank-list button):enabled:active{box-shadow:inset 0 2px 4px #110c075c}
+ @media(max-width:650px){
+ & .sword-rank-list{gap:4px}
+ & .sword-rank-list button{min-height:49px;gap:2px}
+ & .sword-rank-list button small{font-size:11px}
+ & .sword-rank-list button[data-available]:after{top:2px;right:3px;font-size:10px}
+ & .sword-guide summary{font-size:12px;padding:6px;min-height:49px}
+ & .sword-card-body{padding:9px;gap:4px}
+ & .sword-card-body h3{font-size:16px}
+ & .sword-grid{gap:7px}
+ & [data-sword-activate]{min-height:50px}
+ }
+}

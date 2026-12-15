@@ -5,10 +5,12 @@
  const bonus=units=>percentage.format(units/100000);
  const rankColors={E:'#bdc7d4',D:'#a6d194',C:'#77c6f4',B:'#d3a3f2',A:'#f4c376',S:'#fa9693'};
 
+ const hasMaterials=(sword,record,online,complete)=>complete||(online&&(record?.fragments??0)>=sword.required);
+
  function card(sword,record,ready,complete,online){
   const unlocked=record?.active===true;
   const count=record?.fragments??0;
-  const enough=complete||(online&&count>=sword.required);
+  const enough=hasMaterials(sword,record,online,complete);
   const state=unlocked?'active':enough?'ready':count?'progress':'empty';
   const progress=unlocked?'<span class="sword-card-state"><span aria-hidden="true">✓</span> Ativada</span>':
    complete?'<span class="sword-card-source">Espada completa disponível</span>':
@@ -17,7 +19,7 @@
   const canActivate=enough&&ready;
   const action=unlocked?'':enough?`<button type="button" data-sword-activate="${sword.id}" aria-label="Ativar ${sword.name}"${canActivate?'':' disabled'}>
     <span>${canActivate?'Ativar espada':'Aguarde…'}</span>
-   </button>`:`<span class="sword-card-hint">${online?`Faltam ${Math.max(0,sword.required-count)} fragmentos`:'Requer espada completa'}</span>`;
+   </button>`:`<span class="sword-card-hint">${online?`${sword.required-count===1?'Falta 1 fragmento':`Faltam ${sword.required-count} fragmentos`}`:'Requer espada completa'}</span>`;
   return `<article class="sword-card" data-state="${state}">
    <div class="sword-card-art">
     <img loading="lazy" decoding="async" src="${root.MareItemArt?.path('compendium-'+sword.id)||sword.image}" alt="" width="128" height="128">
@@ -35,11 +37,17 @@
   const selectedRank=Object.hasOwn(S.ranks,rank)?rank:'E';
   const collected=swords=>swords.filter(sword=>collection[sword.id]?.active===true).length;
   const active=collected(S.catalog),swords=S.byRank[selectedRank];
-  const available=swords.filter(sword=>collection[sword.id]?.active!==true&&(complete.has(sword.id)||(online&&(collection[sword.id]?.fragments??0)>=sword.required))).length;
-  const ranks=Object.keys(S.ranks).map(r=>`<button type="button" data-sword-rank="${r}" aria-pressed="${r===selectedRank}" aria-label="Rank ${r}: ${collected(S.byRank[r])} de ${S.byRank[r].length} ativadas" style="--sword-rank:${rankColors[r]}">
+  const availableByRank=Object.fromEntries(Object.entries(S.byRank).map(([r,list])=>[
+   r,list.filter(s=>!collection[s.id]?.active&&hasMaterials(s,collection[s.id],online,complete.has(s.id))).length
+  ]));
+  const available=availableByRank[selectedRank];
+  const ranks=Object.keys(S.ranks).map(r=>{
+   const count=collected(S.byRank[r]),total=S.byRank[r].length,eligible=availableByRank[r];
+   return `<button type="button" data-sword-rank="${r}" ${eligible?'data-available':''} aria-pressed="${r===selectedRank}" aria-label="Rank ${r}: ${count} de ${total} ativadas${eligible?', '+eligible+' para ativar':''}" style="--sword-rank:${rankColors[r]}">
     <span class="sword-rank-letter" aria-hidden="true">${r}</span>
-    <small>${collected(S.byRank[r])} / ${S.byRank[r].length}</small>
-  </button>`).join('');
+    <small>${count} / ${total}</small>
+   </button>`;
+  }).join('');
   return `<section class="sword-compendium" aria-label="Compêndio de Espadas">
    <div class="sword-overview">
     <div class="sword-overview-stat"><strong>${active} <small>/ ${S.catalog.length}</small></strong><span>Espadas ativadas</span><progress value="${active}" max="${S.catalog.length}" aria-label="Progresso da coleção"></progress></div>
