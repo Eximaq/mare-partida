@@ -13,6 +13,7 @@ async function actor(f:any){
  const doit=async(action:string,payload:any={})=>f.service.command(login.token,c.id,{requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
  for(const action of ['items.initialize','world.initialize','battle.start'])await doit(action);
  await f.pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,20)',[c.id]);
+ await f.pool.query('UPDATE mare_game.character_progression SET gold=50000 WHERE character_id=$1',[c.id]);
  await doit('talents.commit',{build:{nodes:{'gunner-0-0':10},keystone:'focus',ultimate:null}});
  await doit('prison.enter',{floor:1});
  return {c,read,doit,resume:async()=>{lease=await f.service.acquireControl(login.token,c.id,lease.epoch);}};

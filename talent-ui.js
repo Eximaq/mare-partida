@@ -8,7 +8,7 @@
   const help=(id,title,content)=>`<button type="button" class="hud-help-trigger" data-hud-help="${id}" aria-label="${title}" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="${id}" data-hud-help-title="${title}">${content}</template>`;
   function layout(tree){
     const positions={root:{x:360,y:1190},bridgeStart:{x:360,y:805},bridgeEnd:{x:360,y:625},finalGate:{x:360,y:150}};
-    tree.branches.forEach((b,i)=>b.nodes.forEach((n,t)=>positions[n.id]=n.optional?{x:570,y:1190}:{x:[150,360,570][i]+(t%2?(i-1)*20:0),y:[1040,875,550,390,225][t]}));
+    tree.branches.forEach((b,i)=>b.nodes.forEach((n,t)=>positions[n.id]=n.optional?{x:570,y:1190}:{x:[150,360,570][i]+(n.side?(i===0?96:-96):n.tier%2?(i-1)*20:0),y:[1040,875,550,390,225][n.tier]}));
     tree.keystones.forEach((n,i)=>positions[n.id]={x:[150,360,570][i],y:715});
     tree.ultimates.forEach((n,i)=>positions[n.id]={x:[140,360,580][i],y:55});return positions;
   }
@@ -21,9 +21,9 @@
   const TALENT_TREE_CONFIG=Object.fromEntries(Object.entries(root.MareTalents.trees).map(([id,tree])=>{
     const p=layout(tree);
     return [id,{classId:id,nodes:[
-      ...tree.branches.flatMap(b=>b.nodes.map(n=>({...n,type:n.stat,kind:'common',icon:statIconPath(n.stat),maxLevel:n.maxRank,currentLevel:0,...p[n.id],requires:n.requires.map(r=>({...r})),gates:{keystone:n.tier>=2,branchLimit:2}}))),
+      ...tree.branches.flatMap(b=>b.nodes.map(n=>({...n,type:n.stat,kind:'common',icon:statIconPath(n.stat),maxLevel:n.maxRank,currentLevel:0,...p[n.id],requires:n.requires.map(r=>({...r})),gates:{previousTierPoints:n.tier?5:0}}))),
       ...tree.keystones.map(n=>({...n,type:'special',kind:'mid',icon:specialIconPath(n.id),maxLevel:1,currentLevel:0,...p[n.id],requires:[],gates:{commonPoints:10,exclusive:'keystone'}})),
-      ...tree.ultimates.map(n=>({...n,type:'ultimate',kind:'final',icon:specialIconPath(n.id),maxLevel:1,currentLevel:0,...p[n.id],requires:[],requiresAny:tree.branches.map(b=>({id:b.nodes[4].id,level:5})),gates:{commonPoints:50,keystone:true,exclusive:'ultimate'}}))
+      ...tree.ultimates.map(n=>({...n,type:'ultimate',kind:'final',icon:specialIconPath(n.id),maxLevel:1,currentLevel:0,...p[n.id],requires:[],gates:{lastTierPoints:5,commonPoints:50,keystone:true,exclusive:'ultimate'}}))
     ]}];
   }));
   function configFor(game,draft){
@@ -102,8 +102,8 @@
     const percentage=root.MareTalents.describeNode(node).includes('%');
     return '+'+numeric(node.value*rank*(percentage?100:1))+(percentage?'%':'')+' '+node.name.replace(/ [IVX]+$/,'');
   }
-  function removePreviewPoint(game,build,id){
-    const T=root.MareTalents,next=JSON.parse(JSON.stringify(build)),saved=T.buildFor(game),node=T.nodes(game.classId).find(n=>n.id===id),tree=T.getTree(game.classId);
+  function removePreviewPoint(game,build,id,mode='pve'){
+    const T=root.MareTalents,next=JSON.parse(JSON.stringify(build)),saved=T.buildFor(game,game.classId,mode),node=T.nodes(game.classId).find(n=>n.id===id),tree=T.getTree(game.classId);
     if(node){
       if((next.nodes[id]||0)<=(saved.nodes[id]||0))return {ok:false,message:'Este talento não tem pontos para remover da prévia.'};
       if(--next.nodes[id]===0)delete next.nodes[id];
@@ -122,17 +122,20 @@
     const savedRank=common?(saved.nodes[item.id]||0):Number(saved[item.kind==='mid'?'keystone':'ultimate']===item.id);
     const max=rank>=item.maxLevel,plan=T.invest(game,draft,item.id),requirements=[];
     const req=(text,met)=>requirements.push({text,met:!!met});
+    const path=(branch,depth)=>{
+      for(let i=0;i<depth;i++){
+        const met=T.branchLayer(branch,draft,i)>=5;
+        if(!met||i===depth-1){req('Requer 5 PT na camada '+['I','II','III','IV','V'][i]+' de '+branch.name+'.',met);break;}
+      }
+    };
     if(common){
       if(item.tier===0)req('Conectado ao tronco central.',true);
-      for(const r of item.requires){const n=T.nodes(game.classId).find(n=>n.id===r.id);req('Requer '+r.level+' pontos em '+n.name+'.',(draft.nodes[r.id]||0)>=r.level);}
-      if(item.tier>=2)req('Exige um exclusivo intermediário.',!!draft.keystone);
-      req('No máximo dois ramos com investimentos.',tree.branches[item.branch].nodes.some(n=>(draft.nodes[n.id]||0)>0)||T.branchCount(game.classId,draft)<2);
+      path(tree.branches[item.branch],item.tier);
     }else{
       req('Requer '+(item.kind==='mid'?T.KEYSTONE_GATE:T.ULTIMATE_GATE)+' PT comuns.',T.commonSpent(draft)>=(item.kind==='mid'?T.KEYSTONE_GATE:T.ULTIMATE_GATE));
-      if(item.kind==='final'){
-        req('Exige um exclusivo intermediário.',!!draft.keystone);
-        req('Requer 5 pontos no tier V de um ramo.',tree.branches.some(b=>b.nodes.some(n=>n.tier===4&&(draft.nodes[n.id]||0)>=5)));
-      }
+      const branch=(item.kind==='mid'?tree.keystones:tree.ultimates).findIndex(n=>n.id===item.id);
+      path(tree.branches[branch],item.kind==='mid'?1:5);
+      if(item.kind==='final')req('Exige '+tree.keystones[branch].name+'.',draft.keystone===tree.keystones[branch].id);
       const chosen=draft[item.kind==='mid'?'keystone':'ultimate'];req('Somente um exclusivo '+(item.kind==='mid'?'intermediário.':'final.'),!chosen||chosen===item.id);
     }
     if(!max)req('Custo: '+(item.kind==='final'?T.ULTIMATE_COST:1)+' PT.',T.totalEarned(game)-T.spent(draft)>=(item.kind==='final'?T.ULTIMATE_COST:1));

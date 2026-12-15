@@ -12,7 +12,7 @@ import {authDatabase,setFixtureVip} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
 const require=createRequire(import.meta.url),A=require('../../character-appearance.js'),T=require('../../talent-system.js');
 async function actor(f:any){
- const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),payload={name:'Navegante',classId:'sword' as const,factionId:'pirate' as const,appearance:{...A.defaults,hairColor:'blue'}},c=await f.service.createCharacter(login.token,payload);
+ const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),payload={name:'Nauta '+randomUUID().slice(0,8),classId:'sword' as const,factionId:'pirate' as const,appearance:{...A.defaults,hairColor:'blue'}},c=await f.service.createCharacter(login.token,payload);
  const lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>characterCommandSchema.parse({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
  const send=(v:any)=>f.service.command(login.token,c.id,v),doit=async(action:string,payload:any={})=>send(await input(action,payload));
@@ -28,7 +28,7 @@ test('profile creation and cosmetics survive reload without changing economy, ow
  await f.service.createCharacter(a.login.token,{...a.payload,appearance:{...A.defaults,hairColor:'pink'}});assert.equal((await a.read()).profile.appearance.hairColor,'blue');
  const female={...A.defaults,gender:'feminino'};
  const fresh=await f.service.login(randomUUID()+'@example.invalid','fixture');
- const created=await f.service.createCharacter(fresh.token,{...a.payload,appearance:female});
+ const created=await f.service.createCharacter(fresh.token,{...a.payload,name:'Nauta '+randomUUID().slice(0,8),appearance:female});
  const createdState=await f.service.onlineState(fresh.token,created.id);assert(createdState?.profile);
  assert.equal(createdState.profile.appearance.gender,'feminino');
  await setFixtureVip(f.pool,a.c.id);
@@ -40,11 +40,12 @@ test('profile creation and cosmetics survive reload without changing economy, ow
  const req=await a.input('profile.preferences',{hideItems:false});await assert.rejects(f.service.command(b.login.token,a.c.id,req),{code:'character_not_found'});await f.service.acquireControl(a.login.token,a.c.id,a.lease.epoch);await assert.rejects(a.send(req),{code:'control_conflict'});
 }));
 test('profile identity restores independent class builds and never farms starter weapons, heals or clears cooldowns',async()=>authDatabase(async f=>{
- const a=await actor(f);await f.pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,1)',[a.c.id]);const node=T.nodes('sword')[0].id,build={...T.empty(),nodes:{[node]:1}};await a.doit('talents.commit',{build});
+ const a=await actor(f);await f.pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,1)',[a.c.id]);await f.pool.query('UPDATE mare_game.character_progression SET gold=500 WHERE character_id=$1',[a.c.id]);const node=T.nodes('sword')[0].id,build={...T.empty(),nodes:{[node]:1}};await a.doit('talents.commit',{build});
+ await a.doit('talents.commit',{mode:'pvp',build});
  const before=await a.read(),b=before.battle;b.hp=9;b.energy=3;b.cooldowns=[10,20];b.talentCooldowns={shield:Date.now()+60000};await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(b)]);
  const edit=async(classId:string)=>a.doit('profile.change-class',{classId,itemId:await grantIdentityToken(f,a)});
  await edit('healer');let now=await a.read();assert.equal(now.profile.identity.classId,'healer');assert.equal(now.originalInventory.equipment.weapon.def,31);assert.equal(now.talents.spent,0);assert.equal(now.battle.hp,9);assert.equal(now.battle.energy,3);assert.deepEqual(now.battle.cooldowns,[10,20]);assert.deepEqual(now.battle.talentCooldowns,b.talentCooldowns);
- await edit('sword');assert.deepEqual((await a.read()).talents.build,build);
+ await edit('sword');assert.deepEqual((await a.read()).talents.build,build);assert.deepEqual((await a.read()).talents.pvp,build);assert.equal((await a.read()).talents.refundable,500);
  const count=(v:any)=>v.originalInventory.inventory.length+Object.values(v.originalInventory.equipment).filter(Boolean).length,n=count(await a.read());await edit('healer');await edit('sword');assert.equal(count(await a.read()),n);
  assert.equal((await a.read()).state.experience,before.state.experience);assert.equal((await a.read()).state.gold,before.state.gold);
  await a.doit('world.travel',{islandId:'dawn'});await assert.rejects(edit('healer'),{code:'profile_port_only'});

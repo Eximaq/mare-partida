@@ -18,17 +18,18 @@ async function actor(f:any){
  const act=async(action:string,payload:object={})=>send(await input(action,payload));
  for(const action of ['items.initialize','world.initialize','battle.start'])await act(action);
  await f.pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,60)',[c.id]);
+ await f.pool.query('UPDATE mare_game.character_progression SET gold=10000000 WHERE character_id=$1',[c.id]);
  return {login,c,read,input,send,act};
 }
 
 test('a confirmed multi-tier preview is one persistent investment and cannot be partially replayed',()=>authDatabase(async f=>{
  const a=await actor(f),before=await a.read(),request=await a.input('talents.commit',{build:fullPreview});
  const result=await a.send(request),after=await a.read();
- assert.deepEqual(after.talents,{rulesetId:'original-talents-v1',revision:1,earned:60,spent:54,available:6,build:fullPreview});
+ assert.deepEqual(after.talents,{rulesetId:'original-talents-v1',revision:1,earned:60,spent:54,available:6,build:fullPreview,pvp:{nodes:{},keystone:null,ultimate:null},refundable:2175662});
  assert.equal(after.state.version,before.state.version+1);
  // 5.5 percentage points from the two nodes, with the existing 1% tier-one hierarchy bonus.
  assert(Math.abs(after.combatPreview.stats.crit-before.combatPreview.stats.crit-.05555)<1e-9);
- assert.equal(after.state.gold,before.state.gold);
+ assert.equal(BigInt(before.state.gold)-BigInt(after.state.gold),2175662n);
  assert.equal(after.state.experience,before.state.experience);
  assert.deepEqual(after.originalInventory,before.originalInventory);
  assert.deepEqual(after.attributes,before.attributes);

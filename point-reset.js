@@ -9,7 +9,9 @@
     const item=state?.inventory?.find(entry=>entry.id===itemId),definition=item&&defs[item.def];
     if(!isReset(definition))return {ok:false,message:'Item de redistribuição não encontrado.',fingerprint:'missing:'+itemId};
     const talents=definition.kind==='reset-talents',build=talents?T.buildFor(state):state.attributes;
-    const refund=talents?T.spent(build):C.spent(build),quantity=B.quantity(item);
+    const pvp=talents?T.buildFor(state,state.classId,'pvp'):null;
+    const berryRefund=talents?T.refundable(state):0;
+    const refund=talents?T.spent(build)+T.spent(pvp):C.spent(build),quantity=B.quantity(item);
     const available=talents?T.available(state):Number(state.attributePoints)||0;
     let message='';
     if(!inPort)message='Use este item no Lobby, fora de combate.';
@@ -18,9 +20,9 @@
     else if(item.boundToCharacter&&item.boundToCharacter!==state.characterId)message='Este item pertence a outro personagem.';
     else if(!Number.isSafeInteger(quantity)||quantity<1)message='Quantidade de itens inválida.';
     else if(refund<=0)message=talents?'Não há pontos investidos nesta árvore.':'Não há pontos de atributos investidos.';
-    const fingerprint=JSON.stringify([state.characterId,state.classId,state.level,state.talentSeq,item,build,
+    const fingerprint=JSON.stringify([state.characterId,state.classId,state.level,state.talentSeq,item,build,pvp,berryRefund,
       available,state.attributeBuild,inPort,message]);
-    return {ok:!message,message,kind:definition.kind,talents,refund,available,total:available+refund,quantity,
+    return {ok:!message,message,kind:definition.kind,talents,refund,berryRefund,available,total:talents?T.totalEarned(state):available+refund,quantity,
       action:talents?'talents.reset':'attributes.reset',item,definition,fingerprint};
   }
   function consume(state,itemId,defs,{inPort=false,fingerprint,persist}={}){

@@ -424,10 +424,10 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
  const fighters:Record<string,any>={};
  room.participants={};
  for(const m of ready){
-  const input=inputs.get(m.character_id),prior=battles.get(m.character_id)?.simulation,f=input?.fighter(prior);
+  const input=inputs.get(m.character_id),prior=battles.get(m.character_id)?.simulation,f=input?.fighter(prior,false,true);
   if(!input?.inventory||!prior||f?.rulesetId!=='original-character-v1'){room.phase='cancelled';room.cancelReason='god_valley_fighter_unavailable';return;}
   room.participants[m.character_id]={id:m.character_id,accountId:m.account_id,name:m.name,classId:m.class_id,factionId:m.faction_id,level:input.state.level,registeredAt:m.registered_at.getTime()};
-  fighters[m.character_id]={name:m.name,classId:f.classId,factionId:f.factionId,level:input.state.level,stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.talents.build,
+  fighters[m.character_id]={name:m.name,classId:f.classId,factionId:f.factionId,level:input.state.level,stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.pvpBuild,
    haki:prior.haki,preferences:input.preferences,potions:input.inventory.potions,manaPotions:input.inventory.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,outfit:publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics),
    outfitSource:publicOutfit(input.appearance,null,input.inventory.equipment,input.cosmetics),selectedTitleId:m.title_id,
    displayTitle:titles.get(m.character_id),hierarchyTier:tiers.get(m.character_id)??null,returnBattle:structuredClone(prior)};

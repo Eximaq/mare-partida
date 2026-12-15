@@ -221,11 +221,11 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
   if(!inventory){await finish(c,room,now,'unavailable');return;}
   const haki=structuredClone(input.hakiState??{unlocked:false}),fresh={haki,mobs:[]};
   const equipment=room.rules.allowAkuma?inventory.equipment:{...inventory.equipment,akuma_no_mi:null};
-  const f=deriveOriginalFighter(person.class_id,person.faction_id,input.state,input.attributes.allocated,{...inventory,equipment},input.talents.build,
+  const f=deriveOriginalFighter(person.class_id,person.faction_id,input.state,input.attributes.allocated,{...inventory,equipment},input.pvpBuild,
    undefined,hakiView(fresh),input.fruits,fresh,false,input.crewBenefits.cook,{},tiers.get(id)??1);
   if(f.rulesetId!=='original-character-v1')throw new AuthFault(503,'duel_fighter_unavailable');
   fighters[id]={name:person.name,classId:f.classId,factionId:f.factionId,level:input.state.level,stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId??null,
-   build:input.talents.build,haki,preferences:input.preferences,potions:inventory.potions,manaPotions:inventory.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,
+   build:input.pvpBuild,haki,preferences:input.preferences,potions:inventory.potions,manaPotions:inventory.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,
    outfit:publicOutfit(input.appearance,input.preferences,inventory.equipment,input.cosmetics),displayTitle:titles.get(id),hierarchyTier:tiers.get(id)??null};
  }
  Object.assign(room,combat().create(room.challengerId,room.opponentId,now.getTime(),fighters,room.rules));

@@ -6,32 +6,32 @@ const stats={physical:100,elemental:120,attack:100,maxHP:100,maxEnergy:100,lifes
 const target=(id=1,x=40,y=0)=>({id,x,y,hp:500,maxHP:500,defense:50,alive:true,emberFacing:'east'}),hero={id:'hero',x:0,y:0};
 test('Seven independent trees have three branches, ordered tiers and 21 unique keystones',()=>{
  assert.equal(Object.keys(T.trees).length,7);const unique=new Set();for(const tree of Object.values(T.trees)){
-  assert.equal(tree.branches.length,3);assert.equal(tree.keystones.length,3);assert.equal(T.nodes(tree.classId).length,tree.classId==='gunner'?16:15);
-  tree.keystones.forEach(k=>unique.add(k.id));tree.branches.forEach(b=>b.nodes.forEach((n,i)=>assert.equal(n.tier,n.id==='gunner-2-5'?0:i)));
+  assert.equal(tree.branches.length,3);assert.equal(tree.keystones.length,3);assert.equal(T.nodes(tree.classId).length,tree.classId==='gunner'?31:30);
+  tree.keystones.forEach(k=>unique.add(k.id));tree.branches.forEach(b=>b.nodes.forEach((n,i)=>assert.equal(n.tier,n.id==='gunner-2-5'?0:i%5)));
  }assert.equal(unique.size,21);
 });
 test('Legacy level allowance freezes once, deterministic migration, no save or item loss',()=>{
  for(const level of [1,2,30,100]){const g=make('sword',level);assert.equal(T.available(g),level);assert.deepEqual(T.migrate(g),g);assert.equal(g.inventory[0].id,'kept');assert.equal(g.gold,300);}
 });
-test('Third branch, missing prerequisites, overdraft, malformed ranks and second keystone are rejected',()=>{
+test('All branches allowed; missing prerequisites, overdraft, malformed ranks and second keystone are rejected',()=>{
  const g=make(),tree=T.getTree('sword');let draft=T.empty();
  for(let b=0;b<2;b++)draft=T.invest(g,draft,tree.branches[b].nodes[0].id).build;
- assert(!T.invest(g,draft,tree.branches[2].nodes[0].id).ok);assert(!T.invest(g,T.empty(),tree.branches[0].nodes[1].id).ok);
+ assert(T.invest(g,draft,tree.branches[2].nodes[0].id).ok);assert(!T.invest(g,T.empty(),tree.branches[0].nodes[1].id).ok);
  assert(!T.invest(make('sword',1),{nodes:{[tree.branches[0].nodes[0].id]:1},keystone:null},tree.branches[0].nodes[0].id).ok);
  assert(!T.invest(g,draft,'wear').ok);draft.nodes[tree.branches[0].nodes[0].id]=10;draft=T.invest(g,draft,'wear').build;
  assert(draft);assert(!T.invest(g,draft,'parry').ok);assert(T.validate('sword',{nodes:{bad:1},keystone:null},30));
  assert(T.validate('sword',{nodes:{[tree.branches[0].nodes[0].id]:-1},keystone:null},30));
 });
 test('Commit is atomic, stale confirmations fail and class switches never apply another tree',()=>{
- const g=make(),id=T.nodes('sword')[0].id,build=T.invest(g,T.empty(),id).build,before=JSON.stringify(g);
+ const g={...make(),gold:500},id=T.nodes('sword')[0].id,build=T.invest(g,T.empty(),id).build,before=JSON.stringify(g);
  const r=T.commit(g,{classId:'sword',expectedSeq:0,build});assert(r.ok);assert.equal(JSON.stringify(g),before);assert.equal(T.available(r.state),29);
  assert(!T.commit(r.state,{classId:'sword',expectedSeq:0,build}).ok);assert(!T.commit(g,{classId:'rogue',expectedSeq:0,build}).ok);
  const changed={...r.state,classId:'rogue'};assert.equal(T.available(changed),30);assert.deepEqual(T.bonuses(changed),{});
  assert.equal(T.spent(T.buildFor(T.reset(r.state))),0);
 });
-test('Corrupt saved builds normalize to budget, two branches, valid tiers and one known keystone',()=>{
+test('Corrupt saved builds normalize to budget, valid tiers and one known keystone',()=>{
  const g=make('sword',5);g.talentBuilds.sword={nodes:Object.fromEntries(T.nodes('sword').map(n=>[n.id,99])),keystone:'wrong'};
- const r=T.migrate(g);assert(T.spent(T.buildFor(r))<=5);assert(T.branchCount('sword',T.buildFor(r))<=2);assert.equal(T.buildFor(r).keystone,null);assert.deepEqual(T.migrate(r),r);
+ const r=T.migrate(g);assert(T.spent(T.buildFor(r))<=5);assert(T.branchCount('sword',T.buildFor(r))<=3);assert.equal(T.buildFor(r).keystone,null);assert.deepEqual(T.migrate(r),r);
 });
 const hit=(g,rt,m,extra={})=>C.beforeHit(g,rt,{target:m,hero,stats,basic:true,magic:false,area:false,critical:false,...extra});
 const after=(g,rt,m,extra={})=>C.afterHit(g,rt,{target:m,stats,basic:true,magic:false,projectile:false,critical:false,damage:100,random:()=>0,...extra});

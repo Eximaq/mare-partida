@@ -196,7 +196,7 @@ export async function executeCharacterCommand(
   if(input.action==="combat.claim") inventory=await readInventory(client,characterId);
   // Exploration credit belongs to expedition islands. A neutral battlefield
   // has no hunt area and must not emit an unknown island achievement event.
-  if(!duel&&!coliseu&&!valleyHandled&&!godValley&&!weekly&&!chronicle&&input.action!=='chronicles.execute'&&input.action!=='war.execute'&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
+  if(!duel&&!coliseu&&!valleyHandled&&!godValley&&!weekly&&!chronicle&&input.action!=='chronicles.execute'&&input.action!=='war.execute'&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{refund:input.action==='talents.reset',powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
   let realtime:CharacterCommandResult['realtime'];
   const roomId=duelHandled?duelRoom:godValleyRoom;
   if(valleyHandled&&roomId&&roomId.length<=40&&state.version===input.expectedVersion+1){

@@ -159,7 +159,7 @@ test('gravity cannot drag a monster across a solid movement barrier even when pr
 test('every original class, intermediate and final combination fits the authenticated fighter contract',()=>{
  const T=require('../../talent-system.js');let checked=0;
  for(const classId of Object.keys(engine.catalog.classes)){
-  const tree=T.getTree(classId),nodes=Object.fromEntries(T.nodes(classId).filter((n:any)=>Number(n.id.split('-')[1])<2).map((n:any)=>[n.id,10]));
+  const tree=T.getTree(classId),nodes=Object.fromEntries(T.nodes(classId).filter((n:any)=>!n.side&&n.branch<2).map((n:any)=>[n.id,10]));
   for(const key of tree.keystones)for(const final of tree.ultimates){
    const build={nodes,keystone:key.id,ultimate:final.id};assert.equal(T.validate(classId,build,104,T.empty()),'');
    const fighter=deriveOriginalFighter(classId,'pirate',{characterId:'11111111-1111-4111-8111-111111111111',version:0,level:104,experience:'0',gold:'0'},C.empty(),{inventory:[],equipment:{},potions:0,materials:0,forgeSeq:0,forgeVersion:4,forgeHistory:[],catalogId:'original-game-v1'} as any,build);

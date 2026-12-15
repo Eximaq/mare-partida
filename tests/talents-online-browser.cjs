@@ -9,7 +9,7 @@ const character={id:'11111111-1111-4111-8111-111111111111',name:'Navegante',clas
 const allocated={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
 const original={catalogId:'original-game-v1',inventory:[make(8,'server-boots')],equipment:Object.fromEntries([...catalog.inventorySlotsLeft,...catalog.inventorySlotsRight].map(k=>[k,null])),potions:4,materials:3,forgeVersion:4,forgeSeq:0,forgeHistory:[]};
 original.equipment.weapon=make(0,'server-weapon');original.equipment.coat=make(6,'server-coat');
-const wire={state:{characterId:character.id,version:1,level:2,experience:'80',gold:'120'},originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:5},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},combatPreview:{maxHp:65,attackMin:19,armor:4,cooldownMs:1860,total:{strength:15,dexterity:14,vitality:9,intelligence:6,spirit:6}}};
+const wire={state:{characterId:character.id,version:1,level:2,experience:'80',gold:'1270'},originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:5},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},combatPreview:{maxHp:65,attackMin:19,armor:4,cooldownMs:1860,total:{strength:15,dexterity:14,vitality:9,intelligence:6,spirit:6}}};
 function refreshFighter(){
  const stats=chars.derive({classId:'sword',level:wire.state.level,attributes:wire.attributes.allocated},birth.classes.sword,birth.factions.pirate,forge.aggregate(wire.originalInventory.equipment,catalog.items));
  wire.combatPreview={rulesetId:'original-character-v1',stats,maxHp:stats.maxHP};
@@ -45,7 +45,7 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
     if(!receipts.has(v.requestId)){
      assert.equal(v.expectedVersion,wire.state.version);
      const build=v.payload.build;assert.equal(T.validate('sword',build,2,wire.talents.build),'');
-     const spent=T.spent(build);Object.assign(wire.talents,{build,spent,available:2-spent,revision:wire.talents.revision+1});
+     const amount=T.price('sword',wire.talents.build,build,T.empty());wire.state.gold=String(Number(wire.state.gold)-amount);wire.talents.refundable=amount;const spent=T.spent(build);Object.assign(wire.talents,{build,spent,available:2-spent,revision:wire.talents.revision+1});
      refreshFighter();const base=wire.combatPreview.stats;wire.combatPreview.baseStats=base;wire.combatPreview.stats=T.applyStats(base,{classId:'sword',level:2,talentBuilds:{sword:build}});
      wire.state.version++;receipts.add(v.requestId);
     }
@@ -59,25 +59,25 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
   await p.waitForFunction(()=>!MareGameSession.busy);
   assert.equal(sent.length,0,'Holding Enter must inspect without confirming or allocating points');
   await p.locator('#closePanel').click();await tree();
-  assert.equal(await p.locator('[data-talent-select]').count(),21);await node().click();assert.equal(sent.length,0);assert.equal(wire.talents.spent,0);
+  assert.equal(await p.locator('[data-talent-select]').count(),36);await node().click();assert.equal(sent.length,0);assert.equal(wire.talents.spent,0);
   await p.screenshot({path:path.join(out,'talents-online-inspect-desktop.png')});
   await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'talents-online-inspect-mobile.png')});
   await p.setViewportSize({width:1366,height:900});
   await stage();assert.equal(sent.length,0);assert.equal(wire.talents.spent,0);assert.equal(await p.locator('[data-talent-pending]').textContent(),'1 PT na prévia');
-  await p.locator('[data-talent-remove="sword-0-0"]').click();assert.equal(sent.length,0);assert.equal(await p.locator('[data-talent-pending]').textContent(),'0 PT na prévia');
+  await p.locator('[data-talent-remove="sword-0-0"]').click();assert.equal(sent.length,0);assert.equal(await p.locator('[data-talent-pending]').count(),0);
   await node().click();await stage();await p.locator('[data-talent-discard]').click();assert.equal(sent.length,0);assert.equal(wire.talents.spent,0);
   await node().click();await stage();await node().click();await stage();assert.equal(sent.length,0);assert.equal(wire.talents.spent,0);
-  assert.equal(await p.locator('[data-talent-points]').textContent(),'0 PT');
-  await p.locator('.talent-preview-changes summary').click();await p.screenshot({path:path.join(out,'talents-online-preview-desktop.png')});
+  assert.equal(await p.locator('[data-talent-points]').textContent(),'0 PT livres');
+  assert.match(await p.locator('[data-talent-confirm]').textContent(),/1\.150/);await p.locator('.trident-review summary').click();assert.match(await p.locator('.trident-review ul').textContent(),/0 → 2/);await p.screenshot({path:path.join(out,'talents-online-preview-desktop.png')});
   await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'talents-online-preview-mobile.png')});await p.setViewportSize({width:1366,height:900});
   await confirm();await p.waitForFunction(()=>MareGameSession.pending&&!MareGameSession.busy);assert.equal(receipts.size,1);
   const requestId=sent.at(-1).requestId;await p.reload();await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await tree();
   // The current session automatically replays a saved request after a reconnect.
   await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);assert(reloaded);assert(sent.length>=2);assert(sent.every(v=>v.requestId===requestId));assert.equal(sent.at(-1).requestId,requestId);assert.equal(receipts.size,1);assert.equal(wire.talents.spent,2);
   await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'talents-online-desktop.png')});
-  await p.setViewportSize({width:393,height:852});await p.locator('[data-tree-zoom=fit]').click();await p.screenshot({path:path.join(out,'talents-online-mobile.png')});
+  await p.setViewportSize({width:393,height:852});await p.locator('[data-zoom="0"]').click();await p.screenshot({path:path.join(out,'talents-online-mobile.png')});
   assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-  assert.equal(await p.locator('[data-talent-reset]').count(),0);assert.equal(await p.locator('[data-talent-confirm]').count(),1);assert(await p.locator('[data-talent-confirm]').isDisabled());
+  assert.equal(await p.locator('[data-talent-reset]').count(),0);assert.equal(await p.locator('[data-talent-confirm]').count(),0);
   assert.equal(receipts.size,1);assert.equal(wire.talents.available,0);assert.equal(wire.state.gold,'120');
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-talents');assert.deepEqual(errors,[]);
   console.log('Online talent UI passed: original tree, first-click inspection, editable preview without mutations, atomic batch confirmation, lost-response replay after reload, no free reset, responsive layout and demo save preservation.');

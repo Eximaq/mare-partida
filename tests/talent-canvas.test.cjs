@@ -4,14 +4,14 @@ const T=require('../talent-system.js'),UI=require('../talent-ui.js');
 const game=(classId,level=100)=>T.migrate({classId,level,achievements:{},talentVersion:2,talentBuilds:{}});
 for(const classId of Object.keys(T.trees)){
  const g=game(classId),tree=T.getTree(classId),b=T.empty(),config=UI.configFor(g,b);
- assert.equal(config.nodes.length,classId==='gunner'?22:21);
+ assert.equal(config.nodes.length,classId==='gunner'?37:36);
  assert.deepEqual(config.nodes.filter(n=>n.kind==='common').map(n=>n.id),T.nodes(classId).map(n=>n.id));
  for(const n of config.nodes){assert.equal(n.currentLevel,0);assert.ok(fs.existsSync(n.icon));assert.ok(Number.isFinite(n.x)&&Number.isFinite(n.y));}
  const a=tree.branches[0].nodes,b0=tree.branches[1].nodes,c=tree.branches[2].nodes;
  b.nodes[a[0].id]=4;assert.equal(UI.configFor(g,b).nodes.find(n=>n.id===a[1].id).state,'locked');
  b.nodes[a[0].id]=5;let cfg=UI.configFor(g,b);assert.equal(cfg.nodes.find(n=>n.id===a[1].id).state,'available');
  assert.ok(cfg.edges.find(e=>e.from===a[0].id&&e.to===a[1].id).active);assert.equal(b.nodes[a[1].id],undefined);
- b.nodes[b0[0].id]=1;assert.equal(UI.configFor(g,b).nodes.find(n=>n.id===c[0].id).state,'locked');
+ b.nodes[b0[0].id]=1;assert.equal(UI.configFor(g,b).nodes.find(n=>n.id===c[0].id).state,'available');
  b.nodes[a[0].id]=10;assert.equal(UI.configFor(g,b).nodes.find(n=>n.id===a[0].id).state,'max');
  assert.ok(UI.configFor(g,b).edges.some(e=>e.from===a[0].id&&e.to==='bridgeStart'&&e.active));
  assert.equal(T.invest(g,b,a[0].id).ok,false);
@@ -23,7 +23,7 @@ for(const classId of Object.keys(T.trees)){
  assert.equal(T.commit(poor,{classId,expectedSeq:poor.talentSeq,build:proposal.build}).ok,false);
  const legacy=game(classId);legacy.talentVersion=1;legacy.talentBuilds[classId]={nodes:{[a[0].id]:5,[a[1].id]:5,[a[2].id]:3},keystone:null,ultimate:null};
  const migrated=T.migrate(legacy);assert.equal(migrated.talentBuilds[classId].nodes[a[2].id],3);
- assert.equal(T.invest(migrated,T.buildFor(migrated),a[2].id).ok,false);
+ assert.equal(T.invest(migrated,T.buildFor(migrated),a[2].id).ok,true);
  const pos=config.nodes[0];assert.equal(UI.hitTest(config,pos.x,pos.y).id,pos.id);assert.equal(UI.hitTest(config,-100,-100),null);
 }
 const calls=[],ctx=new Proxy({filter:'none'},{

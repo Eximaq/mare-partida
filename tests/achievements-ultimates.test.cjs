@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const A=require('../achievement-system.js'),U=require('../ultimate-system.js'),T=require('../talent-system.js'),C=require('../talent-combat.js'),P=require('../prison-system.js');
 let groups=0;const test=(name,fn)=>{fn();groups++;console.log(name+': passed');};
 const make=(classId='sword',level=80)=>T.migrate({classId,level,hp:100,energy:100,gold:120,stats:{kills:0,goldEarned:0},inventory:[{id:'keep'}],equipment:{}});
-function built(cls,u){const g=make(cls),tree=T.getTree(cls);g.talentBuilds[cls]={nodes:Object.fromEntries(tree.branches[0].nodes.map(n=>[n.id,10])),keystone:tree.keystones[0].id,ultimate:u};return g;}
+function built(cls,u){const g=make(cls),tree=T.getTree(cls);g.talentBuilds[cls]={nodes:Object.fromEntries(tree.branches[0].nodes.filter(n=>!n.side).map(n=>[n.id,10])),keystone:tree.keystones[0].id,ultimate:u};return g;}
 const stats={physical:100,elemental:100,attack:100,maxHP:100,maxEnergy:100,defense:50,speed:1,range:250,moveSpeed:100,huntSpeed:100,lifesteal:0,penetration:0,magicPen:0,aoeBonus:0};
 const hero={id:'hero',x:0,y:0,hp:100,maxHP:100},mob=(id=1,x=50,y=0)=>({id,x,y,hp:500,maxHP:1000,defense:50,type:'bandit',alive:true});
 const after=(g,rt,m,more={})=>U.after(g,rt,{target:m,hero,stats,damage:100,basic:true,magic:false,critical:false,projectile:false,enemies:[m],...more});
@@ -32,15 +32,15 @@ test('Future features stay locked; domain hooks deduplicate real discoveries and
  assert(A.claim(g,'islands-0').ok);assert(!A.claim(g,'fastTravel-0').ok);assert(!A.claim(g,'bounties-0').ok);
  assert.deepEqual(A.migrate(A.migrate(g)),A.migrate(g));
 });
-test('Version-one builds and cooldowns survive; new advanced investments require the intermediate bridge',()=>{
+test('Version-one builds and cooldowns survive; advanced investments use only the previous tier',()=>{
  const g=make();g.talentVersion=1;g.talentBuilds.sword={nodes:{'sword-0-0':5,'sword-0-1':5,'sword-0-2':5},keystone:null};g.talentCooldowns.energyShieldUntil=12345;
  const next=T.migrate(g);assert.equal(next.talentVersion,T.VERSION);assert.equal(next.talentBuilds.sword.nodes['sword-0-2'],5);assert.equal(next.talentCooldowns.energyShieldUntil,12345);
- assert(!T.invest(next,T.buildFor(next),'sword-0-2').ok);const bridge=T.invest(next,T.buildFor(next),'wear');assert(bridge.ok);assert(T.invest(next,bridge.build,'sword-0-2').ok);
- const fresh=make();assert(!T.invest(fresh,{nodes:{'sword-0-0':5,'sword-0-1':5},keystone:null},'sword-0-2').ok);
+ assert(T.invest(next,T.buildFor(next),'sword-0-2').ok);const bridge=T.invest(next,T.buildFor(next),'wear');assert(bridge.ok);assert(T.invest(next,bridge.build,'sword-0-2').ok);
+ const fresh=make();assert(T.invest(fresh,{nodes:{'sword-0-0':5,'sword-0-1':5},keystone:null},'sword-0-2').ok);
 });
 test('Every class has three unique finals; one final, 50 common PT and final-tier prerequisite; no stale commit',()=>{
  const ids=new Set();for(const [cls,tree] of Object.entries(T.trees)){assert.equal(tree.ultimates.length,3);tree.ultimates.forEach(u=>ids.add(u.id));
-  const g=built(cls,null);assert(!T.invest(g,T.empty(),tree.ultimates[0].id).ok);let draft=T.invest(g,T.buildFor(g),tree.ultimates[0].id);assert(draft.ok);assert.equal(T.spent(draft.build),54);assert(!T.invest(g,draft.build,tree.ultimates[1].id).ok);
+  const g=built(cls,null);g.gold=450000;assert(!T.invest(g,T.empty(),tree.ultimates[0].id).ok);let draft=T.invest(g,T.buildFor(g),tree.ultimates[0].id);assert(draft.ok);assert.equal(T.spent(draft.build),54);assert(!T.invest(g,draft.build,tree.ultimates[1].id).ok);
   const r=T.commit(g,{classId:cls,expectedSeq:g.talentSeq,build:draft.build});assert(r.ok);assert.equal(T.migrate(r.state).talentBuilds[cls].ultimate,tree.ultimates[0].id);
   const claimed=A.claim(g,'level-0');assert(claimed.ok);assert(!T.commit(claimed.state,{classId:cls,expectedSeq:g.talentSeq,build:draft.build}).ok);
  }assert.equal(ids.size,21);
