@@ -3,7 +3,10 @@
 // rewritten when entering an arena; the engine derives a contextual view.
 (function(root){
  const version='class-balance-v1';
- const pveDamage=Object.freeze({sword:1,brawler:1.34,gunner:1.27,rogue:.93,cyborg:1.8,strategist:.86,healer:1.38});
+ const melee=classId=>['sword','brawler','rogue','cyborg'].includes(classId);
+ const meleeDamage=1.07;
+ const pveDamage=Object.freeze({sword:meleeDamage,brawler:1.34*meleeDamage,gunner:1.27,rogue:.93*meleeDamage,
+  cyborg:1.8*meleeDamage,strategist:.86,healer:1.38*1.12});
  // Cadence caps and class HP growth reach their limits at different levels.
  // Interpolate the measured progression; never normalize a player's build or
  // change a matchup based on the opponent. Outside this domain use its edge.
@@ -17,7 +20,7 @@
  const rules=Object.freeze({pveDamage,pvpAttack,pvpAttackLevels,pvpCyborgHp:.75,pvpCyborgProtection:.20,pvpProtection:.35,pvpRecovery:.25,
   pvpRegenRate:.003,pvpArmorCoefficient:.25,pvpImpactTolerance:32,pvpKiteMargin:12,pvpSlowSeconds:1.5,
   cyborgPveCadence:1.18,cyborgPveRegenRate:.01,cyborgPveTaunt:2.2,healerPveHp:.015,
-  healerPvePotency:2,healerPveStrike:1.3,healerPveBlessing:1.12});
+  meleeDamage,healerPvePotency:2.8,healerPveStrike:1.7,healerPveBlessing:1.12,bossMoveSpeed:1.35});
  const nonnegative=n=>Number.isFinite(n)?Math.max(0,n):0;
  function isPvp(context){return context?.combatMode==='pvp'||context?.combatMode!=='pve'&&!!context?.pvp;}
  function pvpAttackFactor(classId,level=40){
@@ -45,11 +48,19 @@
  function classAttackStats(stats,context,battle){
   if(battle?.fruit?.transformed)return stats;
   const factor=isPvp(context)?pvpAttackFactor(context?.classId,context?.level):
-   context?.classId==='healer'&&battle?.blessing>0?rules.healerPveBlessing:1;
+   battle?.blessing>0?rules.healerPveBlessing:1;
   return factor===1?stats:{...stats,physical:stats.physical*factor,elemental:stats.elemental*factor,attack:stats.attack*factor};
  }
  function classDamage(amount,context,source,battle){
-  return !battle?.fruit?.transformed&&!isPvp(context)&&['basic','class'].includes(source)?amount*(pveDamage[context?.classId]??1):amount;
+  if(battle?.fruit?.transformed||!['basic','class'].includes(source))return amount;
+  const id=context?.classId;
+  if(isPvp(context))return melee(id)?amount*meleeDamage:amount;
+  return amount*(pveDamage[id]??1);
+ }
+ // Apply on each movement step. A reloaded enemy keeps its original base speed.
+ function monsterMoveSpeed(enemy){
+  const boss=enemy.boss||enemy.type==='boss'||enemy.source==='boss-dungeon'||enemy.source==='weekly-boss'||enemy.source==='chronicles';
+  return boss?enemy.speed*rules.bossMoveSpeed:enemy.speed;
  }
  function classSkill(skill,context){
   return !isPvp(context)&&context?.classId==='cyborg'&&skill?.type==='taunt'?{...skill,multiplier:rules.cyborgPveTaunt}:skill;
@@ -64,8 +75,8 @@
   if(kind==='regen'&&Number.isFinite(dt))value=Math.min(value,nonnegative(recipientStats?.maxHP)*rules.pvpRegenRate*nonnegative(dt));
   return value;
  }
- function impactTolerance(context){return isPvp(context)&&['sword','brawler','rogue','cyborg'].includes(context?.classId)?rules.pvpImpactTolerance:0;}
+ function impactTolerance(context){return isPvp(context)&&melee(context?.classId)?rules.pvpImpactTolerance:0;}
  function kiteDistance(stats,target,context){return isPvp(context)?Math.min(stats.range*.45,nonnegative(target?.reach??stats.range)+rules.pvpKiteMargin):stats.range*.45;}
- const api={version,rules,isPvp,pvpAttackFactor,combatStats,classAttackStats,classDamage,classSkill,restoration,healingAmount,impactTolerance,kiteDistance};
+ const api={version,rules,isPvp,pvpAttackFactor,combatStats,classAttackStats,classDamage,classSkill,restoration,healingAmount,impactTolerance,kiteDistance,monsterMoveSpeed};
  root.MareCombatBalance=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis==='undefined'?window:globalThis);

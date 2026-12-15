@@ -240,7 +240,7 @@ function applyCurrentEncounterBalance(b){
   if(prisonSpec&&m.source==='impel-down'){
    if(m.maxHP!==prisonSpec.hp)m.hp=m.alive?Math.min(prisonSpec.hp,Math.ceil(prisonSpec.hp*m.hp/Math.max(1,m.maxHP))):0;
    const {hp,atk,def,magicDefense,speed,accuracy,attributePoints,impelCurveRevision}=prisonSpec;
-   Object.assign(m,{maxHP:hp,attack:atk,defense:def,magicDefense,speed,accuracy,attributePoints,impelCurveRevision});
+   Object.assign(m,{maxHP:hp,atk,attack:atk,defense:def,magicDefense,speed,accuracy,attributePoints,impelCurveRevision});
   }
   const area=m.area??b.area;
   if(m.source==='world'&&area==='beach'&&['cesar','boss'].includes(m.type)){
@@ -254,6 +254,12 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ upgradeBattleRules(b);
+ // Older releases can skip versions. Only update a verified encounter.
+ if(b.rulesHash===rulesHash&&b.prison)applyCurrentEncounterBalance(b);
+}
+function upgradeBattleRules(b){
+ if(b.rulesHash==='2cae09c95bd36a4779214a7cf05b5ac7c62cd67342d5655f3b198f4b245c63a7'){b.rulesHash=rulesHash;return;}
  // Secondary class targeting keeps the verified main's live resources,
  // pending actions, encounter identities and reward receipts intact.
  if(b.rulesHash==='60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b'){b.rulesHash=rulesHash;return;}
@@ -320,7 +326,7 @@ function upgradeBalance(b){
 }
 function upgradePreModularBalance(b){
  if(!b)return;
- applyCurrentEncounterBalance(b);
+ if(!b.prison)applyCurrentEncounterBalance(b);
  // The prior live release only needs the revised Impel attributes; keep every
  // encounter identity, health fraction, cooldown and reward ledger in place.
  if(b.rulesHash==='549bb1903c69d694b218e44f963cdb8cb0e3b830db9efde8b93e3ef45eb24f19'){b.rulesHash=rulesHash;return;}
@@ -547,10 +553,20 @@ function attack(b,c){
   distance(c.hero,m)>stats.range||!c.nav.projectileClear(c.hero,m))return false;
  return beginBasicAttack(b,c,m,stats);
 }
+function groupSupport(b,c){
+ // A weekly arena may contain multiple unrelated parties.
+ return !classBalance.isPvp(c)&&!!(b.partyInstanceId||c.partyTactics||c.partyId);
+}
+function supportTargets(b,c){
+ return (c.allies||[]).filter(a=>a.b!==b&&a.b.hp>0&&a.connected!==false&&
+  (!c.partyId||a.partyId===c.partyId)&&distance(c.hero,a.hero)<=180&&c.nav.projectileClear(c.hero,a.hero));
+}
 function skill(b,index,c){
  const g=talents.game(b,c),stats=combatStats(b,c,c.runtime),s=classSkill(c.classId,index,c),cost=U.selected(g)==='archmage'?0:(s?.cost||0)*(1-(stats.energyEfficiency||0)),m=target(b),self=['guard','heal','blessing'].includes(s?.type);
  if(b.pending||(b.actionLockUntil||0)>(c.now??0)||b.fruit?.effects.genie||b.fruit?.effects.jikiCharge||b.fruit?.transformed||!s||!b.area||b.hp<=0||c.hero.talentControl?.remaining>0||b.skillJob||b.cooldowns[index]>0||b.energy<cost)return false;
- const ally=(c.allies||[]).filter(a=>a.b.hp>0&&a.b.hp<a.stats.maxHP&&distance(c.hero,a.hero)<=180&&c.nav.projectileClear(c.hero,a.hero)).sort((a,z)=>a.b.hp/a.stats.maxHP-z.b.hp/z.stats.maxHP)[0];
+ // Manual commands carry the party identity but only the worker has the
+ // current allies and positions. Always recheck them at the impact frame.
+ const ally=s.type==='heal'&&((!c.automatic&&!c.allies&&groupSupport(b,c))||supportTargets(b,c).some(a=>a.b.hp<a.stats.maxHP));
  if(s.type==='heal'&&!ally&&b.hp>=stats.maxHP&&!(U.selected(g)==='eternalBlessing'&&(b.talents?.combatRemaining>0||m))||s.type==='blessing'&&b.blessing>0)return false;
  const freeArea=!c.automatic&&index===1&&s.type==='area'&&!m;
  if(freeArea&&(!Number.isFinite(c.hero.x)||!Number.isFinite(c.hero.y)))return false;
@@ -807,13 +823,26 @@ function step(b,c){
   if(b.skillJob&&b.skillJob.remaining<=0&&b.hp>0){const job=b.skillJob;b.skillJob=null;const s=classSkill(classId,job.index,c),t=b.mobs.find(m=>m.id===job.targetId);let selfEffect=false;
    if(s.type==='guard'){b.guard=7;heal(Math.round(stats.maxHP*(classId==='cyborg'?.12:.18)+stats.healing*.25),false,'skill',{kind:'guard'});selfEffect=true;}
    if(s.type==='heal'){
-    const ally=(c.allies||[]).filter(a=>a.b.hp>0&&a.b.hp<a.stats.maxHP&&distance(hero,a.hero)<=180&&clear(hero,a.hero)).sort((a,z)=>a.b.hp/a.stats.maxHP-z.b.hp/z.stats.maxHP)[0];
-    const amount=classBalance.restoration(stats,c);
-    if(ally&&ally.b.hp/ally.stats.maxHP<b.hp/stats.maxHP){const before=ally.b.hp;ally.b.hp=Math.min(ally.stats.maxHP,ally.b.hp+classBalance.healingAmount(amount,c,ally.stats,{kind:'class-heal'}));if(ally.b.hp>before)c.pvp?.healed?.(ally.b.hp-before,{reason:'skill',targetId:ally.id});}
-    else {const before=b.hp;heal(amount,false,'skill',{kind:'class-heal'});selfEffect=b.hp>before;}
+    const group=groupSupport(b,c),amount=classBalance.restoration(stats,c);
+    const wounded=supportTargets(b,c).filter(a=>a.b.hp<a.stats.maxHP);
+    // Outside a party keep the existing single-target triage.
+    const lowest=group?null:wounded.sort((a,z)=>a.b.hp/a.stats.maxHP-z.b.hp/z.stats.maxHP)[0];
+    const preferAlly=lowest&&lowest.b.hp/lowest.stats.maxHP<b.hp/stats.maxHP;
+    if(!preferAlly){const before=b.hp;heal(amount,false,'skill',{kind:'class-heal'});selfEffect=b.hp>before;}
+    for(const ally of group?wounded:preferAlly?[lowest]:[]){
+     const before=ally.b.hp;
+     ally.b.hp=Math.min(ally.stats.maxHP,before+classBalance.healingAmount(amount,c,ally.stats,{kind:'class-heal'}));
+     if(ally.b.hp>before)c.pvp?.healed?.(ally.b.hp-before,{reason:'skill',targetId:ally.id});
+    }
     if(classId==='healer'&&!classBalance.isPvp(c)&&live(t))hit(t,classBalance.rules.healerPveStrike,'elemental',now,false,0,false,job.wear,job.attackSeq,job.index);
    }
-   if(s.type==='blessing'){b.guard=8;b.blessing=8;selfEffect=true;}
+   if(s.type==='blessing'){
+    b.guard=8;b.blessing=8;selfEffect=true;
+    if(groupSupport(b,c))for(const ally of supportTargets(b,c)){
+     ally.b.guard=Math.max(ally.b.guard||0,8);
+     ally.b.blessing=8;
+    }
+   }
    // Remote presentation follows confirmed resolution, never the accepted
    // wind-up: interrupted healing/shielding must not display a false effect.
    if(selfEffect&&typeof c.shared?.actorId==='string')event(b,'skillEffect',{at:now,id:c.shared.actorId,attackSeq:job.attackSeq,skillIndex:job.index,source:'class'});
@@ -838,7 +867,7 @@ function step(b,c){
    const focus=b.fruit?.effects.genie||hero;
    enemy.hakiDebuff=Math.max(0,(enemy.hakiDebuff||0)-dt);enemy.slow=Math.max(0,enemy.slow-dt);enemy.emberElapsed+=dt;enemy.attackAnim=Math.max(0,enemy.attackAnim-dt);enemy.moving=0;
    const rooted=enemy.doruRootUntil>now/1000||enemy.betaRootUntil>now/1000;
-   const intent=behavior.intent(enemy,focus,b.hp>0,!!(b.prison||b.dungeon)),speed=(rooted?0:enemy.speed)*fruits.R.slowFactor(enemy,now/1000)*(enemy.zoanSlowUntil>now/1000?.7:1)*(enemy.slow>0?.55:1)*(enemy.talentSlow?.remaining>0?1-enemy.talentSlow.percent:1);
+   const intent=behavior.intent(enemy,focus,b.hp>0,!!(b.prison||b.dungeon)),speed=(rooted?0:classBalance.monsterMoveSpeed(enemy))*fruits.R.slowFactor(enemy,now/1000)*(enemy.zoanSlowUntil>now/1000?.7:1)*(enemy.slow>0?.55:1)*(enemy.talentSlow?.remaining>0?1-enemy.talentSlow.percent:1);
    if(enemy.bisonStunUntil>now/1000||enemy.ryuStunUntil>now/1000||globalThis.MareRankB.stunned(enemy,now/1000)||fruits.R.stunned(enemy,now/1000)||fruits.R.attackBlocked(enemy,now/1000)||fruits.R.dragged(enemy,now/1000)||enemy.empRemaining>0||enemy.talentControl?.remaining>0||(enemy.source==='boss-dungeon'&&(b.hp<=0||rt.ultimate.hidden))){enemy.telegraph=null;if(enemy.dungeonAttack)dungeonCombat.cancel(enemy);continue;}
    if(intent==='idle'){
     enemy.telegraph=null;

@@ -1,5 +1,6 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.MareWeeklyAdmirals=api;})(globalThis,()=>{
  'use strict';
+ const combatBalance=globalThis.MareCombatBalance||(typeof module==='object'&&module.exports?require('./combat-balance.js'):null);
  // Skill tile = 64 world units (four 16-unit navigation cells).
  const interval=(globalThis.MareCharacters||(typeof module==='object'&&module.exports?require('./character-system.js'):null))?.monsterAttackInterval||2/3;
  const tile=64,roster=Object.freeze({aokiji:Object.freeze({name:'Aokiji',height:154,line:5,width:.43,radius:5,element:'ice'}),akainu:Object.freeze({name:'Akainu',height:150,line:6,width:.47,radius:3.4,element:'magma'}),kizaru:Object.freeze({name:'Kizaru',height:156,radius:1.5,chain:4,element:'light'})});
@@ -40,7 +41,7 @@
  function initialize(base,id){if(!valid(id))throw Error('weekly_admiral_invalid');return {...base,type:'weekly-'+id,name:roster[id].name,weeklyBossId:id,weeklyAdmiralVersion:1,nextSpecialAt:base.nextAoeAt+2500};}
  function turn(b,p){const dx=p.x-b.x,dy=p.y-b.y;if(!dx&&!dy)return;const d=Math.abs(dx)>Math.abs(dy)?dx<0?'west':'east':dy<0?'north':'south';b.emberFacing=d;b.direction={north:'back',east:'right',south:'front',west:'left'}[d];}
  function pause(b,now){b.action=null;b.telegraph=null;b.moving=0;b.attackAnim=0;b.nextPunchAt=now+900;b.nextAoeAt=Math.max(b.nextAoeAt||0,now+2000);b.nextSpecialAt=Math.max(b.nextSpecialAt||0,now+1500);}
- function move(b,to,nav,dt){const from=point(b);nav.follow(b,nav.path(b,to),b.speed*(b.slow>0?.55:1),dt);if(!b.returning&&distance(b,{x:b.anchorX,y:b.anchorY})>b.profile.leash+2)Object.assign(b,from);b.moving=distance(b,from)>.01?1:0;if(b.moving)turn(b,{x:2*b.x-from.x,y:2*b.y-from.y});}
+ function move(b,to,nav,dt){const from=point(b);nav.follow(b,nav.path(b,to),(combatBalance?.monsterMoveSpeed(b)??b.speed)*(b.slow>0?.55:1),dt);if(!b.returning&&distance(b,{x:b.anchorX,y:b.anchorY})>b.profile.leash+2)Object.assign(b,from);b.moving=distance(b,from)>.01?1:0;if(b.moving)turn(b,{x:2*b.x-from.x,y:2*b.y-from.y});}
  function chain(living,start,range,nav){
   const targets=[],seen=new Set();let from=start;
   for(let i=0;i<4;i++){const a=living.filter(a=>!seen.has(a.id)&&distance(from,a.hero)<=range&&nav.projectileClear(from,a.hero)).sort((a,b)=>distance(from,a.hero)-distance(from,b.hero)||a.id.localeCompare(b.id))[0];if(!a)break;const to=point(a.hero);targets.push({id:a.id,from,to});seen.add(a.id);from=to;}

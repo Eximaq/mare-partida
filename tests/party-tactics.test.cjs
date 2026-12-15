@@ -95,3 +95,21 @@ test('the preceding live combat signature promotes without changing wounds, cool
  b.hp=310;b.cooldowns=[3.2,8.7];b.pending={targetId:b.mobs[0].id,remaining:.3};b.partyInstanceId='room';b.mobs[0].hp=Math.floor(b.mobs[0].maxHP/2);
  const expected=structuredClone({...b,rulesHash:E.rulesHash});E.upgradeBalance(b);assert.deepEqual(b,expected);
 });
+
+test('one real Party cast heals the whole group and the next protects it without touching absent members',()=>{
+ const f=fixture(['support','dps','tank','dps'],['healer','sword','cyborg','gunner']);
+ const [healer,sword,tank,absent]=f.actors;
+ for(const a of f.actors){a.b.auto=false;a.b.partyInstanceId=f.room.id;a.b.hp=300;}
+ absent.connected=false;
+ const cast=index=>{
+  assert.equal(E.skill(healer.b,index,{...healer,nav,now:1000+index*1500}),true);
+  f.step(1);f.step(.5);
+ };
+ cast(0);
+ for(const actor of [healer,sword,tank])assert.ok(actor.b.hp>390,actor.id+' should be healed');
+ assert.equal(absent.b.hp,300);
+ cast(1);
+ for(const actor of [healer,sword,tank])assert.ok(actor.b.guard>6&&actor.b.blessing>6,actor.id+' should be blessed');
+ assert.equal(absent.b.blessing,0);
+ assert.equal(healer.b.events.filter(e=>e.type==='skill').length,2);
+});

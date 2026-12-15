@@ -1,6 +1,7 @@
 'use strict';
 // Authoritative shared PvE simulation. The caller owns database transactions,
 // membership, item consumption and rewards. No client payload can issue hits.
+const {monsterMoveSpeed}=require('./combat-balance.js');
 const E=require('./world-battle.cjs'),R=require('./chronicles-rules.cjs');
 const Party=require('./party-battle.cjs');
 const Fruit=require('./fruit-runtime.cjs');
@@ -144,7 +145,7 @@ function advanceGuardian(boss,actors,{nav,now,dt}){
   }
   const rooted=boss.doruRootUntil>now/1000||boss.betaRootUntil>now/1000;
   if(!rooted&&distance(boss,focus.hero)>boss.reach*.7){
-    const angle=Math.atan2(focus.hero.y-boss.y,focus.hero.x-boss.x),speed=boss.speed*Fruit.R.slowFactor(boss,now/1000)*(boss.slow>0?.55:1)*(boss.talentSlow?.remaining>0?1-boss.talentSlow.percent:1);
+    const angle=Math.atan2(focus.hero.y-boss.y,focus.hero.x-boss.x),speed=monsterMoveSpeed(boss)*Fruit.R.slowFactor(boss,now/1000)*(boss.slow>0?.55:1)*(boss.talentSlow?.remaining>0?1-boss.talentSlow.percent:1);
     const moved=moveSafely(boss,{x:boss.x+Math.cos(angle)*speed*dt,y:boss.y+Math.sin(angle)*speed*dt},nav);
     boss.moving=moved;boss.emberFacing=direction(angle);
   }

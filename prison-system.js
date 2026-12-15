@@ -10,7 +10,7 @@
     slot:'consumable',stackLimit:99999,rarity:['common','uncommon','rare'][level-1],
     attack:0,defense:0,hp:0,symbol:'▣',icon_path:`assets/ui/items-hd/impel-pearl-box-${level}.webp`
   })));
-  const CURVE_REVISION=3;
+  const CURVE_REVISION=4;
   const characters=root.MareCharacters||(typeof module!=='undefined'?require('./character-system.js'):null);
   // Geometric growth between checkpoints. The floor controls strength;
   // a different enemy or the fifth-floor guardian never resets the curve.
@@ -19,11 +19,11 @@
   const combatCheckpoints=[
     {floor:1,hp:389,atk:26},
     {floor:10,hp:16000,atk:950},
-    {floor:30,hp:55000,atk:2600},
-    {floor:50,hp:180000,atk:8500},
-    {floor:60,hp:240000,atk:10000},
-    {floor:75,hp:371167,atk:11148},
-    {floor:100,hp:3013782,atk:358853},
+    {floor:30,hp:55000,atk:2860},
+    {floor:50,hp:180000,atk:11050},
+    {floor:60,hp:240000,atk:16000},
+    {floor:75,hp:371167,atk:28000},
+    {floor:100,hp:3013782,atk:900000},
   ];
   const defenseCheckpoints=[
     {floor:1,def:13,magicDefense:10},

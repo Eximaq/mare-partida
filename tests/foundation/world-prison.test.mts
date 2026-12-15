@@ -60,8 +60,39 @@ test('the previous live revision upgrades a wounded prison encounter without rep
  const {id,x,y,prisonToken,attackClock}=m,energy=f.b.energy,cooldowns=[...f.b.cooldowns];
  E.upgradeBalance(f.b);
  assert.equal(f.b.rulesHash,E.rulesHash);
- assert.deepEqual([m.hp,m.maxHP,m.attack],[45000,180000,8500]);
+ assert.deepEqual([m.hp,m.maxHP,m.attack],[45000,180000,11050]);
  assert.deepEqual([m.id,m.x,m.y,m.prisonToken,m.attackClock],[id,x,y,prisonToken,attackClock]);
  assert.equal(f.b.energy,energy);assert.deepEqual(f.b.cooldowns,cooldowns);
  const saved=structuredClone(f.b);E.upgradeBalance(f.b);assert.deepEqual(f.b,saved);
+});
+
+test('late floors sustain increasing pressure after the old attack plateau without raising the entry cost',()=>{
+ const attacks=[1,10,30,50,60,75,90,100].map(floor=>setup(floor).b.mobs[0].attack);
+ assert.deepEqual(attacks.slice(0,6),[26,950,2860,11050,16000,28000]);
+ assert.ok(attacks[6]>220000 && attacks[7]>890000);
+});
+
+test('the deployed prison battle refreshes attack once and preserves injuries, identity, progression and clocks',()=>{
+ const f=setup(75),m=f.b.mobs[0];
+ f.b.rulesHash='2cae09c95bd36a4779214a7cf05b5ac7c62cd67342d5655f3b198f4b245c63a7';
+ Object.assign(f.b.prison.spec,{impelCurveRevision:3,atk:11148});
+ Object.assign(m,{impelCurveRevision:3,atk:11148,hp:8888,attack:11148});
+ const before=structuredClone(f.b);
+ E.upgradeBalance(f.b);
+ assert.equal(f.b.rulesHash,E.rulesHash);
+ assert.equal(m.attack,28000);
+ assert.equal(f.b.prison.spec.atk,28000);
+ assert.deepEqual([m.id,m.hp,m.x,m.y,m.attackClock,f.b.cooldowns,f.b.energy,f.b.prison.token],
+  [before.mobs[0].id,8888,before.mobs[0].x,before.mobs[0].y,before.mobs[0].attackClock,before.cooldowns,before.energy,before.prison.token]);
+ const resumed=structuredClone(f.b);E.upgradeBalance(f.b);assert.deepEqual(f.b,resumed);
+});
+
+test('skipped updates still refresh the prison curve while foreign signatures stay blocked',()=>{
+ const f=setup(75),m=f.b.mobs[0];
+ f.b.rulesHash='unverified';
+ Object.assign(f.b.prison.spec,{impelCurveRevision:3,atk:11148});
+ Object.assign(m,{impelCurveRevision:3,attack:11148});
+ const before=structuredClone(f.b);E.upgradeBalance(f.b);assert.deepEqual(f.b,before);
+ f.b.rulesHash='60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b';
+ E.upgradeBalance(f.b);assert.equal(f.b.rulesHash,E.rulesHash);assert.equal(m.attack,28000);
 });

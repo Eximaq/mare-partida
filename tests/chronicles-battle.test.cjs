@@ -77,3 +77,10 @@ test('fixed pressure warns before amplification, pauses offline and never reads 
   const hits=S.advanceGuardian(m,[a],{nav,now:61000+skill.windupMs,dt:skill.windupMs/1000});
   assert.equal(hits.length,1);assert.equal(hits[0].multiplier,skill.multiplier*3);
 });
+
+test('a guardian closes the gap at boosted speed without erasing slows',()=>{
+ const m=boss('benn-beckman'),a=actor('a',m.x+600,m.y);
+ const x=m.x;m.speed=100;m.slow=2;
+ S.advanceGuardian(m,[a],{nav:{walkable:()=>true,projectileClear:()=>true},now:1050,dt:.05});
+ assert.ok(Math.abs(m.x-x-3.7125)<1e-8,'35% movement bonus followed by a 45% slow');
+});
