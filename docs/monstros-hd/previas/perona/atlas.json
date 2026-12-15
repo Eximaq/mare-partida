@@ -1,0 +1,183 @@
+{
+  "id": "perona",
+  "level": 118,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    960,
+    576
+  ],
+  "anchor": [
+    480,
+    516
+  ],
+  "worldHeight": 102,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.26424870466321243,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        960,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "a6ae906f21ba6bac2cfc1fcc852c54ff4d044456381a6dc8103d2ec9cffd338f"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "430e26d6e205f5c345963f3329180bdefaab58ee0ef769b66c60e2471cb30a18"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "12c9af9eb1cbfb0c1b58f2e6125a11fd4a03cc03125fdf54af4b5b249c77e6a2"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "a7d0498ae5f996cf6dca6a2f5f03ef57941f156d1972199f8e84032efc66a6e8",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      },
+      "originalVisualEffect": {
+        "file": "ghost-original.webp",
+        "size": [
+          512,
+          512
+        ],
+        "cell": [
+          128,
+          128
+        ],
+        "fps": 10,
+        "timeline": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "activeSlotsByDirection": {
+          "south": [
+            1,
+            2
+          ],
+          "north": [
+            1,
+            2
+          ],
+          "west": [
+            1,
+            2
+          ],
+          "east": [
+            1,
+            2
+          ]
+        },
+        "referenceHeightByDirection": {
+          "south": 82,
+          "north": 81,
+          "west": 82,
+          "east": 82
+        },
+        "sourceAnchorByDirection": {
+          "south": [
+            64,
+            108
+          ],
+          "north": [
+            64,
+            108
+          ],
+          "west": [
+            64,
+            108
+          ],
+          "east": [
+            64,
+            108
+          ]
+        },
+        "sha256": "96f22dd87c2c635991aea96b345fe51ea798384998ab6f4f5bc8358201fb3852",
+        "layer": "front",
+        "bodyOpacityBySlot": {},
+        "notes": "Efeito do atlas original separado da arte HD. Somente apresenta\u00e7\u00e3o; sem mudar dura\u00e7\u00e3o, impacto, dano e atributos."
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "c0385a697e9135dba3f4c3ebb5cec15719ea6ae1e48f3868617d7da7c266586f"
+    }
+  }
+}

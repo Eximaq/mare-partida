@@ -1,0 +1,187 @@
+{
+  "id": "helmeppo",
+  "level": 8,
+  "status": "visual-candidate",
+  "revision": 3,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    464,
+    464
+  ],
+  "anchor": [
+    232,
+    426
+  ],
+  "worldHeight": 108.16000000000001,
+  "scale": 0.28020725388601037,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "notes": {
+    "attack": "Nova sequência de sacar, mirar, disparar/recuar e recuperar, sem projétil nem clarão. Contato preservado no quadro 18.",
+    "hurt": "Somente o sul tinha reação orientada no original. As outras três direções foram preparadas em cima das vistas de repouso."
+  },
+  "baseArt": {
+    "idle": {
+      "south": "assets/sprites-combat-v2/helmeppo/idle-south.png",
+      "east": "assets/sprites-combat-v2/helmeppo/idle-east.png",
+      "north": "assets/sprites-combat-v2/helmeppo/idle-north.png",
+      "west": "assets/sprites-combat-v2/helmeppo/idle-west.png"
+    },
+    "walk": {
+      "west": "assets/sprites-combat-v2/helmeppo/walk-west.png",
+      "south": "assets/sprites-combat-v2/helmeppo/walk-south.png",
+      "east": "assets/sprites-combat-v2/helmeppo/walk-east.png",
+      "north": "assets/sprites-combat-v2/helmeppo/walk-north.png"
+    },
+    "hurt": {
+      "south": "assets/sprites-combat-v2/helmeppo/hurt-south.png"
+    },
+    "attack": {
+      "east": "assets/sprites-combat-v2/helmeppo/attack-east.png",
+      "south": "assets/sprites-combat-v2/helmeppo/attack-south.png",
+      "west": "assets/sprites-combat-v2/helmeppo/attack-west.png",
+      "north": "assets/sprites-combat-v2/helmeppo/attack-north.png"
+    }
+  },
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        464,
+        1856
+      ],
+      "framesPerDirection": 1,
+      "timeline": [
+        0
+      ],
+      "fps": 0,
+      "loop": false,
+      "sha256": "4254ed0ae8eaa987fb7d66ecde0ba64b2960bf50ff29651a7a4a7f864646a7d2"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        2784,
+        1856
+      ],
+      "framesPerDirection": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fps": 5,
+      "loop": true,
+      "sha256": "8639e21402bc6dc1056859e44fe5aee08be4e076de3c6b47eda848f8a5ed560b"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3712,
+        1856
+      ],
+      "framesPerDirection": 8,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7,
+        7
+      ],
+      "fps": 24,
+      "loop": true,
+      "sha256": "d70e5fba2678f888456c48848a10258da9536421f77cf64ec639cfde8a69342a"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        3712,
+        1856
+      ],
+      "framesPerDirection": 8,
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7,
+        7
+      ],
+      "fps": 24,
+      "loop": false,
+      "sha256": "cfb88aa1cd0fe32d1bb9d2801a70d4311d44871e3aa789ee0d450a2ef931b60d",
+      "impactFrame": 18
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        1856,
+        1856
+      ],
+      "framesPerDirection": 4,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 22.22222222222222,
+      "loop": false,
+      "sha256": "f503e38f69664f28263ab8266e9b908eb897b2d5155ed306d4d05e557bbedb64"
+    }
+  }
+}

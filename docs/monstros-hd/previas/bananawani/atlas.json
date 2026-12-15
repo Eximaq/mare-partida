@@ -1,0 +1,145 @@
+{
+  "id": "bananawani",
+  "status": "visual-candidate",
+  "level": 45,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    832,
+    464
+  ],
+  "anchor": [
+    416,
+    426
+  ],
+  "worldHeight": 75,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.19430051813471502,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "fps": 12,
+      "authoredFrames": 1,
+      "timeline": [
+        0
+      ],
+      "loop": true,
+      "sha256": "5f58a311926326d05e7cbc6db4a5648c55040565e50b39f50fc2e25b62b589b4"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "fps": 8,
+      "authoredFrames": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "loop": true,
+      "sha256": "f67d9c22852f54d3c735c733e7724458f5dc2bddfcca28cc418efc89bb8c2d7b"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "fps": 12,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+      ],
+      "loop": true,
+      "sha256": "d282721a533ec6741f4c62475c30e9832b0a5cb091f28ef64950d369196dc9a9"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "fps": 24,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "loop": false,
+      "sha256": "37a45ec98f9341befdda648be518f5b07efb0a0d60667bd6fb05bf69a1a58cca",
+      "impactFrame": 14
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "fps": 24,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "loop": false,
+      "sha256": "c06cccc1fd8814bdd7b82a98bd3fee4847bde111a234b7dae0ccf687b6cd408a"
+    }
+  },
+  "notes": "Only visual candidate. Original hit timing, damage, effects and specials unchanged."
+}

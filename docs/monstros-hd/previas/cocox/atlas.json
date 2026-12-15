@@ -1,0 +1,167 @@
+{
+  "id": "cocox",
+  "level": 18,
+  "status": "visual-candidate",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    768,
+    464
+  ],
+  "anchor": [
+    384,
+    426
+  ],
+  "scale": 0.18652849740932642,
+  "normalizedVisibleHeight": 386,
+  "worldHeight": 72,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        768,
+        1856
+      ],
+      "fps": 0,
+      "loop": false,
+      "framesPerDirection": 1,
+      "timeline": [
+        0
+      ],
+      "sha256": "c3a2acbab7d316a27452dc22098decdbc3fdd1af0899558dfca8395e5e294cb0"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        4608,
+        1856
+      ],
+      "fps": 24,
+      "loop": true,
+      "framesPerDirection": 6,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "sha256": "6ae3e431b568247b2a8c016feddf7f7ad39e2f497b72af33f9a828036c1f9c04"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        3840,
+        1856
+      ],
+      "fps": 24,
+      "loop": false,
+      "framesPerDirection": 5,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "sha256": "004ae775d8436765597cd19e22013ae870eda657b43b4b57f83bc5d6cae7eda4",
+      "impactFrame": 10
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        3072,
+        1856
+      ],
+      "fps": 24,
+      "loop": false,
+      "framesPerDirection": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3
+      ],
+      "sha256": "4d313ac7f9b9db3e4811a33f6eaa8290890b4c10768d0e9eafff3ae001d749f4"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4608,
+        1856
+      ],
+      "fps": 5,
+      "loop": true,
+      "framesPerDirection": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "4f56d43e28cbded3c53a99f1a7055593cc4e427085ea0b7ad6bf0c0dee0e3f4a"
+    }
+  },
+  "notes": {
+    "source": "assets/sprites-combat-v2/cocox/metadata.json",
+    "attack": "Contato visual do atlas antigo 10/25 mapeado para a terceira chave. O dano do inimigo comum continua imediato.",
+    "hurt": "A única reação original dedicada era sul. As demais são próprias e somente visuais; não habilitam interrupção.",
+    "breathe": "Movimento de tórax com pés travados, sem quadro do repouso substituído."
+  }
+}
