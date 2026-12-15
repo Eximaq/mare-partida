@@ -33,13 +33,14 @@ test('all melee classes gain 20 percent speed in manual and hunt mode',()=>{
   assert.ok(Math.abs(s.moveSpeed-((classId==='rogue'?180:158)+s.attributes.dexterity*.3)*factor)<.01);
  }
 });
-test('Arlong increases power, ignores 30 percent armor and sets HP floor',()=>{
- const stats={defense:100,mitigation:0,maxHP:1000},hit=(area,n)=>C.incoming(stats,n,false,1,{monster:{area,source:'world',level:33}});
- assert.equal(hit('baratie',400),100);assert.equal(hit('arlong',400),148);assert.equal(hit('arlong',1),100);
- const mob={source:'world',area:'arlong'};
- assert.equal(C.huntDamageFloor(stats,mob,20),100);
- assert.equal(C.huntDamageFloor(stats,mob,0),0);
- assert.equal(C.huntDamageFloor(stats,null,20),20);
+test('advanced hunt penetration drops from 30% to 25.5% and damage never scales with player HP',()=>{
+ const monster={area:'arlong',source:'world',type:'chew',level:33};
+ for(const maxHP of [1000,100000]){
+  const stats={defense:100,mitigation:0,maxHP};
+  assert.equal(C.incoming(stats,400,false,1,{monster}),Math.floor(400*1.15*100/(100+300*.745)));
+  assert.equal(C.incoming(stats,1,false,1,{monster}),1);
+  assert.equal(C.incoming(stats,400,false,1,{monster:{...monster,area:'baratie'}}),100);
+ }
 });
 test('hunt density adds a third to normal slots without extra bosses',()=>{
  for(const [area,base] of Object.entries(B.plans)){

@@ -1045,7 +1045,7 @@
     if(distance(before,g)>.01){g.walking=.15;const dx=g.x-before.x,dy=g.y-before.y;g.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';}
   }
   function receiveEnemyAttack(opponent,amount,source,physical=true,direct=false,reflected=false,damageType=null,avoidable=true){
-    amount=MareCharacters.monsterAttackPower(amount,source?.source,source?.level);
+    amount=MareCharacters.monsterAttackPower(amount,source?.source,source?.level,source);
     if(opponent===world.hero)return takeDamage(amount,source,physical,direct,reflected,damageType,false,avoidable);
     if(!hoyaActive()||opponent!==session.genie)return;const g=opponent,s=MareHoya.stats(g,world.time),defense=physical?s.defense:s.magicDefense??s.defense;
     const damage=Math.max(1,Math.floor(amount*100/(100+defense*3)*(1-(s.mitigation||0))));const hpBefore=g.hp;g.hp=Math.max(0,g.hp-damage);MareSpriteCombatV2.hurt(g,hpBefore-g.hp,world.time,{protected:g.hp<=0});spawnVisual(g.x,g.y-80,'−'+damage,'#f79c90',14);
@@ -2370,9 +2370,10 @@
     return Number.isFinite(serverNow)?serverNow+Math.max(0,performance.now()-frame.received):Date.now();
   }
   function syncPotionHUD(){
-    const remaining=Math.max(0,Math.ceil(((game.potionReadyAt||0)-combatClockNow())/1000));
+    const now=combatClockNow();
     potionSettings.classList.toggle('potion-auto-enabled',game.preferences?.autoHealthPotion===true||game.preferences?.autoManaPotion===true);
     for(const [kind,{key,caption}] of Object.entries(potionHUD)){
+      const remaining=Math.max(0,Math.ceil(((game[potionControls[kind].readyAt]||0)-now)/1000));
       const cooldown=remaining?remaining+'s':'';
       if(caption.textContent!==cooldown)caption.textContent=cooldown;
       caption.hidden=!remaining;
@@ -2398,9 +2399,9 @@
     const max=mana?stats.maxEnergy:stats.maxHP;
     if(!game[potion.stock]){if(manual)toast('Você não possui '+potion.name.toLowerCase()+'.','danger');return false;}
     if(game[mana?'energy':'hp']>=max){if(manual)toast(potion.resource+' já está no máximo.');return false;}
-    if(Date.now()<(game.potionReadyAt||0)){if(manual)toast('Aguarde a recarga das poções.');return false;}
+    if(Date.now()<(game[potionControls[kind].readyAt]||0)){if(manual)toast('Aguarde a recarga desta poção.');return false;}
     game[potion.stock]--;
-    game.potionReadyAt=Date.now()+currentPotionCooldownMs();
+    game[potionControls[kind].readyAt]=Date.now()+currentPotionCooldownMs();
     const amount=potionRecovery(max);
     if(mana){
       const recovered=Math.min(max-game.energy,amount);
@@ -2473,7 +2474,7 @@
     showConfirmation('Comprar Medalha de Transferência','Confira o custo e a entrega na mochila.',purchaseTransferMedal,'COMPRAR',false,describe);
   }
   function potionDescription(potion){
-    return 'Restaura '+potionRules.restorePercent+'% de '+potion.resource.toLowerCase()+' máxima. Recarga compartilhada de '+potionRules.cooldownMs/1000+'s; '+potionRules.dungeonCooldownMs/1000+'s na Masmorra de Chefes.';
+    return 'Restaura '+potionRules.restorePercent+'% de '+potion.resource.toLowerCase()+' máxima. Recarga individual de '+potionRules.cooldownMs/1000+'s; '+potionRules.dungeonCooldownMs/1000+'s na Masmorra de Chefes.';
   }
   function compactHudHelp(id,title,copy){
     return `<button type="button" class="hud-help-trigger" data-hud-help="${id}" aria-label="Sobre ${escapeHTML(title)}" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="${id}" data-hud-help-title="${escapeHTML(title)}"><p>${escapeHTML(copy)}</p></template>`;
@@ -2510,7 +2511,7 @@
     if(reaction.untargetable||reaction.invulnerable)return;
     game.energy=Math.max(0,game.energy-(reaction.energyUsed||0));
     if(reaction.parry){spawnVisual(world.hero.x,world.hero.y-60,'APAROU','#e5d6a2',13);if(source?.alive&&distance(world.hero,source)<=d.range&&combatLine(world.hero,source))outputDamage(source,MareCharacters.damage(d,enemyArmor(source)*(1-d.penetration)));return;}
-    const hpBefore=game.hp,dmg=MareCharacters.huntDamageFloor(d,direct?null:source,MareUshi.receive(reaction.damage,ushiBuffActive()));game.hp=reaction.shieldTriggered||reaction.trigger==='immortal'?1:Math.max(0,game.hp-dmg);const appliedDamage=Math.max(0,hpBefore-game.hp);MareSpriteCombatV2.hurt(world.hero,appliedDamage,world.time,{protected:game.hp<=0||ryuSkillActive()||wolfSkillActive()||ushiSkillActive()||nekoSkillActive()||bisonSkillActive()||world.time<(session.zoanActionUntil||0)||!!session.zoanTransition?.effect});if(dmg>0)emitCombatVfx(physical?'punch':'mage',world.hero);session.lastHit=.25;
+    const hpBefore=game.hp,dmg=MareUshi.receive(reaction.damage,ushiBuffActive());game.hp=reaction.shieldTriggered||reaction.trigger==='immortal'?1:Math.max(0,game.hp-dmg);const appliedDamage=Math.max(0,hpBefore-game.hp);MareSpriteCombatV2.hurt(world.hero,appliedDamage,world.time,{protected:game.hp<=0||ryuSkillActive()||wolfSkillActive()||ushiSkillActive()||nekoSkillActive()||bisonSkillActive()||world.time<(session.zoanActionUntil||0)||!!session.zoanTransition?.effect});if(dmg>0)emitCombatVfx(physical?'punch':'mage',world.hero);session.lastHit=.25;
     if(reaction.shieldTriggered){game.talentCooldowns.energyShieldUntil=Date.now()+MareUltimates.internalCooldown(game,90000);saveGame();spawnVisual(world.hero.x,world.hero.y-62,'ESCUDO DE ENERGIA','#8bd6f0',12);}
     if(dmg>0&&source?.alive){const fruitId=MareAkuma.itemData(game.equipment?.akuma_no_mi,itemDefs)?.id,reflectedDamage=(retaliation.reflected||0)+MareAkumaPassives.reflection(dmg,fruitId,{physical,direct,reflected});if(reflectedDamage>0)outputDamage(source,reflectedDamage);}
     if(reaction.reflect&&source?.alive)outputDamage(source,reaction.reflect);
@@ -4996,7 +4997,7 @@
     }
     if(currentPanel==='hunt')renderHuntRoute(body);
     if(currentPanel==='dev')body.innerHTML=MareDev.render({g:game,on:DEV_ACTIVE,classes,defs:itemDefs,E:escapeHTML,status:devMessage,review:{...lobby96.snapshot(),debugEnabled:paperDollDebug}});
-    if(currentPanel==='help'){body.innerHTML=`<div class="help-copy"><p><strong>Bem-vindo a Kaizoku Idle.</strong> Esta é uma demonstração jogável offline de um futuro RPG Idle online, em um universo marítimo original.</p><ul><li><strong>Lobby:</strong> clique no chão para caminhar e nos NPCs para abrir seus serviços. Abra Modos de jogo (M) e escolha Arquipélago para viajar ou Impel Down para enfrentar os andares da prisão.</li><li><strong>Auto-caçada:</strong> seu personagem procura monstros, anda até eles e ataca sozinho. O botão AUTO-CAÇADA pausa ou retoma.</li><li><strong>Teclas 1–3 e 4–5:</strong> ativam, respectivamente, habilidades de Akuma e da classe; se a caçada estiver ligada, o personagem também usa habilidades automaticamente quando apropriado.</li><li><strong>Tecla Q:</strong> usa uma poção de vida. É possível comprar mais por 35 Berry.</li><li><strong>Contratos:</strong> conclua as caçadas listadas à direita e resgate as recompensas.</li><li><strong>Inventário:</strong> equipe os itens encontrados. Equipamentos alteram atributos reais.</li><li><strong>Utilidades (F):</strong> reúne a Forja das Correntes, a Loja de Poções do Donquixote e o Armazém de 300 espaços. O inventário comporta 250 espaços.</li><li><strong>Mapa:</strong> a Cidade das Conchas é desbloqueada no nível 6.</li><li><strong>Salvamento:</strong> seu progresso é salvo automaticamente neste navegador, com LocalStorage. Não existe conta online, chat real ou progresso com a página fechada nesta versão.</li></ul><p>Este é um protótipo gratuito de desenvolvimento. O MMORPG, o servidor multiplayer, o banco de dados e as relíquias estão planejados para fases posteriores.</p><button class="dialog-button secondary" data-export="1">EXPORTAR SAVE (JSON)</button><button class="dialog-button secondary" data-import="1">IMPORTAR SAVE</button><button class="dialog-button secondary" data-reset="1">RECOMEÇAR JOGO</button></div><input type="file" id="saveImport" accept=".json,application/json" style="display:none"/>`;}
+    if(currentPanel==='help'){body.innerHTML=`<div class="help-copy"><p><strong>Bem-vindo a Kaizoku Idle.</strong> Esta é uma demonstração jogável offline de um futuro RPG Idle online, em um universo marítimo original.</p><ul><li><strong>Lobby:</strong> clique no chão para caminhar e nos NPCs para abrir seus serviços. Abra Modos de jogo (M) e escolha Arquipélago para viajar ou Impel Down para enfrentar os andares da prisão.</li><li><strong>Auto-caçada:</strong> seu personagem procura monstros, anda até eles e ataca sozinho. O botão AUTO-CAÇADA pausa ou retoma.</li><li><strong>Teclas 1–3 e 4–5:</strong> ativam, respectivamente, habilidades de Akuma e da classe; se a caçada estiver ligada, o personagem também usa habilidades automaticamente quando apropriado.</li><li><strong>Tecla Q:</strong> usa uma poção de vida. É possível comprar mais por ${potions.health.price} Berry.</li><li><strong>Contratos:</strong> conclua as caçadas listadas à direita e resgate as recompensas.</li><li><strong>Inventário:</strong> equipe os itens encontrados. Equipamentos alteram atributos reais.</li><li><strong>Utilidades (F):</strong> reúne a Forja das Correntes, a Loja de Poções do Donquixote e o Armazém de 300 espaços. O inventário comporta 250 espaços.</li><li><strong>Mapa:</strong> a Cidade das Conchas é desbloqueada no nível 6.</li><li><strong>Salvamento:</strong> seu progresso é salvo automaticamente neste navegador, com LocalStorage. Não existe conta online, chat real ou progresso com a página fechada nesta versão.</li></ul><p>Este é um protótipo gratuito de desenvolvimento. O MMORPG, o servidor multiplayer, o banco de dados e as relíquias estão planejados para fases posteriores.</p><button class="dialog-button secondary" data-export="1">EXPORTAR SAVE (JSON)</button><button class="dialog-button secondary" data-import="1">IMPORTAR SAVE</button><button class="dialog-button secondary" data-reset="1">RECOMEÇAR JOGO</button></div><input type="file" id="saveImport" accept=".json,application/json" style="display:none"/>`;}
     if(currentPanel==='help'){
       const list=body.querySelector('.help-copy ul'),items=[...list.children],sections=document.createElement('div');sections.className='help-sections';
       for(const [title,start,end] of [['Exploração e combate',0,4],['Progressão e equipamentos',4,8],['Seu progresso salvo',8,9]]){

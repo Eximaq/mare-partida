@@ -106,7 +106,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('party.prepare'),payload:z.strictObject({kind:z.enum(['hunt','dungeon']),destination:z.string().regex(/^[a-z0-9-]{1,40}$/)})}),
  z.strictObject({...commandEnvelope,action:z.literal('party.ready'),payload:z.strictObject({nonce:z.uuid(),ready:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('party.start'),payload:z.strictObject({nonce:z.uuid()})}),
- z.strictObject({...commandEnvelope,action:z.literal('party.configure'),payload:z.strictObject({targetPolicy:z.enum(partyTargetPolicies).optional(),lootMemberId:z.uuid().nullable().optional()}).refine(p=>Object.keys(p).length>0)}),
+ z.strictObject({...commandEnvelope,action:z.literal('party.configure'),payload:z.strictObject({targetPolicy:z.enum(partyTargetPolicies).optional(),lootMemberId:z.union([z.uuid(),z.literal('random')]).nullable().optional()}).refine(p=>Object.keys(p).length>0)}),
  z.strictObject({...commandEnvelope,action:z.literal('party.member'),payload:z.strictObject({memberId:z.uuid(),role:z.enum(partyRoles)})}),
  z.strictObject({...commandEnvelope,action:z.literal('party.preferences'),payload:z.strictObject({autoFollow:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('cosmetics.claim-demo'),payload:z.strictObject({})}),

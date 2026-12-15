@@ -12,7 +12,7 @@ test('monster strength challenges a reference build while stronger equipment at 
  }
 });
 
-test('the prison diagnostic uses finite server-style potion stock and the shared automatic cooldown',()=>{
+test('the prison diagnostic uses finite server-style potion stock and independent automatic cooldowns',()=>{
  const profile=referenceProfile('sword',25);
  const supply={potions:20,manaPotions:10};
  const inactive=fightPrison('sword',25,15,profile.stats,1,supply);
@@ -22,7 +22,10 @@ test('the prison diagnostic uses finite server-style potion stock and the shared
  assert(active.potionsUsed>0,'The real engine must consume health potions during the duel');
  assert.equal(active.potionsRemaining,supply.potions-active.potionsUsed);
  assert.equal(active.manaPotionsRemaining,supply.manaPotions-active.manaPotionsUsed);
- for(let i=1;i<active.potionUses.length;i++)assert(active.potionUses[i].at-active.potionUses[i-1].at>=9000,'Life and energy share the engine cooldown');
+ for(const kind of ['health','mana']){
+  const uses=active.potionUses.filter((p:{kind:string})=>p.kind===kind);
+  for(let i=1;i<uses.length;i++)assert(uses[i].at-uses[i-1].at>=9000);
+ }
  const scarce=fightPrison('sword',25,30,profile.stats,1,{potions:1,manaPotions:1,preferences:{autoHealthPotion:true,autoManaPotion:true}});
  assert.equal(scarce.potionsUsed,1);
  assert(scarce.manaPotionsUsed<=1);

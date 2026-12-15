@@ -200,7 +200,7 @@ async function finish(c:PoolClient,room:any,now:Date,reason:string,winnerId:stri
  for(const actor of Object.values(room.actors??{}) as any[]){
   const saved=room.returns[actor.id],b=structuredClone(saved.battle),w=structuredClone(saved.world);
   E.cancel(b);E.resetHaki(b);b.auto=false;delete b.duelInstanceId;
-  b.potionReadyAt=Math.max(b.potionReadyAt??0,actor.battle.potionReadyAt??0);
+  for(const key of ['potionReadyAt','manaPotionReadyAt'])b[key]=Math.max(b[key]??0,actor.battle[key]??0);
   await storeBattle(c,actor.id,b,false);await storeWorld(c,actor.id,{...w,path:[],speed:0,serverNow:now.toISOString(),motionUntil:now.toISOString()});
   await c.query('UPDATE mare_game.character_battles SET tick_at=$2 WHERE character_id=$1',[actor.id,now]);
  }
@@ -229,7 +229,10 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
    outfit:publicOutfit(input.appearance,input.preferences,inventory.equipment,input.cosmetics),displayTitle:titles.get(id),hierarchyTier:tiers.get(id)??null};
  }
  Object.assign(room,combat().create(room.challengerId,room.opponentId,now.getTime(),fighters,room.rules));
- for(const id of ids)room.actors[id].battle.potionReadyAt=Math.max(room.actors[id].battle.potionReadyAt??0,returns[id].battle.potionReadyAt??0);
+ for(const id of ids)for(const key of ['potionReadyAt','manaPotionReadyAt']){
+  const battle=room.actors[id].battle;
+  battle[key]=Math.max(battle[key]??0,returns[id].battle[key]??0);
+ }
  room.returns=returns;room.phase='countdown';room.startsAt=now.getTime()+countdownMs;room.endsAt=room.startsAt+durationMs;
  await project(c,room,now);await bump(c,ids);await save(c,room,now);
 }

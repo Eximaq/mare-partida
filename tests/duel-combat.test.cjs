@@ -182,7 +182,7 @@ for(const allowed of [false,true])test('potion terms '+allowed+' control automat
  f.a.battle.hp=100;f.a.battle.energy=1;f.step(50);
  assert.equal(f.a.consumedPotions.health,allowed?1:0);assert.equal(f.a.battle.hp,allowed?2600:100);
  assert.equal(f.a.potions,1,'input stock is not decremented a second time');f.step(3000);
- assert.equal(f.a.consumedPotions.energy,0,'mana waits for the shared nine-second potion cooldown');
+ assert.equal(f.a.consumedPotions.energy,allowed?1:0,'mana uses its own cooldown');
  f.step(5000);f.step(1000);
  assert.equal(f.a.consumedPotions.health,allowed?1:0);assert.equal(f.a.consumedPotions.energy,allowed?1:0);
  assert.equal(D.context(f.match,'a',f.match.tick).potions,0);assert.equal(f.a.battle.auto,false);

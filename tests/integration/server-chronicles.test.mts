@@ -231,15 +231,14 @@ test('Authoritative worker commits actual victory and defeat without ordinary mo
  await tickChroniclesBattles(f.pool);assert.equal((await a.read()).battle.hp,0,'no automatic respawn inside a defeated instance');
 }));
 
-test('Chronicles manual health and mana potions share a 15 second server cooldown',async()=>authDatabase(async f=>{
+test('Chronicles manual health and mana potions have independent 15 second server cooldowns',async()=>authDatabase(async f=>{
  const a=await actor(f);await start(a);
  await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(jsonb_set(simulation,'{hp}',to_jsonb(1)),'{energy}',to_jsonb(1)) WHERE character_id=$1",[a.id]);
  await f.pool.query('UPDATE mare_game.game_inventory SET mana_potions=3 WHERE character_id=$1',[a.id]);
  await a.doit('potions.use',{kind:'health'});const after=await a.read();
  assert(after.battle.potionReadyAt-Date.parse(after.world.serverNow)>14000);assert(after.battle.potionReadyAt-Date.parse(after.world.serverNow)<=15000);
- await assert.rejects(a.doit('potions.use',{kind:'mana'}),{code:'potion_cooldown'});
- await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{potionReadyAt}',to_jsonb((extract(epoch FROM clock_timestamp())*1000)::bigint-1)) WHERE character_id=$1",[a.id]);
  await a.doit('potions.use',{kind:'mana'});assert.equal((await a.read()).originalInventory.manaPotions,2);
+ await assert.rejects(a.doit('potions.use',{kind:'mana'}),{code:'potion_cooldown'});
 }));
 
 test('Only eligible world hunt drops use boost and Kingdom War multipliers and preserve a full inventory through mail',async()=>authDatabase(async f=>{

@@ -671,6 +671,7 @@
       classId:o.profile?.identity.classId??data.character.classId,
       factionId:o.profile?.identity.factionId??data.character.factionId,
       potionReadyAt:o.battle?.potionReadyAt||0,
+      manaPotionReadyAt:o.battle?.manaPotionReadyAt||0,
       ...(o.profile?{appearance96:sameCharacter&&o.profile===previous.online.profile?base.appearance96:structuredClone(o.profile.appearance),preferences:sameCharacter&&o.profile===previous.online.profile?base.preferences:structuredClone(o.profile.preferences),created:Date.parse(o.profile.createdAt),totalPlay:o.battle?.metrics?.seconds??0,onlineMetrics:!!o.battle?.metrics}:{}),
       level: o.state.level,
       xp: safe(o.progression.xpIntoLevel),

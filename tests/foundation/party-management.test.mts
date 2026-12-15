@@ -7,6 +7,7 @@ const envelope=()=>({requestId:randomUUID(),expectedVersion:1,control:{epoch:1,t
 test('party management accepts bounded intents and keeps self preferences separate from captain assignments',()=>{
  for(const [action,payload] of [
   ['party.configure',{targetPolicy:'lowest_hp',lootMemberId:randomUUID()}],
+  ['party.configure',{lootMemberId:'random'}],
   ['party.configure',{lootMemberId:null}],
   ['party.member',{memberId:randomUUID(),role:'support'}],
   ['party.preferences',{autoFollow:true}],

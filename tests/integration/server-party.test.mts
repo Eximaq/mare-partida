@@ -82,7 +82,7 @@ test('party frames publish fresh appearance, completed attacks and confirmed fru
 }));
 async function sharedKill(f:any,all:any[],beforeTick?:()=>Promise<unknown>,workers=1){
  const before=await all[0].read(),instance=before.battle.partyInstanceId,row=(await f.pool.query('SELECT simulation FROM mare_game.party_instances WHERE id=$1',[instance])).rows[0],room=row.simulation,m=room.mobs.find((m:any)=>m.alive);
- Object.assign(m,{hp:1,defense:0,attackClock:999,engaged:false});
+ Object.assign(m,{hp:1,defense:0,attackClock:999,engaged:false,gold:[101,101]});
  await f.pool.query("UPDATE mare_game.party_instances SET simulation=$2 WHERE id=$1",[instance,JSON.stringify(room)]);
  for(const w of all){const o=await w.read();o.battle.auto=false;o.battle.autoSkills=false;o.battle.pending={targetId:m.id,remaining:0};await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[w.c.id,JSON.stringify(o.battle)]);await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',speed=0 WHERE character_id=$1",[w.c.id,m.x-20,m.y]);}
  await beforeTick?.();
@@ -90,9 +90,10 @@ async function sharedKill(f:any,all:any[],beforeTick?:()=>Promise<unknown>,worke
  await f.pool.query("UPDATE mare_game.party_instances SET tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[instance]);
  await Promise.all(Array.from({length:workers},()=>tickPartyBattles(f.pool)));return {instance,m};
 }
-test('real shared worker conserves XP for two, three and four; one death and one personal loot owner',async()=>authDatabase(async f=>{
+test('real shared worker splits XP and Berry for two, three and four; one death and one personal loot owner',async()=>authDatabase(async f=>{
  for(const size of [2,3,4]){
   const all:Awaited<ReturnType<typeof actor>>[]=[];for(let n=0;n<size;n++)all.push(await actor(f));const a=all[0]!;await a.doit('party.create');for(const w of all.slice(1))await join(a,w);await activity(a,all);
+  await a.doit('party.configure',{lootMemberId:'random'});
   const before=await Promise.all(all.map(w=>w.read())),{instance,m}=await sharedKill(f,all,undefined,2),views=await Promise.all(all.map(w=>w.read()));
   const grants=(await f.pool.query('SELECT character_id,amount FROM mare_game.party_experience WHERE instance_id=$1 AND spawn_id=$2',[instance,m.id])).rows;
   assert.equal(grants.length,size);const values=grants.map((r:any)=>Number(r.amount));assert(Math.max(...values)-Math.min(...values)<=1);
@@ -106,7 +107,13 @@ test('real shared worker conserves XP for two, three and four; one death and one
    assert.equal(views[n].battle.rewardTotals.gold,gold.toString());assert.equal(views[n].battle.rewardTotals.xp,xp.toString());
    assert.deepEqual((await all[n]!.frame()).battle.rewardTotals,views[n].battle.rewardTotals);
   }
-  assert.equal(views.filter((v:any,n:number)=>BigInt(v.state.gold)>BigInt(before[n].state.gold)).length,1);
+  const amounts=views.map((v:any,n:number)=>Number(v.state.gold)-Number(before[n].state.gold));
+  assert(Math.max(...amounts)-Math.min(...amounts)<=1);
+  const base=Math.floor(101/size),remainder=101%size;
+  const expected=Array.from({length:size},(_,i)=>Math.round((base+Number(i<remainder))*1.08));
+  assert.deepEqual(amounts.sort(),expected.sort(),'only the personal pirate bonus is added after splitting');
+  const receipts=await f.pool.query("SELECT character_id FROM mare_game.game_inventory_events WHERE outcome->'spawns' ? $1",[m.id]);
+  assert.equal(receipts.rowCount,1,'one loot roll for the shared death');
   await f.pool.query("UPDATE mare_game.party_instances SET tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[instance]);await tickPartyBattles(f.pool);
   assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.party_deaths WHERE instance_id=$1',[instance])).rows[0].n,1);
   for(let n=0;n<size;n++){

@@ -172,7 +172,7 @@ test('unequipping a visual can use inventory slots 121 through 250 but cannot ov
 test('Donquixote potion purchase works from Utilities outside the port and persists before spending',async()=>{
   const start=source.indexOf('  async function purchasePotion('),end=source.indexOf('  function potionDescription(',start);
   const catalog=require('../item-catalog.js');let saved;
-  const box={game:{gold:100,potions:0},merchantPurchaseBusy:false,nearMerchant:()=>false,potions:catalog.potions,potionRules:catalog.potionRules,ONLINE_GAME:null,suppressSave:false,saveWriter:{owner:true},observeAchievements:s=>s,localStorage:{setItem:(_key,value)=>{saved=value;}},STORAGE_KEY:'test',toast(){},potionReceipt(){},updateUI(){},renderPanel(){},currentPanel:'shop'};
+  const box={game:{gold:230,potions:0},merchantPurchaseBusy:false,nearMerchant:()=>false,potions:catalog.potions,potionRules:catalog.potionRules,ONLINE_GAME:null,suppressSave:false,saveWriter:{owner:true},observeAchievements:s=>s,localStorage:{setItem:(_key,value)=>{saved=value;}},STORAGE_KEY:'test',toast(){},potionReceipt(){},updateUI(){},renderPanel(){},currentPanel:'shop'};
   vm.runInNewContext(source.slice(start,end)+';globalThis.buy=purchasePotion;',box);
   assert.equal(await box.buy('health',2),true);assert.equal(box.game.gold,30);assert.equal(box.game.potions,2);
   assert.equal(JSON.parse(saved).gold,30);
