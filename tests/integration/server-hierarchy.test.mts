@@ -13,8 +13,9 @@ import {authDatabase} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
 import {createHttpServer} from '../../apps/game-server/src/http.js';
 import {createAuthHandler} from '../../apps/game-server/src/auth/routes.js';
+let actorIndex=0;
 async function actor(f:any,factionId='pirate'){
- const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(login.token,{name:'Navegante',classId:'sword',factionId});
+ const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(login.token,{name:'Nauta'+(++actorIndex),classId:'sword',factionId});
  const lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
  const send=(v:any)=>f.service.command(login.token,c.id,v),doit=async(action:string,payload:any={})=>send(await input(action,payload));
@@ -61,7 +62,16 @@ test('ranking is authenticated, strict, bounded, stable, public-only and uses cu
   assert.deepEqual(await get(),all);const marine=await get('?faction=marine');assert.equal(marine.body.leaderboard.length,1);assert.equal(marine.body.leaderboard[0].player_id,b.c.id);
   // Forging/equipping updates the projection in the same transaction; never accepts a submitted power.
   const before=all.body.leaderboard[0].power;await a.doit('attributes.allocate',{allocation:{strength:5,dexterity:0,vitality:0,intelligence:0,spirit:0}});assert((await get()).body.leaderboard[0].power>before);
-  for(let i=0;i<10;i++)await actor(f);assert.equal((await get()).body.leaderboard.length,10);
+  const rival=await actor(f);
+  await f.pool.query('UPDATE mare_game.character_progression SET level=21 WHERE character_id=$1',[rival.c.id]);
+  await f.pool.query('UPDATE mare_game.character_hierarchy SET tier=2,power=$2 WHERE character_id=$1',[rival.c.id,before]);
+  assert.equal((await get('?faction=pirate')).body.leaderboard[0].player_id,a.c.id);
+  assert.deepEqual((await get('?view=self',rival.login.token)).body,{position:2});
+  await f.pool.query('UPDATE mare_game.character_hierarchy SET power=$2 WHERE character_id=$1',[rival.c.id,(await get()).body.leaderboard[0].power]);
+  assert.equal((await get()).body.leaderboard[0].player_id,rival.c.id);
+  assert.deepEqual((await get('?view=self')).body,{position:2});
+  await f.pool.query('UPDATE mare_game.character_hierarchy SET tier=1 WHERE character_id=$1',[rival.c.id]);
+  for(let i=0;i<9;i++)await actor(f);assert.equal((await get()).body.leaderboard.length,10);
   await f.pool.query('UPDATE mare_game.character_hierarchy SET power=0 WHERE character_id=$1',[b.c.id]);
   assert.deepEqual((await get('?view=self',b.login.token)).body,{position:12});
   assert.deepEqual((await get('?view=self')).body,{position:1});
@@ -90,18 +100,28 @@ test('hierarchy migration preserves existing state, inventory and battle without
  try{
   for(const name of (await readdir(source)).filter(n=>n<migration))await copyFile(new URL(name,source),join(dir,name));
   await authDatabase(async f=>{
-   const a=await actor(f);
-    await f.pool.query('UPDATE mare_game.character_progression SET level=20 WHERE character_id=$1',[a.c.id]);
-    await a.doit('hierarchy.promote',{expectedTier:1});
-    const before=await a.read();
-    assert.deepEqual(await applyMigrations(f.pool),[migration]);
-    assert.deepEqual(await applyMigrations(f.pool),[]);
-    const after=await a.read();
-    assert.deepEqual(after.state,before.state);
-    assert.deepEqual(after.originalInventory,before.originalInventory);
-    assert.deepEqual(after.battle,before.battle);
-    assert.equal(after.hierarchy.tier,2);
-    assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.hierarchy_promotions')).rows[0].n,1);
+   // Seed the pre-0100 schema directly. The current service also reads later event tables.
+   const id=randomUUID(),request=randomUUID();
+   const seed=(sql:string,params=[id])=>f.pool.query(sql,params);
+   await seed("INSERT INTO mare_game.accounts(id,provider,subject) VALUES($1,'fixture','historical')");
+   await seed("INSERT INTO mare_game.characters(id,account_id,name,class_id,faction_id,state_version) VALUES($1,$1,'Nauta','sword','pirate',2)");
+   await seed("INSERT INTO mare_game.character_progression(character_id,level,gold) VALUES($1,20,50)");
+   await seed("INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,repeat('a',64),'{}')",[id,request]);
+   await seed("INSERT INTO mare_game.character_hierarchy(character_id,tier,power) VALUES($1,2,100)");
+   await seed("INSERT INTO mare_game.hierarchy_promotions(character_id,request_id,tier_before,tier_after,level,version_before) VALUES($1,$2,1,2,20,1)",[id,request]);
+   await seed("INSERT INTO mare_game.game_inventory(character_id,inventory,equipment,materials,potions,forge_seq,forge_history,alpha_snapshot,initialized_request_id) VALUES($1,'[]','{}',7,3,0,'[]','{}',$2)",[id,request]);
+   await seed(`INSERT INTO mare_game.character_battles(character_id,simulation,control_epoch) VALUES($1,'{"version":1,"hp":50}',1)`);
+   const snapshot=async()=> (await seed(`SELECT c.state_version,to_jsonb(p) AS state,to_jsonb(i) AS inventory,to_jsonb(b) AS battle,to_jsonb(h) AS hierarchy
+    FROM mare_game.characters c JOIN mare_game.character_progression p ON p.character_id=c.id
+    JOIN mare_game.game_inventory i USING(character_id) JOIN mare_game.character_battles b USING(character_id)
+    JOIN mare_game.character_hierarchy h USING(character_id) WHERE c.id=$1`)).rows[0];
+   const before=await snapshot();
+   assert.equal(before.hierarchy.tier,2);
+   await copyFile(new URL(migration,source),join(dir,migration));
+   assert.deepEqual(await applyMigrations(f.pool,dir),[migration]);
+   assert.deepEqual(await applyMigrations(f.pool,dir),[]);
+   assert.deepEqual(await snapshot(),before);
+   assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.hierarchy_promotions')).rows[0].n,1);
   },dir);
  }finally{assert.equal(dirname(resolve(dir)),resolve(tmpdir()));assert(resolve(dir).startsWith(join(resolve(tmpdir()),'mare-hierarchy-migrations-')));await rm(dir,{recursive:true,force:true});}
 });

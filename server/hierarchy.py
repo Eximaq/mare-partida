@@ -28,13 +28,13 @@ class HierarchyStore:
                 level INTEGER NOT NULL, power INTEGER NOT NULL, tier INTEGER NOT NULL DEFAULT 1,
                 rank_title TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )""")
-            db.execute("CREATE INDEX IF NOT EXISTS hierarchy_ranking ON hierarchy_players(faction, tier DESC, level DESC, power DESC)")
+            db.execute("CREATE INDEX IF NOT EXISTS hierarchy_ranking_by_power ON hierarchy_players(faction, tier DESC, power DESC, level DESC, player_id)")
             columns = {row[1] for row in db.execute('PRAGMA table_info(hierarchy_players)')}
             if 'class_id' not in columns:
                 db.execute("ALTER TABLE hierarchy_players ADD COLUMN class_id TEXT NOT NULL DEFAULT ''")
             if 'portrait' not in columns:
                 db.execute("ALTER TABLE hierarchy_players ADD COLUMN portrait TEXT NOT NULL DEFAULT ''")
-            db.execute("CREATE INDEX IF NOT EXISTS hierarchy_ranking_global ON hierarchy_players(tier DESC, level DESC, power DESC, player_id)")
+            db.execute("CREATE INDEX IF NOT EXISTS hierarchy_ranking_global_by_power ON hierarchy_players(tier DESC, power DESC, level DESC, player_id)")
 
     @contextmanager
     def _db(self):
@@ -103,7 +103,7 @@ class HierarchyStore:
             db.row_factory = sqlite3.Row
             rows = db.execute("""SELECT player_id,name,faction,level,power,tier,rank_title,class_id,portrait
                 FROM hierarchy_players """ + ("WHERE faction=? " if faction else "") +
-                "ORDER BY tier DESC,level DESC,power DESC,player_id ASC LIMIT 10",
+                "ORDER BY tier DESC,power DESC,level DESC,player_id ASC LIMIT 10",
                 (faction,) if faction else ()).fetchall()
         return {'faction': faction, 'leaderboard': [dict(row) for row in rows]}
 
@@ -114,5 +114,5 @@ class HierarchyStore:
             row = db.execute('SELECT player_id,name,faction,level,power,tier,rank_title,class_id,portrait FROM hierarchy_players WHERE player_id=?',(player_id,)).fetchone()
             if row is None: raise ValueError("Jogador não registrado")
             board = db.execute('''SELECT player_id,name,faction,level,power,tier,rank_title,class_id,portrait FROM hierarchy_players
-                ORDER BY tier DESC,level DESC,power DESC,player_id ASC LIMIT 10''').fetchall()
+                ORDER BY tier DESC,power DESC,level DESC,player_id ASC LIMIT 10''').fetchall()
         return {'player':dict(row),'leaderboard':[dict(item) for item in board]}

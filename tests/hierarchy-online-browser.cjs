@@ -40,7 +40,7 @@ projectRank();
 
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH}),out=process.env.MARE_QA_DIR||'tmp/hierarchy-online';fs.mkdirSync(out,{recursive:true});
- const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage(),errors=[],sent=[],legacy=[];
+ const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1366,height:900}}),p=await context.newPage(),errors=[],sent=[],legacy=[];
  try{
  p.on('pageerror',e=>errors.push(e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-hierarchy'));
  await p.route('https://**/*',r=>r.abort());await p.route('**/api/hierarchy/**',r=>{legacy.push(r.request().url());return r.abort();});
@@ -117,18 +117,23 @@ projectRank();
  assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
  assert(await p.locator('.hierarchy-requirements').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
  await p.screenshot({path:path.join(out,'hierarquia-celular.png')});
- await p.locator('.hierarchy-board').scrollIntoViewIfNeeded();
+ assert(await p.locator('.hierarchy-board').isHidden());
+ await p.locator('[data-hierarchy-page=ranking]').click();
+ assert(await p.locator('.hierarchy-board').isVisible());
  assert(await p.locator('.hierarchy-rank-row').evaluateAll(rows=>rows.every(e=>e.scrollWidth<=e.clientWidth+2)));
  await p.locator('.hierarchy-board').screenshot({path:path.join(out,'ranking-celular.png')});
  await p.locator('[data-hierarchy-faction="marine"]').click();
- await p.locator('[data-hierarchy-tier-select]').selectOption('8');
+ assert(await p.locator('.hierarchy-board').isVisible());
+ await p.locator('[data-hierarchy-page=patente]').click();
+ await p.locator('[data-hierarchy-tier="8"]').click();
  assert.match(await p.locator('.hierarchy-promotion').innerText(),/Almirante de Frota/);
  assert.equal(await promotion.count(),0,'Faction consultation replaces the inert promotion control with a return action');
  assert(await p.locator('[data-hierarchy-current]').isEnabled());
  await p.locator('[data-hierarchy-current]').click();
  assert.equal(await p.locator('[data-hierarchy-faction=pirate]').getAttribute('aria-pressed'),'true');
  assert.equal(await progress.innerText(),'4 / 15');
- assert(await p.evaluate(()=>{const e=document.activeElement;return e.getClientRects().length>0&&e.matches('[data-hierarchy-faction][aria-pressed="true"],[data-hierarchy-tier][aria-current="step"],.hierarchy-tier-select .ui-select-trigger');}),'Returning to the current rank restores visible keyboard focus in rank navigation on mobile');
+ assert(await p.evaluate(()=>{const e=document.activeElement;return e.getClientRects().length>0&&e.matches('[data-hierarchy-faction][aria-pressed="true"],[data-hierarchy-tier][aria-current="step"]');}),'Returning to the current rank restores visible keyboard focus in rank navigation on mobile');
+ await p.locator('[data-hierarchy-page=ranking]').click();
  await p.locator('[data-hierarchy-scope="all"]').click();
  await p.waitForFunction(()=>document.querySelectorAll('.hierarchy-rank-row').length===3);
  await p.locator('[data-hierarchy-crews]').click();
@@ -137,7 +142,7 @@ projectRank();
  await p.waitForFunction(()=>document.querySelectorAll('.hierarchy-rank-row').length===2);
  // Updated stock comes from the test response. It does not originate in the client.
  available=45;projectRank();
- await p.reload();await p.waitForFunction(()=>MareGameSession?.controlled);
+ await p.reload();await p.waitForFunction(()=>window.MareGameSession?.controlled);
  await open();assert.equal(await progress.innerText(),'45 / 15');
  await promotion.click();await p.locator('[data-confirm-accept]').click();
  await p.waitForFunction(()=>MareGameSession.data.online.hierarchy.tier===6&&!MareGameSession.busy);

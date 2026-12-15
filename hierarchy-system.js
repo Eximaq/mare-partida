@@ -27,7 +27,7 @@ const MareHierarchy=(()=>{
   function title(faction,tier){return (titles[faction]||titles.pirate)[Math.max(0,Math.min(7,tier-1))];}
   function next(tier,level,owned=0){const target=tier+1;if(target>8)return {state:'max',target};if(target===8)return {state:'locked',target,required:levels[7],message:lockedMessage};const required=levels[target-1],cost=costs[target];return {state:level<required?'level':cost&&owned<cost?'items':'ready',target,required,...(cost?{cost,owned}:{})};}
   function progress(tier,level){if(tier>=8)return 1;const base=levels[tier-1],goal=levels[tier];return Math.max(0,Math.min(1,(level-base)/(goal-base)));}
-  function ranking(players){return players.slice().sort((a,b)=>b.tier-a.tier||b.level-a.level||b.power-a.power||String(a.player_id).localeCompare(String(b.player_id))).slice(0,10);}
+  function ranking(players){return players.slice().sort((a,b)=>b.tier-a.tier||b.power-a.power||b.level-a.level||String(a.player_id).localeCompare(String(b.player_id))).slice(0,10);}
   return {levels,titles,coin,costs,bonus,lockedMessage,asset,flag,migrate,title,next,progress,ranking,art};
 })();
 globalThis.MareHierarchy=MareHierarchy;

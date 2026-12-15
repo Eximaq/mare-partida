@@ -57,7 +57,7 @@ O multiplicador do maior patamar é aplicado na etapa final dos atributos, com c
 A `commander-coin` é um material empilhável e negociável, anexado ao fim do catálogo. Sua arte foi fornecida pelo proprietário como PNG RGBA de 1254 × 1254. O WebP integrado é sem perdas, com verificação de igualdade de todos os pixels RGBA. SHA-256 da fonte: 569316cc359440231ac4ea4527dde8b4360b762742b83f43a841d49e99324758.
 
 `GET /v1/hierarchy/ranking` exige sessão de jogo e aceita apenas uma facção válida
-opcional. Retorna até10 personagens, por patamar, nível e poder decrescentes,
+opcional. Retorna até 10 personagens, por patente, poder e nível decrescentes,
 com ID como desempate estável. A resposta tem somente ID público do personagem,
 nome, facção, classe, nível, poder e patamar. O cliente online usa a mesma projeção visual pública e o mesmo recorte HD de Amigos. A consulta respeita a ocultação de equipamentos e capacete e é renovada enquanto o ranking estiver aberto. O retrato antigo continua sendo o fallback do serviço legado.
 oficial da facção. Não recebe PNG/base64 nem expõe conta, e-mail, sessão, saldo,

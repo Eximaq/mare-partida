@@ -62,7 +62,7 @@ export async function promoteHierarchy(client:PoolClient,id:string,requestId:str
 }
 const rankedCharacters=`mare_game.characters c JOIN mare_game.character_progression p ON p.character_id=c.id
  LEFT JOIN mare_game.character_hierarchy h ON h.character_id=c.id`;
-const rankingOrder='COALESCE(h.tier,1) DESC,p.level DESC,COALESCE(h.power,0) DESC,c.id';
+const rankingOrder='COALESCE(h.tier,1) DESC,COALESCE(h.power,0) DESC,p.level DESC,c.id';
 
 export async function hierarchyPosition(client:PoolClient,accountId:string){
  if(!await available(client))throw new AuthFault(503,'hierarchy_unavailable');
