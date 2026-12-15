@@ -39,10 +39,10 @@ export async function readAchievements(client:PoolClient,id:string,state:Charact
 }
 // Called only inside an authorized command or worker transaction, after its mutation.
 // Replay returns before this hook; failure rolls counters back with the economy/receipt.
-export async function observeServerAchievements(client:PoolClient,id:string,before:CharacterState,after:CharacterState,options:{kills?:number;island?:string;powerBefore?:number}={}){
+export async function observeServerAchievements(client:PoolClient,id:string,before:CharacterState,after:CharacterState,options:{refund?:boolean;kills?:number;island?:string;powerBefore?:number}={}){
  if(!await available(client))return;
  const kills=options.kills??0;if(!Number.isSafeInteger(kills)||kills<0)throw new AuthFault(503,'invalid_achievement_event');
- const delta=BigInt(after.gold)-BigInt(before.gold),gain=delta>0n?Number(delta>1000000n?1000000n:delta):0;
+ const delta=BigInt(after.gold)-BigInt(before.gold),gain=!options.refund&&delta>0n?Number(delta>1000000n?1000000n:delta):0;
  const currentPower=await permanentCharacterPower(client,id,after);
  await refreshHierarchyPower(client,id,currentPower);
  const power=Math.max(options.powerBefore??0,Math.min(100000,currentPower));

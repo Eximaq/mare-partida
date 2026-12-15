@@ -46,7 +46,7 @@
       case 'haki-lock':g.has_haki_unlocked=false;g.haki={...g.haki,unlocked:false,auto:null,current:100};break;
       case 'will':if(!number(command.amount,0,100))return fail('Vontade deve ficar entre 0 e 100.');g.haki.current=command.amount;break;
       case 'build':{
-        const tree=T.getTree(g.classId),build={nodes:Object.fromEntries(tree.branches[0].nodes.map(n=>[n.id,10])),keystone:command.keystone,ultimate:command.ultimate||null};
+        const tree=T.getTree(g.classId),build={nodes:Object.fromEntries(tree.branches[0].nodes.filter(n=>!n.side).map(n=>[n.id,10])),keystone:command.keystone,ultimate:command.ultimate||null};
         g.level=Math.max(80,g.level);const error=T.validate(g.classId,build,T.totalEarned(g));if(error)return fail(error);g.talentBuilds[g.classId]=build;g.talentSeq++;break;
       }
       case 'achievement':{

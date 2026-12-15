@@ -17,7 +17,7 @@ function fighter({focus=true,lifesteal=0,distance=170}={}){
 }
 
 test('gunner can invest in optional life steal without changing legacy nodes, gates or confirmed points',()=>{
- let game=T.migrate({classId:'gunner',level:40,talentVersion:3,talentLegacyBudget:30,talentBuilds:{gunner:{nodes:{'gunner-0-0':5},keystone:null,ultimate:null}}});
+ let game=T.migrate({classId:'gunner',level:40,gold:500,talentVersion:3,talentLegacyBudget:30,talentBuilds:{gunner:{nodes:{'gunner-0-0':5},keystone:null,ultimate:null}}});
  const saved=T.buildFor(game),next=T.invest(game,saved,'gunner-2-5');
  assert.equal(next.ok,true);assert.deepEqual(saved.nodes,{'gunner-0-0':5});
  assert.equal(T.bonuses({...game,talentBuilds:{gunner:next.build}}).lifesteal,.005);
@@ -26,7 +26,7 @@ test('gunner can invest in optional life steal without changing legacy nodes, ga
  assert.deepEqual(T.buildFor(game).nodes,{'gunner-0-0':5,'gunner-2-5':1});
  assert.equal(T.available(game),24);assert.equal(T.bonuses(game).critDamage,.075);
  assert.equal(T.validate('gunner',{nodes:{'gunner-2-5':11},keystone:null,ultimate:null},30),'Investimento inválido.');
- assert.equal(T.validate('gunner',{nodes:{'gunner-0-0':1,'gunner-1-0':1,'gunner-2-5':1},keystone:null,ultimate:null},30),'Você pode investir em apenas duas ramificações.');
+ assert.equal(T.validate('gunner',{nodes:{'gunner-0-0':1,'gunner-1-0':1,'gunner-2-5':1},keystone:null,ultimate:null},30),'');
 });
 
 test('life steal is selectable, linked to the trunk and stays in the existing talent viewport',()=>{

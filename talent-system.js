@@ -42,7 +42,20 @@
     strategist:{name:'Estrategista Elemental',branches:[['Poder Elemental',[['elemental',2],['magicPen',.01],['crit',.003],['elemental',2],['critDamage',.01]]],['Fluxo de Mana',[['energyRegen',.06],['maxEnergy',3],['energyEfficiency',.003],['energyPct',.005],['energyRegen',.08]]],['Concentração',[['defense',1],['evasion',.002],['maxHP',5],['moveSpeed',1],['aoe',.01]]]],keystones:['echo','freeze','siphon']},
     healer:{name:'Suporte',branches:[['Devoção',[['healing',2],['shieldBonus',.01],['energyEfficiency',.003],['healingPct',.01],['maxEnergy',2]]],['Presença',[['maxHP',8],['healthRegen',.08],['mitigation',.003],['hpPct',.005],['energyRegen',.06]]],['Peregrinação',utility]],keystones:['chain','rejuvenation','intervention']}
   };
-  const trees=Object.fromEntries(Object.entries(themes).map(([classId,t])=>[classId,{classId,name:t.name,branches:t.branches.map(([name,stats],b)=>({id:classId+'-branch-'+b,name,nodes:stats.map(([stat,value],tier)=>({id:classId+'-'+b+'-'+tier,branch:b,tier,stat,value,maxRank:MAX_RANK,requires:tier?[{id:classId+'-'+b+'-'+(tier-1),level:5}]:[],name:statNames[stat]+' '+['I','II','III','IV','V'][tier]}))})),ultimates:U.trees[classId],keystones:t.keystones.map(id=>({id,...effects[id]}))}]));
+  const trees=Object.fromEntries(Object.entries(themes).map(([classId,t])=>[classId,{classId,name:t.name,branches:t.branches.map(([name,stats],b)=>({id:classId+'-branch-'+b,name,nodes:stats.map(([stat,value],tier)=>({id:classId+'-'+b+'-'+tier,branch:b,tier,stat,value,maxRank:MAX_RANK,requires:[],name:statNames[stat]+' '+['I','II','III','IV','V'][tier]}))})),ultimates:U.trees[classId],keystones:t.keystones.map(id=>({id,...effects[id]}))}]));
+  // Secondary sockets use modifiers already supported by both combat engines.
+  for(const tree of Object.values(trees)){
+    const attack=['healer','strategist'].includes(tree.classId)?'elemental':'physical';
+    const paths=[
+      [['accuracy',.002],['speed',.005],[attack,1],['critDamage',.008],['aoe',.005]],
+      [['maxEnergy',2],['energyRegen',.04],['evasion',.002],['energyEfficiency',.002],['moveSpeed',1]],
+      [['maxHP',4],['hpPct',.003],['defense',1],['healthRegen',.05],['mitigation',.002]]
+    ];
+    tree.branches.forEach((branch,b)=>paths[b].forEach(([stat,value],tier)=>{
+      branch.nodes.push({id:tree.classId+'-'+b+'-s'+tier,branch:b,tier,side:true,stat,value,
+        maxRank:MAX_RANK,requires:[],name:['Maré','Brisa','Âncora'][b]+' · '+statNames[stat]});
+    }));
+  }
   // Optional Arsenal entry. Existing node IDs, investments and tier-V gates stay intact.
   trees.gunner.branches[2].nodes.push({id:'gunner-2-5',branch:2,tier:0,stat:'lifesteal',value:.005,maxRank:MAX_RANK,requires:[],name:'Roubo de Vida',optional:true});
   const getTree=id=>trees[id]||null;
@@ -54,18 +67,22 @@
     const tree=getTree(classId);if(!tree||!build||typeof build.nodes!=='object'||!build.nodes)return 'Árvore inválida.';
     const all=nodes(classId);
     if(Object.entries(build.nodes).some(([id,n])=>!all.some(node=>node.id===id)||!Number.isInteger(n)||n<0||n>MAX_RANK))return 'Investimento inválido.';
-    if(branchCount(classId,build)>2)return 'Você pode investir em apenas duas ramificações.';
-    for(const branch of tree.branches)for(const node of branch.nodes)if(build.nodes[node.id]>0&&node.requires.some(req=>(build.nodes[req.id]||0)<req.level))return 'Invista 5 pontos no talento anterior deste ramo.';
-    if(!build.keystone&&all.some(n=>n.tier>=2&&(build.nodes[n.id]||0)>(prior.nodes?.[n.id]||0)))return 'Escolha um exclusivo intermediário para atravessar a ponte aos tiers avançados.';
+    for(let tier=1;tier<5;tier++){
+      if(layer(classId,build,tier)&&layer(classId,build,tier-1)<5)return 'Invista 5 PT na camada '+['I','II','III','IV'][tier-1]+'.';
+    }
     if(build.ultimate&&!tree.ultimates.some(u=>u.id===build.ultimate))return 'Talento final inválido.';
-    if(build.ultimate&&(!build.keystone||commonSpent(build)<ULTIMATE_GATE||!all.some(n=>n.tier===4&&(build.nodes[n.id]||0)>=5)))return 'O final requer 50 PT comuns, um intermediário e 5 pontos em uma ponta avançada.';
+    if(build.ultimate&&(!build.keystone||commonSpent(build)<ULTIMATE_GATE||layer(classId,build,4)<5))return 'O final requer 50 PT comuns, um intermediário e 5 pontos na camada V.';
     if(build.keystone&&!tree.keystones.some(k=>k.id===build.keystone))return 'Talento exclusivo inválido.';
     if(build.keystone&&commonSpent(build)<KEYSTONE_GATE)return 'Invista 10 PT nos ramos antes de escolher um talento exclusivo.';
     if(spent(build)>budget)return 'Pontos de Talento insuficientes.';return '';
   }
   function normalize(classId,build,budget){
     const result=empty(),tree=getTree(classId);let remaining=budget;
-    for(const b of tree.branches)for(const n of b.nodes){const rank=Math.min(MAX_RANK,integer(build?.nodes?.[n.id]),remaining);if(rank&&branchCount(classId,result)>=2&&!b.nodes.some(node=>result.nodes[node.id]>0))break;if(n.requires.some(req=>(result.nodes[req.id]||0)<req.level))continue;if(rank){result.nodes[n.id]=rank;remaining-=rank;}}
+    for(const node of nodes(classId).sort((a,b)=>a.tier-b.tier)){
+      if(node.tier&&layer(classId,result,node.tier-1)<5)continue;
+      const rank=Math.min(MAX_RANK,integer(build?.nodes?.[node.id]),remaining);
+      if(rank){result.nodes[node.id]=rank;remaining-=rank;}
+    }
     if(remaining&&tree.keystones.some(k=>k.id===build?.keystone)&&spent(result)>=KEYSTONE_GATE)result.keystone=build.keystone;
     if(remaining>=ULTIMATE_COST+Number(!!result.keystone)&&tree.ultimates.some(u=>u.id===build?.ultimate)&&!validate(classId,{...result,ultimate:build.ultimate},budget,result))result.ultimate=build.ultimate;
     return result;
@@ -79,10 +96,34 @@
     save.talentLegacyBudget=integer(save.talentLegacyBudget);const budget=totalEarned(save);
     save.talentVersion=VERSION;save.talentSeq=integer(save.talentSeq);
     save.talentBuilds=Object.fromEntries(Object.keys(trees).map(id=>[id,normalize(id,old[id],budget)]));
+    save.talentPvpBuilds=Object.fromEntries(Object.keys(trees).map(id=>[id,normalize(id,save.talentPvpBuilds?.[id],budget)]));
+    save.talentPayments=Object.fromEntries(Object.keys(trees).map(id=>[id,refundable(save,id)]));
     save.talentCooldowns=Object.fromEntries(['energyShieldUntil','immortalUntil','guardianUntil','empUntil'].map(id=>[id,Number.isFinite(Number(save.talentCooldowns?.[id]))?Math.max(0,Number(save.talentCooldowns?.[id])):0]));return save;
   }
-  const buildFor=(g,classId=g.classId)=>g.talentBuilds?.[classId]||empty();
-  const available=g=>Math.max(0,totalEarned(g)-spent(buildFor(g)));
+  const buildFor=(g,classId=g.classId,mode='pve')=>(mode==='pvp'?g.talentPvpBuilds:g.talentBuilds)?.[classId]||empty();
+  const available=(g,mode='pve')=>Math.max(0,totalEarned(g)-spent(buildFor(g,g.classId,mode)));
+  const refundable=(g,id=g.classId)=>integer(g.talentPayments?.[id]);
+  const layer=(id,build,tier)=>nodes(id).reduce((n,x)=>n+(x.tier===tier?integer(build.nodes[x.id]):0),0);
+  const prices=[500,2200,9000,32000,100000];
+  // Count ranks across all branches, never across tiers. Match the most expensive
+  // new ranks first so batch prices are independent of JSON key / click order.
+  function price(id,old,next,other){
+    let total=0;
+    prices.forEach((base,tier)=>{
+      const charges=[];
+      for(const n of nodes(id)){
+        if(n.tier!==tier)continue;
+        for(let r=integer(old.nodes[n.id]);r<integer(next.nodes[n.id]);r++)
+          charges.push(Math.ceil(base*13**r/10**r));
+      }
+      const free=Math.max(0,layer(id,other,tier)-layer(id,old,tier));
+      total+=charges.sort((a,b)=>b-a).slice(free).reduce((a,b)=>a+b,0);
+    });
+    if(next.keystone&&!old.keystone&&!other.keystone)total+=12000;
+    if(next.ultimate&&!old.ultimate&&!other.ultimate)total+=450000;
+    return total;
+  }
+  const quote=(g,next,mode='pve')=>price(g.classId,buildFor(g,g.classId,mode),next,buildFor(g,g.classId,mode==='pve'?'pvp':'pve'));
   function propose(g,build,id,budget){
     const next=clone(build),tree=getTree(g.classId),node=nodes(g.classId).find(n=>n.id===id);
     if(node){if((next.nodes[id]||0)>=node.maxRank)return {ok:false,message:'Talento no nível máximo.'};next.nodes[id]=(next.nodes[id]||0)+1;}
@@ -93,13 +134,29 @@
   }
   const invest=(g,build,id)=>propose(g,build,id,totalEarned(g));
   const eligibility=(g,build,id)=>propose(g,build,id,Infinity);
-  function commit(g,{classId,expectedSeq,build}){
+  function commit(g,{classId,expectedSeq,build,mode='pve'}){
+    if(!['pve','pvp'].includes(mode))return {ok:false,message:'Modo inválido.'};
     if(classId!==g.classId||expectedSeq!==integer(g.talentSeq))return {ok:false,message:'A árvore mudou. Reabra a prévia antes de confirmar.'};
     const message=validate(classId,build,totalEarned(g),buildFor(g));if(message)return {ok:false,message};
-    const old=buildFor(g);if(nodes(classId).some(n=>(build.nodes[n.id]||0)<(old.nodes[n.id]||0))||(old.keystone&&old.keystone!==build.keystone)||(old.ultimate&&old.ultimate!==build.ultimate)||spent(build)<=spent(old))return {ok:false,message:'Não é possível remover pontos nesta confirmação.'};
-    const state=migrate(g);state.talentBuilds[classId]=clone(build);state.talentSeq++;return {ok:true,state};
+    const old=buildFor(g,classId,mode);if(nodes(classId).some(n=>(build.nodes[n.id]||0)<(old.nodes[n.id]||0))||(old.keystone&&old.keystone!==build.keystone)||(old.ultimate&&old.ultimate!==build.ultimate)||spent(build)<=spent(old))return {ok:false,message:'Não é possível remover pontos nesta confirmação.'};
+    const cost=quote(g,build,mode);
+    if(cost>integer(g.gold))return {ok:false,message:'Berries insuficientes.'};
+    const state=migrate(g);
+    state.gold=integer(g.gold)-cost;
+    state.talentPayments[classId]+=cost;
+    (mode==='pvp'?state.talentPvpBuilds:state.talentBuilds)[classId]=clone(build);
+    state.talentSeq++;
+    return {ok:true,state,cost};
   }
-  function reset(g){const state=migrate(g);state.talentBuilds[g.classId]=empty();state.talentSeq++;return state;}
+  function reset(g){
+    const state=migrate(g);
+    state.gold=integer(g.gold)+refundable(g);
+    state.talentPayments[g.classId]=0;
+    state.talentBuilds[g.classId]=empty();
+    state.talentPvpBuilds[g.classId]=empty();
+    state.talentSeq++;
+    return state;
+  }
   const bonuses=g=>{const result={};for(const n of nodes(g.classId)){const rank=integer(buildFor(g).nodes[n.id]);if(rank)result[n.stat]=(result[n.stat]||0)+rank*n.value;}return result;};
   const keystone=g=>buildFor(g).keystone;
   function applyStats(base,g,runtime=null){
@@ -118,6 +175,6 @@
     d.power=Math.round(d.attack*8+d.defense*5+d.maxHP*.22+d.maxEnergy*.1+d.crit*100+d.evasion*100+(g.classId==='healer'?d.healing*2:0));return d;
   }
   const describeNode=n=>'+'+(percent.has(n.stat)?Number((n.value*100).toFixed(2))+'%':n.value)+' '+statNames[n.stat]+' por ponto';
-  const api={VERSION,MAX_RANK,KEYSTONE_GATE,ULTIMATE_COST,ULTIMATE_GATE,totalEarned,commonSpent,trees,effects,getTree,nodes,empty,earned,spent,branchCount,validate,migrate,buildFor,available,invest,eligibility,commit,reset,bonuses,keystone,applyStats,describeNode};
+  const api={layer,price,quote,refundable,VERSION,MAX_RANK,KEYSTONE_GATE,ULTIMATE_COST,ULTIMATE_GATE,totalEarned,commonSpent,trees,effects,getTree,nodes,empty,earned,spent,branchCount,validate,migrate,buildFor,available,invest,eligibility,commit,reset,bonuses,keystone,applyStats,describeNode};
   root.MareTalents=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

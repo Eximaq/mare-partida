@@ -19,9 +19,15 @@ export async function readTalents(client:PoolClient,id:string,state:CharacterSta
  return talentView(row,state,await achievementBonus(client,id));
 }
 export function talentView(row:any,_state:CharacterState,bonus:number){
- const build=talentBuildSchema.parse(row?.build??T.empty()),spent=T.spent(build),earned=Number(row?.legacy_budget??0)+bonus;
+ const {pvp,refundable,...legacy}=row?.build??T.empty();
+ const build=talentBuildSchema.parse(legacy),spent=T.spent(build),earned=Number(row?.legacy_budget??0)+bonus;
  // New points come only from immutable server achievement claims.
- return talentSnapshotSchema.parse({rulesetId:'original-talents-v1',revision:Number(row?.revision??0),earned,spent,available:earned-spent,build});
+ return talentSnapshotSchema.parse({rulesetId:'original-talents-v1',revision:Number(row?.revision??0),earned,spent,available:earned-spent,build,
+  ...(pvp?{pvp}:{}),...(refundable?{refundable}:{})});
+}
+// The stored JSON extends the historical PvE build. Only the server may set refundable.
+export function storedTalents(snapshot:ReturnType<typeof talentView>){
+ return {...snapshot.build,pvp:snapshot.pvp??T.empty(),refundable:snapshot.refundable??0};
 }
 export async function mutateTalents(client:PoolClient,id:string,input:CharacterCommand,state:CharacterState){
  if(input.action!=='talents.commit'&&input.action!=='talents.reset')throw new AuthFault(400,'invalid_request');
@@ -30,20 +36,27 @@ export async function mutateTalents(client:PoolClient,id:string,input:CharacterC
  const w=await readWorld(client,id);if(!w)throw new AuthFault(409,'world_not_started');
  const b=await readBattle(client,id);if(!b)throw new AuthFault(409,'battle_not_started');
  const classId=(await client.query('SELECT class_id FROM mare_game.characters WHERE id=$1',[id])).rows[0].class_id;
+ const saved=storedTalents(before);
  let after;
  if(input.action==='talents.reset'){
   if(w.area!==null||w.mapId!=='lobby')throw new AuthFault(409,'talent_reset_port_only');
-  if(!before.spent)throw new AuthFault(409,'talent_build_unchanged');
+  if(!before.spent&&!T.spent(saved.pvp))throw new AuthFault(409,'talent_build_unchanged');
   assertPointResetIdle(b);
   await consumePointReset(client,id,state,input.requestId,input.payload.itemId,'reset-talents');
+  if(saved.refundable)await client.query('UPDATE mare_game.character_progression SET gold=gold+$2 WHERE character_id=$1',[id,saved.refundable]);
   after=T.empty();b.talents=null; // Absolute cooldowns deliberately survive a reset.
  }else{
   const parsed=talentBuildSchema.safeParse(input.payload.build);if(!parsed.success)throw new AuthFault(400,'invalid_request');
-  const next=parsed.data,old=before.build;
-  if(T.validate(classId,next,before.earned,old)||T.nodes(classId).some((n:any)=>(next.nodes[n.id]??0)<(old.nodes[n.id]??0))||(old.keystone&&next.keystone!==old.keystone)||(old.ultimate&&next.ultimate!==old.ultimate)||T.spent(next)<=before.spent)throw new AuthFault(409,'talent_build_invalid');
-  after=next;
+  const pvp=input.payload.mode==='pvp',next=parsed.data,old=pvp?saved.pvp:before.build;
+  if(T.validate(classId,next,before.earned,old)||T.nodes(classId).some((n:any)=>(next.nodes[n.id]??0)<(old.nodes[n.id]??0))||(old.keystone&&next.keystone!==old.keystone)||(old.ultimate&&next.ultimate!==old.ultimate)||T.spent(next)<=T.spent(old))throw new AuthFault(409,'talent_build_invalid');
+  const cost=T.price(classId,old,next,pvp?before.build:saved.pvp);
+  if(cost){
+   const debit=await client.query('UPDATE mare_game.character_progression SET gold=gold-$2 WHERE character_id=$1 AND gold>=$2',[id,cost]);
+   if(!debit.rowCount)throw new AuthFault(409,'talent_insufficient_gold');
+  }
+  after={...(pvp?before.build:next),pvp:pvp?next:saved.pvp,refundable:saved.refundable+cost};
  }
- await client.query('INSERT INTO mare_game.character_talent_events(character_id,request_id,action,revision_before,build_before,build_after,earned,rules_hash) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,input.requestId,input.action,before.revision,JSON.stringify(before.build),JSON.stringify(after),before.earned,talentRulesHash]);
+ await client.query('INSERT INTO mare_game.character_talent_events(character_id,request_id,action,revision_before,build_before,build_after,earned,rules_hash) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,input.requestId,input.action,before.revision,JSON.stringify(saved),JSON.stringify(after),before.earned,talentRulesHash]);
  await client.query('INSERT INTO mare_game.character_talents(character_id,build,revision) VALUES($1,$2,$3) ON CONFLICT(character_id) DO UPDATE SET build=EXCLUDED.build,revision=EXCLUDED.revision',[id,JSON.stringify(after),before.revision+1]);
  await storeBattle(client,id,b);
  const fighter=await readFighter(client,id,state);b.hp=Math.min(b.hp,fighter.maxHp);if(fighter.rulesetId==='original-character-v1')b.energy=Math.min(b.energy,fighter.stats.maxEnergy);

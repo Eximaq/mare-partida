@@ -20,12 +20,12 @@ const end=source.indexOf("    b=e.target.closest('[data-inventory-forge]');",sta
 const handlers=source.slice(start,end);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function setup({budget=5,online=false,build=T.empty()}={}){
-  const game=T.migrate({characterId:'preview-owner',classId:'sword',level:30,talentVersion:3,talentLegacyBudget:budget,talentBuilds:{sword:build},hp:100,energy:50});
+  const game=T.migrate({characterId:'preview-owner',classId:'sword',gold:10000000,level:30,talentVersion:3,talentLegacyBudget:budget,talentBuilds:{sword:build},hp:100,energy:50});
   const storage=new Map(),calls=[],saved=[];
   const element={focus(){},scrollIntoView(){}};
   const box={
     game,ONLINE_GAME:online?{available:true,controlled:true,busy:false,pending:null}:null,
-    MareTalents:T,MareTalentUI:UI,selectedTalent:null,talentSelection:null,talentCommitPending:false,
+    MareTalents:T,MareTalentUI:UI,talentMode:'pve',MareTridente:{mount(body,options){body.innerHTML=require('../tridente-ui.js').render(options);}},selectedTalent:null,talentSelection:null,talentCommitPending:false,
     talentDraft:null,talentDraftSeq:game.talentSeq,talentDraftKey:null,talentMessage:'',
     currentPanel:'character',characterTab:'talents',STORAGE_KEY:'talent-test',session:{talents:null},
     observeAchievements:value=>value,getDerived:()=>({maxHP:100,maxEnergy:100}),updateUI(){},suppressSave:false,saveWriter:{owner:true},
@@ -37,7 +37,7 @@ function setup({budget=5,online=false,build=T.empty()}={}){
       calls.push({action,payload});
       if(box.networkWait)await box.networkWait;
       if(box.networkFails)return false;
-      const result=T.commit(box.game,{classId:box.game.classId,expectedSeq:box.game.talentSeq,build:payload.build});
+      const result=T.commit(box.game,{classId:box.game.classId,expectedSeq:box.game.talentSeq,mode:payload.mode,build:payload.build});
       assert.equal(result.ok,true);box.game=result.state;return true;
     },
   };
@@ -106,7 +106,7 @@ test('the contextual button adds to the preview after selecting a talent and can
   await activate();await activate('sword-0-0',{control:'add'});
   assert.equal(box.talentDraft.nodes['sword-0-0'],1);assert.equal(T.spent(T.buildFor(box.game)),0);assert.equal(saved.length,0);
   await activate('sword-0-0',{control:'add'});
-  assert.equal(box.talentDraft.nodes['sword-0-0'],1,'each new staged point needs inspection');assert.equal(saved.length,0);
+  assert.equal(box.talentDraft.nodes['sword-0-0'],2,'the explicit + button stages another point without paying');assert.equal(saved.length,0);
 });
 
 test('a changed talent revision invalidates the previously armed confirmation',async()=>{
@@ -189,7 +189,7 @@ test('staged exclusives can be exchanged and final talents reserve and return th
   await mid.activate('wear');await mid.activate('wear');assert.equal(T.spent(mid.box.talentDraft),11);
   await mid.activate('wear',{control:'remove'});await mid.activate('parry');await mid.activate('parry');
   assert.equal(mid.box.talentDraft.keystone,'parry');assert.equal(T.buildFor(mid.box.game).keystone,null);
-  const build={nodes:Object.fromEntries(T.getTree('sword').branches[0].nodes.map(n=>[n.id,10])),keystone:'wear',ultimate:null};
+  const build={nodes:Object.fromEntries(T.getTree('sword').branches[0].nodes.filter(n=>!n.side).map(n=>[n.id,10])),keystone:'wear',ultimate:null};
   const final=setup({budget:54,build});await final.activate('asura');await final.activate('asura');
   assert.equal(T.spent(final.box.talentDraft),54);assert.match(final.box.html,/data-talent-points>0 PT/);
   assert.equal(final.box.rendered.bonus,'Passiva na prévia');

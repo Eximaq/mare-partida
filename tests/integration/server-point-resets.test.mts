@@ -12,13 +12,13 @@ const empty={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
 const build=(nodes:Record<string,number>={})=>({nodes,keystone:null,ultimate:null});
 async function actor(service:any,pool:pg.Pool){
   const login=await service.login(randomUUID()+'@example.invalid','fixture');
-  const {id}=await service.createCharacter(login.token,{name:'Redefinição',classId:'sword',factionId:'pirate'});
+  const {id}=await service.createCharacter(login.token,{name:'Reset '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
   const lease=await service.acquireControl(login.token,id),read=()=>service.onlineState(login.token,id);
   const prepare=async(action:string,payload:object={})=>characterCommandSchema.parse({action,payload,requestId:randomUUID(),expectedVersion:(await read()).state.version,control:{epoch:lease.epoch,token:lease.token}});
   const send=(input:Awaited<ReturnType<typeof prepare>>)=>service.command(login.token,id,input);
   const act=async(action:string,payload:object={})=>send(await prepare(action,payload));
   for(const action of ['items.initialize','world.initialize','battle.start'])await act(action);
-  await pool.query('UPDATE mare_game.character_progression SET level=3 WHERE character_id=$1',[id]);
+  await pool.query('UPDATE mare_game.character_progression SET level=3,gold=1150 WHERE character_id=$1',[id]);
   await pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,2)',[id]);
   const token=async(def:number)=>(await read()).originalInventory.inventory.find((item:any)=>item.def===def);
   return {id,login,read,prepare,send,act,token};
@@ -60,7 +60,7 @@ test('talent reset consumes one selected item, preserves cooldowns and refunds e
   assert.equal(after.talents.earned,2);assert.equal(after.talents.spent,0);assert.equal(after.talents.available,2);
   assert.deepEqual(after.talents.build,build());assert.equal((await a.token(253)).qty,1);
   assert.equal(after.battle.hp,7);assert.equal(after.battle.talentCooldowns.immortalUntil,9999999999999);
-  assert.deepEqual(after.attributes,before.attributes);assert.equal(after.state.gold,before.state.gold);
+  assert.deepEqual(after.attributes,before.attributes);assert.equal(BigInt(after.state.gold)-BigInt(before.state.gold),1150n);
   assert.deepEqual(after.originalInventory.equipment,before.originalInventory.equipment);
   await assert.rejects(a.act('talents.reset',{itemId:token.id}),{code:'talent_build_unchanged'});
   assert.equal((await a.token(253)).qty,1);

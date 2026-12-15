@@ -5,7 +5,7 @@ import {appearanceSchema,preferencesSchema,characterCreateSchema,type CharacterC
 import {AuthFault} from '../auth/errors.js';
 import {readWorld} from './world.js';
 import {readBattle,storeBattle} from './battle.js';
-import {readTalents} from './talents.js';
+import {readTalents,storedTalents} from './talents.js';
 import {readFighter} from './fighter.js';
 import {inventoryBatch,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
@@ -82,10 +82,10 @@ export async function mutateProfile(client:PoolClient,id:string,input:CharacterC
   audit.before.identity=identity;audit.after.identity={...identity,class_id:classId,faction_id:factionId};
   if(identity.class_id!==classId){
    const talents=await readTalents(client,id,state);if(!talents||talents.revision>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'talents_unavailable');
-   after.class_builds[identity.class_id]=talents.build;
+   after.class_builds[identity.class_id]=storedTalents(talents);
    const build=after.class_builds[classId]??T.empty();
-   if(T.validate(classId,build,talents.earned,build))throw new AuthFault(503,'talent_build_invalid');
-   audit.before.activeBuild=talents.build;audit.after.activeBuild=build;
+   if(T.validate(classId,build,talents.earned,build)||T.validate(classId,build.pvp??T.empty(),talents.earned))throw new AuthFault(503,'talent_build_invalid');
+   audit.before.activeBuild=storedTalents(talents);audit.after.activeBuild=build;
    await client.query('INSERT INTO mare_game.character_talents(character_id,build,revision) VALUES($1,$2,$3) ON CONFLICT(character_id) DO UPDATE SET build=EXCLUDED.build,revision=EXCLUDED.revision',[id,JSON.stringify(build),talents.revision+1]);
    const found=next.inventory.findIndex(i=>defs[i.def]?.slot==='weapon'&&defs[i.def]?.type===classId);
    let weapon=found<0?null:next.inventory.splice(found,1)[0]!;

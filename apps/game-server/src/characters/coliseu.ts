@@ -78,7 +78,7 @@ function frozenFighter(who:any,input:any,points:number){
  const f=input.fighter({haki,mobs:[]},false,true);
  if(f.rulesetId!=='original-character-v1')return null;
  return {who,input,public:profile(who,input,points,f),combat:{id:who.id,name:who.name,classId:f.classId,factionId:f.factionId,
-  level:input.state.level,stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.talents.build,haki,preferences:input.preferences}};
+  level:input.state.level,stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.pvpBuild,haki,preferences:input.preferences}};
 }
 /** Load bounded pages only as needed. A sparse first page must not hide a
  * compatible real player later in the elo range; no unbounded account scan. */

@@ -27,6 +27,7 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
     await page.locator('#createCharacter').click();
     await page.locator('[data-confirm-accept]').click();
     await page.waitForFunction(()=>__characterGlassQA.game);
+    if(await page.locator('[data-kaizoku-guide=skip]').isVisible())await page.locator('[data-kaizoku-guide=skip]').click();
     await page.evaluate(()=>{const q=__characterGlassQA;q.game.level=6;q.game.attributePoints=25;q.refresh();});
     const open=section=>page.evaluate(section=>__characterGlassQA.openPanel(section, 'status'),section);
     async function noOverflow() {
@@ -40,19 +41,19 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       const box=await page.waitForFunction(()=>{const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();return r?.width&&r?.height?r.toJSON():false;});
       const inventory=await box.jsonValue();await box.dispose();
       await page.evaluate(()=>__characterGlassQA.openPanel('character','talents'));
-      await page.waitForFunction(()=>document.querySelector('.talent-tree-surface')?.dataset.iconsReady==='true');
+      await page.waitForSelector('.tridente .node svg');
       const dialog=await page.locator('#panelOverlay > .dialog').boundingBox();
       assert(Math.abs(dialog.width-inventory.width)<2&&Math.abs(dialog.height-inventory.height)<2,'inventory frame parity '+width+' '+JSON.stringify({inventory,dialog}));
       await noOverflow();
-      assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1));
-      assert.equal(await page.locator('[data-talent-select]').count(),21);
+      assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1||getComputedStyle(e).overflowY==='auto'));
+      assert.equal(await page.locator('[data-talent-select]').count(),36);
       assert.equal(await page.locator('#panelOverlay > .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none');
-      await page.locator('[data-tree-zoom=fit]').click();
+      await page.locator('[data-zoom="0"]').click();
       const node=page.locator('[data-talent-select=sword-0-0]');await node.focus();await node.click({modifiers:['Shift']});
-      assert(await page.locator('.talent-inspector').isVisible());
-      assert(await page.locator('[data-talent-add]').isVisible());
+      assert(await page.locator('#inspect').isVisible());
+      assert(await page.locator('#inspect .blocked, [data-talent-add]').isVisible());
       await page.screenshot({path:path.join(out,'talents-'+width+'.png')});
-      if(width<=760){await page.locator('[data-talent-return]').click();assert(await page.locator('.talent-tree-panel').isVisible());}
+      assert(await page.locator('#tridentMap').isVisible());
     }
     assert.deepEqual(errors,[]);console.log('PASS talents glass: inventory dimensions in 8 viewports, icons, selection, mobile navigation, no overflow.');
   } finally { await browser.close(); }

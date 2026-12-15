@@ -593,7 +593,7 @@
   let dollLookMessage='',creationLookDraft=MareCharacterAppearance.legacyLook(null),creationAppearanceDraft=MareCharacterAppearance.read(null),appearanceDraft=null,creationDirection='south',profileDirection='south',creationStep=1;
   let contractPeriod='daily';
   const compendiumUI=MareCompendium.createState();
-  let characterTab=null,talentDraft=null,selectedTalent=null,talentMessage='',talentDraftSeq=0,talentDraftKey=null,achievementCategory='all';
+  let characterTab=null,talentMode='pve',talentDraft=null,selectedTalent=null,talentMessage='',talentDraftSeq=0,talentDraftKey=null,achievementCategory='all';
   let achievementClaimPending=false;
   let talentSelection=null,talentCommitPending=false;
   const fruitEffectImages=new Map();
@@ -4397,8 +4397,10 @@
     return {title:plan.definition?.name||'Redistribuir pontos',acceptLabel:'USAR 1 ITEM',
       subject:{name:plan.definition?.name||'Item indisponível',icon:MareItemArt.path(null,plan.definition)||plan.definition?.icon_path},
       costs:[{name:plan.definition?.name||'Consumível',icon:MareItemArt.path(null,plan.definition)||plan.definition?.icon_path,needed:1,available:plan.quantity||0,remaining:Math.max(0,(plan.quantity||0)-1)}],
-      changes:[{name:'Pontos investidos',before:plan.refund||0,after:0},{name:'Pontos disponíveis',before:plan.available||0,after:plan.total||0}],
-      result:plan.talents?'Todos os PT investidos nesta classe voltarão a ficar disponíveis.':'Todos os pontos de atributos investidos voltarão a ficar disponíveis.',
+      changes:plan.talents?[{name:'PT investidos em PvE',before:MareTalents.spent(MareTalents.buildFor(game)),after:0},
+        {name:'PT investidos em PvP',before:MareTalents.spent(MareTalents.buildFor(game,game.classId,'pvp')),after:0},
+        {name:'Berries',before:game.gold,after:game.gold+plan.berryRefund}]:[{name:'Pontos investidos',before:plan.refund||0,after:0},{name:'Pontos disponíveis',before:plan.available||0,after:plan.total||0}],
+      result:plan.talents?'Redefine PvE e PvP desta classe e devolve '+fmt(plan.berryRefund)+' berries.':'Todos os pontos de atributos investidos voltarão a ficar disponíveis.',
       notice:plan.talents?'Consome uma unidade do item.':'Consome uma unidade do item e desliga a distribuição automática.',
       error:plan.message,fingerprint:plan.fingerprint};
   }
@@ -4416,7 +4418,7 @@
     }
     if(plan.talents){session.talents=MareTalentCombat.create();talentDraft=null;talentSelection=null;talentDraftSeq=game.talentSeq;}
     else{attributeDraft=MareCharacters.empty();attributeBuildPreview=null;allocationMessage='Todos os pontos de atributos estão disponíveis para redistribuição.';}
-    updateUI();renderPanel();toast(plan.refund+(plan.talents?' PT devolvidos.':' pontos de atributos devolvidos.'),'good');return true;
+    updateUI();renderPanel();toast(plan.refund+(plan.talents?' PT e '+fmt(plan.berryRefund)+' berries devolvidos.':' pontos de atributos devolvidos.'),'good');return true;
   }
   function requestPointReset(itemId){
     let quote=pointResetSummary(itemId);
@@ -4707,13 +4709,13 @@
     }
   }
   function talentPreviewIdentity(){
-    const saved=MareTalents.buildFor(game);
-    return JSON.stringify([game.characterId,game.classId,game.talentSeq,MareTalents.totalEarned(game),MareTalents.nodes(game.classId).map(n=>saved.nodes[n.id]||0),saved.keystone,saved.ultimate]);
+    const saved=MareTalents.buildFor(game,game.classId,talentMode);
+    return JSON.stringify([talentMode,game.characterId,game.classId,game.talentSeq,MareTalents.totalEarned(game),MareTalents.nodes(game.classId).map(n=>saved.nodes[n.id]||0),saved.keystone,saved.ultimate]);
   }
   function ensureTalentDraft(){
     const key=talentPreviewIdentity(),stale=!!talentDraft&&(talentDraftKey!==key||talentDraftSeq!==game.talentSeq);
     if(!talentDraft||stale){
-      talentDraft=JSON.parse(JSON.stringify(MareTalents.buildFor(game)));talentDraftSeq=game.talentSeq;talentDraftKey=key;talentSelection=null;
+      talentDraft=JSON.parse(JSON.stringify(MareTalents.buildFor(game,game.classId,talentMode)));talentDraftSeq=game.talentSeq;talentDraftKey=key;talentSelection=null;
       if(stale){selectedTalent=null;talentMessage='O personagem, os talentos ou os pontos mudaram. A prévia foi atualizada; revise os pontos antes de confirmar.';}
     }
     return !stale;
@@ -4723,7 +4725,8 @@
   }
   function renderTalentPanel(body){
     ensureTalentDraft();
-    body.innerHTML=MareTalentUI.render({game,draft:talentDraft,selected:selectedTalent,armed:talentSelection?.nodeId,busy:talentEditingBlocked(),message:talentMessage,escapeHTML});MareTalentUI.mount(body);
+    const resetItem=game.inventory?.find(i=>itemDefs[i.def]?.kind==='reset-talents'&&!i.locked&&!i.reserved);
+    MareTridente.mount(body,{game,mode:talentMode,draft:talentDraft,selected:selectedTalent,busy:talentEditingBlocked(),message:talentMessage,escapeHTML,resetItem});
   }
   function storeTalentChange(next){
     if(ONLINE_GAME)return false;
@@ -4732,7 +4735,7 @@
     game=next;updateUI();return true;
   }
   async function confirmTalents(command){
-    if(ONLINE_GAME)return !!await onlineItemCommand('talents.commit',{build:command.build});
+    if(ONLINE_GAME)return !!await onlineItemCommand('talents.commit',{build:command.build,...(command.mode==='pvp'?{mode:'pvp'}:{})});
     const result=MareTalents.commit(game,command);
     if(!result.ok){talentMessage=result.message;renderPanel();return false;}
     return storeTalentChange(result.state);
@@ -4755,7 +4758,7 @@
   function removeTalentPreviewPoint(nodeId){
     if(talentEditingBlocked())return false;
     if(!ensureTalentDraft()){renderPanel();return false;}
-    const result=MareTalentUI.removePreviewPoint(game,talentDraft,nodeId);talentSelection=null;selectedTalent=nodeId;
+    const result=MareTalentUI.removePreviewPoint(game,talentDraft,nodeId,talentMode);talentSelection=null;selectedTalent=nodeId;
     if(!result.ok){talentMessage=result.message;renderPanel();return false;}
     talentDraft=result.build;talentMessage='Pontos removidos apenas da prévia. Os talentos aplicados foram preservados.';renderPanel();return true;
   }
@@ -4766,14 +4769,14 @@
   async function confirmTalentPreview(){
     if(talentEditingBlocked())return false;
     if(!ensureTalentDraft()){renderPanel();return false;}
-    const command={classId:game.classId,expectedSeq:game.talentSeq,build:JSON.parse(JSON.stringify(talentDraft))},validation=MareTalents.commit(game,command);
-    if(!validation.ok){talentMessage=MareTalents.spent(talentDraft)===MareTalents.spent(MareTalents.buildFor(game))?'Adicione pontos à prévia antes de confirmar.':validation.message;renderPanel();return false;}
+    const command={mode:talentMode,classId:game.classId,expectedSeq:game.talentSeq,build:JSON.parse(JSON.stringify(talentDraft))},validation=MareTalents.commit(game,command);
+    if(!validation.ok){talentMessage=MareTalents.spent(talentDraft)===MareTalents.spent(MareTalents.buildFor(game,game.classId,talentMode))?'Adicione pontos à prévia antes de confirmar.':validation.message;renderPanel();return false;}
     const owner=game.characterId;
     talentSelection=null;talentCommitPending=true;talentMessage='Confirmando prévia…';renderPanel();
     try{
       const applied=await confirmTalents(command);
       if(game.characterId!==owner||game.classId!==command.classId)return false;
-      if(applied){talentDraft=null;talentMessage='Prévia confirmada. Os bônus passivos já estão ativos.';}
+      if(applied){talentDraft=null;talentMessage='Prévia confirmada.';}
       else if(talentMessage==='Confirmando prévia…')talentMessage='Confirmação não concluída. A prévia foi preservada; aguarde a sincronização antes de tentar novamente.';
       return applied;
     }catch{
@@ -6941,8 +6944,15 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-achievement-category]');if(b){achievementCategory=b.dataset.achievementCategory;renderPanel();$('dialogBody').querySelector('[data-achievement-category="'+achievementCategory+'"]')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-achievement-claim-all]');if(b&&!b.disabled){void claimAllAchievements();return;}
     b=e.target.closest('[data-achievement-claim]');if(b&&!b.disabled&&!achievementClaimPending){if(ONLINE_GAME){void claimOnlineAchievement(b.dataset.achievementClaim);return;}const result=MareAchievements.claim(game,b.dataset.achievementClaim,{power:getDerived(game,null).power});if(!result.ok){talentMessage=result.message;renderPanel();return;}if(storeTalentChange(result.state)){talentMessage='+'+result.points+' PT resgatados. A recompensa foi registrada no diário.';talentDraft=null;talentDraftSeq=game.talentSeq;MareTalentUI.refreshAchievements($('dialogBody'),game,talentMessage);const card=$('dialogBody').querySelector('[data-achievement-id="'+b.dataset.achievementClaim+'"]');if(card){card.tabIndex=-1;card.focus({preventScroll:true});}}return;}
+    b=e.target.closest('[data-talent-mode]');
+    if(b&&!b.disabled&&b.dataset.talentMode!==talentMode&&!talentEditingBlocked()){
+      talentMode=b.dataset.talentMode;talentDraft=null;talentSelection=null;selectedTalent=null;talentMessage='';renderPanel();
+      $('dialogBody').querySelector('[data-talent-mode="'+talentMode+'"]')?.focus({preventScroll:true});return;
+    }
     b=e.target.closest('[data-talent-select]');if(b&&!b.disabled){void activateTalent(b.dataset.talentSelect,e.shiftKey);if(matchMedia('(max-width:760px)').matches)$('dialogBody').querySelector('.talent-inspector')?.scrollIntoView({block:'nearest'});else $('dialogBody').querySelector('[data-talent-select="'+selectedTalent+'"]')?.focus({preventScroll:true});return;}
-    b=e.target.closest('[data-talent-add]');if(b&&!b.disabled){void activateTalent(b.dataset.talentAdd);$('dialogBody').querySelector('[data-talent-add="'+b.dataset.talentAdd+'"]:not(:disabled)')?.focus({preventScroll:true});return;}
+    b=e.target.closest('[data-talent-add]');if(b&&!b.disabled){const id=b.dataset.talentAdd;
+      if(talentSelection?.nodeId!==id)activateTalent(id,true);
+      activateTalent(id);$('dialogBody').querySelector('[data-talent-add="'+b.dataset.talentAdd+'"]:not(:disabled)')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-talent-remove]');if(b&&!b.disabled){removeTalentPreviewPoint(b.dataset.talentRemove);$('dialogBody').querySelector('[data-talent-remove="'+b.dataset.talentRemove+'"]:not(:disabled),[data-talent-add="'+b.dataset.talentRemove+'"]:not(:disabled)')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-talent-discard]');if(b&&!b.disabled){discardTalentPreview();$('dialogBody').querySelector('[data-talent-add]:not(:disabled),[data-talent-select]:not(:disabled)')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-talent-confirm]');if(b&&!b.disabled){void confirmTalentPreview();return;}

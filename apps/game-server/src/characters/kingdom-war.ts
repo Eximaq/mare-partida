@@ -96,7 +96,7 @@ async function advance(c:PoolClient,war:any,now:number,persons:People){
       const prior=await readBattle(c,id),f=input.fighter(null,false,true);
       if(f.rulesetId!=='original-character-v1')continue;
       inputs[id]={name:persons[id]!.name,classId:f.classId,factionId:f.factionId,level:input.state.level,stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,
-        build:input.talents.build,haki:prior?.haki??{unlocked:false},outfit:publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics)};
+        build:input.pvpBuild,haki:prior?.haki??{unlocked:false},outfit:publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics)};
     }
   }
   W.advance(war,now,persons,{...simulation,create:(a:string[],d:string[],n:number,arena:string)=>simulation.create(a,d,n,arena,inputs),

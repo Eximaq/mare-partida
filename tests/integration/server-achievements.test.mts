@@ -12,11 +12,11 @@ import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js'
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {authDatabase,placeAtMerchant} from './auth-support.mjs';
+import {authDatabase,placeAtMerchant,seedKairoseki} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
 async function actor(service:any,classId='sword'){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'Talents',classId,factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'Talents '+randomUUID().slice(0,8),classId,factionId:'pirate'});
  let lease=await service.acquireControl(login.token,c.id);
  const read=()=>service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
@@ -33,13 +33,16 @@ test('achievement protocol accepts only a canonical ID with the existing authent
 });
 
 test('achievement claims add talent points once, survive replay and reset without changing XP or gold',async()=>authDatabase(async({service,pool})=>{
- const a=await actor(service);await pool.query('UPDATE mare_game.character_progression SET level=5 WHERE character_id=$1',[a.c.id]);
+ const a=await actor(service);await pool.query('UPDATE mare_game.character_progression SET level=5,gold=500 WHERE character_id=$1',[a.c.id]);
  const before=await a.read();assert.equal(before.achievements.entries.length,31);assert.equal(before.achievements.entries.filter((x:any)=>x.enabled).length,29);assert.equal(before.achievements.entries.filter((x:any)=>x.enabled).reduce((n:number,x:any)=>n+x.points,0),67);assert.equal(before.achievements.bonus,0);
  assert(before.achievements.entries.find((x:any)=>x.id==='level-0').ready);
  const request=await a.input('achievement.claim',{achievementId:'level-0'});const results=await Promise.all([a.send(request),a.send(request)]);assert.deepEqual(results[0],results[1]);
  const after=await a.read();assert.equal(after.achievements.bonus,1);assert.equal(after.talents.earned,1);assert.equal(after.talents.revision,before.talents.revision+1);assert.equal(after.state.gold,before.state.gold);assert.equal(after.state.experience,before.state.experience);
  await assert.rejects(a.doit('achievement.claim',{achievementId:'level-0'}),{code:'achievement_already_claimed'});
- await a.doit('talents.commit',{build:{nodes:{'sword-0-0':1},keystone:null,ultimate:null}});await a.doit('talents.reset');assert.equal((await a.read()).talents.available,1);assert.deepEqual(await a.send(request),results[0]);
+ await a.doit('talents.commit',{build:{nodes:{'sword-0-0':1},keystone:null,ultimate:null}});await seedKairoseki(pool,a.c.id,7);
+ await a.doit('kairoseki.buy',{product:'reset-talents'});
+ const token=(await a.read()).originalInventory.inventory.find((item:any)=>item.def===253);
+ await a.doit('talents.reset',{itemId:token.id});assert.equal((await a.read()).state.gold,before.state.gold);assert.equal((await a.read()).talents.available,1);assert.deepEqual(await a.send(request),results[0]);
  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.achievement_claims')).rows[0].n,1);
 }));
 
@@ -82,6 +85,7 @@ test('visits use successful canonical travel, count unique destinations and cann
 
 test('peak power uses committed permanent stats, ignores temporary blessing and survives lowering equipment',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service,'healer');await pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,100)',[a.c.id]);await pool.query('UPDATE mare_game.character_progression SET level=100 WHERE character_id=$1',[a.c.id]);await a.doit('attributes.allocate',{allocation:{strength:0,dexterity:0,vitality:0,intelligence:495,spirit:0}});
+ await pool.query('UPDATE mare_game.character_progression SET gold=10000000 WHERE character_id=$1',[a.c.id]);
  await a.doit('talents.commit',{build:{nodes:Object.fromEntries([0,1,2,3,4].map(i=>['healer-0-'+i,10])),keystone:'chain',ultimate:'eternalBlessing'}});
  const before=await a.read(),require=createRequire(import.meta.url),runtime=require('../../talent-runtime.cjs'),b=before.battle,rt=runtime.load(b);rt.ultimate.holyHP=5000;rt.ultimate.holyAttack=1000;runtime.save(b,rt);
  await pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(b)]);
