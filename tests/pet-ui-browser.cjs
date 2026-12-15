@@ -41,6 +41,14 @@ const server=http.createServer((req,res)=>{const pathname=decodeURIComponent(new
   assert.equal(await page.locator('[data-pet-action="unlock"]').isDisabled(),false);
   await page.locator('[data-pet-preview][data-ready="true"]').waitFor();
   await capture('mascote-desbloquear-1440');
+  const toggle=page.getByRole('button',{name:'Buscar e filtrar'});
+  assert.equal(await toggle.count(),1,'filters open on demand');
+  assert.equal(await page.locator('[data-pet-query]').isVisible(),false);
+  assert.ok(await page.evaluate(()=>document.querySelector('.pet-grid').getBoundingClientRect().top>=document.querySelector('.pet-identity').getBoundingClientRect().bottom),'the collection sits below the selected companion');
+  await toggle.click();
+  await page.locator('[data-pet-query]').press('Escape');
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  assert.ok(await toggle.evaluate(e=>e===document.activeElement));
   assert.equal(await page.locator('[data-pet-pause]').count(),1,'animated preview has a pause control');
   await page.locator('[data-pet-pause]').click();assert.equal(await page.locator('[data-pet-pause]').getAttribute('aria-pressed'),'true');
   const beforeGesture=await page.evaluate(()=>sent.length);await page.locator('[data-pet-interact]').click();
@@ -64,8 +72,10 @@ const server=http.createServer((req,res)=>{const pathname=decodeURIComponent(new
   await page.evaluate(()=>{const entry=serverState.entries.find(e=>e.id==='onimaru');entry.unlocked=true;entry.eligible=false;serverState.equippedId='onimaru';serverState.mode='pvp';serverState.passiveActive=true;panel.refresh();});await page.locator('[data-pet-select="onimaru"]').click();
   assert.match(await page.locator('[data-pet-active]').innerText(),/10%/);assert.doesNotMatch(await page.locator('[data-pet-active]').innerText(),/15%/);assert.match(await page.locator('[data-pet-mode]').innerText(),/10%/);await page.locator('[data-pet-preview][data-ready="true"]').waitFor();await capture('mascote-onimaru-pvp-1440');
   await page.evaluate(()=>{serverState.entries.find(e=>e.id==='onimaru').unlocked=false;serverState.equippedId='hattori';serverState.passiveActive=false;panel.refresh();});
+  await toggle.click();
   await page.locator('[data-pet-query]').fill('kung fu');assert.equal(await page.locator('[data-pet-select]').count(),1);assert.equal(await page.locator('[data-pet-select]').getAttribute('data-pet-select'),'kung_fu_dugong');await page.locator('[data-pet-clear]').click();
   await page.locator('[data-pet-rank]').selectOption('S');assert.equal(await page.locator('[data-pet-select]').count(),2);await page.locator('[data-pet-rank]').selectOption('all');
+  await page.locator('[data-pet-toggle]').click();
   await page.evaluate(()=>{
    const goal=MarePetRules.byId('den_den_mushi').requirements,entry=serverState.entries.find(e=>e.id==='den_den_mushi');
    window.previousDen=structuredClone(entry);serverState.mode='pve';serverState.passiveActive=true;
@@ -76,10 +86,16 @@ const server=http.createServer((req,res)=>{const pathname=decodeURIComponent(new
   assert.match(await page.locator('[data-pet-objective="bounty"]').innerText(),/900\.000/,'Den goal preserves the owner-specified cartaz value');
   await page.evaluate(()=>{Object.assign(serverState.entries.find(e=>e.id==='den_den_mushi'),previousDen);});
   await page.evaluate(()=>{fail=false;serverState.mode='pve';serverState.passiveActive=true;uiState.selected='hattori';panel.refresh();});
-  for(const [width,height] of [[1440,900],[390,844],[320,700]]){
+  for(const [width,height] of [[1440,900],[1024,768],[390,844],[320,700]]){
    await page.setViewportSize({width,height});await page.evaluate(()=>{uiState.detailOpen=false;panel.refresh();});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'viewport fits '+width);
    assert.equal(await page.locator('#dialogBody').evaluate(el=>el.scrollWidth>el.clientWidth+1),false,'body fits '+width);
+   if(width===1024)assert.ok(await page.locator('.pet-preview').evaluate(e=>e.clientWidth>300),'tablet keeps the harbor at full panel width');
+   if(width<=760){
+    await toggle.click();
+    assert.ok(await page.locator('[data-pet-rank]').isVisible());
+    await page.locator('[data-pet-toggle]').click();
+   }
    if(width<=760){assert.equal(await page.locator('[data-pet-select]').count(),4);await page.locator('[data-pet-next]').click();await page.locator('[data-pet-next]').click();assert.equal(await page.locator('[data-pet-select]').count(),2);await page.locator('[data-pet-prev]').click();await page.locator('[data-pet-prev]').click();}
    assert.equal(await page.locator('[data-pet-select]').evaluateAll(cards=>cards.some(card=>card.querySelector('img').getBoundingClientRect().bottom>card.querySelector('strong').getBoundingClientRect().top+1)),false,'card artwork never covers names '+width);
    if(out)await page.screenshot({path:path.join(out,'mascote-colecao-'+width+'.png')});
@@ -88,6 +104,7 @@ const server=http.createServer((req,res)=>{const pathname=decodeURIComponent(new
    if(out)await page.screenshot({path:path.join(out,'mascote-detalhes-'+width+'.png')});
    assert.equal(await page.locator('[data-pet-action]').isVisible(),true,'primary action remains available '+width);
    assert.equal(await page.locator('.pet-detail-content').evaluate(el=>el.scrollHeight>el.clientHeight+1),false,'all three goals fit without scrolling '+width);
+   assert.ok(await page.locator('.pet-obtaining').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'the objective rule fits above the action '+width);
    if(width<=760){await page.locator('[data-pet-back]').click();assert.equal(await page.locator('[data-pet-select="hattori"]').isVisible(),true);}
   }
   await page.setViewportSize({width:1440,height:900});await page.evaluate(()=>{ready=false;panel.refresh();});assert.equal(await page.locator('[data-pet-action]').isDisabled(),true,'inactive session cannot mutate');
