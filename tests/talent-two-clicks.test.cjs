@@ -185,7 +185,7 @@ test('a declined online batch retains the preview and cannot bypass pending reco
 });
 
 test('staged exclusives can be exchanged and final talents reserve and return their three-point cost',async()=>{
-  const mid=setup({budget:12,build:{nodes:{'sword-0-0':10},keystone:null,ultimate:null}});
+  const mid=setup({budget:12,build:{nodes:{'sword-0-0':5,'sword-2-0':5},keystone:null,ultimate:null}});
   await mid.activate('wear');await mid.activate('wear');assert.equal(T.spent(mid.box.talentDraft),11);
   await mid.activate('wear',{control:'remove'});await mid.activate('parry');await mid.activate('parry');
   assert.equal(mid.box.talentDraft.keystone,'parry');assert.equal(T.buildFor(mid.box.game).keystone,null);

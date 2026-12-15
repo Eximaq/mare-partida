@@ -112,7 +112,25 @@ const stats={
 }
 const specials=[['shatter','doom'],['fire','tempest'],['parry','oni']]
 const fmt=n=>n.toLocaleString('pt-BR')
-function render({game,mode,draft,selected,busy=false,message='',escapeHTML:E,resetItem}){
+function bonusPanel(tree,build,mode,E,expanded){
+ const groups=tree.branches.map((branch,b)=>{
+ const totals=new Map();let pts=0;
+ for(const n of branch.nodes){
+ const count=build.nodes[n.id]||0;if(!count)continue;
+ pts+=count;const prev=totals.get(n.stat);totals.set(n.stat,{n,v:(prev?.v||0)+count*n.value});
+ }
+ const extras=[tree.keystones[b],tree.ultimates[b]].filter(x=>x&&(x.id===build.keystone||x.id===build.ultimate));
+ if(!pts&&!extras.length)return '';
+ const rows=Array.from(totals.values(),({n,v})=>{
+ const pct=T.isPercent(n.stat),val=(v*(pct?100:1)).toLocaleString('pt-BR',{maximumFractionDigits:2});
+ const label=T.statLabel(n.stat);
+ return '<div class="atrib"><span>'+E(label)+'</span><strong>+'+val+(pct?'%':'')+'</strong></div>'
+ }).join('');
+ return '<section style="--tone:'+colors[b]+'"><h3>'+E(branch.name)+'</h3>'+rows+extras.map(x=>'<details class="condicao"><summary>'+E(x.name)+'</summary><p>'+E(x.description)+'</p></details>').join('')+'</section>';
+ }).join('');
+ return '<details class="passivas" data-talent-bonuses'+(expanded?' open':'')+'><summary class="cab"><span>Bônus ativos</span><small>'+(mode==='pve'?'PvE':'PvP')+'</small></summary><div class="resumo">'+(groups||'<p>Nenhum ponto aplicado.</p>')+'</div></details>';
+}
+function render({game,mode,draft,selected,busy=false,message='',escapeHTML:E,resetItem,expanded=typeof matchMedia==='function'&&matchMedia('(min-width:1200px)').matches}){
  const id=game.classId,tree=T.getTree(id),names=tree.branches.map(b=>b.name)
  const saved=T.buildFor(game,id,mode),pending=T.spent(draft)-T.spent(saved),cost=T.quote(game,draft,mode)
  const nodes=tree.branches.flatMap((branch,b)=>{
@@ -121,16 +139,16 @@ function render({game,mode,draft,selected,busy=false,message='',escapeHTML:E,res
   return list.map(n=>({...n,branch:b,kind:n.side||n.optional?'side':'main',icon:n.tier<5?stats[n.stat]:specials[b][n.tier-5]}))
  })
  const rank=(n,build=draft)=>n.tier<5?build.nodes[n.id]||0:Number(build[n.tier===5?'keystone':'ultimate']===n.id)
- const blocked=n=>!T.eligibility(game,draft,n.id).ok
+ const blocked=n=>!T.eligibility(game,draft,n.id,mode).ok
  const node=nodes.find(n=>n.id===selected)||nodes[0],r=rank(node),max=node.maxRank||1
- const plan=T.invest(game,draft,node.id),delta=plan.ok?T.quote(game,plan.build,mode)-cost:0
+ const plan=T.invest(game,draft,node.id,mode),delta=plan.ok?T.quote(game,plan.build,mode)-cost:0
  const points=T.totalEarned(game)-T.spent(draft)
  const caption=node.tier<5?'Camada '+roman[node.tier]:node.tier===5?'Intermediário':'Final'
  const price=delta?fmt(delta)+' berries':'Grátis'
  const modeButton=(m,title,icon)=>'<button data-talent-mode="'+m+'" aria-pressed="'+(mode===m)+'" '+(busy||pending?'disabled':'')+'><span>'+glyph(icon)+'</span><div>'+title+'<small '+(mode===m?'data-talent-points':'')+'>'+(mode===m?points:T.available(game,m))+' PT livres</small></div></button>'
  const map=buildMap(nodes,names,node.id,n=>rank(n),blocked)
  const layers=roman.map((label,i)=>{
-   const count=T.layer(id,draft,i)
+   const count=T.branchLayer(tree.branches[node.branch],draft,i)
    return '<button data-tier="'+i+'" aria-pressed="false" title="Destacar camada '+label+'">'+label+'<small>'+count+' PT</small></button>'
  }).join('')
  const action=plan.ok?'<button class="primary" data-talent-add="'+node.id+'" '+(busy?'disabled':'')+'>+ '+(node.tier===6?3:1)+' PT <strong>'+price+'</strong></button>':
@@ -141,10 +159,11 @@ function render({game,mode,draft,selected,busy=false,message='',escapeHTML:E,res
  return '<div class="tridente"><header><div class="title"><span>'+glyph('helm')+'</span><div><h1>'+tree.name+'</h1></div></div>'+
  '<nav aria-label="Distribuição">'+modeButton('pve','PvE','sail')+modeButton('pvp','PvP','swords')+'</nav>'+
  '<div class="money"><div><small>Berries</small><strong>'+fmt(game.gold||0)+'</strong></div><button data-help aria-label="Como funciona" aria-expanded="false">?</button></div></header>'+
- '<main><section id="chart" aria-label="Árvore de talentos"><div class="view"><div id="tridentMap">'+map+'</div></div>'+
+ '<main class="com-bonus"><section id="chart" aria-label="Árvore de talentos"><div class="view"><div id="tridentMap">'+map+'</div></div>'+
  '<div class="tools"><button data-zoom="-1" aria-label="Reduzir">−</button><button data-zoom="0" aria-label="Enquadrar">⛶</button><button data-zoom="1" aria-label="Ampliar">+</button></div>'+
- '<div class="hint" hidden>Com 5 PT em uma camada, você libera a próxima em todos os ramos. Cada ponto pago dá um ponto grátis na mesma camada do outro modo. Confirme ou descarte a prévia para trocar de modo.</div></section>'+
- '<aside><div id="layers"><h2>Camadas</h2><div class="groups">'+layers+'</div></div>'+
+ '<div class="hint" hidden>5 PT por camada liberam a próxima no mesmo ramo. Intermediário exige 10 PT comuns no total e 5 na camada I do ramo. Final exige 50 PT comuns no total, 5 na camada V e o intermediário do ramo. Cada ponto pago dá um ponto grátis na mesma camada do outro modo. Confirme ou descarte a prévia para trocar de modo.</div></section>'+
+ bonusPanel(tree,saved,mode,E,expanded)+
+ '<aside><div id="layers"><h2>Camadas · '+E(names[node.branch])+'</h2><div class="groups">'+layers+'</div></div>'+
  '<div id="inspect" aria-live="polite" style="--neon:'+colors[node.branch]+'">'+
  '<div class="preview">'+glyph(node.icon)+'</div><div class="identity"><small>'+names[node.branch]+' · '+caption+'</small><h2>'+E(node.name)+'</h2></div>'+
  '<div class="ranks">'+many(max,i=>'<i class="'+(r>i?'lit':'')+'"></i>')+'<small>'+r+'/'+max+'</small></div>'+
@@ -159,7 +178,8 @@ function mount(body,options){
  const previous=body.querySelector('.tridente .view')
  const x=previous?.scrollLeft||0,y=previous?.scrollTop||0
  let zoom=Number(previous?.dataset.zoom||1)
- body.innerHTML=render(options)
+ const expanded=body.querySelector('[data-talent-bonuses]')?.open
+ body.innerHTML=render({...options,expanded})
  const panel=body.querySelector('.tridente'),view=panel.querySelector('.view'),map=view.firstElementChild
  const resize=()=>{view.dataset.zoom=zoom;map.style.width=zoom*100+'%'}
  resize();view.scrollTo(x,y)
@@ -169,6 +189,7 @@ function mount(body,options){
  }
  panel.querySelectorAll('button[data-zoom]').forEach(button=>button.onclick=()=>{
   const step=Number(button.dataset.zoom),before=zoom
+  if(step>0)panel.querySelector('[data-talent-bonuses]').open=false
   zoom=step?Math.min(3,Math.max(1,zoom+.5*step)):1
   resize()
   view.scrollTo((view.scrollLeft+view.clientWidth/2)*zoom/before-view.clientWidth/2,(view.scrollTop+view.clientHeight/2)*zoom/before-view.clientHeight/2)

@@ -122,15 +122,20 @@
     const savedRank=common?(saved.nodes[item.id]||0):Number(saved[item.kind==='mid'?'keystone':'ultimate']===item.id);
     const max=rank>=item.maxLevel,plan=T.invest(game,draft,item.id),requirements=[];
     const req=(text,met)=>requirements.push({text,met:!!met});
+    const path=(branch,depth)=>{
+      for(let i=0;i<depth;i++){
+        const met=T.branchLayer(branch,draft,i)>=5;
+        if(!met||i===depth-1){req('Requer 5 PT na camada '+['I','II','III','IV','V'][i]+' de '+branch.name+'.',met);break;}
+      }
+    };
     if(common){
       if(item.tier===0)req('Conectado ao tronco central.',true);
-      if(item.tier)req('Requer 5 PT na camada anterior.',T.layer(game.classId,draft,item.tier-1)>=5);
+      path(tree.branches[item.branch],item.tier);
     }else{
       req('Requer '+(item.kind==='mid'?T.KEYSTONE_GATE:T.ULTIMATE_GATE)+' PT comuns.',T.commonSpent(draft)>=(item.kind==='mid'?T.KEYSTONE_GATE:T.ULTIMATE_GATE));
-      if(item.kind==='final'){
-        req('Exige um exclusivo intermediário.',!!draft.keystone);
-        req('Requer 5 pontos na camada V.',T.layer(game.classId,draft,4)>=5);
-      }
+      const branch=(item.kind==='mid'?tree.keystones:tree.ultimates).findIndex(n=>n.id===item.id);
+      path(tree.branches[branch],item.kind==='mid'?1:5);
+      if(item.kind==='final')req('Exige '+tree.keystones[branch].name+'.',draft.keystone===tree.keystones[branch].id);
       const chosen=draft[item.kind==='mid'?'keystone':'ultimate'];req('Somente um exclusivo '+(item.kind==='mid'?'intermediário.':'final.'),!chosen||chosen===item.id);
     }
     if(!max)req('Custo: '+(item.kind==='final'?T.ULTIMATE_COST:1)+' PT.',T.totalEarned(game)-T.spent(draft)>=(item.kind==='final'?T.ULTIMATE_COST:1));
