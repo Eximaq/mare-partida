@@ -12,7 +12,7 @@
   {id:'government',name:'GOVERNO MUNDIAL',short:'Governo Mundial'}
  ]);
  const coin='assets/good-valley/faction-coin.png';
- const assets={observation:'assets/haki/mastery/fragment-observation.png',armament:'assets/haki/mastery/fragment-armament.png'};
+ const assets={observation:'assets/haki/mastery/fragment-observation.webp',armament:'assets/haki/mastery/fragment-armament.webp'};
  const safeInteger=value=>Number.isSafeInteger(value)&&value>=0?value:0;
  const time=value=>Number.isFinite(Date.parse(value))?clock.format(new Date(value)).replace(':00','h').replace(':','h'):'';
  const ready=state=>state.available===true&&state.controlled===true&&!state.busy&&!state.pending;
@@ -78,7 +78,7 @@
    '<div class="gv-war-body"><div class="gv-room-heading"><strong>'+m.roomLabel+'</strong>'+(m.roomCount?'<span>'+number.format(m.roomCount)+(m.roomCount===1?' sala nesta edição':' salas nesta edição')+'</span>':'')+'<b>'+m.total+' / '+m.capacity+' participantes</b><progress aria-label="Ocupação da sala" value="'+m.total+'" max="'+m.capacity+'"></progress></div>'+
    '<p class="gv-reason" role="status">'+escape(m.reason)+'</p>'+
    (m.stage==='active'?'<p class="gv-clock" data-god-valley-countdown="'+escape(m.event?.endsAt)+'">Guerra em andamento</p>':'')+
-   '<div class="gv-factions" aria-label="Vagas por facção nesta sala">'+m.roster.map(f=>'<div class="gv-faction" data-faction="'+f.id+'"'+(f.own?' data-own="true"':'')+'><img src="assets/ui/faction-emblems/'+f.id+'.png" alt=""><div><strong>'+f.name+'</strong><span>'+f.count+' / '+m.limit+(f.own?' <small>Sua facção</small>':'')+'</span>'+(f.bonus?'<b class="gv-bonus">+'+f.bonus+' moeda'+(f.bonus===1?'':'s')+' por participação elegível</b>':'')+'</div></div>').join('')+'</div>'+
+   '<div class="gv-factions" aria-label="Vagas por facção nesta sala">'+m.roster.map(f=>'<div class="gv-faction" data-faction="'+f.id+'"'+(f.own?' data-own="true"':'')+'><img src="assets/ui/faction-emblems/'+f.id+'.webp" alt=""><div><strong>'+f.name+'</strong><span>'+f.count+' / '+m.limit+(f.own?' <small>Sua facção</small>':'')+'</span>'+(f.bonus?'<b class="gv-bonus">+'+f.bonus+' moeda'+(f.bonus===1?'':'s')+' por participação elegível</b>':'')+'</div></div>').join('')+'</div>'+
    '<div class="gv-register">'+action+'</div>'+rewardReceipt(m)+'</div></section>';
  }
  function shop(m){
@@ -94,7 +94,7 @@
  function combat(data,state={}){
   if(!data?.arena||data.arena.mapId!=='good-valley'||state.mapId!=='good-valley')return '';
   const m=model(data,state);
-  return '<button type="button" class="gv-combat-open" data-god-valley-open aria-label="Abrir placar e loja de God Valley"><strong>God Valley'+(m.roomIndex?' · '+m.roomLabel:'')+'</strong><span data-god-valley-countdown="'+escape(data.arena.endsAt)+'">Guerra em andamento</span></button><div class="gv-combat-scores">'+m.roster.map(f=>'<span data-faction="'+f.id+'" title="'+f.name+'"><img src="assets/ui/faction-emblems/'+f.id+'.png" alt="'+f.name+'"><b>'+number.format(f.score)+'</b></span>').join('')+'</div>';
+  return '<button type="button" class="gv-combat-open" data-god-valley-open aria-label="Abrir placar e loja de God Valley"><strong>God Valley'+(m.roomIndex?' · '+m.roomLabel:'')+'</strong><span data-god-valley-countdown="'+escape(data.arena.endsAt)+'">Guerra em andamento</span></button><div class="gv-combat-scores">'+m.roster.map(f=>'<span data-faction="'+f.id+'" title="'+f.name+'"><img src="assets/ui/faction-emblems/'+f.id+'.webp" alt="'+f.name+'"><b>'+number.format(f.score)+'</b></span>').join('')+'</div>';
  }
  const API={model,render,combat};root.MareGodValleyWarUI=API;
  if(typeof module==='object')module.exports=API;

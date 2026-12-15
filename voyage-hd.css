@@ -188,7 +188,7 @@
 @media(max-height:850px) and (min-width:1051px){#app #panelOverlay.voyage-hd-mode .voyage-region-plaque{height:78px;padding:4px 14px}#app #panelOverlay.voyage-hd-mode .voyage-region-plaque h3{font-size:26px}}
 @media(max-width:1050px){#app #panelOverlay.voyage-hd-mode .voyage-region-plaque{height:80px}#app #panelOverlay.voyage-hd-mode .voyage-region-plaque h3{font-size:27px}}
 
-#app #panelOverlay.voyage-hd-mode .voyage-region-icon{display:inline-block;width:38px;height:38px;flex:none;background-image:url('assets/ui/voyage-hd/region-icons.png');background-size:114px 38px;background-position:0 0;background-repeat:no-repeat}
+#app #panelOverlay.voyage-hd-mode .voyage-region-icon{display:inline-block;width:38px;height:38px;flex:none;background-image:url('assets/ui/voyage-hd/region-icons.webp');background-size:114px 38px;background-position:0 0;background-repeat:no-repeat}
 #app #panelOverlay.voyage-hd-mode .voyage-region-icon[data-icon=alabasta]{background-position:-38px 0}
 #app #panelOverlay.voyage-hd-mode .voyage-region-icon[data-icon=skypiea]{background-position:-76px 0}
 #app #panelOverlay.voyage-hd-mode [data-region=skypiea] .voyage-map{background:url('assets/skypiea/celestial-island/scene-4k.webp') center/cover no-repeat}
@@ -254,7 +254,7 @@
 #app #panelOverlay.voyage-hd-mode .voyage-adversary{flex:none}
 @media(max-width:700px){#app #panelOverlay.voyage-hd-mode .voyage-detail-scroll{overflow:visible;flex:none}}
 
-#app #panelOverlay.voyage-hd-mode .dungeon-drops .berry-coin{width:24px;height:24px;background:url('assets/ui/character-hud/hd/berry-coins.png') 0 -11px/144px 48px no-repeat;display:inline-block;flex:none}
+#app #panelOverlay.voyage-hd-mode .dungeon-drops .berry-coin{width:24px;height:24px;background:url('assets/ui/character-hud/hd/berry-coins.webp') 0 -11px/144px 48px no-repeat;display:inline-block;flex:none}
 
 #app #panelOverlay.voyage-hd-mode #toastContainer{background:none;border:0}
 #app #panelOverlay.voyage-hd-mode #toastContainer .toast{background:linear-gradient(#08090bd9,#08090bd9),var(--rpg-workshop-surface) center/512px;color:#ffe2a8;border:1px solid #ad8243;border-image:none;font:15px/1.25 var(--exp-body)}

@@ -3,7 +3,7 @@
   'use strict';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tabs = {friends:'Amigos',messages:'Mensagens',mail:'Correio',trade:'Trocas'};
-  const icons = {friends:'assets/ui/social/party.png',messages:'assets/ui/port-chat/send.png',mail:'assets/ui/hud-expedition/contract.png',trade:'assets/ui/inventory-final/icons/equipment.png'};
+  const icons = {friends:'assets/ui/social/party.webp',messages:'assets/ui/port-chat/send.png',mail:'assets/ui/hud-expedition/contract.png',trade:'assets/ui/interface-icons/equipment.svg'};
   const badgeKey = {friends:'friendRequests',mail:'pending',trade:'tradeInvites'};
   const reasons = {
     social_unavailable:'O servidor ainda não disponibiliza o Social.', social_contact_blocked:'Contato bloqueado.',
@@ -164,7 +164,7 @@
     inviteTray.setAttribute('aria-label','Convites recebidos');document.getElementById('app').append(inviteTray);
     const inviteTypes={
       trade:{label:'Convite de troca',icon:'assets/ui/crew/tabs/store.svg',action:'trade.respond',key:'tradeId'},
-      party:{label:'Convite de Party',icon:'assets/ui/social/party.png',action:'party.respond',key:'inviteId'},
+      party:{label:'Convite de Party',icon:'assets/ui/social/party.webp',action:'party.respond',key:'inviteId'},
       crew:{label:'Convite de tripulação',icon:'assets/ui/crew/tabs/ship.svg',action:'crew.respond',key:'requestId'},
     };
     let invitations=[],inviteStamp='',inviteBusy=false;
@@ -270,7 +270,7 @@
     function person(p){
       if(!p)return '';
       const faction=o.faction(p.factionId);
-      return '<div class="social-person">'+portrait(p)+'<span class="social-person-meta"><b>'+(p.crew?.tag?o.identity(p.crew,p.name):esc(p.name))+'</b><small>'+(faction?'<img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt="">':'')+'Nv. '+esc(p.level)+' · '+esc(o.className(p.classId))+(faction&&root.MareUI?.factionLabel?' · '+root.MareUI.factionLabel(p.factionId):'')+'</small><small'+(p.online?' class="social-online"':'')+'>'+esc(status(p))+'</small></span></div>';
+      return '<div class="social-person">'+portrait(p)+'<span class="social-person-meta"><b>'+(p.crew?.tag?o.identity(p.crew,p.name):esc(p.name))+'</b><small>'+(faction?'<img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.webp" alt="">':'')+'Nv. '+esc(p.level)+' · '+esc(o.className(p.classId))+(faction&&root.MareUI?.factionLabel?' · '+root.MareUI.factionLabel(p.factionId):'')+'</small><small'+(p.online?' class="social-online"':'')+'>'+esc(status(p))+'</small></span></div>';
     }
     const explain=value=>reasons[value]||'Indisponível para este contato.';
     function contactActions(p,{friend=false,trade=true,showProfile=true}={}){
@@ -294,7 +294,7 @@
       const titleOptions=Array.isArray(info?.titles?.options)?info.titles.options.filter(item=>typeof item?.id==='string'&&typeof item?.label==='string'):[];
       const selectedTitle=titleOptions.find(item=>item.id===info?.titles?.selected);
       const banner=['ocean','ember','forest'].includes(info?.bannerId)?info.bannerId:'ocean';
-      const badge=faction?'<span class="social-profile-faction"><img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt="" width="18" height="18">'+(root.MareUI?.factionLabel(p.factionId)||'<span>'+esc(faction)+'</span>')+'</span>':'';
+      const badge=faction?'<span class="social-profile-faction"><img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.webp" alt="" width="18" height="18">'+(root.MareUI?.factionLabel(p.factionId)||'<span>'+esc(faction)+'</span>')+'</span>':'';
       const titleIcon=item=>root.MareDisplayTitleUI?.icon(item,p.factionId)||'';
       const activeTitle=info?.title?'<div class="social-profile-active-title"><small>Título em uso</small><span class="profile-title-display">'+titleIcon(selectedTitle||p.displayTitle)+'<strong class="social-profile-title'+(selectedTitle?.gold?' golden-display-title':'')+'">'+esc(info.title)+'</strong></span></div>':'';
       const bounty=typeof info?.bounty==='string'&&/^\d+$/.test(info.bounty)?profileNumber.format(BigInt(info.bounty)):null;
@@ -302,7 +302,7 @@
         (Number.isFinite(info?.power)?'<div class="social-profile-power"><dt>Poder</dt><dd>'+profileNumber.format(info.power)+'</dd></div>':'')+
         '<div class="social-profile-bounty"><dt>Recompensa</dt><dd>'+
         (bounty==null?'<small role="status">'+(profilePhase==='loading'?'Consultando…':'Indisponível')+'</small>':
-          '<img src="assets/ui/inventory-final/berry.png" alt=""><span>'+bounty+' Berry</span>')+'</dd></div></dl>';
+          '<img src="assets/ui/inventory-final/berry.webp" alt=""><span>'+bounty+' Berry</span>')+'</dd></div></dl>';
       const portraitHeader='<header class="social-profile-banner" data-profile-banner="'+banner+'">'+portrait(p)+'<div class="social-profile-identity">'+
         '<h3><span>'+esc(p.name)+'</span> '+tag+'</h3><span class="social-profile-class">'+
         (classIcon?'<img src="'+esc(classIcon)+'" alt="">':'')+esc(o.className(p.classId))+' · Nv. '+esc(p.level)+'</span>'+

@@ -16,7 +16,7 @@
           <span class="utilities-service-copy"><strong>Loja de Poções</strong><span>Reponha suas poções de vida e energia.</span><small>Donquixote</small></span>
         </button>
         <button type="button" class="utilities-service" data-utility-open="warehouse">
-          <span class="utilities-service-art"><img src="assets/ui/icon-refresh-20261205/facility-warehouse.png" width="52" height="52" alt="" draggable="false"></span>
+          <span class="utilities-service-art"><img src="assets/ui/icon-refresh-20261205/facility-warehouse.webp" width="52" height="52" alt="" draggable="false"></span>
           <span class="utilities-service-copy"><strong>Armazém</strong><span>Guarde e retire seus itens.</span><small>${(game.warehouse||[]).length} / ${warehouseCapacity} espaços ocupados</small></span>
         </button>
       </div>

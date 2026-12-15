@@ -237,6 +237,7 @@ function healCredit(healer, target, amount, maxHP, now, reason) {
 }
 function markDeath(actor, now) {
   if (actor.diedAt != null) return false;
+  E.flushRecovery(actor.battle, now, {force: true});
   actor.diedAt = now;
   actor.metrics.deaths++;
   actor.metrics.pvpWounds = 0;
@@ -430,6 +431,7 @@ function tick(room, now, connected, nav, roll, elapsed = stepMs) {
     if (target.battle.hp <= 0 || target.factionId !== source.factionId) continue;
     const maxHP = combatStats(target, now).maxHP, amount = Math.min(heal.amount, Math.max(0, maxHP - target.battle.hp));
     target.battle.hp += amount;
+    E.recordRecovery(target.battle, 'heal', amount, now);
     healCredit(source, target, amount, maxHP, now, 'skill');
   }
   // Incoming damage reuses fruit, Haki and talent defenses. A second bounded pass
@@ -450,6 +452,7 @@ function tick(room, now, connected, nav, roll, elapsed = stepMs) {
             const nominal = Balance.healingAmount(positive(amount) * impact.lifesteal, {...attacker, combatMode: 'pvp'}, stats, {kind: 'lifesteal', ignoreEfficiency: true});
             const restored = Math.min(nominal, Math.max(0, maxHP - attacker.battle.hp));
             attacker.battle.hp += restored;
+            E.recordRecovery(attacker.battle, 'heal', restored, now);
             healCredit(attacker, attacker, restored, maxHP, now, 'fruit');
           }
         };
@@ -486,6 +489,7 @@ function step(room, end, connected = () => true, options = {}) {
     if (until > room.tick) actor.motionDiscontinuity = false;
   }
   while (room.tick < until) { const elapsed = Math.min(stepMs, until - room.tick); room.tick += elapsed; tick(room, room.tick, connected, nav, roll, elapsed); }
+  if (room.tick >= room.endsAt) for (const actor of Object.values(room.actors)) E.flushRecovery(actor.battle, room.tick, {force: true});
   return room;
 }
 module.exports = {create, step, targets, persistTargetEffects, breakProtectionForAction, combatStats, motion, controlled, immobilized, attackBlocked};

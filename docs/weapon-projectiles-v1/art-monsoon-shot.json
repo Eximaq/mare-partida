@@ -1,0 +1,617 @@
+{
+  "style": "monsoon-shot",
+  "weaponId": 121,
+  "weaponName": "Cetro das Mon\u00e7\u00f5es",
+  "mode": "projectile",
+  "generator": "image_gen.imagegen built-in",
+  "generationSource": "/workspace/scratch/c11e9c06eaa9/generated_images/exec-c50f8ce8-0d39-4eee-b695-52e73849aa69.png",
+  "source": "docs/weapon-projectiles-v1/art-sources/monsoon-shot.png",
+  "sourceSha256": "6b8c003af5a499ced8a432d68ed85214514106ac93de4fbf449181e9c857086c",
+  "sourceBytes": 1262498,
+  "runtime": "assets/effects/weapon-projectiles-v1/monsoon-shot.webp",
+  "runtimeSha256": "d8b74b8017c0061f23164afa03b0bde23de59829217b44cfb553189b6083c699",
+  "runtimeBytes": 790896,
+  "sheet": [
+    1774,
+    887
+  ],
+  "canvas": [
+    222,
+    222
+  ],
+  "anchor": [
+    166,
+    111.0
+  ],
+  "frameCount": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "rgbaIdentical": true,
+  "edgeAlphaMax": 1,
+  "minimumVisiblePadding": 22,
+  "visiblePaddingThreshold": 5,
+  "cellCrop": null,
+  "checks": [
+    {
+      "frame": 0,
+      "bboxAlphaAbove5": [
+        56,
+        81,
+        199,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        56,
+        81,
+        23,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8876
+    },
+    {
+      "frame": 1,
+      "bboxAlphaAbove5": [
+        54,
+        81,
+        195,
+        169
+      ],
+      "paddingAlphaAbove5": [
+        54,
+        81,
+        27,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8897
+    },
+    {
+      "frame": 2,
+      "bboxAlphaAbove5": [
+        52,
+        81,
+        194,
+        169
+      ],
+      "paddingAlphaAbove5": [
+        52,
+        81,
+        27,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8941
+    },
+    {
+      "frame": 3,
+      "bboxAlphaAbove5": [
+        48,
+        81,
+        191,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        48,
+        81,
+        31,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9017
+    },
+    {
+      "frame": 4,
+      "bboxAlphaAbove5": [
+        47,
+        81,
+        190,
+        169
+      ],
+      "paddingAlphaAbove5": [
+        47,
+        81,
+        32,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8983
+    },
+    {
+      "frame": 5,
+      "bboxAlphaAbove5": [
+        46,
+        81,
+        188,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        46,
+        81,
+        33,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8967
+    },
+    {
+      "frame": 6,
+      "bboxAlphaAbove5": [
+        45,
+        80,
+        187,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        45,
+        80,
+        35,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9039
+    },
+    {
+      "frame": 7,
+      "bboxAlphaAbove5": [
+        43,
+        80,
+        186,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        43,
+        80,
+        36,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9020
+    },
+    {
+      "frame": 8,
+      "bboxAlphaAbove5": [
+        49,
+        79,
+        198,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        49,
+        79,
+        24,
+        54
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9501
+    },
+    {
+      "frame": 9,
+      "bboxAlphaAbove5": [
+        41,
+        79,
+        198,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        41,
+        79,
+        24,
+        54
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9808
+    },
+    {
+      "frame": 10,
+      "bboxAlphaAbove5": [
+        40,
+        79,
+        197,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        40,
+        79,
+        24,
+        54
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9936
+    },
+    {
+      "frame": 11,
+      "bboxAlphaAbove5": [
+        36,
+        79,
+        196,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        36,
+        79,
+        26,
+        54
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10166
+    },
+    {
+      "frame": 12,
+      "bboxAlphaAbove5": [
+        33,
+        79,
+        194,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        33,
+        79,
+        28,
+        54
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10213
+    },
+    {
+      "frame": 13,
+      "bboxAlphaAbove5": [
+        31,
+        79,
+        191,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        31,
+        79,
+        30,
+        54
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10125
+    },
+    {
+      "frame": 14,
+      "bboxAlphaAbove5": [
+        31,
+        79,
+        192,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        31,
+        79,
+        30,
+        54
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10206
+    },
+    {
+      "frame": 15,
+      "bboxAlphaAbove5": [
+        29,
+        79,
+        188,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        29,
+        79,
+        34,
+        54
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10188
+    },
+    {
+      "frame": 16,
+      "bboxAlphaAbove5": [
+        37,
+        78,
+        199,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        37,
+        78,
+        23,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10394
+    },
+    {
+      "frame": 17,
+      "bboxAlphaAbove5": [
+        35,
+        78,
+        197,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        35,
+        78,
+        25,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10354
+    },
+    {
+      "frame": 18,
+      "bboxAlphaAbove5": [
+        33,
+        78,
+        195,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        33,
+        78,
+        26,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10389
+    },
+    {
+      "frame": 19,
+      "bboxAlphaAbove5": [
+        30,
+        78,
+        196,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        30,
+        78,
+        26,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10580
+    },
+    {
+      "frame": 20,
+      "bboxAlphaAbove5": [
+        29,
+        78,
+        193,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        29,
+        78,
+        29,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10510
+    },
+    {
+      "frame": 21,
+      "bboxAlphaAbove5": [
+        27,
+        78,
+        191,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        27,
+        78,
+        30,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10664
+    },
+    {
+      "frame": 22,
+      "bboxAlphaAbove5": [
+        27,
+        79,
+        189,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        27,
+        79,
+        33,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10632
+    },
+    {
+      "frame": 23,
+      "bboxAlphaAbove5": [
+        26,
+        78,
+        186,
+        168
+      ],
+      "paddingAlphaAbove5": [
+        26,
+        78,
+        36,
+        53
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10455
+    },
+    {
+      "frame": 24,
+      "bboxAlphaAbove5": [
+        39,
+        79,
+        200,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        39,
+        79,
+        22,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10611
+    },
+    {
+      "frame": 25,
+      "bboxAlphaAbove5": [
+        40,
+        80,
+        197,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        40,
+        80,
+        25,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10208
+    },
+    {
+      "frame": 26,
+      "bboxAlphaAbove5": [
+        40,
+        80,
+        195,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        40,
+        80,
+        26,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 10059
+    },
+    {
+      "frame": 27,
+      "bboxAlphaAbove5": [
+        45,
+        80,
+        192,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        45,
+        80,
+        30,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9475
+    },
+    {
+      "frame": 28,
+      "bboxAlphaAbove5": [
+        45,
+        80,
+        191,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        45,
+        80,
+        31,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9313
+    },
+    {
+      "frame": 29,
+      "bboxAlphaAbove5": [
+        44,
+        80,
+        188,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        44,
+        80,
+        33,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9167
+    },
+    {
+      "frame": 30,
+      "bboxAlphaAbove5": [
+        42,
+        80,
+        187,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        42,
+        80,
+        35,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9298
+    },
+    {
+      "frame": 31,
+      "bboxAlphaAbove5": [
+        41,
+        80,
+        187,
+        170
+      ],
+      "paddingAlphaAbove5": [
+        41,
+        80,
+        35,
+        52
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9256
+    }
+  ],
+  "frameHashes": [
+    "f64611141f200347546aa04a7de5d70b0327b3c5f58df49ea54bc2c1f1ecc913",
+    "f7c1f48858e03338b48a4fd6de715cb9319809da2c9f0b4e3b21b64458b5e41d",
+    "2c7ad739e376e5b27625f5cd4eaa2cfc7159e0234934285196e80b8eae5790bb",
+    "679b50cece200bf5f5e81c264db506510756e3c119a6025e15a9271e6d605564",
+    "94e0c2bf9314b88689f85243b50661ff4a5d08f414be8e9c59dd5662f70f4247",
+    "33c344e9251e2fe511cb431b7bb0cb79d622bb3075bc8b11067cefa0b56fa7f9",
+    "8917c14afb032c41059309b45c9db6771c66a3413b9638e54b9b4d54d9fe3e4d",
+    "312c655b988d560d932f18ebd6b920bea6980bc7dfc70a8387e943e1845b8938",
+    "5d40dd539d0aedbed182bc9377b8f13762b244697b468bedab457d2cf46268f1",
+    "a3cd7ad117b94b0b7fdb63d929e36ea52960647028da6a1b05e1783db5210360",
+    "f73294324a42b9c15347ca9ddff189f38783a700492c0b000da0119c1c3b7157",
+    "fccb5d97c5500f174d85e8b23fab0ae328d48796409d8bd70a32d2f8a9543f0a",
+    "c84af9f0f6f97671f1b15e43c4c73221c01b090ae49411bf841cb6590022bfb9",
+    "7199284fc9ab17fdf8379ee16e13de7535830988cea4d480a09b145bc7610b2a",
+    "d02110ddd1826bdd2bc54efff76b915bd9bc655ca37d7653a4d24f2dfa08ebd6",
+    "0bbc21be6debe9359aad3430a3373ee561d536faf2a2f1585d772e91ff36ccf9",
+    "eb0ae2729b92c68b8c12c25dce9537398b786e47089068bee6d82852551fcef1",
+    "04e185fbbf96a50fb1725ea4b38a7cda1a40b599f9ee000225122cbfbbf30e2a",
+    "23689e15199adf923b214a0f7b8e6401776b16be8990fe7356784d0b642bd70d",
+    "5dc1eacaeef4a75f1078c6caf9b81c73dbb3a7e6d21261d5171248eb38c9c573",
+    "00a9e13b6ff4ef0a4ea97a7bbc57fb5e13b30f050866690ae23e1454e6f66e4e",
+    "1801c5da22471571cddaf0e92a4ceedff48ccf8e9873c8f1b9c04a4415f71e11",
+    "b39e7ac33c99120b71ff93365f92c7c45f23e2b8d73fe98ad96ed8bf8bc57268",
+    "839132e30654ad91bbc0e99c55ff70959ddf788377647f8cea7ef9bfa23cb998",
+    "518a9c31e5643d44a7471e5c81ae75110785fc349cc835d79f8e6a2c766f5ccb",
+    "9b6b11112ad78d66417e45c77d8760e59997f38f8660659001bc925877c76cf0",
+    "e4f5a06ff4bdf219646812c60aaa0f50b56bda0ac310ef62ca08d2dbceb6854f",
+    "d14980a8d10f74913fe3dccdff90ce83250c7c1ffcca31657d2d53a1bca77167",
+    "03dd8b25a27b1f6670a305f6a64bb017146f50aafa03cc2c9724d316e0210ec4",
+    "cc071e0a9c79f8ea8e6296260df3f4c3dd0cd27f3a7a50a6ecddfe8dee8abbdf",
+    "2c9dd7d7ec7d9d220e9b195da6108b083ee559c36f888e2cf87a3ea3b85cc4ff",
+    "8df5f24e5674a69e676a9a5a80f85511d7c24cb1c760dfc34ee3ab6476799a01"
+  ],
+  "status": "generated-packaged",
+  "reference": "/workspace/scratch/c11e9c06eaa9/generated_images/exec-e56460e6-5358-41c1-ae98-4369d94e3584.png",
+  "prompt": "Use case: precise in-place sprite layout correction. Edit the attached 8-column by4-row32-frame wind-spirit projectile sheet. Preserve the exact teal spiral orb identity and the smoothly varied pale mint-white wind animation, but shorten and confine the wind tails and all glows so NO visible pixel touches or crosses any cell boundary. Every cell must contain the whole projectile within an INNER75-percent-wide and65-percent-tall box centered in that cell. Provide at least24 fully transparent pixels of clear space on every cell edge. Keep the spiral orb around65 percent of cell width, halfway vertically, retain32 distinct consecutive phases and the same rightward orientation. Maintain the 8x4 equal grid and2:1 sheet aspect ratio. Do not introduce anything else. Genuine transparent RGBA background with alpha zero empty pixels. No text, labels, grid, border or colored background. Do not simply repeat one cell. The output must be a production-ready sprite sheet of32 flight frames with roomy transparent gutters around every frame.",
+  "processing": "Source PNG byte-for-byte copied. Whole source RGBA serialized as exact lossless WebP. No alpha cleanup, resizing, or redrawing. Grid frame rectangles and optional shared integer beam crop are metadata only."
+}

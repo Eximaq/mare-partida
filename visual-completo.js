@@ -4,15 +4,15 @@
  const slot='visual_completo',id='visual_completo_zoro';
  const definition=Object.freeze({id,name:'Zoro — Visual Completo',slot,kind:'visual-completo',cosmeticOnly:true,requiredClass:'sword',
   description:'Substitui somente a aparência e as animações do personagem. Não concede atributos nem habilidades.',
-  icon_path:'assets/skins/visual-completo/zoro/icon-96.png'});
+  icon_path:'assets/skins/visual-completo/zoro/icon-96.webp'});
  const luffyDefinition=Object.freeze({id:'visual_completo_luffy',name:'Luffy — Visual Completo',slot,kind:'visual-completo',cosmeticOnly:true,
   requiredClasses:Object.freeze(['sword','brawler','gunner','rogue','cyborg','strategist','healer']),
   description:'Substitui somente a aparência e as animações do personagem nas sete classes. Não concede atributos nem habilidades.',
-  icon_path:'assets/skins/visual-completo/luffy/icon.png'});
+  icon_path:'assets/skins/visual-completo/luffy/icon.webp'});
  const cobyDefinition=Object.freeze({id:'visual_completo_coby',name:'Coby — Visual Completo',slot,kind:'visual-completo',cosmeticOnly:true,
   requiredClasses:Object.freeze(['sword','brawler','gunner','rogue','cyborg','strategist','healer']),
   description:'Coby do início da aventura, na tripulação da Alvida. Substitui somente a aparência e as animações nas sete classes. Não concede atributos nem habilidades.',
-  icon_path:'assets/skins/visual-completo/coby/icon.png'});
+  icon_path:'assets/skins/visual-completo/coby/icon.webp'});
  const cobyOffer=Object.freeze({itemId:cobyDefinition.id,price:1000000});
  const definitions=[definition,luffyDefinition,cobyDefinition];
  const resolveDefinition=def=>def?.kind==='visual-completo'&&def.slot===slot?definitions.find(visual=>visual.id===def.id):null;

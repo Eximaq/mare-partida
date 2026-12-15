@@ -121,7 +121,7 @@
 #app #panelOverlay.compendium-hd-mode .comp-type-logia{background-position:100% 0}
 #app #panelOverlay.compendium-hd-mode .comp-type-tabs .comp-type-glyph{width:36px;height:36px}
 #app #panelOverlay.compendium-hd-mode .comp-card-copy .comp-type-glyph{width:19px;height:19px}
-#app #panelOverlay.compendium-hd-mode .dialog-header:before{background-image:url('assets/ui/contracts-hd/monthly.png')}
+#app #panelOverlay.compendium-hd-mode .dialog-header:before{background-image:url('assets/ui/contracts-hd/monthly.webp')}
 @media(max-width:1450px){#app #panelOverlay.compendium-hd-mode .comp-type-tabs .comp-type-glyph{width:29px;height:29px}}
 @media(max-width:1024px){#app #panelOverlay.compendium-hd-mode .comp-type-tabs .comp-type-glyph{width:25px;height:25px}}
 @media(max-width:760px){#app #panelOverlay.compendium-hd-mode .comp-type-tabs .comp-type-glyph{width:18px;height:18px}}

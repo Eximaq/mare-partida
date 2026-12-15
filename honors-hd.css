@@ -20,7 +20,7 @@
 #app #panelOverlay.honors-hd-mode .honors-message:empty{display:none}
 #app #panelOverlay.honors-hd-mode #toastContainer{background:none;border:0;flex:none}
 #app #panelOverlay.honors-hd-mode .toast{background:var(--rpg-hd-wood) center/512px 256px;color:#ffedc4}
-.honors-icon{display:inline-block;width:64px;height:64px;flex:none;background:url('assets/ui/honors-hd/achievement-icons.png') var(--icon-x) var(--icon-y)/400% 200% no-repeat}
+.honors-icon{display:inline-block;width:64px;height:64px;flex:none;background:url('assets/ui/honors-hd/achievement-icons.webp') var(--icon-x) var(--icon-y)/400% 200% no-repeat}
 #app #panelOverlay.honors-hd-mode .hierarchy-panel{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(370px,1fr);gap:15px;flex:1;min-height:0;font:19px/1.3 var(--honors-body);color:#f1dfbb}
 #app #panelOverlay.honors-hd-mode .hierarchy-main{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-y:auto;padding:2px 3px}
 #app #panelOverlay.honors-hd-mode .hierarchy-factions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;flex:none}
@@ -62,7 +62,7 @@
 #app #panelOverlay.honors-hd-mode .hierarchy-rank-row{display:grid;grid-template-columns:48px 58px minmax(0,1fr) auto;gap:9px;align-items:center;flex:none;min-height:72px;padding:6px 7px;border:1px solid #a5814944;border-radius:4px;background:linear-gradient(#03050666,#03050666),var(--rpg-workshop-surface) center/512px;color:#f6e4be}
 #app #panelOverlay.honors-hd-mode .hierarchy-rank-row.is-self{border-color:#d4a150;background:linear-gradient(#743217aa,#3e201688),var(--rpg-workshop-surface) center/512px}
 #app #panelOverlay.honors-hd-mode .hierarchy-place{display:grid;place-items:center;width:46px;height:46px;font:700 30px/1 var(--honors-heading);color:#efd5a0;text-shadow:0 2px 2px #000}
-#app #panelOverlay.honors-hd-mode .hierarchy-place.is-medal{background:url('assets/ui/honors-hd/medals.png') var(--medal-x) center/300% 100% no-repeat;color:#fff0b3}
+#app #panelOverlay.honors-hd-mode .hierarchy-place.is-medal{background:url('assets/ui/honors-hd/medals.webp') var(--medal-x) center/300% 100% no-repeat;color:#fff0b3}
 #app #panelOverlay.honors-hd-mode .hierarchy-portrait{width:58px;height:58px;border:1px solid #a88249;background:#151419;overflow:hidden;border-radius:5px;display:grid;place-items:center}
 #app #panelOverlay.honors-hd-mode .hierarchy-portrait img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 #app #panelOverlay.honors-hd-mode .hierarchy-portrait-empty{width:100%;height:100%;opacity:.65}

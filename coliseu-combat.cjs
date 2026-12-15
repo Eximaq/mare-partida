@@ -4,6 +4,7 @@ const {randomInt}=require('node:crypto');
 const layout=require('./dressrosa-colosseum-map-data.js');
 const {indexedNavigation}=require('./server-navigation.cjs');
 const engine=require('./kingdom-war-combat.cjs');
+const battleFeedback=require('./world-battle.cjs');
 const tactics=require('./coliseu-ai.cjs');
 const {policy}=require('./coliseu-rules.js');
 let arena;
@@ -27,7 +28,7 @@ function cleanInput(input){
 }
 function eventView(event,actorId,startedAt){
  const view={type:event.type,actorId,seq:event.seq};
- for(const key of ['amount','index','critical','x','y','fruitId','key','duration','direction','source','category','damageType','skillKey','name','weaponStyle'])
+ for(const key of ['amount','index','critical','continuous','kind','text','x','y','fruitId','key','duration','direction','source','category','damageType','skillKey','name','weaponStyle'])
   if(['number','string','boolean'].includes(typeof event[key]))view[key]=event[key];
  if(typeof event.id==='string')view.targetId=event.id;
  if(Number.isFinite(event.origin?.x)&&Number.isFinite(event.origin?.y))view.origin={x:event.origin.x,y:event.origin.y};
@@ -61,6 +62,8 @@ function simulate(challengerId,defenderId,inputs,options={}){
  while(match.tick-startedAt<policy.durationMs&&actors[challengerId].hp>0&&actors[defenderId].hp>0){
   engine.step(match,Math.min(startedAt+policy.durationMs,match.tick+policy.frameMs),()=>Infinity,roll,
    {navigation:nav,position:tactics.position,afterStep:tactics.separate,controlEffect:tactics.controlEffect});
+  if(match.tick>=startedAt+policy.durationMs||Object.values(actors).some(actor=>actor.hp<=0))
+   for(const actor of Object.values(actors))battleFeedback.flushRecovery(actor.battle,match.tick,{force:true});
   capture();
  }
  const alive=Object.values(actors).filter(a=>a.hp>0),winnerId=alive.length===1?alive[0].id:null;

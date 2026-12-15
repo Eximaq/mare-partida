@@ -4,9 +4,9 @@
 ((root)=>{
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const coliseuIcons=Object.freeze({
-    'coliseu-diamante':'assets/ui/crew/elos/diamante.png',
-    'coliseu-mestre':'assets/ui/crew/elos/mestre.png',
-    'coliseu-lenda':'assets/ui/crew/elos/lenda.png',
+    'coliseu-diamante':'assets/ui/crew/elos/diamante.webp',
+    'coliseu-mestre':'assets/ui/crew/elos/mestre.webp',
+    'coliseu-lenda':'assets/ui/crew/elos/lenda.webp',
   });
   function icon(title,factionId){
     const id=typeof title?.id==='string'?title.id:'',rank=/^hierarchy-([1-8])$/.exec(id);
