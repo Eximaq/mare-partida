@@ -33,6 +33,8 @@ test('official activation rejects a blocked Marineford spawn even for an authori
 }));
 test('a scheduled browser fixture keeps the live clock and produces a real area attack',async()=>authDatabase(async f=>{
  const a=await actor(f);await operator(f,a,1);
+ // Use a high-level fighter so the fixed basic hits do not end the encounter before the AoE.
+ await f.pool.query('UPDATE mare_game.character_progression SET level=180 WHERE character_id=$1',[a.c.id]);
  const settings={...config,spawn:{x:1536,y:1280},entry:{x:1536,y:1824},profile:{...config.profile,leash:700,aoeCooldown:7,aoeWindup:1.2}};
  await a.event({op:'configure',bossId:'akainu',revision:1,config:settings});
  const id=await openScheduledFixture(f.pool,'akainu');
@@ -43,7 +45,7 @@ test('a scheduled browser fixture keeps the live clock and produces a real area 
   assert(boss[clock]>=now-2000&&boss[clock]<=now+7000,clock+' must follow the live fixture clock');
  }
  await a.event({op:'join',eventId:id});
- const view=await a.read();view.battle.auto=false;view.battle.autoSkills=false;
+ const view=await a.read();view.battle.hp=view.combatPreview.maxHp;view.battle.auto=false;view.battle.autoSkills=false;
  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,view.battle]);
  await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',speed=0 WHERE character_id=$1",[a.c.id,boss.x,boss.y+80]);
  const {tickWeeklyBosses}=await import('../../apps/game-server/src/characters/weekly-boss-worker.js');

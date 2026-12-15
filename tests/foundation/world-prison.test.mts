@@ -31,13 +31,13 @@ test('the duel catalog preserves official enemies and omits all retired identiti
  assert(P.resolveEncounter({floor:5,type:'boss',token:'impel-5-boss-1'},M).prisonElite);
 });
 
-test('prison server applies the doubled damage once and upgrades a wounded fight in place',()=>{
+test('prison server applies the reduced monster attack once and upgrades a wounded fight in place',()=>{
  const first=setup(1),second=setup(2);
  for(const f of [first,second]){
   const monster=f.b.mobs[0];Object.assign(f.hero,{x:monster.x-20,y:monster.y});
   monster.attackClock=0;f.b.auto=false;f.step();
   const hurt=f.b.events.find((e:any)=>e.type==='hurt')?.amount;
-  assert.equal(hurt,C.incoming(f.stats,f.spec.atk*1.6,false,.85,{monster}));
+  assert.equal(hurt,C.incoming(f.stats,f.spec.atk*1.6*.87,false,.85,{monster}));
  }
  assert(second.b.hp<first.b.hp);
  const f=setup(6),m=f.b.mobs[0];

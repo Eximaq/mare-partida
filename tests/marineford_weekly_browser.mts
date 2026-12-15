@@ -30,14 +30,15 @@ const checksum=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('he
 const config={mapId:'marineford',spawn:{x:1536,y:1280},entry:{x:1536,y:1824},
   maxPlayers:4,minLevel:1,durationMinutes:15,balanceApproved:true,
   profile:{speed:70,reach:65,aoeCooldown:7,aoeWindup:1.2,level:180,leash:700}};
-const approved={...config,admiralId:'akainu',profile:{...config.profile,attackSec:require('../character-system.js').monsterAttackInterval,hp:300000,attack:1,defense:4500,magicDefense:1650,aoeRadius:217.6,aoeMultiplier:1}};
+const approved={...config,admiralId:'akainu',profile:{...config.profile,attackSec:require('../character-system.js').monsterAttackInterval,hp:300000,attack:500,defense:4500,magicDefense:1650,aoeRadius:217.6,aoeMultiplier:1}};
 await mkdir(out,{recursive:true});
 
 await authDatabase(async f=>{
   assert.match(new URL(f.pool.options.connectionString!).pathname,/^\/mare_test_[a-f0-9]{32}$/,'only an isolated test database may host this official fixture');
   for(const [email,name,operator]of [['marine-admin@example.invalid','MarineAdmin',true],['marine-player@example.invalid','MarinePlayer',false]] as const){
     const login=await f.service.login(email,'fixture');
-    await f.service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'});
+    const character=await f.service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'});
+    await f.pool.query('UPDATE mare_game.character_progression SET level=180 WHERE character_id=$1',[character.id]);
     if(operator)await f.pool.query('INSERT INTO mare_game.weekly_boss_operators(account_id,slot) VALUES($1,1)',[(await f.service.me(login.token)).account.id]);
   }
   // Ephemeral TLS is generated in memory. Nothing is installed in a trust store.
