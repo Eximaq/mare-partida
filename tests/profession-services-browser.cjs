@@ -71,6 +71,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     await page.locator('[data-job='+job+']').waitFor({timeout:1500});
     await page.evaluate(async()=>{await Promise.all([...document.querySelectorAll('.ps-book img')].map(i=>i.decode()))});
     assert.equal(await page.locator('.ps-scene').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,job+' '+width);
+    if(process.env.MARE_QA_DIR)await page.locator('.dialog').screenshot({path:path.join(process.env.MARE_QA_DIR,job+'-panel-'+width+'.png')});
     if(process.env.MARE_QA_DIR)await page.locator('.ps-scene').screenshot({path:path.join(process.env.MARE_QA_DIR,job+'-'+width+'.png')});
    }
   }

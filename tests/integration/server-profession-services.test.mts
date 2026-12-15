@@ -121,4 +121,13 @@ test('workshop consent, single reservation and a full bag on expiry preserve the
  await Promise.all([sweepServices(pool),sweepServices(pool)]);
  const delivered=(await pool.query("SELECT attachments FROM mare_game.social_mail WHERE character_id=$1 AND reward_id='workshop-return'",[owner])).rows;
  assert.deepEqual(delivered.map(r=>r.attachments),[[pearl]]);
+ const mine={...item,id:randomUUID()},selfOrder=randomUUID();
+ await pool.query("UPDATE mare_game.game_inventory SET inventory=$2,services=jsonb_build_object('timber',30) WHERE character_id=$1",[a.id,JSON.stringify([mine])]);
+ await a.act({op:'request',owner:a.id},'profession.service',selfOrder);
+ await a.act({op:'authorize',order:selfOrder,weapon:mine.id});
+ await a.act({op:'offer',order:selfOrder,kind:'attack'});
+ await a.act({op:'accept',order:selfOrder});
+ const stock=(await pool.query('SELECT services FROM mare_game.game_inventory WHERE character_id=$1',[a.id])).rows[0].services;
+ assert.equal(stock.timber,0);
+ assert.equal(stock.adjustments[mine.id].power,6);
 }));

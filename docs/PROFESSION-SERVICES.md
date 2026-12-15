@@ -1,6 +1,6 @@
 # Serviços em Minha Profissão
 
-Base de revisão b5b1e14, PR #545. A aba Serviços é separada da Tarefa diária. Quem ainda não escolheu uma profissão pode consultar pedidos, estoque pessoal e efeitos. Os marcos usam o nível pessoal. O melhor especialista da tripulação continua valendo mesmo offline, limitado pela instalação conforme as regras nativas.
+Base de revisão 2d2d7ba, PR #545. A aba Serviços é separada da Tarefa diária. Quem ainda não escolheu uma profissão pode consultar pedidos, estoque pessoal e efeitos. Os marcos usam o nível pessoal. O melhor especialista da tripulação continua valendo mesmo offline, limitado pela instalação conforme as regras nativas.
 
 | Profissão | Passivo nativo máximo na base | Adicional pessoal nos níveis 5 / 7 / 10 |
 | --- | --- | --- |
@@ -33,3 +33,19 @@ O comprador paga à tesouraria 50 / 75 / 100 vezes o preço de Vida I por prato.
 Aplique a migração aditiva 0139 após a base. Ela inicializa `game_inventory.services` com objeto vazio, cria estoques da tripulação, pedidos, recibos, índice de vencimentos e proteção de posse. Não há alteração de índices de itemDefs. O comando `profession.service` usa o controle, a versão e a idempotência do serviço de personagens.
 
 A oficina é restrita à própria tripulação e não cobra Berry. Cada pedido expira em 15 minutos. O proprietário autoriza uma arma, recebe a proposta e confirma. Uma arma ajustada deve ser encerrada em Serviços antes de venda, troca, destruição ou transferência de aprimoramento. Guardar e retirar conserva o prazo. Um encaixe temporário reserva uma unidade separada dos encaixes permanentes. O término devolve pela mochila ou Correio. A fórmula PvE ignora efeitos vencidos imediatamente. A limpeza agendada tenta liquidar até 40 personagens por rodada de cinco segundos, podendo haver atraso na entrega com fila ou servidor desligado.
+
+## Calibração e testes
+
+Simulação com `tests/fixtures/dungeon-reference.cjs`, espadachim de referência, bônus de cura do Médico em 15%, sem atacar por até 240 segundos. Cinco sementes por combinação de chefe e tier, com estoque suficiente. A tabela mostra a média de segundos até a derrota, arredondada. Em 2d2d7ba com a expansão, nenhuma das 60 execuções chegou a 240 s.
+
+| Poção | Krieg | Crocodile | Kuma | Akainu |
+| --- | ---: | ---: | ---: | ---: |
+| I | 58 | 53 | 52 | 102 |
+| II | 68 | 55 | 54 | 135 |
+| III | 73 | 67 | 66 | 195 |
+
+Em b5b1e14 com a expansão, Akainu chegou a 240 s em todas as tentativas de todos os tiers. A mudança de base do PR #545 alterou o resultado. A amostra mede sobrevivência passiva de um perfil e não comprova equilíbrio entre classes ou substituição de curandeiros. O preço II / III sobe mais que a cura, em especial nas instâncias.
+
+O teste de encaixe usa uma arma Suprema nível 100 com cinco pérolas de Força nível 5. O agregado passa de 50% para 60% com a sexta unidade temporária. O teste alternativo soma 6% da contribuição da arma sem tocar nos cinco encaixes.
+
+Para reproduzir os testes, use `node --test tests/profession-services.test.cjs tests/profession-battle.test.cjs` e, com PostgreSQL de testes isolado em `TEST_DATABASE_URL`, `node --import tsx --test --test-concurrency=1 tests/integration/server-profession-services.test.mts tests/integration/server-party.test.mts tests/integration/server-crew-professions.test.mts`. Com Chrome e Playwright disponíveis, `node tests/profession-services-browser.cjs` usa dados simulados e aceita `MARE_QA_DIR` para as capturas em 1280 e 360 pixels.
