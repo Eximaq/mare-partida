@@ -40,6 +40,30 @@ class PlayerV6Pages(unittest.TestCase):
                 del candidate['lods'][profile]['sources'][key]
                 validate_manifest(ROOT / 'assets/player-v6', candidate, check_images=False)
 
+    def test_v7_requires_both_approved_base_bodies_even_when_not_in_layer_catalog(self):
+        self.assertEqual(self.manifest.get('visualRevision'), 'v7')
+        for gender in ['male', 'female']:
+            candidate = copy.deepcopy(self.manifest)
+            source = candidate['baseBodyRefinement']['bodies'][gender]['source']
+            del candidate['sources'][source]
+            for profile in candidate['lods'].values():
+                del profile['sources'][source]
+            with self.subTest(gender=gender), self.assertRaisesRegex(ValueError, 'base body source'):
+                validate_manifest(ROOT / 'assets/player-v6', candidate, check_images=False)
+
+    def test_v7_cannot_publish_without_approved_base_registration(self):
+        for amendment in ['missing', 'unapproved', 'incomplete']:
+            candidate = copy.deepcopy(self.manifest)
+            candidate['visualRevision'] = 'v7'
+            if amendment == 'missing':
+                candidate.pop('baseBodyRefinement', None)
+            elif amendment == 'unapproved':
+                candidate.setdefault('baseBodyRefinement', {})['approved'] = False
+            else:
+                candidate.setdefault('baseBodyRefinement', {}).setdefault('bodies', {}).pop('female', None)
+            with self.subTest(amendment=amendment), self.assertRaisesRegex(ValueError, 'base body'):
+                validate_manifest(ROOT / 'assets/player-v6', candidate, check_images=False)
+
     def test_all_four_directions_and_all_six_authored_actions_are_required(self):
         self.manifest['capabilities']['directions'].remove('west')
         with self.assertRaisesRegex(ValueError, 'Missing player direction'):

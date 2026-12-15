@@ -305,7 +305,7 @@
       }
       buildPlan(input,options={}) {
         const plan=super.buildPlan(input,options),selected={},only=options.onlySlots?new Set(options.onlySlots):null,s=plan.state;
-        const key=JSON.stringify([s.view,s.action,s.selection,s.gender,s.appearance?.gender,!!s.hideHeadgear,!!s.hideHelmet,options.onlySlots||null,this.images.size]);
+        const key=JSON.stringify([s.view,s.action,s.selection,s.gender,s.appearance?.gender,s.revision||'current',s.anatomyRevision||null,s.baseBodyRevision||null,s.baseBodyRefinement!==false,!!s.hideHeadgear,!!s.hideHelmet,options.onlySlots||null,this.images.size]);
         let raw=this.fitRawCache.get(key);
         if(!raw){raw=Base.prototype.buildPlan.call(this,input,options);this.fitRawCache.set(key,raw);if(this.fitRawCache.size>32)this.fitRawCache.delete(this.fitRawCache.keys().next().value);}
         for(const slot of this.slots)if(!plan.hidden.includes(slot.id)&&(!only||only.has(slot.id)))selected[slot.id]=this.optionFor(slot,plan.state);

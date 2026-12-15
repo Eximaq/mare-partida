@@ -11,10 +11,14 @@ function python(body) {
 test('every V6 LOD source is present with its exact image hash and dimensions', () => python(`
 report=validate_manifest(root,manifest)
 assert set(report['profiles']) == {'desktop','mobile','economy'}
-assert len(report['resources']) >= 204
+assert len(report['resources']) == 210
 assert report['classes'] == 7
 assert report['weapons'] == 43
 assert report['weaponItems'] == 42
+assert manifest['visualRevision'] == 'v7'
+assert manifest['anatomyRevision'] == 'v7'
+assert manifest['baseBodyRefinement']['approved'] is True
+assert {body['source'] for body in manifest['baseBodyRefinement']['bodies'].values()} == {'baseMaleRefined','baseFemaleRefined'}
 `));
 test('publishing rejects a class that silently loses one equippable weapon', () => python(`
 bad=copy.deepcopy(manifest)
@@ -48,3 +52,30 @@ try: validate_manifest(root,bad)
 except ValueError as error: assert 'path' in str(error).lower()
 else: raise AssertionError('unsafe path accepted')
 `));
+
+for (const moduleName of [
+  'player-v6/motion-expansion.js',
+  'player-v6/base-body-refinement.js',
+  'player-v6/v7-arm-motion.js',
+  'player-v6/v7-body-proportions.js',
+  'player-v6/v7-lifecycle.js',
+]) {
+  test(`editing ${moduleName} invalidates the signed browser release`, () => python(`
+import tempfile,shutil
+from player_v6_release import MODULES,IDENTITY_MODULES,expected_release
+with tempfile.TemporaryDirectory() as temporary:
+    fixture=Path(temporary)
+    (fixture/'assets').symlink_to(Path('assets').resolve(),target_is_directory=True)
+    module_name=${JSON.stringify(moduleName)}
+    for name in set(MODULES+IDENTITY_MODULES+[module_name]):
+        destination=fixture/name
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(name,destination)
+    before=expected_release(fixture)
+    target=fixture/module_name
+    target.write_text(target.read_text()+'\\n// changed visual behavior\\n')
+    after=expected_release(fixture)
+    assert before['manifestURL'] == after['manifestURL']
+    assert before['revision'] != after['revision'], module_name+' was omitted from release signing'
+`));
+}

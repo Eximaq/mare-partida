@@ -146,7 +146,7 @@
    }else if(options.weapon?.family==='staff'&&side==='R'){
     const shift=physicalView==='east'?[unit*.10,-unit*.035]:[(physicalView==='north'?1:-1)*unit*.055,-unit*.02];target=add(target,shift);
    }
-   if(motion.kind!=='hurt'){
+   if(motion.kind!=='hurt'||c.v7ArmAnatomy){
     const pole=physicalView==='east'?1:(side==='R'?1:-1)*frontSign;
     const solved=armIK(shoulder,target,l1,l2,pole),mix=mode?1:clamp((Math.abs(arm.swing)+Math.abs(arm.elbow)*.8+Math.abs(arm.abduct))/28,0,1);
     // Rest pose fades continuously into the fixed-pole solve. In particular,
@@ -185,7 +185,10 @@
    let handAngle=c.handAngles[side];
    const weaponHand=options.weapon?.hands?.[side],absoluteAim=c.weaponAim?.[side];
    if(Number.isFinite(absoluteAim)&&Number.isFinite(weaponHand?.restAimAngle)&&!c.independentWeaponAim?.[side])handAngle=absoluteAim-weaponHand.restAimAngle;
-   if(options.weapon?.gripMode==='palm'&&side==='R')handAngle=physicalView==='east'?-82:physicalView==='north'?-75:75;
+   // An anatomical arm solve alone does not author a new palm orientation.
+   // Keep the approved orb/relic guard on gait and neutral/hurt endpoints;
+   // only an explicitly authored hand gesture replaces that calibration.
+   if(options.weapon?.gripMode==='palm'&&side==='R'&&!c.v7HandAuthored?.[side])handAngle=physicalView==='east'?-82:physicalView==='north'?-75:75;
    if(c.handFollowsForearm?.[side]){
     const mix=c.handFollowsForearm[side]===true?1:clamp(c.handFollowsForearm[side],0,1);
     const baseAim=c.handBaseAim?.[side],baseAngle=Number.isFinite(baseAim)&&Number.isFinite(weaponHand?.restAimAngle)?baseAim-weaponHand.restAimAngle:(handAngle??0);
@@ -235,7 +238,7 @@
    for(let i=0;i<8;i++)for(let side=0;side<2;side++){const delta=sub(adjusted,centres[side]),d=length(delta),limit=radii[side];if(d>limit){adjusted[0]=centres[side][0]+delta[0]*limit/d;adjusted[1]=centres[side][1]+delta[1]*limit/d;}}
    const mainTarget=[originalMain[0]+(adjusted[0]-originalMain[0])*supportMix,originalMain[1]+(adjusted[1]-originalMain[1])*supportMix],rightPole=physicalView==='north'?-1:1;
    let rightSolved=armIK(joints.upperArmR,mainTarget,r1,r2,rightPole);
-   if(c.fixedFirearmGuard&&physicalView!=='east'){const alternate=armIK(joints.upperArmR,mainTarget,r1,r2,-rightPole);if(alternate.elbow[1]>rightSolved.elbow[1])rightSolved=alternate;}
+   if(c.fixedFirearmGuard&&physicalView!=='east'){if(c.v7ArmAnatomy)rightSolved=armIK(joints.upperArmR,mainTarget,r1,r2,physicalView==='north'?1:-1);else{const alternate=armIK(joints.upperArmR,mainTarget,r1,r2,-rightPole);if(alternate.elbow[1]>rightSolved.elbow[1])rightSolved=alternate;}}
    joints.forearmR=rightSolved.elbow;joints.handR=rightSolved.wrist;armMetrics.R=rightSolved;
    for(const [name,next]of [['upperArmR','forearmR'],['forearmR','handR']]){const result=segment(p(name),p(next),joints[name],joints[next]);transforms[name]=result.matrix;boneScales[name]=result.scale;rotations[name]=result.angle;projectedEnds[name]=joints[next].slice();}
    transforms.handR=rigid(p('handR'),joints.handR,rotations.handR);
@@ -243,8 +246,8 @@
    const desired=sub(targetPalm,palmOffset),old=joints.handL,target=[old[0]+(desired[0]-old[0])*supportMix,old[1]+(desired[1]-old[1])*supportMix];
    const sh=joints.upperArmL,pole=physicalView==='east'?1:(physicalView==='north'?1:-1);
    let solved=armIK(sh,target,l1,l2,pole);
-   if(c.fixedFirearmGuard){const alternate=armIK(sh,target,l1,l2,-pole);if(alternate.elbow[1]>solved.elbow[1])solved=alternate;}
-   if(c.fixedFirearmGuard&&physicalView!=='east')solved={...solved,elbow:add(sh,[(physicalView==='north'?-1:1)*unit*.035,unit*.27]),method:'rib-height-support-v5'};
+   if(c.fixedFirearmGuard){if(c.v7ArmAnatomy)solved=armIK(sh,target,l1,l2,physicalView==='north'?1:physicalView==='east'?1:-1);else{const alternate=armIK(sh,target,l1,l2,-pole);if(alternate.elbow[1]>solved.elbow[1])solved=alternate;}}
+   if(c.fixedFirearmGuard&&physicalView!=='east'){const legacyElbow=add(sh,[(physicalView==='north'?-1:1)*unit*.035,unit*.27]),weight=c.v7ArmAnatomy?clamp(c.v7ArmWeight||0,0,1):0;solved={...solved,elbow:legacyElbow.map((v,i)=>v+(solved.elbow[i]-v)*weight),method:weight?'v7-continuous-support-elbow':'rib-height-support-v5'};}
    joints.forearmL=solved.elbow;joints.handL=solved.wrist;armMetrics.L=solved;
    for(const [name,next]of [['upperArmL','forearmL'],['forearmL','handL']]){const result=segment(p(name),p(next),joints[name],joints[next]);transforms[name]=result.matrix;boneScales[name]=result.scale;rotations[name]=result.angle;projectedEnds[name]=joints[next].slice();}
    rotations.handL=rotations.handL+(handAngle-rotations.handL)*supportMix;transforms.handL=rigid(p('handL'),joints.handL,rotations.handL);
@@ -267,7 +270,7 @@
    const name=bridge+side,jointName=joint+side;if(!skeleton[jointName])continue;
    const parentRotation=rotations[a==='chest'?'chest':a+side]||0;
    let delta=(rotations[b+side]-parentRotation)%360;if(delta>180)delta-=360;if(delta< -180)delta+=360;
-   const rot=c.v6JointContinuity&&bridge!=='kneeBridge'?parentRotation:parentRotation+delta*.5;joints[name]=joints[jointName].slice();transforms[name]=rigid(p(jointName),joints[jointName],rot);rotations[name]=rot;boneScales[name]=1;depths[name]=depths[jointName];
+   let rot=c.v6JointContinuity&&bridge!=='kneeBridge'?parentRotation:parentRotation+delta*.5;if(c.v7ArmWeight>0&&bridge!=='kneeBridge')rot+=(parentRotation+delta*.45-rot)*c.v7ArmWeight;joints[name]=joints[jointName].slice();transforms[name]=rigid(p(jointName),joints[jointName],rot);rotations[name]=rot;boneScales[name]=1;depths[name]=depths[jointName];
   }
   const feet={};for(const side of ['R','L']){const d=sub(joints['foot'+side]||[0,0],p('foot'+side));feet[side]={x:d[0],y:d[1],angle:rotations['foot'+side]||0};}
   return{...motion,sourceView:physicalView,mirrored:view==='west',transforms,weaponTransforms,joints,depths,boneScales,projectedEnds,rotations,feet,root:{x:rootDelta[0],y:rootDelta[1]},legMetrics,armMetrics,supportMetric,projection:{elevationDegrees:projection.elevation*DEG,unit,coordinateSystem:'lateral / forward / up'}};

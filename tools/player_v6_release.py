@@ -10,7 +10,10 @@ ASSET_ROOT = Path('assets/player-v6')
 MODULES = [
     'player-v6/compositor.js', 'player-v6/timelines.js', 'player-v6/pose-v3.js',
     'player-v6/weapon-effects-v6.js', 'player-v6/fit/fit-adapter.js',
-    'player-v6/rig-engine.js', 'player-v6/lod.js', 'player-v6-runtime.js',
+    'player-v6/rig-engine.js', 'player-v6/lod.js',
+    'player-v6/motion-expansion.js', 'player-v6/base-body-refinement.js',
+    'player-v6/v7-arm-motion.js', 'player-v6/v7-body-proportions.js',
+    'player-v6/v7-lifecycle.js', 'player-v6-runtime.js',
     'player-visual.js',
 ]
 IDENTITY_MODULES = ['character-appearance.js', 'headgear-visibility.js', 'cosmetic-art.js']
@@ -64,6 +67,16 @@ def validate_manifest(root, manifest, check_images=True):
         if not set(profile['weaponIds']) <= weapons.keys():
             raise ValueError('Missing class weapon: ' + profile['id'])
     source_ids = set(manifest['sources'])
+    if manifest.get('visualRevision') == 'v7':
+        refinement = manifest.get('baseBodyRefinement', {})
+        bodies = refinement.get('bodies', {})
+        if refinement.get('approved') is not True or set(bodies) != {'male', 'female'}:
+            raise ValueError('Missing approved V7 base body registration')
+        for gender, body in bodies.items():
+            if body.get('source') not in source_ids:
+                raise ValueError('Missing approved base body source: ' + gender)
+            if not {'south', 'east', 'north'} <= body.get('registration', {}).keys():
+                raise ValueError('Missing base body direction registration: ' + gender)
     missing = layer_sources(manifest) - source_ids
     if missing:
         raise ValueError('Missing layer source: ' + ', '.join(sorted(missing)))
@@ -109,6 +122,7 @@ def expected_release(root=ROOT):
         digest.update(name.encode() + b'\0' + (root / name).read_bytes().replace(b'\r\n', b'\n') + b'\0')
     return {
         'renderer': 'player-v6', 'revision': 'player-v6-' + digest.hexdigest()[:20],
+        'visualRevision': manifest.get('visualRevision', 'v6'),
         'manifestURL': (ASSET_ROOT / 'manifest.json').as_posix() + '?v=' + hashlib.sha256(raw).hexdigest()[:20],
         'profiles': report['profiles'], 'classes': report['classes'], 'weapons': report['weapons'],
         'weaponItems': report['weaponItems'],
