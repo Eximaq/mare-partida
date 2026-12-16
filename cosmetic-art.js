@@ -23,7 +23,7 @@
   if(!selected)return null;
   const supported=Object.fromEntries(Object.entries(selected).filter(([slot,id])=>{
    const item=art.get(id);
-   return (item?.layer==='law'||layers[slot]?.includes(item?.layer))&&art.available(item,p.appearance96);
+   return layers[slot]?.includes(item?.layer)&&art.available(item,p.appearance96);
   }));
   return Object.keys(supported).length?supported:null;
  };
@@ -486,61 +486,6 @@
   if(passes.includes('head'))next.visualHeight=hatHeight??Math.max(info.visualHeight||0,info.pivot.y-round((headTop-7)*density));
   return {...result,info:next,bounds:undefined};
  }
- // Directional artwork in the V6 bind frame. Use one shared texture and
- // independent bones so partial outfits follow the same poses as equipment.
- function lawWardrobe(master){
-  const native={};
-  const atlas='lawOutfit';
-  const slots=Object.fromEntries(master.slots.map(s=>[s.id,s]));
-  for(const [i,view] of ['south','east','north'].entries()){
-   const bones=master.rig.skeletons[view].bones,east=i===1,north=i===2;
-   const layer=(bone,rect,sourceAnchor,z,restRotation=0,part=bone)=>({
-    source:atlas,rect,sourceAnchor,anchor:(bones[bone]||bones.pelvis).position,bone,z,restRotation,part
-   });
-   const option=(slot,id,parts,extra={})=>{
-    const record=native[slot]??={id,label:id,directions:{},...extra};
-    record.directions[view]={layers:parts};
-   };
-   option('head','law-hair',[layer('head',[[704,0,150,154],[704,160,172,156],[704,320,150,160]][i],[[75,157],[95,156],[75,140]][i],72)],{hairPolicy:'all'});
-   const [cx,cw]=[[0,256],[264,172],[440,256]][i];
-   const coat=[layer('torso',[cx,0,cw,207],[cw/2,166],42,0,'bodice')];
-   const waist=layer('pelvis',east?[884,456,102,64]:[880,218,150,62],east?[57,20]:[75,20],30);
-   const legs=[waist],boots=[];
-   for(const side of ['R','L']){
-    const left=side==='L',far=east&&left;
-    const arm=slots.coat.options[6].directions[view].layers;
-    for(const upper of [true,false]){
-     const bone=(upper?'upperArm':'forearm')+side;
-     const original=arm.find(l=>l.bone===bone);
-     coat.push(layer(bone,upper?[880,0,58,106]:[880,112,56,95],upper?[29,19]:[28,18],original.z,original.restRotation,original.part));
-    }
-    const half=left?cw/2-5:0;
-    coat.push(layer('coatTail'+side,[cx+half,185,cw/2+5,251],[cw/2-half,0],36,0,'coat-tail-'+side));
-    const angle=(from,to)=>{
-     const a=bones[from+side].position,b=bones[to+side].position;
-     return Math.atan2(a[0]-b[0],b[1]-a[1])*180/Math.PI;
-    };
-    const thigh=layer('thigh'+side,east?[1040,0,80,142]:[880,286,76,146],east?[40,14]:[38,15],far?21:25,angle('thigh','shin'));
-    const shin=layer('shin'+side,east?[1040,150,74,155]:[964,286,69,156],east?[37,11]:[34,11],far?22:26,angle('shin','foot'));
-    shin.fitPart='full-shin';
-    const [bx,bw,pivot]=[[0,80,40],[84,126,40],[216,76,38]][i];
-    const shaft=layer('shin'+side,[bx,444,east?80:bw,69],[pivot,-44],far?22.5:33,angle('shin','foot'),'boot-shaft-'+side);
-    const boot=layer('foot'+side,[bx,483,bw,81],[pivot,33],far?23:34);
-    if(left&&!east)thigh.flipX=shin.flipX=shaft.flipX=boot.flipX=true;
-    legs.push(thigh,shin);boots.push(shaft,boot);
-   }
-   option('coat','law-coat',coat);
-   option('legs','law-jeans',legs);
-   option('boots','law-boots',boots);
-   // Use the existing sword hand socket; no class or item data is changed.
-   const sword=slots.weapon.options[0],grip=sword.directions[view].layers[0];
-   option('weapon','law-kikoku',[{...grip,source:atlas,rect:[316,494,394,93],sourceAnchor:[348,32],scale:1.1,
-    restRotation:grip.restAimAngle+180,aimAxis:[-340,0],aimPoint:[8,32],part:'law-scabbard'}],
-    {weaponFamily:'sword',gripMode:'single',carryPolicy:sword.carryPolicy,carryAimByView:sword.carryAimByView});
-  }
-  return {...master,sources:{...master.sources,[atlas]:{url:'../player-cosmetics/law/outfit.webp',width:1120,height:600}},
-   slots:master.slots.map(s=>native[s.id]?{...s,options:{...s.options,[native[s.id].id]:native[s.id]}}:s)};
- }
- const api={lawWardrobe,selection,project,decorate,compose,hatFile,hatHairless,hatPlacement};
+ const api={selection,project,decorate,compose,hatFile,hatHairless,hatPlacement};
  root.MareCosmeticArt=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

@@ -67,15 +67,9 @@
       const color=Cosmetics?.[table]?.[look[field]];
       if(color&&!color.preserveOriginal){palettes[group]=color.ramp.slice();colors[group]=color.ramp[Math.floor(color.ramp.length/2)];}
     }
-    // Rigged cosmetics participate in native pose, occlusion and source caching.
-    const decorations={};
-    for(const [slot,id] of Object.entries(projected?.shown||chosen||{})){
-      if(root.MareCosmetics?.get(id)?.layer==='law')selection[slot]=id;
-      else decorations[slot]=id;
-    }
     if(options.weaponless||options.freeHandPower)selection.weapon='none';
     const pose=actionFor(options.action||'idle',options);
-    return{classId:player.classId||'sword',selection,appearance:{...look,gender:female?'feminino':'masculino'},colors,palettes,view:directions[options.direction]||options.direction||'south',...pose,frame:0,hideHeadgear:(player.preferences?.hideHeadgear??player.hideHeadgear)===true,cosmeticSelection:Object.keys(decorations).length?decorations:null,showMuzzleFlash:options.showMuzzleFlash!==false};
+    return{classId:player.classId||'sword',selection,appearance:{...look,gender:female?'feminino':'masculino'},colors,palettes,view:directions[options.direction]||options.direction||'south',...pose,frame:0,hideHeadgear:(player.preferences?.hideHeadgear??player.hideHeadgear)===true,cosmeticSelection:projected?.shown||chosen||null,showMuzzleFlash:options.showMuzzleFlash!==false};
   }
 
   const makeCanvas=(w,h)=>{
@@ -215,8 +209,7 @@
   }
 
   function createPool(master,profile,options,assetBase){
-    const base=master.lods?.[profile]?LOD.prepare(master,profile):master;
-    const manifest=root.MareCosmeticArt?.lawWardrobe?.(base)??base;
+    const manifest=master.lods?.[profile]?LOD.prepare(master,profile):master;
     const pixelLimit=options.cachePixelLimit??(profile==='desktop'?8*1024*1024:profile==='mobile'?3*1024*1024:1024*1024);
     const createCanvas=options.createCanvas||options.makeCanvas||makeCanvas;
     const engine=new RuntimeRig(manifest,{createCanvas,cachePixelLimit:manifest.runtime?.cachePixelLimit||pixelLimit});

@@ -12,15 +12,8 @@
     {id:'east-blue-vest',slot:'coat',layer:'vest',name:'Colete Rubro da Aurora',description:'Colete aberto de lona escarlate, com fechos de latão.'},
     {id:'east-blue-shorts',slot:'legs',layer:'shorts',name:'Bermuda de Lona Índigo',description:'Lona azul com barras viradas e costuras reforçadas.'},
     {id:'east-blue-sandals',slot:'boots',layer:'sandals',name:'Sandálias do Convés',description:'Sandálias de sola trançada e tiras cruzadas de couro.'},
-    ...[
-      ['law-hair','head','Cabelo e chapéu de Law','Cabelo preto e chapéu branco com manchas escuras.'],
-      ['law-coat','coat','Sobretudo de Law','Sobretudo preto dos Piratas Heart sobre camisa dourada.'],
-      ['law-jeans','legs','Calça de Law','Jeans claro com manchas pretas.'],
-      ['law-boots','boots','Botas de Law','Botas marrons de cano dobrado.'],
-      ['law-kikoku','weapon','Kikoku','Substitui a aparência da arma de qualquer classe.']
-    ].map(([id,slot,name,description])=>({id,slot,name,description,layer:'law',grantOnly:true,icon:'assets/player-cosmetics/law/'+slot+'.webp'})),
     {id:'straw-hat-v3',slot:'head',layer:'hat-v3',name:'Chapéu de Palha',description:'Chapéu de palha trançada com faixa vermelha.',grantOnly:true,icon:'assets/player-cosmetics/straw-hat-v3/icon.png'},
-  ].map(item=>Object.freeze({...item,kind:'cosmetic',body:item.layer==='law'?null:'masculino',binding:item.binding??null,icon:item.icon??artRoot+item.layer+'.png'})));
+  ].map(item=>Object.freeze({...item,kind:'cosmetic',body:'masculino',binding:item.binding??null,icon:item.icon??artRoot+item.layer+'.png'})));
   const byId=new Map(definitions.map(item=>[item.id,item]));
   const demoIds=Object.freeze(definitions.filter(item=>!item.grantOnly).map(item=>item.id));
   const get=id=>byId.get(id);

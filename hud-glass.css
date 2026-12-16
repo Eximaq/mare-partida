@@ -1614,13 +1614,6 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   & button.op-cosmetic-tile:hover { background: #ffffff12; }
   & button.op-cosmetic-tile.selected { border-color: #e4ce96; background: #d4af3714; }
   & .op-cosmetic-tile .item-icon { width: 35px; height: 35px; object-fit: contain; flex: none; }
-  /* Raspberry pearl belongs to the visual collection, independent of gear rarity. */
-  & :is(.op-cosmetic-tile,.op-cosmetic-slot,.op-detail-icon) .item-icon {
-    background: radial-gradient(circle at 50% 42%, #ff96d0, #8e275c 62%, #331126);
-    border-radius: 5px;
-    box-shadow: inset 0 0 0 1px #ffb1dbb3;
-    image-rendering: auto;
-  }
   & .op-cosmetic-tile strong, & .op-cosmetic-tile small { display: block; overflow-wrap: anywhere; }
   & .op-cosmetic-tile small { color: var(--glass-muted); font-size: 11px; margin-top: 2px; }
 }
