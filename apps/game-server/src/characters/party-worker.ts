@@ -79,7 +79,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
   const beforeActions=new Map(actors.map(a=>[a.id,a.b.seq]));
   const results=S.step(room,actors,{nav:maps().navigation(room.mapId),now,dt:elapsed>2?0:Math.min(1,elapsed),rng});
   for(const actor of actors)if(actor.inventory&&actor.wear.changed)await persistEquipmentWear(c,actor.id,actor.inventory,actor.b,actor.state.version,()=>inputs.get(actor.id)?.fighter(actor.b));
-  const rewards=new Map<string,bigint>(),victories:any[]=[],loot=new Map<string,any[]>(),lootOwners=new Map<string,string>();
+  const rewards=new Map<string,bigint>(),victories:any[]=[],loot=new Map<string,any[]>(),berryByMember=new Map<string,Map<string,number>>();
   const crewActivities:CrewActivity[]=[];
   const activityTime=new Date(now);
   for(const result of results)for(const k of result.kills){
@@ -93,7 +93,15 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
     // The recipient must be alive, connected and near this exact kill in this
     // instance. An unavailable choice falls back to the actual killer.
     const owner=settings.loot_member_id&&ids.includes(settings.loot_member_id)?settings.loot_member_id:result.id;
-    lootOwners.set(k.id,owner);const received=loot.get(owner)??[];received.push(k);loot.set(owner,received);
+    // Preserve the previous loot recipient's faction and navigator bonus exactly once.
+    const recipient=actors.find(a=>a.id===owner)!;
+    const total=crewMonsterBerry(k.reward.gold,E.catalog.factions[recipient.factionId].gold,recipient.crewBenefits.navigator);
+    const amounts=P.berryShares(total,ids,result.id,room.seq);
+    for(const id of Object.keys(amounts)){
+     const payouts=berryByMember.get(id)??new Map<string,number>();
+     payouts.set(k.id,amounts[id]);berryByMember.set(id,payouts);
+    }
+    const received=loot.get(owner)??[];received.push(k);loot.set(owner,received);
     if(ids.length){
       const base=E.hunt.referenceXp(k.area,k.monster),shares=P.shares(base,ids,room.seq%ids.length);
       for(const id of ids){const actor=actors.find(a=>a.id===id),factor=E.hunt.mapXpMultiplier(k.area,actor.state.level),grant=crewCombatXp(Math.round(shares[id]*factor),actor.crewBenefits.command);
@@ -120,14 +128,17 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    }
    if(activityAdvanced&&!victory&&!result.potionsUsed&&!result.manaPotionsUsed&&!result.talentSteals.length)await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
    if(kills.length||received.length||rewards.has(a.id)||victory||result.potionsUsed||result.manaPotionsUsed||result.talentSteals.length){
-    const awarded=await awardWorldLoot(c,a.id,requestId,a.state,received.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,xpGrant:rewards.get(a.id)??0n,monsterBerryBonus:a.crewBenefits.navigator,build:a.build,steals:result.talentSteals,partyLootOverflow:!!settings.loot_member_id,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
+    const payouts=berryByMember.get(a.id)??new Map<string,number>();
+    const partyBerry=Array.from(payouts.values()).reduce((sum,value)=>sum+BigInt(value),0n);
+    const awarded=await awardWorldLoot(c,a.id,requestId,a.state,received.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,xpGrant:rewards.get(a.id)??0n,partyBerry,build:a.build,steals:result.talentSteals,partyLootOverflow:!!settings.loot_member_id,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
     recordExpeditionRewards(a.b,awarded,requestId);
     if(kills.length){
      await recordContractKills(c,a.id,kills);
      await creditProfessionKills(c,a.id,kills,activityTime);
     }
-    const berry=(k:any)=>crewMonsterBerry(k.reward.gold,E.catalog.factions[a.factionId].gold,a.crewBenefits.navigator);
-    await recordDailyProgress(c,a.id,[...kills.map((k:any)=>({...k,berry:lootOwners.get(k.id)===a.id?berry(k):0})),...received.filter((k:any)=>!kills.some((own:any)=>own.id===k.id)).map((k:any)=>({id:k.id,area:k.area,reward:k.reward,berry:berry(k)}))]);
+    const progress=kills.map((k:any)=>({...k,berry:payouts.get(k.id)??0}));
+    for(const [id,berry] of payouts)if(!kills.some((k:any)=>k.id===id))progress.push({id,berry});
+    await recordDailyProgress(c,a.id,progress);
     if(a.state.version>=Number.MAX_SAFE_INTEGER)throw Error('state_version_exhausted');
      await advanceLevel(c,a.id,requestId,a.state);await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
     const after=await readCharacterState(c,a.id);if(after.level>a.state.level){const next=(await readCombatInputs(c,[a.id])).get(a.id)!.fighter(a.b);a.b.hp=next.maxHp;if(next.rulesetId==='original-character-v1')a.b.energy=next.stats.maxEnergy;}await observeServerAchievements(c,a.id,a.state,after,{kills:kills.length});
