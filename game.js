@@ -1721,7 +1721,7 @@
     $('returnLobby').classList.toggle('hidden',inLobby);$('navLobby').classList.toggle('active',inLobby);$('navHunt').classList.toggle('active',scene==='hunt');
     $('sceneInfo').textContent=inLobby?'ÁREA SEGURA · CLIQUE PARA CAMINHAR':'COMBATE AUTOMÁTICO ATIVO';$('worldHint').textContent=inLobby?'Clique para caminhar · Setas · Clique nos NPCs para interagir':'Clique no chão para caminhar · Monstro: retomar caçada · Setas';document.body.classList.toggle('scene-lobby',inLobby);document.body.classList.toggle('scene-hunt',scene==='hunt');document.body.classList.toggle('scene-battlefield',scene==='battlefield');if(scene==='battlefield'){$('sceneInfo').textContent=isDuelCombat()?'DUELO · COMBATE MANUAL':'GUERRA DAS QUATRO FACÇÕES';$('worldHint').textContent=isDuelCombat()?'Clique para mover · Clique no adversário ou Espaço para atacar · Habilidades nos atalhos':'Clique em um adversário para atacar · Setas para caminhar · Voltar ao porto encerra sua participação';}}
 
-  function monsterName(m){return m?.name||monsterTypes[m?.type]?.name||'';}
+  function monsterName(m){return m?.source==='impel-down'?MarePrison.enemyName(m.floor||m.level):m?.name||monsterTypes[m?.type]?.name||'';}
   function huntAnchors(){const imported=MareMapExports.get(activeMap().id);if(imported?.districts?.length)return imported.districts;if(MareLateArchipelago.has(activeMap().id))return MareLateArchipelago.worlds[activeMap().id].districts;if(MareEniesLobby.has(activeMap().id))return MareEniesLobby.worlds[activeMap().id].districts;if(MareSkypiea.has(activeMap().id))return MareSkypiea.worlds[activeMap().id].districts;if(MareAlubarna.worlds[activeMap().id])return MareAlubarna.worlds[activeMap().id].districts;if(activeMap().id==='alabasta')return MareAlabasta.districts;return MareNewIslands[activeMap().id]?.districts||(activeMap().id==='dawn'?MareDawn.districts:activeMap().id==='conchas'?MarePixelWorldMaps.conchas.districts:activeMap().id==='orange'?MarePixelWorldMaps.orange.districts:activeMap().id==='loguetown'?MarePixelWorldMaps.loguetown.districts:activeMap().id==='embers'?MareEmber.districts:[]);}
   function contractsBoardData(){
     const {daily,weekly}=ONLINE_GAME?ONLINE_GAME.data?.online.contracts||{}:localRecurring();
@@ -1825,6 +1825,7 @@
   }
   function combatChest(actor){return {x:actor.x,y:actor.y-combatActorHeight(actor)*.45,alive:actor.alive!==false,isUntargetable:actor.isUntargetable,isInvulnerable:actor.isInvulnerable};}
   function combatVisualHeight(actor){
+    if(actor?.source==='impel-down'&&prisonArt)return prisonArt.height(actor.floor||actor.level);
     const logical=combatActorHeight(actor);
     if(actor!==world.hero){
       const height=actor===session?.genie?MareSpriteCombatV2Data.hoya:null;
@@ -1916,7 +1917,7 @@
   function combatHudBox(actor,width=60,name=''){ctx.save();ctx.font='bold 13px Trebuchet MS';const nameWidth=ctx.measureText(name).width;ctx.restore();return MareCombatVfx.layout(actor.x,actor.y,{height:combatVisualHeight(actor),barWidth:width,nameWidth});}
   function enemyHudBox(actor){
     const name=monsterName(actor)+' · Nv.'+actor.level;
-    const boss=actor.type==='boss'||actor.source==='boss-dungeon'||actor.source==='weekly-boss'||actor.source==='chronicles';
+    const boss=actor.source==='impel-down'&&MarePrison.isBossFloor(actor.level)||actor.type==='boss'||actor.source==='boss-dungeon'||actor.source==='weekly-boss'||actor.source==='chronicles';
     const width=boss?88:66;
     const layout=MareCombatVfx.layout(actor.x,actor.y,{height:combatVisualHeight(actor),barWidth:width,nameWidth:MareMapPlayerHud.measure(ctx,name)});
     return {...layout,name,width,boss};
@@ -3165,6 +3166,14 @@
           const clip=MareSpriteCombatV2.resolve(mob.type,'attack',mob.emberFacing)?.clip;
           if(MareBossDungeonCombat.begin(mob,enemyTarget,clip)){mob.attackCount++;mob.attackClock=mob.attackSec+Math.max(-dt,mob.attackClock);continue;}
         }
+      }
+      if(mob.source==='impel-down'){
+        const allowed=!(mob.empRemaining>0||MareRankA.attackBlocked(mob,world.time)||MareRankA.dragged(mob,world.time)||MareDoru.isRooted(mob,world.time)||MareRankB.rooted(mob,world.time))&&combatLine(mob,enemyTarget);
+        const rushing=MarePrison.advance(mob,md,world.time,allowed);
+        if(rushing)navigateEntity(mob,enemyTarget,760,dt,reach*.65);
+        const stun=MarePrison.impact(mob,distance(mob,enemyTarget),world.time,allowed&&combatLine(mob,enemyTarget));
+        if(stun&&enemyTarget===world.hero)world.hero.talentControl={remaining:Math.max(world.hero.talentControl?.remaining||0,stun)};
+        if(rushing){mob.moving=.2;continue;}
       }
        if(mob.source!=='boss-dungeon'&&mob.attackClock<=0){if(!MareRankA.attackBlocked(mob,world.time)&&md<=reach+10&&combatLine(mob,enemyTarget)&&!(enemyTarget===world.hero&&session.talents.ultimate.hidden)&&!(mob.empRemaining>0)){mob.emberFacing=Math.abs(enemyTarget.x-mob.x)>Math.abs(enemyTarget.y-mob.y)?(enemyTarget.x<mob.x?'west':'east'):(enemyTarget.y<mob.y?'north':'south');mob.attackAnim=(['bananawani',...MareEniesLobby.specs.map(s=>s.type),...MareLateArchipelago.specs.map(s=>s.type),...MareSkypiea.specs.map(s=>s.type),'cocox','sham','buchi','pearl','gin','kuroobi','chew','cesar','mr3','cabaji','marinheiro','helmeppo',...MareAlubarna.specs.map(s=>s.type)].includes(mob.type)||mob.type==='boss'&&mob.area==='beach')?MareCharacters.monsterAttackVisualDuration(mob.type):0;const warning=MareHunt.beginWarning(mob,enemyTarget);mob.attackCount=(mob.attackCount||0)+1;if(warning){mob.telegraph=warning;spawnVisual(mob.x,mob.y-95,warning.name,'#ffcb82',12);}else receiveEnemyAttack(enemyTarget,mob.attack,mob,mob.type!=='spirit');mob.attackClock=mob.attackSec||monsterTypes[mob.type].attackSec;}else mob.attackClock=.3;}
       if(mob.telegraph)continue;
@@ -4868,7 +4877,13 @@
     const f=Math.min(w*.8/cached.w,h*.79/cached.h),dw=Math.round(cached.w*f),dh=Math.round(cached.h*f);
     c.drawImage(cached.source,cached.x,cached.y,cached.w,cached.h,Math.round((w-dw)/2),Math.round(h*.94-dh),dw,dh);return 'ready';
   }
+  let prisonArt,prisonArtRequest;
+  function drawPrisoner(c,floor,actor,preview=false){
+    if(!prisonArtRequest)prisonArtRequest=import('./prison-art.js').then(module=>{prisonArt=module;}).catch(()=>{prisonArt=false;});
+    return prisonArt===false?'unavailable':prisonArt?prisonArt.draw(c,floor,actor,world.time,preview):'loading';
+  }
   function drawExpeditionMonster(c,type,w,h){
+    if(type.startsWith('prison-'))return drawPrisoner(c,Number(type.slice(7)),{x:w/2,y:h*.92},true);
     c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;
     if(MareSpriteCombatV2.resolve(type,'idle','south')?.entry?.monster){
       const state=MareSpriteCombatV2.status(type,'idle','south');
@@ -5698,6 +5713,7 @@
     return mobSprites.get(type);
   }
   function drawMobArt(m){
+    if(m.source==='impel-down'&&drawPrisoner(ctx,m.floor||m.level,m)!=='unavailable')return true;
     if(m.source==='chronicles'){MareChroniclesArt.draw(ctx,m,m.emberElapsed||world.time);return true;}
     if(m.source==='weekly-boss'){
       if(m.type.startsWith('daily-')){MareSwordEventArt.draw(ctx,m,world.time);return true;}
