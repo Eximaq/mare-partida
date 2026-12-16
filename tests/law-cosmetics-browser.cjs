@@ -37,6 +37,21 @@ const {preparePostOnboarding}=require('./helpers/post-onboarding-browser.cjs');
   await page.waitForFunction(()=>[...document.querySelectorAll('img[src*="/law/"]')].every(i=>i.naturalWidth));
   await page.waitForTimeout(500);
   const checkIcons=async()=>{
+   const bounds=await page.locator('#inventorySprite').evaluate(canvas=>{
+    const {width,height}=canvas;
+    const pixels=canvas.getContext('2d').getImageData(0,0,width,height).data;
+    let left=width,right=-1,top=height,bottom=-1;
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+     if(pixels[(y*width+x)*4+3]<16)continue;
+     left=Math.min(left,x);right=Math.max(right,x);
+     top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+    return {width,height,left,right,top,bottom};
+   });
+   const {width,height,left,right,top,bottom}=bounds;
+   assert(right-left>width*.65 && bottom-top>height*.4,'Expected the full portrait with Kikoku');
+   assert(left>0 && right<width-1 && top>0 && bottom<height-1,
+    'Inventory cropped the Law portrait: '+JSON.stringify(bounds));
    for(const selector of ['.op-cosmetic-tile .item-icon','.op-cosmetic-slot .item-icon','.op-detail-icon .item-icon']){
     const icons=page.locator('[data-inv-view=visual] '+selector);
     assert.equal(await icons.count(),selector.includes('detail')?1:5);
