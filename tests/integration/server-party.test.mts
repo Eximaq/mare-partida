@@ -82,7 +82,7 @@ test('party frames publish fresh appearance, completed attacks and confirmed fru
 }));
 async function sharedKill(f:any,all:any[],beforeTick?:()=>Promise<unknown>,workers=1){
  const before=await all[0].read(),instance=before.battle.partyInstanceId,row=(await f.pool.query('SELECT simulation FROM mare_game.party_instances WHERE id=$1',[instance])).rows[0],room=row.simulation,m=room.mobs.find((m:any)=>m.alive);
- Object.assign(m,{hp:1,defense:0,attackClock:999,engaged:false,hasMatoMark:true,matoMarkUntil:Date.now()+60000,gold:[101,101]});
+ Object.assign(m,{hp:1,defense:0,attackClock:999,engaged:false});
  await f.pool.query("UPDATE mare_game.party_instances SET simulation=$2 WHERE id=$1",[instance,JSON.stringify(room)]);
  for(const w of all){const o=await w.read();o.battle.auto=false;o.battle.autoSkills=false;o.battle.pending={targetId:m.id,remaining:0};await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[w.c.id,JSON.stringify(o.battle)]);await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',speed=0 WHERE character_id=$1",[w.c.id,m.x-20,m.y]);}
  await beforeTick?.();
@@ -106,8 +106,7 @@ test('real shared worker conserves XP for two, three and four; one death and one
    assert.equal(views[n].battle.rewardTotals.gold,gold.toString());assert.equal(views[n].battle.rewardTotals.xp,xp.toString());
    assert.deepEqual((await all[n]!.frame()).battle.rewardTotals,views[n].battle.rewardTotals);
   }
-  const payouts=views.map((v:any,n:number)=>Number(BigInt(v.state.gold)-BigInt(before[n].state.gold)));
-  assert.equal(payouts.reduce((sum:number,n:number)=>sum+n,0),109);assert(Math.max(...payouts)-Math.min(...payouts)<=1);
+  assert.equal(views.filter((v:any,n:number)=>BigInt(v.state.gold)>BigInt(before[n].state.gold)).length,1);
   await f.pool.query("UPDATE mare_game.party_instances SET tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[instance]);await tickPartyBattles(f.pool);
   assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.party_deaths WHERE instance_id=$1',[instance])).rows[0].n,1);
   for(let n=0;n<size;n++){

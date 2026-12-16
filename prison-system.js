@@ -10,19 +10,21 @@
     slot:'consumable',stackLimit:99999,rarity:['common','uncommon','rare'][level-1],
     attack:0,defense:0,hp:0,symbol:'▣',icon_path:`assets/ui/items-hd/impel-pearl-box-${level}.webp`
   })));
-  const CURVE_REVISION=5;
+  const CURVE_REVISION=4;
   const characters=root.MareCharacters||(typeof module!=='undefined'?require('./character-system.js'):null);
   // Geometric growth between checkpoints. The floor controls strength;
   // a different enemy or the fifth-floor guardian never resets the curve.
   // Approximate player-strength references, not level requirements. Gear and
   // builds can overcome them; only sequential clears govern entry.
-  const hpCurve=[[1,389],[10,16000],[30,55000],[50,180000],[60,240000],[75,371167],[100,3013782]];
-  const attackCurve=[[1,26],[10,950],[30,2860],[40,15000],[50,80000],[60,400000],[70,1450000],[80,3000000],[100,6500000]];
-  function interpolate(points,floor){
-    const i=points.findIndex(([level],index)=>index>0&&level>=floor);
-    const [from,a]=points[i-1],[to,b]=points[i];
-    return Math.round(geometric(a,b,(floor-from)/(to-from)));
-  }
+  const combatCheckpoints=[
+    {floor:1,hp:389,atk:26},
+    {floor:10,hp:16000,atk:950},
+    {floor:30,hp:55000,atk:2860},
+    {floor:50,hp:180000,atk:11050},
+    {floor:60,hp:240000,atk:16000},
+    {floor:75,hp:371167,atk:28000},
+    {floor:100,hp:3013782,atk:900000},
+  ];
   const defenseCheckpoints=[
     {floor:1,def:13,magicDefense:10},
     {floor:25,def:165,magicDefense:85},
@@ -35,10 +37,12 @@
     if(!validFloor(floor))throw Error('Andar inválido');
     const index=defenseCheckpoints.findIndex((point,i)=>i>0&&floor<=point.floor);
     const start=defenseCheckpoints[index-1],end=defenseCheckpoints[index],progress=(floor-start.floor)/(end.floor-start.floor);
+    const combatIndex=combatCheckpoints.findIndex((point,i)=>i>0&&floor<=point.floor);
+    const combatStart=combatCheckpoints[combatIndex-1],combatEnd=combatCheckpoints[combatIndex],combatProgress=(floor-combatStart.floor)/(combatEnd.floor-combatStart.floor);
     const lifeScale=(floor-1)/(FLOOR_COUNT-1);
     return {
-      hp:interpolate(hpCurve,floor),
-      atk:interpolate(attackCurve,floor),
+      hp:Math.round(geometric(combatStart.hp,combatEnd.hp,combatProgress)),
+      atk:Math.round(geometric(combatStart.atk,combatEnd.atk,combatProgress)),
       def:Math.round(geometric(start.def,end.def,progress)),
       magicDefense:Math.round(geometric(start.magicDefense,end.magicDefense,progress)),
       speed:geometric(112,176,lifeScale),
@@ -56,34 +60,10 @@
   const isBossFloor=floor=>validFloor(floor)&&floor%5===0;
   const unlockedThrough=save=>Math.min(FLOOR_COUNT,migrate(save).impelDown.cleared+1);
   const canInspect=(save,floor)=>validFloor(floor)&&floor<=unlockedThrough(save);
-  // Keep the original catalog type for persisted tokens and combat compatibility.
-  const names={"1": "Saqueador do Cais", "2": "Vigia do Contrabando", "3": "Caçador de Dunas", "4": "Batedor Celeste", "5": "Agente da Ponte", "6": "Marujo Remendado", "7": "Caçadora de Bolhas", "8": "Sentinela de Marineford", "9": "Veterano da Armada", "9B": "Batedora da Armada", "10": "Rato das Grades", "20": "Rasga-Espinhos", "30": "Domador Acorrentado", "40": "Faminto do Deserto", "50": "Brasa da Fundição", "60": "Ferro em Brasa", "70": "Andarilho da Geada", "80": "Carrasco da Nevasca", "90": "Corsário Esquecido", "100": "Colosso do Abismo"};
-  function rosterKey(floor){
-    if(!validFloor(floor))throw Error('Andar inválido');
-    return floor%20===19?'9B':String(floor%10||floor);
-  }
-  const enemyName=floor=>names[rosterKey(floor)];
-  const bossDash=Object.freeze({cooldown:18,stun:.75}),heavyDash=Object.freeze({cooldown:14,stun:.45}),quickDash=Object.freeze({cooldown:10,stun:0});
-  const advanceProfile=floor=>isBossFloor(floor)?bossDash:[3,8].includes(floor%10)?heavyDash:quickDash;
-  // Local and authoritative movement both use navigation, in seconds. No bonus hit.
-  function advance(m,distance,now,allowed){
-    if(!allowed){m.rushUntil=0;return false;}
-    if(distance<=m.reach+8)return false;
-    if(m.rushUntil>now)return true;
-    if(distance<Math.max(110,m.reach+35)||distance>460||now<(m.rushReady??0))return false;
-    if(m.rushReady==null){m.rushReady=now+.65;return false;}
-    m.rushUntil=now+.65;
-    m.rushReady=now+advanceProfile(m.floor).cooldown;
-    return true;
-  }
-  function impact(m,distance,now,clear){
-    if(!(m.rushUntil>now)||distance>m.reach+8)return 0;
-    m.rushUntil=0;
-    return clear?advanceProfile(m.floor).stun:0;
-  }
+  // Presentation only describes a confirmed identity; it never rolls or guesses pool[0].
   function floorDetails(floor,catalog,identity=null){
     if(!validFloor(floor))throw Error('Andar inválido');
-    const enemy=resolveEncounter(identity,catalog)||(!identity&&commonPool(catalog).length?rollEncounter(floor,catalog):null),monsters=enemy&&enemy.floor===floor?[{id:enemy.type,name:enemy.name,level:floor,quantity:1,hp:enemy.hp,attack:enemy.atk}]:[];
+    const enemy=resolveEncounter(identity,catalog),monsters=enemy&&enemy.floor===floor?[{id:enemy.type,name:enemy.name,level:floor,quantity:1,hp:enemy.hp,attack:enemy.atk}]:[];
     return {floor,waves:1,monsters,total:monsters.length,boss:isBossFloor(floor)};
   }
   function resolveEncounter(identity,catalog){
@@ -92,12 +72,19 @@
     const pool=commonPool(catalog);
     const base=isBossFloor(floor)?spawnImpelDownBoss(floor,catalog):pool.find(m=>m.type===type)||(['crab','bandit','spirit'].includes(type)?pool.find(m=>m.type==='cesar'):null);
     if(isBossFloor(floor)&&type!=='boss'&&type!==base?.type)return null;
-    return base?{...scaleMonster(base,floor),name:enemyName(floor),floor,token}:null;
+    return base?{...scaleMonster(base,floor),floor,token}:null;
   }
   function rollEncounter(floor,catalog,random=Math.random,spawnBoss=f=>spawnImpelDownBoss(f,catalog),serial=1){
-    const base=isBossFloor(floor)?spawnBoss(floor):nearestBase(floor,catalog);
+    let base;
+    if(isBossFloor(floor))base=spawnBoss(floor);else{
+      const available=commonPool(catalog),distance=enemy=>Math.abs((enemy.level??1)-floor);
+      const closest=Math.min(...available.map(distance));
+      const pool=available.filter(enemy=>distance(enemy)<=closest+4),roll=random();
+      if(!pool.length||!Number.isFinite(roll)||roll<0||roll>=1)throw Error('Pool ou sorteio inválido');
+      base=pool[Math.floor(roll*pool.length)];
+    }
     if(!base)throw Error('Encontro não configurado');
-    return {...scaleMonster(base,floor),name:enemyName(floor),floor,token:'impel-'+floor+'-'+base.type+'-'+serial};
+    return {...scaleMonster(base,floor),floor,token:'impel-'+floor+'-'+base.type+'-'+serial};
   }
   // A single next-floor identity is persisted. No stats, rewards or battle state are granted.
   function prepareEncounter(original,floor,catalog,random=Math.random){
@@ -114,11 +101,8 @@
   function commonPool(catalog){return Object.entries(catalog).filter(([id,m])=>id!=='boss'&&!m.boss&&!m.worldOnly&&['hp','atk','def'].every(k=>Number.isFinite(m[k])&&m[k]>=0)&&m.hp>0).map(([type,m])=>({...m,type}));}
   function spawnImpelDownBoss(floor,catalog){
     if(!validFloor(floor))throw Error('Andar inválido');
-    const base=nearestBase(floor,catalog);
+    const base=commonPool(catalog).sort((a,b)=>Math.abs((a.level??1)-floor)-Math.abs((b.level??1)-floor)||a.type.localeCompare(b.type))[0];
     return base?{...base,boss:true,prisonElite:true}:null;
-  }
-  function nearestBase(floor,catalog){
-    return commonPool(catalog).sort((a,b)=>Math.abs((a.level??1)-floor)-Math.abs((b.level??1)-floor)||a.type.localeCompare(b.type))[0];
   }
   function createRun({floor=1,catalog,random=Math.random,spawnBoss=f=>spawnImpelDownBoss(f,catalog),prepared=null}={}){
     if(!validFloor(floor))throw Error('Andar inválido');
@@ -270,6 +254,6 @@
     }
     return Object.freeze({available,canEnter,completeFloor,claimMilestone,nextAction});
   }
-  const api={rosterKey,enemyName,advanceProfile,advance,impact,VERSION,FLOOR_COUNT,CURVE_REVISION,progress,dailyFloor,dayAt,refreshDaily,pendingRewards,pendingFloors,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,isPrisonReward,bindPrisonItems,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
+  const api={VERSION,FLOOR_COUNT,CURVE_REVISION,progress,dailyFloor,dayAt,refreshDaily,pendingRewards,pendingFloors,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,isPrisonReward,bindPrisonItems,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
   root.MarePrison=Object.freeze(api);if(typeof module!=='undefined')module.exports=root.MarePrison;
 })(globalThis);

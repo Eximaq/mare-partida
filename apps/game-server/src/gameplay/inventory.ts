@@ -38,7 +38,7 @@ const random = () => randomInt(0, 0x100000000) / 0x100000000;
 const maxGold = 9223372036854775807n;
 export const isOriginalAction = (action: string) =>
   originalActionSchema.options.includes(action as any);
-export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;partyBerry?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;partyLootOverflow?:boolean;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
+export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;partyLootOverflow?:boolean;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
  const roll=passives.rng??(()=>randomInt(0,0x100000000)/0x100000000),random=()=>{const r=roll();if(!Number.isFinite(r)||r<0||r>=1)throw new RangeError('Invalid loot RNG');return r;};
  const before=await readOriginalInventory(client,id);if(!before)throw new AuthFault(409,'original_inventory_required');
  const after=structuredClone(before),identity=(await client.query('SELECT c.class_id,c.faction_id,p.preferences FROM mare_game.characters c LEFT JOIN mare_game.character_profile p ON p.character_id=c.id WHERE c.id=$1',[id])).rows[0];
@@ -65,7 +65,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
   await client.query('INSERT INTO mare_game.battle_talent_steals(character_id,spawn_id,total) VALUES($1,$2,$3) ON CONFLICT(character_id,spawn_id) DO UPDATE SET total=mare_game.battle_talent_steals.total+EXCLUDED.total',[id,steal.spawnId,steal.amount]);gold+=BigInt(steal.amount);
  }
  // Reserve the whole batch's ordinary rewards before accepting optional sale proceeds.
- gold+=passives.partyBerry??kills.reduce((total,k)=>total+BigInt(crewMonsterBerry(k.reward.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus)),0n);
+ gold+=kills.reduce((total,k)=>total+BigInt(crewMonsterBerry(k.reward.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus)),0n);
  if(first){
   if(after.inventory.length>=catalog.capacity)throw new AuthFault(409,'inventory_full');
   const def=({sword:0,brawler:2,gunner:4,rogue:12,cyborg:14,strategist:16,healer:31} as Record<string,number>)[identity.class_id]!;

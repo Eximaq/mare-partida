@@ -3,9 +3,9 @@
 const requireGame=require('node:module').createRequire(require('node:path').resolve(__dirname,'../../package.json'));
 const {referenceProfile}=requireGame('./tests/fixtures/prison-reference.cjs'),P=requireGame('./prison-system.js'),E=requireGame('./world-battle.cjs');
 const maps=requireGame('./world-catalog.cjs').load(),nav=maps.navigation('impel-down');
-function climb(classId,level,from,to,seed,equipment){
+function climb(classId,level,from,to,seed){
  const rng=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
- const {stats}=referenceProfile(classId,level,equipment),b=E.create(null,stats,0,rng),hero={...maps.maps['impel-down'].spawn};
+ const {stats}=referenceProfile(classId,level),b=E.create(null,stats,0,rng),hero={...maps.maps['impel-down'].spawn};
  const stock={potions:100,manaPotions:50};let clock=0;const stages=[];
  const context={hero,nav,stats,baseStats:stats,classId,factionId:'pirate',level,build:{nodes:{},keystone:null,ultimate:null},rng,dt:.1,preferences:{autoHealthPotion:true,autoManaPotion:true}};
  function tick(){clock+=100;const outcome=E.step(b,{...context,...stock,now:clock});stock.potions-=outcome.potionsUsed;stock.manaPotions-=outcome.manaPotionsUsed;return outcome;}
@@ -22,7 +22,6 @@ function climb(classId,level,from,to,seed,equipment){
  }
  return {classId,level,from,to,stages};
 }
-module.exports={climb};
-if(require.main===module)for(const [level,from,to] of [[25,1,30],[50,25,50],[100,45,70],[150,70,95]])for(const classId of ['sword','brawler','gunner','rogue','cyborg','strategist','healer']){
+for(const [level,from,to] of [[25,1,30],[50,25,50],[100,45,70],[150,70,95]])for(const classId of ['sword','brawler','gunner','rogue','cyborg','strategist','healer']){
  process.stdout.write(JSON.stringify(climb(classId,level,from,to,1))+'\n');
 }

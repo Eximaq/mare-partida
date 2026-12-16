@@ -16,9 +16,7 @@ Um participante da entrada original pode sair enquanto o chefe estiver vivo e re
 
 ### Destino do loot
 
-Os participantes elegíveis para XP dividem os Berry do monstro. Os bônus de facção e de navegador do destinatário original são aplicados uma vez antes da divisão. Unidades indivisíveis seguem um rodízio por abate. Sem participantes elegíveis, o autor recebe o total. Venda automática e roubo por talento continuam pessoais.
-
-O destino escolhido recebe equipamentos, materiais e consumíveis gerados pelos abates da caçada. Ele precisa estar vivo, conectado, na mesma instância e dentro da distância de participação daquele abate. Quando não estiver elegível, o autor do abate recebe o loot. Itens que não cabem na mochila são enviados pelo Correio, respeitando a automação de venda/desmontagem configurada pelo destinatário.
+O destino escolhido recebe Berry, equipamentos, materiais e consumíveis gerados pelos abates da caçada. Ele precisa estar vivo, conectado, na mesma instância e dentro da distância de participação daquele abate. Quando não estiver elegível, o autor do abate recebe o loot. Itens que não cabem na mochila são enviados pelo Correio, respeitando a automação de venda/desmontagem configurada pelo destinatário.
 
 XP, objetivos de abate, talentos pessoais e baús individuais mantêm suas regras e seus titulares. A morte compartilhada, a distribuição de XP, a entrega de itens e os recibos são confirmados juntos. Uma falha de persistência desfaz toda a transação.
 

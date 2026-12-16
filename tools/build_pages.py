@@ -101,7 +101,7 @@ web_files += ['sabaody-monsters.js','sabaody-sprites.js','sabaody-rendering.js']
 web_files += ['marineford-monsters.js','marineford-sprites.js']
 web_files += ['prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','prepared-dungeon-boss-fx.js']
 web_files += ['daily-sword-boss-art-data.js', 'daily-sword-boss-combat.js']
-web_files += ['combat-balance.js','prison-art.js']
+web_files += ['combat-balance.js']
 web_files += ['skill-remake-manifest.js', 'skill-remake-runtime.js', 'skill-remake-scene.js']
 if include_reviews:
     web_files += ['daily-sword-boss-preview.html', 'daily-sword-boss-preview.js',
@@ -228,11 +228,6 @@ for relative in art_paths:
     dest = OUT/relative
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source, dest)
-# Ship the runtime manifests and atlases without the offline workbenches.
-for lot in ('impel-down', 'instancias'):
-    relative = Path('docs/prisioneiros-hd') / lot
-    shutil.copytree(ROOT/relative/'sprites', OUT/relative/'sprites', dirs_exist_ok=True)
-    shutil.copy2(ROOT/relative/'animacoes.json', OUT/relative/'animacoes.json')
 # Current documentation is published even without the historical workbenches.
 (OUT/"docs").mkdir(exist_ok=True)
 shutil.copy2(ROOT/'docs/PLAYER-V6-INTEGRACAO.md', OUT/'docs/PLAYER-V6-INTEGRACAO.md')

@@ -9,9 +9,10 @@ limite de ouro roubado pelos talentos. Saves da demonstração permanecem separa
 
 ## Regras preservadas
 
-- Cem andares sequenciais, com escala e adversários definidos em `prison-system.js`. O tipo antigo identifica o modelo de combate nos saves. O andar define o nome e a arte do [elenco](../prisioneiros-hd/README.md).
-- Os guardiões a cada cinco andares avançam com atordoamento de 0,75 s e recarga de 18 s. Nas posições 3 e 8 o controle dura 0,45 s, com recarga de 14 s. Os demais avançam a cada 10 s, sem controle. O avanço segue a navegação, exige caminho livre e não causa dano extra.
-- Vida, ataque e defesas seguem interpolação geométrica entre os marcos próprios. O ataque ganha pressão depois do andar 30 para desafiar equipamento completo perto do 60. Não existe trava por nível.
+- Cem andares sequenciais, um adversário por andar e guardião a cada cinco. O
+  catálogo compartilhado mantém exatamente as 31 definições atuais; os guardiões
+  provisórios continuam provisórios, conforme o jogo existente.
+- HP/ATQ/DEF multiplicados por `1.30^(andar−1)`; velocidades e tempos originais.
   Entrada e renascimento nas posições do mapa. Avanço após 850ms do relógio do
   servidor, com HP restaurado e energia/recargas preservadas entre andares.
 - Derrota mantém o mesmo andar e identidade. Vitória não concede XP, loot normal,

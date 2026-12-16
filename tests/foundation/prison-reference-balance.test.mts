@@ -46,18 +46,3 @@ test('nine-second potions improve survival but stronger equipment remains necess
   assert.equal(fightPrison('sword',25,20,stronger.stats,seed,options).result,'win','Better equipment at the same level still exceeds the reference');
  }
 });
-
-test('level 100 reference can progress into the fifties with room to improve at 60',()=>{
- const supply={potions:100,manaPotions:50,preferences:{autoHealthPotion:true,autoManaPotion:true}};
- for(const id of ['sword','gunner']){
-  const equipped=referenceProfile(id,100,{rarity:'legendary',potential:80,plus:8}).stats;
-  const stronger=referenceProfile(id,100,{rarity:'supreme',potential:100,plus:10}).stats;
-  assert.equal(fightPrison(id,100,55,equipped,1,supply).result,'win');
-  assert.equal(fightPrison(id,100,65,equipped,1,supply).result,'loss');
-  assert.equal(fightPrison(id,100,60,stronger,1,supply).result,'win');
- }
- for(const id of ['sword','gunner','brawler','rogue','strategist','cyborg','healer']){
-  const equipped=referenceProfile(id,100,{rarity:'supreme',potential:100,plus:10}).stats;
-  assert.equal(fightPrison(id,100,100,equipped,1,supply).result,'loss',id);
- }
-});
