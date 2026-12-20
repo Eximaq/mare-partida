@@ -1,0 +1,197 @@
+{
+  "id": "urouge-ampliado",
+  "level": 136,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    960,
+    576
+  ],
+  "anchor": [
+    480,
+    516
+  ],
+  "worldHeight": 156,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.40414507772020725,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        960,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "48ffa76871438c4d607a4353c8d9d44562b4763cfd3f5c296f76b789febc5f74"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "60079c3f60915f1c77d1a5e272c085159893436e0d82441192b1d78b927c8c78"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "2515833066b0392b264f4ccc81c70b0f1775acad0292475d143fbe0819ff664e"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "e464fa196ac7c8543640e72772d44eab3e2457abfe760791fdaf3d890c1a80e6",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      },
+      "originalVisualEffect": {
+        "file": "punch-original.webp",
+        "size": [
+          768,
+          768
+        ],
+        "cellByDirection": {
+          "south": 192,
+          "north": 192,
+          "west": 192,
+          "east": 192
+        },
+        "stride": 192,
+        "fps": 10,
+        "timeline": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "activeSlotsByDirection": {
+          "south": [
+            2
+          ],
+          "north": [
+            2
+          ],
+          "west": [
+            2
+          ],
+          "east": [
+            2
+          ]
+        },
+        "referenceHeightByDirection": {
+          "south": 139,
+          "north": 137,
+          "west": 131,
+          "east": 131
+        },
+        "sourceAnchorByDirection": {
+          "south": [
+            96,
+            166
+          ],
+          "north": [
+            96,
+            166
+          ],
+          "west": [
+            96,
+            166
+          ],
+          "east": [
+            96,
+            166
+          ]
+        },
+        "sha256": "5fbaf0ee2718ff5ca2e79dfaefc2fc0a02b06ab386ae9e5feeff93be0644ffb0",
+        "layer": "behind",
+        "notes": "Efeito de apresenta\u00e7\u00e3o extra\u00eddo da arte original; sem alterar dura\u00e7\u00e3o, impacto, dano ou atributos.",
+        "normalizedOffsetByDirectionAndSlot": {
+          "south": {
+            "2": [
+              85,
+              -60
+            ]
+          },
+          "north": {
+            "2": [
+              -75,
+              72
+            ]
+          }
+        }
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "158df834985e885f0fd33b67fe7bf7d2d00de782d2936c66e7a556e16e0cb124"
+    }
+  },
+  "formStatus": "prepared-not-enabled",
+  "baseActor": "urouge"
+}

@@ -1,0 +1,180 @@
+{
+  "id": "hawkins-palha",
+  "level": 141,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    1088,
+    576
+  ],
+  "anchor": [
+    544,
+    516
+  ],
+  "worldHeight": 158,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.40932642487046633,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        1088,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "01bee9394485f9c467cffe82025e437da82ad363c0b698e026063f20c57d5a62"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "8ab81c8dc860acfcdf6a36330dfc747a2dc64bc8a50ea70482e90f3d7a32464d"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "85466e7c75b7f304008fd1e2232e5002e584ccafe46cadaa02ad228ac9068f05"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "ba5462bc8bb61604afb37c94770f4ad53ffefc076b0bd253bb48626fec010215",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      },
+      "originalVisualEffect": {
+        "file": "claw-arc-original.webp",
+        "size": [
+          768,
+          768
+        ],
+        "cell": [
+          192,
+          192
+        ],
+        "fps": 10,
+        "timeline": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "activeSlotsByDirection": {
+          "south": [
+            2
+          ],
+          "north": [
+            2
+          ],
+          "west": [
+            2
+          ],
+          "east": [
+            2
+          ]
+        },
+        "referenceHeightByDirection": {
+          "south": 143,
+          "north": 143,
+          "west": 143,
+          "east": 143
+        },
+        "sourceAnchorByDirection": {
+          "south": [
+            96,
+            166
+          ],
+          "north": [
+            96,
+            166
+          ],
+          "west": [
+            96,
+            166
+          ],
+          "east": [
+            96,
+            166
+          ]
+        },
+        "sha256": "7becdf204fdea2ca3790eb0fa79b2f173d9a5f4e50baff091f77bc9d4b691967",
+        "layer": "front",
+        "notes": "Camada de apresenta\u00e7\u00e3o isolada da anima\u00e7\u00e3o original: sem alterar os quadros de combate."
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "c33aafe2bc9792f96cafe28e2c439cd407e0056a52576e07e52e905b759180ac"
+    }
+  },
+  "baseActor": "hawkins",
+  "formStatus": "prepared-not-enabled"
+}

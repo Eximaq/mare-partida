@@ -1,0 +1,186 @@
+{
+  "id": "vista",
+  "level": 171,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    1088,
+    576
+  ],
+  "anchor": [
+    544,
+    516
+  ],
+  "worldHeight": 126,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.32642487046632124,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        1088,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "23d0fc64a3af73e08f017a273a897a5c6f6aee37def965f6d7295477413eebcf"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "91f9fefd706e50254d7e0624d93b6b357fcc599d6a1a7a156cde99567795f3c4"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "fe792ebf09d226a381e22bae3f815424a22bedb5941b2dd0062c88c7cb154a09"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "8a0d4db70eedf7d1bf9381f057d52e2212e8841b4c9f24928cad46a5fe009601",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      },
+      "originalVisualEffect": {
+        "file": "rose-original.webp",
+        "size": [
+          768,
+          768
+        ],
+        "cell": [
+          192,
+          192
+        ],
+        "fps": 10,
+        "timeline": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "activeSlotsByDirection": {
+          "south": [
+            1,
+            2,
+            3
+          ],
+          "north": [
+            1,
+            2,
+            3
+          ],
+          "west": [
+            1,
+            2,
+            3
+          ],
+          "east": [
+            1,
+            2,
+            3
+          ]
+        },
+        "referenceHeightByDirection": {
+          "south": 126,
+          "north": 129,
+          "west": 128,
+          "east": 128
+        },
+        "sourceAnchorByDirection": {
+          "south": [
+            96,
+            166
+          ],
+          "north": [
+            96,
+            166
+          ],
+          "west": [
+            96,
+            166
+          ],
+          "east": [
+            96,
+            166
+          ]
+        },
+        "sha256": "0b489d85fa9f04d103a53ee0ee46bd899f25084db8703d9cafd5f64e969f5191",
+        "layer": "front",
+        "notes": "Efeito visual original isolado. Quadro de impacto e mec\u00e2nica preservados."
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "98694557425a3fe3bd6f86aa1dc0ab35b8cd50c157e46b1c6d9ae7fcfd5021cc"
+    }
+  }
+}

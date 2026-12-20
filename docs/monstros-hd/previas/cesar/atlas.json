@@ -1,0 +1,131 @@
+{
+  "id": "cesar",
+  "level": 5,
+  "status": "visual-candidate",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    512,
+    512
+  ],
+  "anchor": [
+    256,
+    447
+  ],
+  "scale": 0.19430051813471502,
+  "normalizedVisibleHeight": 386,
+  "worldHeight": 75,
+  "originalSourceAnchor": [
+    48,
+    92
+  ],
+  "originalSourceScale": 1.25,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        512,
+        2048
+      ],
+      "fps": 0,
+      "loop": false,
+      "framesPerDirection": 1,
+      "timeline": [
+        0
+      ],
+      "sha256": "34d4c674a5992de98f7e1af262977aa39ed9a187a72975d96eb897fbdbe37114"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        4096,
+        2048
+      ],
+      "fps": 10,
+      "loop": true,
+      "framesPerDirection": 8,
+      "timeline": [
+        0,
+        0,
+        1,
+        2,
+        3,
+        4,
+        4,
+        5,
+        6,
+        7,
+        7
+      ],
+      "sha256": "1e5d755dd1c9b14385dd7154573bda8daa2860d68a0a7f4de1e4c2a179494c6d"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        3072,
+        2048
+      ],
+      "fps": 10,
+      "loop": false,
+      "framesPerDirection": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "7da4ec3cd7575678ed4bfd0cfe2162c315ad1b456527d8ff03a93274981b59d3",
+      "visualContactFrame": 5,
+      "runtimeVisualDurationSec": 0.58
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        2048,
+        2048
+      ],
+      "fps": 20,
+      "loop": false,
+      "framesPerDirection": 4,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "bab6e3f4c65d227cf8a6ffda02f41d1f718a84bc3767c3220cbc43c9845f63e8"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        3072,
+        2048
+      ],
+      "fps": 5,
+      "loop": true,
+      "framesPerDirection": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "cb0d9ed5740426d8081ded9345450dd967c67c5ab7e2271045122ea3aa2a619b"
+    }
+  },
+  "notes": {
+    "source": "assets/ruinas-brasas/manifest.json; assets/monsters/cesar-source.json",
+    "attack": "Golpe visual estendido na última chave, igual ao original. A duração visual atual é 0,58 s; não sincronizar a aplicação de dano a um quadro novo.",
+    "hurt": "Nenhuma reação direcional no atlas original, que usa brilho quando m.hit > 0. As quatro novas poses são visuais e não habilitam interrupção.",
+    "breathe": "Movimento de tórax com pés travados, sem quadro do repouso substituído."
+  }
+}

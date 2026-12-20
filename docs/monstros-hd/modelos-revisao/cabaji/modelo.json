@@ -1,0 +1,27 @@
+{
+  "id": "cabaji",
+  "status": "referencia-visual-revisada-sem-ciclos",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    464,
+    464
+  ],
+  "anchor": [
+    232,
+    426
+  ],
+  "sourceVisibleHeights": [
+    652,
+    653,
+    654,
+    657
+  ],
+  "normalizedVisibleHeight": 386,
+  "worldVisibleHeight": 75,
+  "file": "repouso.webp"
+}

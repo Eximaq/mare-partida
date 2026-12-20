@@ -1,0 +1,96 @@
+{
+  "id": "kaku",
+  "level": 110,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    960,
+    576
+  ],
+  "anchor": [
+    480,
+    516
+  ],
+  "worldHeight": 106,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.27461139896373055,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        960,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "dd1599c54e896f27327dcace4ec77a25d2165a216d146abd6b5860603c6ee075"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "4322ee20b51b5a6a65e0a48e3a60e4a5858596abe78cb5cb7edbf6c5995fce97"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "c31c72a60525f53d889e4b4b03dbb1da1e5b5d4040a16c43050b04b001d1bdf2"
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 12,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "2f3d3cdecc681bfe6262034df703b0a817179709f513d2620605feb0b587ae3c"
+    }
+  },
+  "attackSource": "kaku-zoan",
+  "notes": "Forma humana sem ataque no jogo. O ataque continua associado \u00e0 Zoan, transformada no primeiro dano positivo."
+}

@@ -1,0 +1,190 @@
+{
+  "id": "pearl",
+  "level": 28,
+  "status": "visual-candidate",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    832,
+    464
+  ],
+  "anchor": [
+    416,
+    426
+  ],
+  "scale": 0.34274611398963734,
+  "normalizedVisibleHeight": 386,
+  "worldHeight": 132.3,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "fps": 0,
+      "loop": false,
+      "timeline": [
+        0
+      ],
+      "file": "idle.webp",
+      "framesPerDirection": 1,
+      "size": [
+        832,
+        1856
+      ],
+      "sha256": "7b0765c43c2d30343717a3f1367482e07c67de4748515035c195e0dc1ec68294"
+    },
+    "breathe": {
+      "fps": 5,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "file": "breathe.webp",
+      "framesPerDirection": 6,
+      "size": [
+        4992,
+        1856
+      ],
+      "sha256": "e4d3a35910a6d943c2342e44368d99fb24bcc359d2e2d614b9cafe82ba4677cf"
+    },
+    "walk": {
+      "fps": 24,
+      "loop": true,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "file": "walk.webp",
+      "framesPerDirection": 6,
+      "size": [
+        4992,
+        1856
+      ],
+      "sha256": "addfa5990e5454a1b075325d7371d1b2b1afc994c2d0faa241fd5dedd4b30d9b"
+    },
+    "attack": {
+      "fps": 24,
+      "loop": false,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "impactFrame": 16,
+      "file": "attack.webp",
+      "framesPerDirection": 4,
+      "size": [
+        3328,
+        1856
+      ],
+      "sha256": "a06f6a3935ad1a73d5135a596ee6b2f5050f4d6c76e00aea7adb2c04369116cb"
+    },
+    "hurt": {
+      "fps": 24,
+      "loop": false,
+      "timeline": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "runtimeReactionSeconds": 0.18,
+      "file": "hurt.webp",
+      "framesPerDirection": 4,
+      "size": [
+        3328,
+        1856
+      ],
+      "sha256": "9d9ee0635806e5acfea75c732830175019c9bcdd9023e07396055f009b7c318a"
+    }
+  },
+  "notes": {
+    "source": "assets/sprites-combat-v2/pearl/metadata.json",
+    "effects": "Recorte apenas do corpo. Preservar o efeito de impacto dos escudos, a aplicação imediata de dano e todos os tempos de combate ao integrar."
+  }
+}
