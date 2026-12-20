@@ -1,0 +1,138 @@
+{
+  "id": "dungeon-kizaru",
+  "level": 130,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    1088,
+    576
+  ],
+  "anchor": [
+    544,
+    516
+  ],
+  "worldHeight": 114,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.29533678756476683,
+  "status": "visual-candidate",
+  "baseGameCommit": "698e34a25be22f4edabb1108adfdfab3cd24bafa",
+  "styleReference": "Alvida, Morgan, Buggy e Kuro HD; Luffy/Coby para escala do mapa",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        1088,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "fca8e3b7220012c682f1dafd579230acca79e0b872d09d891dcf5f2b745fc27e"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "d66e34d7664e55f0daf1b309c019b9d16654e2eddb0271e24ee0deb0b52bbbef"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "bb92847c0c8553d32c9436425754c7e11e868e5dcaac1d8fc9a8ec05699574b5"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "658bd9039c382262e02201ac18cbdb8b541e9cce9dc62c1bca8e2097efd4acf8",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "98fad8876e68236d986a41198416b7cdd8c8d1faa8c5665470cfdd1f02fdee65",
+      "sourcePlaybackByDirection": {
+        "south": {
+          "playback_frames": 4,
+          "playback_seconds": 0.18
+        },
+        "north": {
+          "playback_frames": 4,
+          "playback_seconds": 0.18
+        },
+        "west": {
+          "playback_frames": 4,
+          "playback_seconds": 0.18
+        },
+        "east": {
+          "playback_frames": 4,
+          "playback_seconds": 0.18
+        }
+      }
+    }
+  }
+}

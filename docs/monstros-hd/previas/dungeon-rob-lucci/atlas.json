@@ -1,0 +1,225 @@
+{
+  "id": "dungeon-rob-lucci",
+  "level": 100,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    1088,
+    576
+  ],
+  "anchor": [
+    544,
+    516
+  ],
+  "worldHeight": 110,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.2849740932642487,
+  "status": "visual-candidate",
+  "baseGameCommit": "698e34a25be22f4edabb1108adfdfab3cd24bafa",
+  "artRevision": 1,
+  "styleReference": "Alvida, Morgan, Buggy e Kuro HD; Luffy/Coby para escala do mapa",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        1088,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "2485c52c276b3668726bea992dafb3b8a1e6740d31d2ea79af70c271ab7402a0"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "0831415f5c83c8b0e4c67106553faa14c7ecef694cc307119b66c94f158ea50a"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "c0d3667f5ee04e9eba728a5f0fbb67bcef275d4220a7a7713053fda197d6d15d",
+      "timelineByDirection": {
+        "south": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "north": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "west": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "east": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "sourceFrameCountByDirection": {
+        "south": 4,
+        "north": 4,
+        "west": 4,
+        "east": 4
+      }
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "74928a5104d31f81d666ca66e4235ba3c6df3e08eca89ac8e69b5d6be8067c75",
+      "timelineByDirection": {
+        "south": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "north": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "west": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "east": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "sourceVariant": "O jogo compartilha o clipe de ataque Zoan. Esta pr\u00e9via desenha o humano de acordo com o mesmo rel\u00f3gio, sem mudar a transi\u00e7\u00e3o.",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 12,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "09376c17de26846c0b860b1abf820cc1c1c9e0a80f01cfed2c3bc6817d197ddf",
+      "timelineByDirection": {
+        "south": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "north": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "west": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "east": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "sourcePlaybackByDirection": {
+        "south": {
+          "playback_seconds": 0.18,
+          "playback_frames": 4
+        },
+        "north": {
+          "playback_seconds": 0.18,
+          "playback_frames": 4
+        },
+        "west": {
+          "playback_seconds": 0.18,
+          "playback_frames": 4
+        },
+        "east": {
+          "playback_seconds": 0.18,
+          "playback_frames": 4
+        }
+      },
+      "directionsWithoutNativeHurt": []
+    }
+  }
+}
