@@ -4,13 +4,16 @@ export const emailSchema = z
   .email()
   .max(254)
   .transform((value) => value.trim().toLowerCase());
-export const passwordSchema = z.string().min(12).max(128);
+export const passwordSchema = z.string().min(8).max(128).regex(/\p{Lu}/u).regex(/[0-9]/);
 export const loginSchema = z.strictObject({
   email: emailSchema,
-  password: passwordSchema,
+  password: z.string().min(1).max(128),
 });
 export const referralCodeSchema = z.string().regex(/^[a-f0-9]{32}$/);
-export const signupSchema = loginSchema.extend({ref:referralCodeSchema.optional()});
+export const signupSchema = loginSchema.extend({
+  password: passwordSchema,
+  ref: referralCodeSchema.optional(),
+});
 export const recoverSchema = z.strictObject({ email: emailSchema });
 export const resetSchema = z.strictObject({ password: passwordSchema });
 export const emptySchema = z.strictObject({});

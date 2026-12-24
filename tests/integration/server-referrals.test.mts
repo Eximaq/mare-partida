@@ -28,7 +28,7 @@ test('verified referrals qualify once per account and deliver the three mileston
     const context=await fetch(base+'/v1/auth/csrf');
     const preauth=cookie(context,'__Host-mare_preauth')!;
     const {csrfToken}=await context.json();
-    const start=await fetch(base+'/v1/auth/signup',{method:'POST',headers:{origin,cookie:preauth,'content-type':'application/json','x-csrf-token':csrfToken},body:JSON.stringify({email,password:'Fixture password only',ref})});
+    const start=await fetch(base+'/v1/auth/signup',{method:'POST',headers:{origin,cookie:preauth,'content-type':'application/json','x-csrf-token':csrfToken},body:JSON.stringify({email,password:'Testqa1A',ref})});
     assert.equal(start.status,202);
     const flow=cookie(start,'__Host-mare_flow')!;
     const callback=()=>fetch(base+'/v1/auth/callback?code=test-code',{headers:{cookie:preauth+'; '+flow},redirect:'manual'});
@@ -112,7 +112,7 @@ test('verified referrals qualify once per account and deliver the three mileston
 
     for(let i=1;i<20;i++){
       const binding=vault.preauth();
-      const flow=await service.startFlow('signup','guest-'+i+'@example.invalid','Fixture password only',binding,code);
+      const flow=await service.startFlow('signup','guest-'+i+'@example.invalid','Testqa1A',binding,code);
       const {token:guest}=await service.callback(flow.token,binding,'test-code');
       const {id}=await create(guest,'Marujo'+i);
       await pool.query('UPDATE mare_game.character_progression SET level=50 WHERE character_id=$1',[id]);
