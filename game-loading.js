@@ -163,25 +163,42 @@
     const painter = createPainter({ ocean, ship }), ctx = canvas.getContext('2d');
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     let running = false, raf = 0, time = 0, last = null, lastDraw = -100;
-    function resize() {
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(innerWidth * dpr);canvas.height = Math.round(innerHeight * dpr);
-      draw(time);
+    let needsResize = true, ownsCanvas = false;
+    function fitCanvas() {
+      const width = Math.max(1, innerWidth), height = Math.max(1, innerHeight);
+      const scale = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1440 * 810 / (width * height)));
+      const w = Math.max(1, Math.floor(width * scale)), h = Math.max(1, Math.floor(height * scale));
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+      ownsCanvas = true;
     }
-    function draw(t = 0) { ctx.imageSmoothingQuality = 'high';painter.draw(ctx, media.matches ? 0 : t, canvas.width, canvas.height); }
+    function schedule() {
+      if (running && !raf) raf = requestAnimationFrame(frame);
+    }
+    function resize() { needsResize = true;schedule(); }
+    function draw(t = 0) {
+      ctx.imageSmoothingQuality = 'high';
+      painter.draw(ctx, media.matches ? 0 : t, canvas.width, canvas.height);
+    }
     function frame(stamp) {
+      raf = 0;
       if (!running) return;
-      if (!canvas.isConnected) { stop();return; }
-      if (last !== null && !document.hidden && !media.matches) time += Math.min(0.1, (stamp - last) / 1000);
+      if (!canvas.isConnected || document.hidden) { stop();return; }
+      if (last !== null && !media.matches) time += Math.min(0.1, (stamp - last) / 1000);
       last = stamp;
-      if (!document.hidden && stamp - lastDraw >= 32) { draw(time);lastDraw = stamp; }
-      raf = requestAnimationFrame(frame);
+      if (needsResize || stamp - lastDraw >= 32) {
+        if (needsResize) fitCanvas();
+        draw(time);needsResize = false;lastDraw = stamp;
+      }
+      if (!media.matches) schedule();
     }
-    function start() { if (running) return;running = true;last = null;raf = requestAnimationFrame(frame); }
-    function stop() { running = false;cancelAnimationFrame(raf);last = null; }
-    const mediaChange = () => draw(time);
-    function destroy() { stop();removeEventListener('resize', resize);media.removeEventListener('change', mediaChange); }
-    addEventListener('resize', resize);media.addEventListener('change', mediaChange);resize();
+    function start() { if (running) return;running = true;last = null;resize(); }
+    function stop() { running = false;cancelAnimationFrame(raf);raf = 0;last = null; }
+    function destroy() {
+      stop();removeEventListener('resize', resize);media.removeEventListener('change', resize);
+      if (ownsCanvas) { canvas.width = 1;canvas.height = 1;ownsCanvas = false; }
+    }
+    addEventListener('resize', resize);media.addEventListener('change', resize);
     return { start, stop, draw, resize, destroy };
   }
   const api = { createPainter, create };
