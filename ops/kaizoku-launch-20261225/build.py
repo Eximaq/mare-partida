@@ -57,7 +57,9 @@ s=s.replace('reforgeCost,','').replace('item.reforgeAttempts=int(item.reforgeAtt
 write('forge-system.js',s)
 p=S+'original-inventory.js'
 s=cut(src(p),'    z.strictObject({ ...item, type: z.literal("reforge")','\n]);')
-write(p,s.replace('version: z.union([z.literal(0), z.literal(1)])','version: z.union([z.literal(0), z.literal(1), z.literal(2)])').replace('    reforgeAttempts: count.optional(),',''))
+write(p,s.replace('version: z.union([z.literal(0), z.literal(1)])','version: z.union([z.literal(0), z.literal(1), z.literal(2)])').replace('}).superRefine((item, ctx) => {', '''}).superRefine((item, ctx) => {
+    // Accept only the old serialized counter. Drop it before stats and responses.
+    if(item.reforgeAttempts!==undefined)delete item.reforgeAttempts;'''))
 write('character-system.js',next((prepared/'cliente24').glob('kz-character-system-*.js')).read_text().replace('gearChance:.06','gearChance:.01'))
 write('chronicles-rules.js',rep(src('chronicles-rules.js'),'poneglyphDropChance:.001','poneglyphDropChance:.0001'))
 p='character-catalog.js'
@@ -342,3 +344,12 @@ s=s[:a]+"""    const {rows:[bonus]}=await client.query('SELECT COALESCE(sum(xp),
     if(BigInt(bonus.xp)>0n)await grantContractXp(client,id,requestId,state,BigInt(bonus.xp),BigInt(state.gold));
     else """+s[a:].lstrip()
 write(p,s)
+
+# The Beta and release have identical saved actors, item IDs, map geometry and timers.
+# Recognise the specific live predecessor before the geometry migration to preserve jobs.
+p='world-battle.cjs'
+predecessor='dc670d91efeb09ec9785c138f2ec63dadb3ac6a8e76ad31903481417f5c206fa'
+s=src(p)
+write(p,rep(s,'function upgradeBalance(b){',"""function upgradeBalance(b){
+ // Launch: derived stats, XP and new loot change, not saved battle geometry.
+ if(b?.rulesHash==='"""+predecessor+"""')b.rulesHash=rulesHash;"""))

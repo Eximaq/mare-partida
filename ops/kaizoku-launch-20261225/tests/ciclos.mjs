@@ -9,7 +9,9 @@ import {characterCreateSchema} from '@mare/shared'
 import assert from 'node:assert/strict'
 import A from '/app/archipelago.js'
 import pg from 'pg'
-const db=new pg.Pool({host:'/var/run/postgresql',user:'postgres',database:'prova',options:'-c jit=off',max:4})
+const database=process.argv[2]||'prova'
+assert(/^(prova|kz25_lab[0-9]+)$/.test(database))
+const db=new pg.Pool({host:'/var/run/postgresql',user:'postgres',database,options:'-c jit=off',max:4})
 const q=async(s,...p)=>(await db.query(s,p)).rows
 const service=new AuthService({pool:db,vault:new Vault(randomBytes(32)),policy:{absoluteMs:3600000,idleMs:1800000,recheckMs:600000},provider:{async login(){return {provider:'local.test',subject:randomUUID(),providerSessionId:randomUUID(),accessToken:'simulated',refreshToken:'simulated',expiresAt:Date.now()+1200000}}}})
 let pool,timer
@@ -48,8 +50,9 @@ try{
  assert(island)
  await a.act('world.travel',{islandId:island.id})
  await solo.act('world.travel',{islandId:island.id})
- pool=createSimulationPool({counts:{solo:1,party:1,pvp:1},databaseUrl:'postgresql://postgres@localhost/prova?host=%2Fvar%2Frun%2Fpostgresql'})
+ pool=createSimulationPool({counts:{solo:1,party:1,pvp:1},databaseUrl:'postgresql://postgres@localhost/'+database+'?host=%2Fvar%2Frun%2Fpostgresql'})
  await pool.start()
+ await c.act('profile.preferences',{autoHealthPotion:false,autoManaPotion:false})
  await c.act('duel.execute',{op:'invite',targetId:d.id,rules:{allowPotions:true,allowAkuma:true}})
  const duel=(await q("select id from mare_game.duel_invites where sender_id=$1 and target_id=$2 and status='pending'",c.id,d.id))[0]
  await d.act('duel.execute',{op:'respond',inviteId:duel.id,accept:true})
@@ -64,7 +67,16 @@ try{
  }
  for(let i=0;i<2;i++){
  const before=await report()
- if(i===1)await c.act('duel.execute',{op:'attack',targetId:d.id})
+ if(i===1){
+  const [stock]=await q('select potions from mare_game.game_inventory where character_id=$1',c.id)
+  const changed=await q("update mare_game.duel_matches set state=jsonb_set(jsonb_set(state,array['actors',$1::text,'battle','hp'],'1'),array['actors',$1::text,'hp'],'1') where challenger_id=$1::uuid and ended_at is null and jsonb_exists(state->'actors',$1::text) returning true as ok",c.id)
+  assert(changed[0]?.ok)
+  await c.act('potions.use',{kind:'health'})
+  const [paid]=await q('select potions from mare_game.game_inventory where character_id=$1',c.id)
+  assert.equal(paid.potions,stock.potions-1)
+  console.log('PASS consumo de uma poção no duelo isolado')
+  await c.act('duel.execute',{op:'attack',targetId:d.id})
+ }
  await new Promise(ok=>setTimeout(ok,5200))
  const after=await report()
  const metrics=pool.report();console.log({before,after,restarts:metrics.restarts,exits:metrics.unexpectedExits})
