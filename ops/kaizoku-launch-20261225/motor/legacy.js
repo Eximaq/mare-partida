@@ -47,12 +47,10 @@ export async function redeem(c,id,r){
   const ok=await c.query(`UPDATE mare_game.character_profile SET cosmetics=jsonb_set(cosmetics,'{owned}',(cosmetics->'owned')||jsonb_build_array($2::text)) WHERE character_id=$1 AND NOT (cosmetics->'owned' ? $2::text)`,args);
   if(!ok.rowCount&&!(await c.query("SELECT 1 FROM mare_game.character_profile WHERE character_id=$1 AND cosmetics->'owned' ? $2",args)).rowCount)throw new AuthFault(409,'cosmetics_unavailable');
  }
- if(r.kind==='credit')await c.query(`INSERT INTO mare_game.account_kairoseki AS w(account_id,balance) VALUES($1,$2)
- ON CONFLICT(account_id) DO UPDATE SET balance=w.balance+excluded.balance`,[r.account_id,r.qty]);
- if(r.code==='luffy'){
-  await c.query('SELECT mare_game.staff_change_vip($1,30)',[r.account_id]);
-  await c.query(`INSERT INTO mare_game.account_pet_entitlement_sources(account_id,source_key,product_id,origin,evidence,created_by)
-   VALUES ($1,'supporter-luffy:'||$2,'vip-30d','verified_history','Pacote de apoiador conciliado','launch-2026') ON CONFLICT DO NOTHING`,[r.account_id,r.evidence]);
+ if(r.kind==='credit'||r.code==='luffy'){
+   const {rows:[row]}=await c.query('SELECT mare_game.launch_claim_financial($1,$2) AS redeemed',[id,r.mail_id]);
+   if(!row?.redeemed)throw new AuthFault(409,'mail_not_found');
+   return;
  }
  const result=await c.query('UPDATE mare_game.launch_rights SET claimed_at=statement_timestamp() WHERE account_id=$1 AND code=$2 AND claimed_at IS NULL',[r.account_id,r.code]);
  if(result.rowCount!==1)throw new AuthFault(409,'mail_not_found');
