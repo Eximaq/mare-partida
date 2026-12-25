@@ -1,0 +1,316 @@
+[
+ {
+  "src": "base/apps/game-server/dist/auth/service.js",
+  "dest": "anterior/apps/game-server/dist/auth/service.js",
+  "before": "a9300f49fe1913deeaea5dd4d670a6f59fd8c52db8fcd9eadc188884dbc7251d",
+  "after": "fb18f474d9e838cad5f0f6ea2d2e5c867d7398dfc169e18a4e948eaf8cf7fa12",
+  "edits": [
+   [
+    41467,
+    41467,
+    "        if (combatPreview?.rulesetId === 'original-character-v1' && Number.isFinite(hierarchy?.power))\n            combatPreview.stats.poderFicha = hierarchy.power;\n"
+   ]
+  ]
+ },
+ {
+  "src": "base/apps/game-server/dist/characters/combat-inputs.js",
+  "dest": "anterior/apps/game-server/dist/characters/combat-inputs.js",
+  "before": "b5563282550847e441a009f2f17c6bd4a8157d2a7addfafeb6bc604f1c507771",
+  "after": "30af2f49c2bc4280ceabf9382a7ab142d47f6894378002cd339f1a889478da56",
+  "edits": [
+   [
+    0,
+    0,
+    "import { permanentPowerOf } from '../gameplay/permanent.js';\n"
+   ],
+   [
+    8373,
+    8830,
+    "return permanentPowerOf(row, state, attributes.allocated, stock, talents.build, fruits)"
+   ]
+  ]
+ },
+ {
+  "src": "base/apps/game-server/dist/characters/motion-inputs.js",
+  "dest": "anterior/apps/game-server/dist/characters/motion-inputs.js",
+  "before": "eda03fd45cd1a156fa2fc974d2c93f08dfc3fc1ea7e9fb4b922114f1635525fa",
+  "after": "45a9af88290f1e8a55c72429133a8f12dbf34696d4323bb28a9c6e75ab9d25a8",
+  "edits": [
+   [
+    256,
+    306,
+    " permanentPowerOf } from '../gameplay/permanent"
+   ],
+   [
+    576,
+    577,
+    "2"
+   ],
+   [
+    681,
+    681,
+    " (SELECT simulation->'haki' FROM mare_game.character_battles WHERE character_id=ch.id) haki_state,\n"
+   ],
+   [
+    2778,
+    3065,
+    "return permanentPowerOf(row,after,attributes.allocated,inventory,talents.build,fruits)"
+   ]
+  ]
+ },
+ {
+  "src": "base/apps/game-server/dist/characters/pets.js",
+  "dest": "anterior/apps/game-server/dist/characters/pets.js",
+  "before": "ab5041dfb977d93b41b8471abaf7252e6ec15b4192a61c9956ba920e1e7d4af5",
+  "after": "af641eeb4f93f563a2d0036432a9945e04ea3e54ccaa971e9e07007aedf4c8a7",
+  "edits": [
+   [
+    5973,
+    5973,
+    "current?.permanentPower() ?? "
+   ],
+   [
+    6247,
+    6276,
+    ""
+   ]
+  ]
+ },
+ {
+  "src": "base/apps/game-server/dist/characters/power.js",
+  "dest": "anterior/apps/game-server/dist/characters/power.js",
+  "before": "fb69754bf941aa0aa5f617f8aefd1a3b8ec9ad208215a1b859f8b240c7496a63",
+  "after": "7310e9a4e0ba2153bc934ed649c911dc9443fc52d6927678f1a5c9843cbaf3a1",
+  "edits": [
+   [
+    170,
+    221,
+    "permanentPowerOf } from '../gameplay/permanent"
+   ],
+   [
+    603,
+    669,
+    "`SELECT class_id,faction_id, (SELECT simulation->'haki' FROM mare_game.character_battles WHERE character_id=ch.id) haki_state FROM mare_game.characters ch WHERE id=$1`"
+   ],
+   [
+    803,
+    1176,
+    "identity.hierarchy_tier = (await readHierarchyTiers(client, [id])).get(id);\n    return permanentPowerOf(identity, state, attributes.allocated, inventory, talents?.build, await readFruits(client, id))"
+   ]
+  ]
+ },
+ {
+  "src": "base/apps/game-server/dist/gameplay/character.js",
+  "dest": "anterior/apps/game-server/dist/gameplay/character.js",
+  "before": "f449b598a2abdc1ed7faa4a7e1c40ea69ee9339ea25c553187dd64dbfa059ab9",
+  "after": "1d4f42f6bab7f3faa29ceaa3306cfc47791766d021068209582bf033cd501544",
+  "edits": [
+   [
+    5031,
+    5167,
+    "// Preserve the transformation delta for combat consumers. The online profile exposes permanent power.\n    stats.poderFicha = sheet.power;\n    if (active) {\n        const basic = pvp ? P.zoan[fruitId] : A.zoanBasicMultiplier(A.byId(fruitId),true);\n        stats.poderFicha += attributeRules.sheetPower(sheet, basic, pvp, true) - attributeRules.sheetPower(sheet);\n    }"
+   ]
+  ]
+ },
+ {
+  "src": "base/apps/game-server/dist/gameplay/inventory.js",
+  "dest": "anterior/apps/game-server/dist/gameplay/inventory.js",
+  "before": "2dc69e8df58b9837297f2f82f8d55aba4bcf49d48d7bebda0788c335ff0a2a73",
+  "after": "cfd12c18fd741b8fe7e9c9375d74b15e0bcaa22564117c1bbb12b13c68efdd67",
+  "edits": [
+   [
+    0,
+    0,
+    "import { promoteCommon } from './opportunism.js';\n"
+   ],
+   [
+    10205,
+    10306,
+    "rolled = forge.normalLoot(defs, state.level, battle.hunt.get(k.area), random, k.monster, dropMultiplier);\n            const plan = promoteCommon(rolled, defs, k.monster,\n                identity.class_id === 'rogue' && passives.petNormalHunt === true && !passives.action &&\n                !first && petEligible(k), underworld, rareChance, random"
+   ]
+  ]
+ },
+ {
+  "src": "base/apps/game-server/dist/gameplay/opportunism.js",
+  "dest": "anterior/apps/game-server/dist/gameplay/opportunism.js",
+  "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "after": "bb5a36a2b7c7d38dc9fd085b5d6e46b3a527dd02ab182ba4099347416cf16553",
+  "edits": [
+   [
+    0,
+    0,
+    "// Promotions consume an existing common slot. Never reroll the drop gate or a legendary.\nconst pools = new WeakMap();\nfunction pool(defs, rarity) {\n    let cache = pools.get(defs);\n    if (!cache) pools.set(defs, cache = new Map());\n    if (!cache.has(rarity)) cache.set(rarity, defs.flatMap((d, def) =>\n        !d.kind && d.type !== 'akuma_no_mi' && d.rarity === rarity &&\n        !d.unavailable && d.normalDrop !== false ? [def] : []));\n    return cache.get(rarity);\n}\nexport function promoteCommon(plan, defs, monster, eligible, underworld, rareBonus, random) {\n    if (!eligible || plan?.rarity !== 'common' || (!underworld && !(rareBonus > 0)) ||\n        monster?.source !== 'world' || monster.boss || monster.elite || monster.type === 'boss') return plan;\n    const epic = underworld ? .01 : 0;\n    // Relative to the 100 rare slots per thousand in forge.normalLoot.\n    const rare = Math.max(0, Math.min(.5, rareBonus || 0)) * 100 / (monster.level >= 100 ? 575 : 600);\n    const roll = random();\n    const rarity = roll < epic ? 'epic' : roll < epic + rare ? 'rare' : null;\n    if (!rarity) return plan;\n    const options = pool(defs, rarity);\n    if (!options.length) return plan;\n    return { ...plan, rarity, def: options[Math.min(options.length - 1, Math.floor(random() * options.length))] };\n}\n"
+   ]
+  ]
+ },
+ {
+  "src": "base/apps/game-server/dist/gameplay/permanent.js",
+  "dest": "anterior/apps/game-server/dist/gameplay/permanent.js",
+  "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "after": "abe2b82b160d3f53978fd75867f4383aff784269c34d96ba589176a65743be05",
+  "edits": [
+   [
+    0,
+    0,
+    "import { deriveOriginalFighter } from './character.js';\nimport { hakiView } from '../characters/haki.js';\n\n// Same projection for the profile, movement, hierarchy, slot deltas and objectives.\n// Only passive Haki. No runtime, active pets, territorial bonuses, crew food or arena kit.\nexport function permanentPowerOf(row, state, allocated, stock, build, fruits) {\n    if (!stock) return 0;\n    const haki = row.haki_state ? { state: hakiView({ haki: row.haki_state }).state } : undefined;\n    const fighter = deriveOriginalFighter(row.class_id, row.faction_id, state, allocated,\n        stock, build, undefined, haki, fruits, undefined, false, 0, {}, row.hierarchy_tier);\n    if (fighter.rulesetId !== 'original-character-v1') return 0;\n    return Math.min(1_000_000_000, Math.max(0, Math.floor(fighter.stats.power)));\n}\n"
+   ]
+  ]
+ },
+ {
+  "src": "base/pet-rules.cjs",
+  "dest": "anterior/pet-rules.cjs",
+  "before": "a721d6a5e274f112b0f555cc3ddfde182d9cce72b9a9ee611879d5df7fa7b88a",
+  "after": "d7953b46286431e9200f51e51c28dd4386bb253023e194c97406c3ef10308131",
+  "edits": [
+   [
+    14,
+    54,
+    "// Objective policy only. The combat module and existing unlocks stay unchanged.\nconst rules = require('./pet-rules.js');\nconst catalog = Object.freeze(rules.catalog.map(p => p.id === 'suu' ?\n    Object.freeze({...p, requirements: Object.freeze({...p.requirements, power: 50000})}) : p));\nconst byId = id => id === 'suu' ? catalog.find(p => p.id === id) : rules.byId(id);\nfunction evaluateObjectives(id, context) {\n    const result = rules.evaluateObjectives(id, context);\n    if (id !== 'suu') return result;\n    const { level, power, complementary } = result.requirements;\n    power.required = byId(id).requirements.power;\n    power.met = power.current >= power.required;\n    result.eligible = level.met && power.met && complementary.completed >= complementary.required;\n    return result;\n}\nfunction primaryAttribute(id, attributes) {\n    const choice = rules.primaryAttribute(id, attributes);\n    if (id !== 'brawler') return choice;\n    // Preserve the legacy DES option for players already working toward an objective.\n    return { ...choice, value: Math.max(choice.value, Number(attributes?.vitality) || 0),\n        keys: ['strength','vitality','dexterity'], label: 'Força ou Vitalidade ou Destreza' };\n}\nmodule.exports = {...rules, catalog, byId, evaluateObjectives, primaryAttribute}"
+   ]
+  ]
+ },
+ {
+  "src": "../producao/dist/kz-attribute-rules-b4000898d1a07919.js",
+  "dest": "cliente24/kz-attribute-rules-61b6bf4e87e9c166.js",
+  "before": "b4000898d1a07919d4b4b8ae0a7d200e9bd58b91ccb7a9d2094ef208c8d40b4b",
+  "after": "61b6bf4e87e9c16643ccb1aac28a2e2a3c3ef72eb32ff04b94f8a0abbcf063fc",
+  "edits": [
+   [
+    6562,
+    7064,
+    "){return finalize(d,0).power;"
+   ]
+  ]
+ },
+ {
+  "src": "../producao/dist/kz-character-studio-a6307db88e6f4fba.js",
+  "dest": "cliente24/kz-character-studio-17f78be5d9f577d6.js",
+  "before": "a6307db88e6f4fbac3b549fbd79586f2f559484cfdd2df8fda604447bd6afb9a",
+  "after": "17f78be5d9f577d6fad06863143dcb0a3bbe2237ba07c6e396a50abac38508f0",
+  "edits": [
+   [
+    10887,
+    11019,
+    "permanente${d.scales==null?'':' · Escamas '+d.scales+'%'} ${help('Poder de combate','Inclui o Haki passivo e a patente. Exclui mascote, cozinha, território, transformações e efeito"
+   ]
+  ]
+ },
+ {
+  "src": "../producao/dist/kz-character-system-27879433b17777e9.js",
+  "dest": "cliente24/kz-character-system-daa8d0d66a25d5c8.js",
+  "before": "27879433b17777e953168a6637b6aef0d2b4b9b0a5b07a04730316be8bff408b",
+  "after": "daa8d0d66a25d5c85479b8d544c7b78c138fabe72961c7f824a98d39b977e79d",
+  "edits": [
+   [
+    2893,
+    3019,
+    "vitality','dexterity'],physical:[1.55,.15,.25],huntSpeed:100},\n    gunner:{role:'DPS à distância',primary:'dexterity',secondary:'strength"
+   ]
+  ]
+ },
+ {
+  "src": "../producao/dist/kz-game-65254f40baab3b41.js",
+  "dest": "cliente24/kz-game-fae1466638fd3f34.js",
+  "before": "65254f40baab3b416151719f8d1c5b73acb1959a1cfe9b1ce89733c14d5144d9",
+  "after": "fae1466638fd3f3472d70b4626c357db65f4f1a2d49480ed6d1018eacb730aa4",
+  "edits": [
+   [
+    187095,
+    187243,
+    "||projection.permanent?{}:preview?.territory||{};\n    const baseStats=MareCharacters.derive(g,classes[g.classId],factions[g.factionId]||factions.pirate,gear,{crewVitality:projection.permanent?0"
+   ],
+   [
+    190313,
+    190313,
+    "    if(projection.permanent)return finalStats;\n"
+   ],
+   [
+    549619,
+    549661,
+    "zoanTransformed:false,equipment:{...game.equipment,[slot]:value}},null,{permanent:true"
+   ],
+   [
+    607343,
+    607372,
+    "kitView?stats.power:((ONLINE_GAME?.data?.online?.hierarchy?.power||undefined)??stats.poderFicha??stats.power)"
+   ],
+   [
+    629277,
+    629305,
+    "kitView?state:{...state,zoanTransformed:false},null,{...options,pvp:!!kitView,permanent:"
+   ],
+   [
+    666591,
+    667072,
+    "predict=g=>getDerived({...g,zoanTransformed:false},null,{permanent:true}).power;\n    d.power=(ONLINE_GAME?.data?.online?.hierarchy?.power||undefined)??sheet?.poderFicha??predict(game);\n    next.power=pending?Math.max(0,d.power+predict(projected)-predict(game)"
+   ],
+   [
+    974230,
+    974230,
+    "(ONLINE_GAME?.data?.online?.hierarchy?.power||undefined)??"
+   ]
+  ]
+ },
+ {
+  "src": "../producao/dist/kz-haki-ui-9f5fde3c1494692c.js",
+  "dest": "cliente24/kz-haki-ui-9c42d196f94e6d01.js",
+  "before": "9f5fde3c1494692c8cd84880290fbac2359b9db94a40ff4e456c2a8c9586b7ca",
+  "after": "9c42d196f94e6d01b5847d2180c2da25a0a7240f88166cddfa446cb91b54bfa1",
+  "edits": [
+   [
+    5903,
+    5970,
+    "${b==='observation'?'Os nós passivos usam a margem de esquiva restante. O limite da base com talentos é 45%. Com bônus, o total pode chegar a 75%.':b==='armament'?'Os nós passivos reforçam a defesa. O bônus de ativação é calculado sobre essa defesa.':'Aprender não significa ativar. Os nós passivos funcionam mesmo sem ativação.'}"
+   ]
+  ]
+ },
+ {
+  "src": "../producao/dist/kz-pet-rules-bcf6b8a5db246dfc.js",
+  "dest": "cliente24/kz-pet-rules-ac0b0660608ee6e9.js",
+  "before": "bcf6b8a5db246dfc0cc4bb44ea43ec50d6574944e2591196a9603bea193d229a",
+  "after": "ac0b0660608ee6e935ff077c63827c34aa06ca5dbf7ebb4bd36b03d4ab8e0c33",
+  "edits": [
+   [
+    1010,
+    1012,
+    "50"
+   ]
+  ]
+ },
+ {
+  "src": "../producao/dist/kz-talent-system-decb352dac1cf0cb.js",
+  "dest": "cliente24/kz-talent-system-da3af24010c66035.js",
+  "before": "decb352dac1cf0cbb55a8afee4a1bc9bbe7a1b796435af87d36d4bfe390fa641",
+  "after": "da3af24010c660356784cc99243b0d3fd2edc54a0bd98f9d585c47ee5d5456de",
+  "edits": [
+   [
+    1801,
+    1809,
+    "relativa de raros na caça"
+   ],
+   [
+    3802,
+    3856,
+    "Na caça regular, +20% de chance relativa de obter raros em lugar de comuns"
+   ]
+  ]
+ },
+ {
+  "src": "../producao/dist/kz-ultimate-system-11b5e2c5fa856e5f.js",
+  "dest": "cliente24/kz-ultimate-system-c771213428d21090.js",
+  "before": "11b5e2c5fa856e5f2d0aa17749a32244adea322f32c5857fde0c067be5838d7b",
+  "after": "c771213428d2109064fc3299228a7b30c21e77564e211973a6f00509a7c3216c",
+  "edits": [
+   [
+    1826,
+    1930,
+    "a chance de poções. Na caça regular, cada equipamento comum de monstro comum tem 1% de chance de virar épico. Não aumenta lendários"
+   ],
+   [
+    13936,
+    13949,
+    "false"
+   ]
+  ]
+ }
+]
