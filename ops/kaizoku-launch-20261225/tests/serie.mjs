@@ -1,0 +1,7 @@
+await import('./start.mjs')
+await import('./postgres.mjs')
+await import('./postgres.mjs?second')
+await import('./periodos.mjs')
+await import('./liga.mjs')
+await import('./contas.mjs')
+await import('./beta.mjs')
