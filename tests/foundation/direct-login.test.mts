@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 const settle = async () => {
   for (let i = 0; i < 12; i++) await new Promise<void>((r) => setImmediate(r));
 };
-function page(authenticated = false) {
+function page(authenticated = false, googleUrl = "") {
   const elements = new Map<string, any>(),
     paths: string[] = [],
     redirects: string[] = [],
@@ -15,6 +15,7 @@ function page(authenticated = false) {
       elements.set(id, {
         value: "",
         hidden: false,
+        after(element: {id:string}) { elements.set(element.id, element); },
         textContent: "",
         addEventListener(n: string, fn: any) {
           listeners[id + ":" + n] = fn;
@@ -29,11 +30,14 @@ function page(authenticated = false) {
       "utf8",
     ),
     {
-      document: { getElementById: get, querySelectorAll: () => [] },
+      document: { getElementById: get, querySelectorAll: () => [], createElement: () => get("google-login") },
+      window: { addEventListener() {} },
       URL,
       AbortSignal,
       location: {
         href: "https://localhost:9443/online/",
+        origin: "https://localhost:9443",
+        assign: (path: string) => redirects.push(path),
         replace: (path: string) => redirects.push(path),
       },
       history: { replaceState() {} },
@@ -49,6 +53,7 @@ function page(authenticated = false) {
               );
         if (path === "/v1/auth/csrf")
           return Response.json({ csrfToken: "fixture" });
+        if (path === "/v1/auth/google") return Response.json({url:googleUrl});
         if (path === "/v1/auth/login") {
           authenticated = true;
           return Response.json({ authenticated: true });
@@ -67,6 +72,19 @@ function page(authenticated = false) {
   );
   return { get, listeners, paths, redirects, requests };
 }
+test("Google click sends no password and accepts only a Supabase authorization with this callback",async()=>{
+  const good="https://demo.supabase.co/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Flocalhost%3A9443%2Fv1%2Fauth%2Fcallback";
+  for(const target of [good,"https://example.invalid/",good.replace("9443","7443")]){
+    const p=page(false,target);
+    await settle();
+    p.get("password").value="not-for-google";
+    p.listeners["google-login:click"]({preventDefault(){}});
+    await settle();
+    assert.equal(p.requests.at(-1).path,"/v1/auth/google");
+    assert.equal(p.requests.at(-1).body,"{}");
+    assert.deepEqual(p.redirects,target===good?[target]:[]);
+  }
+});
 test("successful login goes directly to the original game with no extra account/gameplay panel", async () => {
   const p = page();
   await settle();

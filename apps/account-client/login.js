@@ -94,6 +94,39 @@
       }[mode];
       $("status").textContent = "";
     });
+  // Separate button so HTML password validation cannot block an OAuth start.
+  const google = document.createElement("button");
+  google.type = "button";
+  google.id = "google-login";
+  google.textContent = "Continuar com o Google";
+  $("login-view").after(google);
+  google.addEventListener("click", (event) => {
+    void busy(event, async () => {
+      google.disabled = true;
+      try {
+        const { url } = await api("/v1/auth/google", referral ? { ref: referral } : {});
+        const target = new URL(url);
+        if (target.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(target.host) ||
+            target.pathname !== "/auth/v1/authorize" || target.searchParams.get("provider") !== "google" ||
+            target.searchParams.get("redirect_to") !== location.origin + "/v1/auth/callback")
+          throw new Error("Não foi possível abrir o Google. Tente novamente.");
+        location.assign(target.href);
+      } catch (error) {
+        google.disabled = false;
+        throw error;
+      }
+    });
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && google.disabled) {
+      google.disabled = false;
+      $("status").textContent = "";
+    }
+  });
+  if (params.get("auth_error") === "google") {
+    $("status").textContent = "O login com o Google não foi concluído. Tente de novo ou entre com e-mail.";
+    history.replaceState(null, "", location.pathname);
+  }
   $("login-form").addEventListener(
     "submit",
     (event) =>

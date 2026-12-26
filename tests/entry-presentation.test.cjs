@@ -18,6 +18,7 @@ function page({ recovery = false, deferRequest = false, reducedMotion = false } 
     const handlers = new Map(), attributes = new Map();
     let hidden = false;
     return {
+      after(next) { elements.set(next.id, next); },
       id, dataset, value: '', textContent: '', type: 'password', disabled: false,
       get hidden() { return hidden; },
       set hidden(value) {
@@ -58,6 +59,7 @@ function page({ recovery = false, deferRequest = false, reducedMotion = false } 
   const document = {
     hidden: false,
     getElementById: get,
+    createElement: () => element(''),
     querySelectorAll: () => modes,
     addEventListener() {},
   };
@@ -71,6 +73,8 @@ function page({ recovery = false, deferRequest = false, reducedMotion = false } 
     },
     matchMedia: () => ({ matches: reducedMotion, addEventListener() {} }),
     location: {
+      origin: 'https://game.example',
+      assign: path => redirects.push(path),
       href: 'https://game.example/online/' + (recovery ? '?recovery=1' : ''),
       replace: path => redirects.push(path),
     },
@@ -82,6 +86,9 @@ function page({ recovery = false, deferRequest = false, reducedMotion = false } 
         : Response.json({ error: 'authentication_required' }, { status: 401 });
       if (path === '/v1/auth/csrf') return Response.json({ csrfToken: 'test-csrf' });
       await pending;
+      if (path === '/v1/auth/google') return Response.json({
+        url: 'https://fixture.supabase.co/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Fgame.example%2Fv1%2Fauth%2Fcallback',
+      });
       if (path === '/v1/auth/login') {
         authenticated = true;
         return Response.json({ authenticated: true });
@@ -96,6 +103,26 @@ function page({ recovery = false, deferRequest = false, reducedMotion = false } 
   if (existsSync(presentation)) runInNewContext(readFileSync(presentation, 'utf8'), context);
   return { get, requests, redirects, releaseRequest, document };
 }
+
+test('Google starts once without forwarding typed login credentials', async () => {
+  const p = page({ deferRequest: true });
+  await settle();
+  p.get('email').value = 'test@example.invalid';
+  p.get('password').value = 'fixture';
+  const button = p.get('google-login');
+  assert.equal(button.type, 'button');
+  button.emit('click');
+  button.emit('click');
+  await settle();
+  const starts = p.requests.filter(r => r.path === '/v1/auth/google');
+  assert.equal(starts.length, 1);
+  assert.deepEqual(JSON.parse(starts[0].body), {});
+  assert.equal(starts[0].headers['x-csrf-token'], 'test-csrf');
+  p.releaseRequest();
+  await settle();
+  assert.equal(p.redirects.length, 1);
+  assert.equal(new URL(p.redirects[0]).origin, 'https://fixture.supabase.co');
+});
 
 test('approved account modes expose recovery and signup without intercepting real authentication', async () => {
   const p = page();

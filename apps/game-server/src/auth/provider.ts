@@ -11,6 +11,10 @@ export type ProviderSession = z.infer<typeof providerSessionSchema> & {signupRef
 export interface AuthProvider {
   login(email: string, password: string): Promise<ProviderSession>;
   refresh(refreshToken: string): Promise<ProviderSession>;
+  startGoogle?(redirect: string): Promise<{
+    url: string;
+    state: Record<string, string>;
+  }>;
   start(
     kind: "signup" | "recovery",
     email: string,

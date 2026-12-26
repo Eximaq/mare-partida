@@ -143,6 +143,7 @@ export function createAuthHandler(options: {
         "/v1/auth/csrf",
         "/v1/auth/signup",
         "/v1/auth/login",
+        "/v1/auth/google",
         "/v1/auth/recover",
         "/v1/auth/callback",
         "/v1/auth/reset",
@@ -204,6 +205,7 @@ export function createAuthHandler(options: {
           !binding ||
           !flow ||
           !code ||
+          url.searchParams.has("error") ||
           code.length > 2048 ||
           url.searchParams.getAll("code").length !== 1
         )
@@ -346,6 +348,15 @@ export function createAuthHandler(options: {
         reply(200,await service.updateReferralCommission(session,operation));
         return;
       }
+      if (path === "/v1/auth/google") {
+        if (url.search) throw new AuthFault(400, "invalid_request");
+        const { ref } = parse(signupSchema.pick({ ref: true }).strict(), value);
+        await service.rateLimit("login-ip:" + ip, 20, 60);
+        const flow = await service.startGoogle(binding, ref);
+        setCookie(response, FLOW, flow.token, 600);
+        reply(200, { url: flow.url });
+        return;
+      }
       if (path === "/v1/auth/login") {
         const credentials = parse(loginSchema, value);
         await service.rateLimit(
@@ -474,6 +485,16 @@ export function createAuthHandler(options: {
         error instanceof AuthFault
           ? error
           : new AuthFault(503, "service_unavailable");
+      if (request.method === "GET" && new URL(request.url ?? "/", origin).pathname === "/v1/auth/callback" &&
+          /(?:^|;\s*)__Host-mare_flow=g\./.test(request.headers.cookie ?? "") &&
+          /(?:^|,)\s*text\/html(?:\s*;[^,]*)?(?:,|$)/i.test(request.headers.accept ?? "")) {
+        setCookie(response, FLOW, "", 0);
+        const reason = ["invitation_required", "beta_not_open", "account_banned", "account_temporarily_suspended"].includes(fault.code)
+          ? fault.code : "google";
+        response.setHeader("Location", "/?auth_error=" + reason);
+        reply(303);
+        return;
+      }
       if (fault.status === 413 || fault.status === 408) {
         response.setHeader("Connection", "close");
         response.once("finish", () => request.destroy());

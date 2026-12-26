@@ -151,6 +151,7 @@ export class AuthService {
     client: PoolClient,
     tokens: ProviderSession,
     kind: "play" | "recovery",
+    googleReferral?: string,
   ) {
     if (tokens.expiresAt <= Date.now()) return unauthorized();
     const created=await client.query(
@@ -171,6 +172,8 @@ export class AuthService {
       const referral=referralCodeSchema.safeParse(value);
       if (referral.success) await registerReferral(client,account.id,referral.data);
     }
+    if (created.rowCount && !tokens.signupReferral && googleReferral)
+      await registerReferral(client, account.id, googleReferral);
     const id = randomUUID(),
       token = opaque();
     const ttl = kind === "recovery" ? 600000 : this.options.policy.absoluteMs;
@@ -759,6 +762,25 @@ export class AuthService {
       await this.queue(client, this.tokens(row), scope);
     });
   }
+  async startGoogle(binding: string, referralCode?: string) {
+    const { provider, origin, pool, vault } = this.options;
+    if (!provider.startGoogle) throw new AuthFault(503, "authentication_unavailable");
+    const { state, url } = await provider.startGoogle(origin + "/v1/auth/callback");
+    const token = "g." + opaque();
+    // The existing signup kind grants play only. Google has no email OTP
+    // or recovery state. Keep its verifier and optional referral sealed.
+    const payload = {
+      ...state,
+      __mare_google: "1",
+      ...(referralCode ? { __mare_google_ref: referralCodeSchema.parse(referralCode) } : {}),
+    };
+    await pool.query(
+      `INSERT INTO mare_game.auth_flows(token_hash,binding_hash,kind,payload_ciphertext,expires_at)
+       VALUES($1,$2,$3,$4,clock_timestamp()+interval '10 minutes')`,
+      [digest(token), digest(binding), "signup", vault.seal(payload, "flow:" + digest(token))],
+    );
+    return { token, url };
+  }
   async startFlow(
     kind: "signup" | "recovery",
     email: string,
@@ -815,11 +837,18 @@ export class AuthService {
               "flow:" + digest(token),
             ),
           );
+        const google = state.__mare_google === "1";
+        if (google !== token.startsWith("g.") || (google && flow.kind !== "signup"))
+          return new AuthFault(400, "invalid_auth_flow");
+        const googleReferral = google ? state.__mare_google_ref : undefined;
+        delete state.__mare_google;
+        delete state.__mare_google_ref;
         const session = await this.options.provider.exchange(state, code);
         return this.makeSession(
           client,
           session,
           flow.kind === "recovery" ? "recovery" : "play",
+          googleReferral,
         );
       } catch {
         return new AuthFault(400, "invalid_auth_flow");
