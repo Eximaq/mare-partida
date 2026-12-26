@@ -325,21 +325,25 @@ export class AuthService {
     });
   }
   async me(token: string) {
-    return this.withSession(token, "play", async (client, row) => ({
-      chatEntry: chatEntry(row.id,row.chat_now),
-        account: { id: row.account_id },
-      preferences: (await client.query<{ preferences: AccountPreferences }>(
+    return this.withSession(token, "play", async (client, row) => {
+      const { character, hasPreferences } = (await client.query<{
+        character: Character | null;
+        hasPreferences: boolean;
+      }>(
+        `SELECT (SELECT to_jsonb(c) FROM (
+           SELECT ${columns} FROM mare_game.characters WHERE account_id=$1
+         ) AS c) AS character,
+         to_regclass('mare_game.account_preferences') IS NOT NULL AS "hasPreferences"`,
+        [row.account_id],
+      )).rows[0]!;
+      const session = { chatEntry: chatEntry(row.id,row.chat_now), account: { id: row.account_id }, character };
+      if (!hasPreferences) return session;
+      const preferences = (await client.query<{ preferences: AccountPreferences }>(
         "SELECT preferences FROM mare_game.account_preferences WHERE account_id=$1",
         [row.account_id],
-      )).rows[0]?.preferences ?? null,
-      character:
-        (
-          await client.query<Character>(
-            `SELECT ${columns} FROM mare_game.characters WHERE account_id=$1`,
-            [row.account_id],
-          )
-        ).rows[0] ?? null,
-    }));
+      )).rows[0]?.preferences ?? null;
+      return { ...session, preferences };
+    });
   }
   async updatePreferences(token: string, input: UpdateAccountPreferences) {
     return this.withSession(token, "play", async (client, row) => {

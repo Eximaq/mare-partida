@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { copyFile, mkdtemp, readdir, rm } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { createAuthHandler } from "../../apps/game-server/src/auth/routes.js";
 import { createHttpServer } from "../../apps/game-server/src/http.js";
@@ -51,3 +54,26 @@ test("account preferences persist across sessions, merge independently and rejec
       await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     }
   }));
+
+test("a session on the schema before preferences can still read its character", async () => {
+  const path = await mkdtemp(join(tmpdir(), "mare-before-preferences-"));
+  const migrations = new URL("../../apps/game-server/migrations/", import.meta.url);
+  try {
+    for (const file of await readdir(migrations)) {
+      if (file.endsWith(".sql") && file < "0137_account_preferences.sql") {
+        await copyFile(new URL(file, migrations), join(path, file));
+      }
+    }
+    await authDatabase(async ({ service }) => {
+      const login = await service.login("existing@example.invalid", "fixture");
+      const character = await service.createCharacter(login.token, {
+        name: "Veterano", classId: "sword", factionId: "pirate",
+      });
+      const me = await service.me(login.token);
+      assert.equal(me.character?.id, character.id);
+      assert.equal(Object.hasOwn(me, "preferences"), false);
+    }, path);
+  } finally {
+    await rm(path, { recursive: true, force: true });
+  }
+});
