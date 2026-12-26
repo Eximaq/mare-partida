@@ -394,6 +394,7 @@
           headers,
           body: JSON.stringify(payload),
         });
+        if(path==="/v1/me/preferences")options.keepalive=true;
       }
       const response = await fetch(path, options);
       observeHeaders?.(response);
@@ -408,6 +409,7 @@
           available = false;
           data = null;
           control = null;
+          root.MareAccountPreferences?.disconnect();
           readVersion++;
           finishIntent(undefined,fault(result.error||"session_expired"),{keepSaved:true});
           notify();
@@ -482,6 +484,7 @@
         if(pending)finishIntent(undefined,fault("session_changed"),{keepSaved:true});
       }
       data = { character: me.character&&online?.profile?.identity ? {...me.character,...online.profile.identity} : me.character ?? null, online };
+      if(me.account)root.MareAccountPreferences?.load(me.account.id,me.preferences,me.character?.id,api);
       available = true;
       if (!pending && me.character) {
         try {
@@ -768,7 +771,9 @@
         return renewing;
       },
       async logout() {
+        await root.MareAccountPreferences?.flushBeforeLogout();
         await api("/v1/auth/logout", { scope: "local" });
+        root.MareAccountPreferences?.disconnect();
         try { storage.removeItem(resumeKey); } catch {}
         readVersion++;
         control = null;

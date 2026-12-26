@@ -1,4 +1,5 @@
 import {readChronicles} from '../characters/chronicles.js';
+import type { AccountPreferences, UpdateAccountPreferences } from "./preferences.js";
 import {lockChronicles,touchChroniclesPresence} from '../characters/chronicles-store.js';
 import {canManageEconomy,readOwnReferralPurchases,readAdministrativeCommissions,recordCreatorStatus,settleReferralCommission} from '../characters/referral-commissions.js';
 import {parseReferralReport,readReferralReport} from '../characters/referral-report.js';
@@ -327,6 +328,10 @@ export class AuthService {
     return this.withSession(token, "play", async (client, row) => ({
       chatEntry: chatEntry(row.id,row.chat_now),
         account: { id: row.account_id },
+      preferences: (await client.query<{ preferences: AccountPreferences }>(
+        "SELECT preferences FROM mare_game.account_preferences WHERE account_id=$1",
+        [row.account_id],
+      )).rows[0]?.preferences ?? null,
       character:
         (
           await client.query<Character>(
@@ -335,6 +340,20 @@ export class AuthService {
           )
         ).rows[0] ?? null,
     }));
+  }
+  async updatePreferences(token: string, input: UpdateAccountPreferences) {
+    return this.withSession(token, "play", async (client, row) => {
+      // A different tab may have changed the shared session cookie since /v1/me.
+      if (input.accountId !== row.account_id) throw new AuthFault(403, "session_changed");
+      const result = await client.query<{ preferences: AccountPreferences }>(
+        `INSERT INTO mare_game.account_preferences AS saved (account_id, preferences)
+         VALUES ($1, $2::jsonb || $3::jsonb)
+         ON CONFLICT (account_id) DO UPDATE SET preferences = saved.preferences || $3::jsonb
+         RETURNING preferences`,
+        [row.account_id, JSON.stringify(input.initial ?? {}), JSON.stringify(input.patch)],
+      );
+      return result.rows[0]!;
+    });
   }
   async referralReport(token:string,filters:URLSearchParams){
     return this.withSession(token,'play',async(client,row)=>{

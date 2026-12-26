@@ -12,7 +12,11 @@
  const profileBanners=[{id:'ocean',label:'Azul'},{id:'ember',label:'Vermelho'},{id:'forest',label:'Verde'}];
  const profileBanner=id=>profileBanners.some(banner=>banner.id===id)?id:'ocean';
  let setProfileBanner=async()=>false,bannerRequest=null,bannerOwner=null,bannerStatus='';
- try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(k==='hudPositions'?raw[k]&&typeof raw[k]==='object'&&!Array.isArray(raw[k]):typeof defaults[k]==='boolean'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];}catch(_){}
+ function readPreferences(raw){
+  prefs={...defaults};
+  if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(k==='hudPositions'?raw[k]&&typeof raw[k]==='object'&&!Array.isArray(raw[k]):typeof defaults[k]==='boolean'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];
+ }
+ try{readPreferences(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(_){}
  const fmt=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('pt-BR'):'Não registrado';
  const date=n=>Number(n)>0&&Number.isFinite(new Date(Number(n)).getTime())?new Date(Number(n)).toLocaleDateString('pt-BR'):'Não registrado';
  const clock=s=>s!==null&&s!==undefined&&Number.isFinite(Number(s))?Math.floor(Math.max(0,s)/3600)+' h '+Math.floor(Math.max(0,s)%3600/60)+' min':'Não registrado';
@@ -28,7 +32,13 @@
  const button=(name,key,active,ico)=>'<button type="button" data-captain-tab="'+key+'" aria-pressed="'+(active===key)+'">'+(ico?icon(ico):'')+'<span>'+E(name)+'</span></button>';
  function apply(){document.documentElement.dataset.mareDensity=prefs.density;document.documentElement.dataset.mareMotion=prefs.motion;document.documentElement.dataset.mareText=prefs.largerText?'large':'regular';setReducedFX(prefs.quality==='low');
  }
- function store(){try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}apply();}
+ function store(patch){
+  Object.assign(prefs,patch);
+  if(!root.MareAccountPreferences?.save(patch)){
+   try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}
+  }
+  apply();
+ }
  function redrawJournal(){
   const news=document.querySelector('#dialogBody .captain-news');
   if(!news)return;
@@ -98,6 +108,8 @@
  }
  const welcomeKey=id=>'kaizoku-jornal-entrada:'+id;
  function welcomeHidden(id){
+  const preferences=root.MareAccountPreferences?.snapshot();
+  if(preferences)return preferences.skipWelcome===true;
   try{return !!id&&localStorage.getItem(welcomeKey(id))==='1';}
   catch{return false;}
  }
@@ -275,12 +287,13 @@
   }
  }
  function settingHelp(id,title){
+  const scope=ctx.online?'Estas preferências acompanham sua conta.':'Estas preferências ficam salvas neste navegador.';
   const copy={
-   general:ctx.online?'Seu personagem é salvo no servidor. As preferências de áudio e exibição valem para este navegador.':'Seu save é local. Use Exportar save para guardar uma cópia e Importar save para restaurá-la.',
-   audio:'Música e efeitos do jogo têm controles independentes. Seus volumes ficam salvos neste navegador.',
+   general:ctx.online?'Seu personagem e suas preferências são salvos na sua conta.':'Seu save é local. Use Exportar save para guardar uma cópia e Importar save para restaurá-la.',
+   audio:'Música e efeitos do jogo têm controles independentes. '+scope,
    graphics:'Reduzir efeitos simplifica a apresentação ambiental e preserva as regras do jogo.',
-   interface:'Use a mesma tecla para abrir e fechar: I inventário, F utilidades, P personagem, M modos e C contratos. Organizar HUD permite reposicionar os painéis; Restaurar posições volta ao padrão. As preferências ficam salvas neste navegador.',
-   accessibility:'Animações reduzidas diminuem movimentos da interface. Textos maiores ampliam os painéis. As preferências ficam salvas neste navegador.',
+   interface:'Use I para inventário, F para utilidades, P para personagem, M para modos e C para contratos. Organizar HUD reposiciona os painéis. Restaurar posições volta ao padrão. '+scope,
+   accessibility:'Animações reduzidas diminuem movimentos da interface. Textos maiores ampliam os painéis. '+scope,
    discord:'A comunidade do Kaizoku Idle reúne jogadores, avisos e novidades. O link abre em outra aba.'
   };
   return '<button type="button" class="hud-help-trigger" data-hud-help="settings-help-'+id+'" aria-label="Sobre '+E(title)+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="settings-help-'+id+'" data-hud-help-title="'+E(title)+'"><p>'+E(copy[id]||'')+'</p></template>';
@@ -358,6 +371,7 @@
  });
  document.addEventListener('change',e=>{
   if(e.target.matches('[data-journal-optout]')){
+   if(root.MareAccountPreferences?.save({skipWelcome:e.target.checked}))return;
    const id=ctx?.online&&root.MareGameSession?.data?.character?.id;
    if(id)try{
     if(e.target.checked)localStorage.setItem(welcomeKey(id),'1');
@@ -365,16 +379,17 @@
    }catch{}
    return;
   }
-  const setting=e.target.closest('[data-captain-setting]');if(setting){const id=setting.dataset.captainSetting;if(values[id]?.includes(setting.value)){prefs[id]=setting.value;store();focusedRedraw('[data-captain-setting="'+id+'"]');}return;}
+  const setting=e.target.closest('[data-captain-setting]');if(setting){const id=setting.dataset.captainSetting;if(values[id]?.includes(setting.value)){store({[id]:setting.value});focusedRedraw('[data-captain-setting="'+id+'"]');}return;}
   const channel=audioControls.find(c=>e.target.matches('[data-captain-'+c.mute+']'));
   if(channel){root.MareAudio?.[channel.setMute]?.(!e.target.checked);return;}
-  if(e.target.matches('[data-captain-larger]')){prefs.largerText=e.target.checked;store();focusedRedraw('[data-captain-larger]');}
+  if(e.target.matches('[data-captain-larger]')){store({largerText:e.target.checked});focusedRedraw('[data-captain-larger]');}
  });
  document.addEventListener('input',e=>{
   const channel=audioControls.find(c=>e.target.matches('[data-captain-'+c.range+']'));
   if(channel)root.MareAudio?.[channel.setVolume]?.(Number(e.target.value)/100);
  });
  document.addEventListener('mare-audio-change',e=>syncAudio(e.detail));
- root.MarePlayerHub=Object.freeze({discordUrl,configure,render,hydrate,refresh,unmount,invalidateJournal,selectJournalPage,selectInterfaceSettings,welcomeHidden,getPreferences:()=>({...prefs}),readHudPositions:()=>({...prefs.hudPositions}),saveHudPositions:positions=>{prefs.hudPositions={...positions};store();},saveInterface:patch=>{for(const key of ['hudMinimized','chatExpanded','tutorialStatus'])if(Object.hasOwn(patch,key))prefs[key]=patch[key];store();}});
+ root.MarePlayerHub=Object.freeze({discordUrl,configure,render,hydrate,refresh,unmount,invalidateJournal,selectJournalPage,selectInterfaceSettings,welcomeHidden,getPreferences:()=>({...prefs}),readHudPositions:()=>({...prefs.hudPositions}),saveHudPositions:positions=>store({hudPositions:{...positions}}),saveInterface:patch=>store(Object.fromEntries(['hudMinimized','chatExpanded','tutorialStatus'].filter(key=>Object.hasOwn(patch,key)).map(key=>[key,patch[key]])))});
+ root.MareAccountPreferences?.subscribe(preferences=>{readPreferences(preferences);apply();});
 })(globalThis);
 
