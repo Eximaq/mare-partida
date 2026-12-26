@@ -21,6 +21,8 @@ jobs:
           node-version-file: '.node-version'
       - name: Instalar dependências dos testes
         run: npm ci --ignore-scripts
+      - name: Compilar os contratos usados nas regressões
+        run: npm run build -w @mare/shared
       - name: Validar sintaxe
         run: |
           for file in *.js; do node --check "$file"; done

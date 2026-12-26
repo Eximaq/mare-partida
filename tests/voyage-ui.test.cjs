@@ -65,11 +65,13 @@ test('Conchas reports the supplied XP rate with contextual help and keeps the tr
  assert.match(U.voyage({...props,selected:A.get('loguetown')}).body,/Fragmentos de Akuma<small>Ranks E e D</);
  assert.match(U.voyage({...props,selected:A.get('enies-lobby-02')}).body,/Fragmentos de Akuma<small>Ranks E, D e C</);
 });
-test('prison art and identity belong to the supplied confirmed encounter',()=>{
+test('prison describes the canonical floor and only opens a confirmed encounter',()=>{
  const game={impelDown:{cleared:4,claimed:[]}};
- const html=U.prison({system:P,game,floor:5,enemy:{floor:5,type:'boss',name:'Guardião Provisório',placeholder:true}});
- assert(html.includes('data-expedition-monster="boss"'));
- assert(html.includes('Guardião Provisório'));
+ const html=U.prison({system:P,game,floor:5,enemy:{floor:5}});
+ assert.match(html,/data-expedition-monster="prison-5"/);
+ assert(html.includes(P.enemyName(5)));
+ assert.doesNotMatch(html,/data-prison-enter disabled/);
+ assert.match(U.prison({system:P,game,floor:5,enemy:{floor:4}}),/data-prison-enter disabled/);
  assert(html.includes('data-prison-floor="100"'));
  assert(html.includes('data-prison-milestone="50"'));
  assert(!html.includes('Bananawani'));
@@ -79,12 +81,16 @@ test('prison art and identity belong to the supplied confirmed encounter',()=>{
  assert.match(html,/<details class="prison-rules"><summary>Regras da prisão/);
  assert(html.indexOf('Recompensas pendentes')<html.indexOf('Marcos de progressão'));
 });
-test('old cleared floors are inspection only; unknown encounters never pretend to be confirmed',()=>{
+test('cleared floors can be inspected and grant outstanding rewards; locked floors stay unknown',()=>{
  const game={impelDown:{cleared:7,claimed:[5]}};
  const html=U.prison({system:P,game,floor:1,enemy:null});
- assert(html.includes('Adversário desconhecido'));assert(!html.includes('data-expedition-monster='));
+ assert(html.includes(P.enemyName(1)));assert.match(html,/data-expedition-monster="prison-1"/);
  assert(/data-prison-enter disabled/.test(html));
  assert(html.includes('data-prison-claim="1"'));
+ const locked=U.prison({system:P,game,floor:9,enemy:null});
+ assert.match(locked,/Adversário desconhecido/);
+ assert.doesNotMatch(locked,/data-expedition-monster=/);
+ assert.match(locked,/data-prison-enter disabled/);
  const milestone=U.prison({system:P,game,floor:5,enemy:null});
  assert(milestone.includes('Recebida'));assert(!milestone.includes('data-prison-claim="5"'));
  game.impelDown.claimed=[];

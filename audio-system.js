@@ -5,14 +5,18 @@
   const KEY='mare-partida-audio-v1';
   const SOURCES={lobby:'assets/audio/porto-das-correntes.mp3',hunt:'assets/audio/trilha-cacada.mp3'};
   const MUSIC_DEFAULT=.30,EFFECTS_DEFAULT=.75;
-  const settings={muted:false,volume:MUSIC_DEFAULT,effectsMuted:false,effectsVolume:EFFECTS_DEFAULT};
+  const defaults={muted:false,volume:MUSIC_DEFAULT,effectsMuted:false,effectsVolume:EFFECTS_DEFAULT};
+  const settings={...defaults};
   const clampVolume=value=>Math.max(0,Math.min(1,value));
-  try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&typeof p==='object'){
+  function readSettings(p){
+    Object.assign(settings,defaults);
+    if(!p||typeof p!=='object')return;
     settings.muted=p.muted===true;
     if(Number.isFinite(p.volume))settings.volume=clampVolume(p.volume);
     settings.effectsMuted=p.effectsMuted===true;
     if(Number.isFinite(p.effectsVolume))settings.effectsVolume=clampVolume(p.effectsVolume);
-  }}catch(_){}
+  }
+  try{readSettings(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(_){}
   const tracks=Object.fromEntries(Object.entries(SOURCES).map(([id,path])=>{
     const audio=new Audio(new URL(path,document.baseURI).href);audio.loop=true;audio.preload='none';audio.volume=0;return[id,audio];
   }));
@@ -81,7 +85,12 @@
     return null;
   }
   function emit(){document.dispatchEvent(new CustomEvent('mare-audio-change',{detail:getState()}));}
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch(_){}emit();}
+  function persist(patch){
+    if(!globalThis.MareAccountPreferences?.save(patch)){
+      try{localStorage.setItem(KEY,JSON.stringify(settings));}catch(_){}
+    }
+    emit();
+  }
   function applyMusicVolume(){
     for(const id of Object.keys(tracks))tracks[id].volume=settings.muted?0:clampVolume(gains[id]*settings.volume*(id==='hunt'&&orangeActive ? .35 : 1));
   }
@@ -113,24 +122,24 @@
   function setMuted(v){
     settings.muted=Boolean(v);
     if(!settings.muted&&settings.volume===0)settings.volume=MUSIC_DEFAULT;
-    persist();transition();applyMusicVolume();return getState();
+    persist({muted:settings.muted,volume:settings.volume});transition();applyMusicVolume();return getState();
   }
   function setVolume(v){
     const amount=Number(v);if(!Number.isFinite(amount))return getState();
     settings.volume=clampVolume(amount);
     settings.muted=settings.volume===0;
-    persist();transition();applyMusicVolume();return getState();
+    persist({muted:settings.muted,volume:settings.volume});transition();applyMusicVolume();return getState();
   }
   function setEffectsMuted(v){
     settings.effectsMuted=Boolean(v);
     if(!settings.effectsMuted&&settings.effectsVolume===0)settings.effectsVolume=EFFECTS_DEFAULT;
-    persist();syncEffects();return getState();
+    persist({effectsMuted:settings.effectsMuted,effectsVolume:settings.effectsVolume});syncEffects();return getState();
   }
   function setEffectsVolume(v){
     const amount=Number(v);if(!Number.isFinite(amount))return getState();
     settings.effectsVolume=clampVolume(amount);
     settings.effectsMuted=settings.effectsVolume===0;
-    persist();syncEffects();return getState();
+    persist({effectsMuted:settings.effectsMuted,effectsVolume:settings.effectsVolume});syncEffects();return getState();
   }
   function getState(){return{scene:scene(),...settings,unlocked,track:current};}
   function init(){
@@ -141,6 +150,9 @@
     transition();
   }
   globalThis.MareAudio=Object.freeze({getState,setMuted,setVolume,setEffectsMuted,setEffectsVolume,playOrange,walkOrange});
+  globalThis.MareAccountPreferences?.subscribe(preferences=>{
+    readSettings(preferences);transition();applyMusicVolume();emit();
+  });
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
 })();

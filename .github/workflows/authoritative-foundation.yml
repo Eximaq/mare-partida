@@ -36,6 +36,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Preferências persistentes da conta
+        run: |
+          node --test tests/account-preferences.test.cjs
+          node --import tsx --test tests/integration/server-account-preferences.test.mts
       - name: Continuidade das mensagens privadas e personalização dos perfis
         env:
           NODE_PATH: ${{ runner.temp }}/profile-dom/node_modules
@@ -144,17 +148,19 @@ jobs:
           assert(world.navigation('orange').walkable(world.maps.orange.spawn.x,world.maps.orange.spawn.y));
           assert.equal(battle.create('alabasta',{maxHP:200,maxEnergy:90},0,()=>.5).mobs.length,10);
           assert(world.navigation('alabasta').walkable(world.maps.alabasta.spawn.x,world.maps.alabasta.spawn.y));
-          assert.equal(getGameCatalog().items.length, 262);
+          assert.equal(getGameCatalog().items.length, 276);
           assert.equal(getGameCatalog().items[246]?.id, 'visual_completo_luffy');
           assert.equal(getGameCatalog().items[251]?.id, 'visual_completo_coby');
           assert.equal(getGameCatalog().items[252]?.id, 'commander-coin');
           assert.equal(getGameCatalog().items[253]?.id, 'reset-talents');
           assert.equal(getGameCatalog().items[254]?.id, 'reset-attributes');
           assert.equal(getGameCatalog().items[261]?.id, 'transfer-medal');
+          assert.equal(getGameCatalog().items[262]?.id, 'poneglyph-aurora');
+          assert.equal(getGameCatalog().items[275]?.id, 'material-pena-fenix');
           assert.equal(getGameCatalog().slots.length, 13);
           assert(getGameCatalog().slots.includes('visual_completo'));
           assert.equal(getGameCatalog().capacity, 250);
-          assert.equal(getGameCatalog().rulesHash, 'fd54bb777e856052ec7882f99cfd69d46fa770fe8979201871ad6895fb7f6351');
+          assert.equal(getGameCatalog().rulesHash, 'cc9e9eb8ded7b824ee978244efacc3534e90c954d160692acfe069b5b1e58347');
           assert.notEqual(process.getuid(), 0);
           for (const path of ['/app/.env', '/app/.git', '/app/game.js', '/app/node_modules/typescript']) {
             assert.equal(existsSync(path), false, path);

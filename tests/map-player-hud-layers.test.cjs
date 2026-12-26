@@ -17,7 +17,7 @@ test('world nameplates are painted after lighting while preserving their origina
 test('separate canvases and a cancelled frame cannot leak nameplates into another map',()=>{
  assert.equal(typeof hud.beginFrame,'function');
  const a=createCanvas(160,90).getContext('2d'),b=createCanvas(160,90).getContext('2d');
- hud.beginFrame(a);hud.drawEnemy(a,80,30,'Pirata',{hp:50,maxHP:100,width:62});hud.beginFrame(b);hud.drawNPCName(b,80,30,'Nami');
+ hud.beginFrame(a);hud.drawEnemy(a,80,70,'Pirata',{hp:50,maxHP:100,width:62});hud.beginFrame(b);hud.drawNPCName(b,80,70,'Nami');
  hud.cancelFrame(a);hud.flush(a);assert(a.getImageData(0,0,160,90).data.every(v=>v===0));
  hud.flush(b);assert(b.getImageData(0,0,160,90).data.some((v,i)=>i%4===3&&v>0));
 });

@@ -16,6 +16,7 @@ import {
 import {parseMarketRead} from "../characters/market.js";
 import { AuthService } from "./service.js";
 import { AuthFault, unauthorized } from "./errors.js";
+import { updateAccountPreferencesSchema } from "./preferences.js";
 import { equal, Vault } from "./vault.js";
 const SESSION = "__Host-mare_session",
   PREAUTH = "__Host-mare_preauth",
@@ -51,14 +52,14 @@ function setCookie(
     `${name}=${value}; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=${seconds}`,
   ]);
 }
-function body(request: IncomingMessage): Promise<unknown> {
+function body(request: IncomingMessage, maxBytes = 8192): Promise<unknown> {
   if (
     !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(
       request.headers["content-type"] ?? "",
     )
   )
     throw new AuthFault(415, "json_required");
-  if (Number(request.headers["content-length"]) > 8192)
+  if (Number(request.headers["content-length"]) > maxBytes)
     throw new AuthFault(413, "request_too_large");
   return new Promise((resolve, reject) => {
     let size = 0,
@@ -71,7 +72,7 @@ function body(request: IncomingMessage): Promise<unknown> {
     request.on("data", (chunk: Buffer) => {
       size += chunk.length;
       if (failed) return;
-      if (size > 8192) {
+      if (size > maxBytes) {
         failed = true;
         chunks.length = 0;
         clearTimeout(timer);
@@ -148,6 +149,7 @@ export function createAuthHandler(options: {
         "/v1/auth/logout",
         "/v1/auth/rotate",
         "/v1/me",
+        "/v1/me/preferences",
         "/v1/referrals",
         "/v1/referrals/purchases",
         "/v1/events/referral-report-access",
@@ -177,7 +179,7 @@ export function createAuthHandler(options: {
       }
       // Gameplay polling and movement share an IP behind the local gateway/NAT.
       // Reserve the original authentication budget instead of letting play traffic consume it.
-      const gameplay = path === "/v1/me" || path === "/v1/referrals" || path === "/v1/hierarchy/ranking" || path === "/v1/crews/ranking" || path === "/v1/characters" || path === "/v1/events/referral-report" || !!match || !!stateMatch || !!coliseuMatch || !!chatSend || !!commandMatch;
+      const gameplay = path === "/v1/me" || path === "/v1/me/preferences" || path === "/v1/referrals" || path === "/v1/hierarchy/ranking" || path === "/v1/crews/ranking" || path === "/v1/characters" || path === "/v1/events/referral-report" || !!match || !!stateMatch || !!coliseuMatch || !!chatSend || !!commandMatch;
       await service.rateLimit((gameplay ? "game-ip:" : "ip:") + ip, gameplay ? 600 : 300, 60);
       const jar = cookies(request),
         session = jar.get(SESSION),
@@ -332,7 +334,7 @@ export function createAuthHandler(options: {
         !equal(request.headers["x-csrf-token"], vault.csrf(binding))
       )
         throw new AuthFault(403, "csrf_rejected");
-      const value = await body(request);
+      const value = await body(request, path === "/v1/me/preferences" ? 53248 : undefined);
       if(path==='/v1/events/referral-commissions/update'){
         if(!session)throw unauthorized();
         if(url.search)throw new AuthFault(400,'invalid_request');
@@ -393,6 +395,11 @@ export function createAuthHandler(options: {
         return;
       }
       if (!session) throw unauthorized();
+      if (path === "/v1/me/preferences") {
+        if (url.search) throw new AuthFault(400, "invalid_request");
+        reply(200, await service.updatePreferences(session, parse(updateAccountPreferencesSchema, value)));
+        return;
+      }
       if(chatSend){
         if(url.search)throw new AuthFault(400,'invalid_request');
         const id=parse(z.uuid(),chatSend[1]),ticket=String(request.headers["x-mare-chat-entry"]??"");

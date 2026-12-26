@@ -27,6 +27,7 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
     await page.locator('#createCharacter').click();
     await page.locator('[data-confirm-accept]').click();
     await page.waitForFunction(()=>__characterGlassQA.game);
+    await page.locator('[data-kaizoku-guide=skip]').click();
     await page.evaluate(()=>{const q=__characterGlassQA;q.game.level=6;q.game.attributePoints=25;q.refresh();});
     const open=section=>page.evaluate(section=>__characterGlassQA.openPanel(section, 'status'),section);
     async function noOverflow() {
